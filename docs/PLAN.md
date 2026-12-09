@@ -7,10 +7,10 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 ## Etap 0 — Repozytorium
 
-- [ ] **T0.1** `[ręczne]` Utwórz puste repo na GitHubie, sklonuj, skopiuj do niego pliki z tego zestawu, zrób pierwszy commit.
+- [x] **T0.1** `[ręczne]` Utwórz puste repo na GitHubie, sklonuj, skopiuj do niego pliki z tego zestawu, zrób pierwszy commit.
   Commit: `chore(repo): add project docs and claude code setup`
 
-- [ ] **T0.2** Podstawy repo: `.gitignore` (node, dist, .env, coverage, playwright), `.editorconfig`, `.nvmrc` z aktualnym Node LTS, krótki `README.md` (nazwa + „w budowie” + link do `docs/`).
+- [x] **T0.2** Podstawy repo: `.gitignore` (node, dist, .env, coverage, playwright), `.editorconfig`, `.nvmrc` z aktualnym Node LTS, krótki `README.md` (nazwa + „w budowie” + link do `docs/`).
   Commit: `chore(repo): add base repository config`
 
 - [ ] **T0.3** pnpm workspace: root `package.json` (`private`, `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), skrypty root delegujące do pakietów (`dev`, `build`, `lint`, `typecheck`, `test`, `test:int`). (R-TECH-4, D-01)
@@ -253,3 +253,4 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 ## Zauważone po drodze
 
 <!-- Claude Code dopisuje tu problemy spoza zakresu bieżącego zadania. Format: - (T…, data) opis -->
+- (T0.2, 2026-12-09) Lokalnie `core.autocrlf=true` (Windows), a `.editorconfig` wymusza LF — git ostrzega o zamianie LF→CRLF. Warto dodać `.gitattributes` z `* text=auto eol=lf`, zanim Prettier (T0.4) zacznie sprawdzać końce linii.
