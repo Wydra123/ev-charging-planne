@@ -156,3 +156,15 @@ Kontekst: Node 26 (obecny LTS) nie zawiera już `corepack`, więc `corepack enab
 Decyzja: wersję pnpm przypinamy w `packageManager` (`pnpm@12.28.0`); pnpm 12 zapisuje ją też w `pnpm-lock.yaml`. Lokalnie instalacja przez `npm i -g pnpm@12.28.0`, w CI przez `pnpm/action-setup` (czyta `packageManager`).
 Alternatywy: osobna instalacja `corepack` z npm — dodatkowy krok bez korzyści.
 Konsekwencje: README (T8.1) musi podać polecenie instalacji pnpm.
+
+### D-101 TypeScript 6.0 zamiast 7 (2026-12-10, T0.4)
+Kontekst: najnowsza stabilna wersja to TypeScript 7 (kompilator przepisany od nowa), ale `typescript-eslint` 8.75 wymaga `typescript <6.1.0`, a narzędzia korzystające z API kompilatora (lint z typami, generowanie d.ts) jeszcze go nie obsługują.
+Decyzja: `typescript@~6.0.3` — ostatnia linia zgodna z całym stackiem; `~` przepuszcza tylko poprawki.
+Alternatywy: TS 7 bez lintowania z typami — tracimy reguły typu `no-floating-promises`.
+Konsekwencje: przejście na TS 7, gdy `typescript-eslint` i tsup go obsłużą (osobne zadanie).
+
+### D-102 Jeden ESLint i Prettier w katalogu głównym (2026-12-10, T0.4)
+Kontekst: monorepo z trzema pakietami; T0.3 przekazywał `lint` do pakietów.
+Decyzja: `pnpm lint` = `eslint .` z jednym `eslint.config.mjs` (`recommendedTypeChecked`, `projectService` sam znajduje `tsconfig.json` każdego pakietu). Pakiety nie mają własnych skryptów `lint`. Prettier pomija Markdown (dokumenty pisane ręcznie) i fixtures. `.gitattributes` wymusza LF niezależnie od `core.autocrlf`.
+Alternatywy: `lint` w każdym pakiecie — trzy uruchomienia i więcej konfiguracji bez korzyści.
+Konsekwencje: nowa reguła lub wyjątek dla pakietu trafia do wspólnego configu (blok z `files: ['apps/web/**']`).

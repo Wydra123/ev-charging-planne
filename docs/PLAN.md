@@ -16,7 +16,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T0.3** pnpm workspace: root `package.json` (`private`, `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), skrypty root delegujące do pakietów (`dev`, `build`, `lint`, `typecheck`, `test`, `test:int`). (R-TECH-4, D-01)
   Commit: `chore(repo): set up pnpm workspace`
 
-- [ ] **T0.4** Wspólna konfiguracja: `tsconfig.base.json` (strict), ESLint flat config z typescript-eslint, Prettier, skrypty `lint` i `format`.
+- [x] **T0.4** Wspólna konfiguracja: `tsconfig.base.json` (strict), ESLint flat config z typescript-eslint, Prettier, skrypty `lint` i `format`.
   Commit: `chore(repo): add typescript, eslint and prettier config`
 
 ## Etap 1 — Szkielet wdrożony end-to-end
@@ -253,4 +253,4 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 ## Zauważone po drodze
 
 <!-- Claude Code dopisuje tu problemy spoza zakresu bieżącego zadania. Format: - (T…, data) opis -->
-- (T0.2, 2026-12-09) Lokalnie `core.autocrlf=true` (Windows), a `.editorconfig` wymusza LF — git ostrzega o zamianie LF→CRLF. Warto dodać `.gitattributes` z `* text=auto eol=lf`, zanim Prettier (T0.4) zacznie sprawdzać końce linii.
+- (T0.2, 2026-12-09) Lokalnie `core.autocrlf=true` (Windows), a `.editorconfig` wymusza LF — git ostrzega o zamianie LF→CRLF. Warto dodać `.gitattributes` z `* text=auto eol=lf`, zanim Prettier (T0.4) zacznie sprawdzać końce linii. → **Rozwiązane w T0.4** (`.gitattributes`).
