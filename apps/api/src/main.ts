@@ -1,0 +1,29 @@
+import 'reflect-metadata';
+
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+
+import { AppModule } from './app.module';
+import { APP_CONFIG, type AppConfig } from './common/config/app-config';
+
+async function bootstrap(): Promise<void> {
+  const app = await NestFactory.create(AppModule);
+  const config = app.get<AppConfig>(APP_CONFIG);
+
+  app.setGlobalPrefix('api');
+  app.enableCors({ origin: config.CORS_ORIGIN });
+  app.enableShutdownHooks();
+
+  await app.listen(config.PORT);
+  Logger.log(`API listening on http://localhost:${config.PORT}/api`, 'Bootstrap');
+}
+
+// Errors while building the module graph (e.g. invalid config) are logged by Nest itself;
+// this catches the rest, such as a port that is already in use.
+bootstrap().catch((error: unknown) => {
+  Logger.error(
+    error instanceof Error ? (error.stack ?? error.message) : String(error),
+    'Bootstrap',
+  );
+  process.exit(1);
+});

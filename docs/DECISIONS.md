@@ -180,3 +180,9 @@ Kontekst: pnpm 12 domyślnie blokuje skrypty `postinstall` zależności i wtedy 
 Decyzja: dozwolone pakiety wpisujemy jawnie w `allowBuilds` w `pnpm-workspace.yaml` (`pnpm approve-builds <pakiet>`). Na start tylko `esbuild` (używany przez tsup; skrypt sprawdza binarkę platformy).
 Alternatywy: zezwolenie na wszystkie skrypty — gorsze dla bezpieczeństwa łańcucha dostaw.
 Konsekwencje: każda nowa zależność ze skryptem (np. `@swc/core`) wymaga świadomego dopisania do listy.
+
+### D-105 Budowanie i uruchamianie api bez Nest CLI (2026-12-10, T1.2)
+Kontekst: szkielet Nest bez `nest new`; Nest CLI i ts-node nie są w Stacku.
+Decyzja: `build` = `tsc -p tsconfig.build.json` (CommonJS przez `module: NodeNext` bez `"type": "module"`). `dev` = jednorazowy `tsc`, potem równolegle `tsc --watch` i `node --watch --env-file-if-exists=.env dist/main.js` (`pnpm run "/^dev:/"` — działa w cmd/PowerShell i bashu). `.env` wczytuje sam Node, bez `dotenv`. Konfiguracja: `parseEnv` (Zod) w `common/config`, jedyne miejsce czytające `process.env`, wstrzykiwana tokenem `APP_CONFIG`; błędna konfiguracja zatrzymuje start z listą złych zmiennych.
+Alternatywy: `@nestjs/cli` (`nest start --watch`) — znany Nestowcom, ale ciężki (webpack, fork-ts-checker) i spoza Stacku.
+Konsekwencje: zero dodatkowych zależności; usunięte pliki źródłowe zostają w `dist/` do ręcznego wyczyszczenia.

@@ -25,7 +25,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Gotowe gdy: `pnpm --filter shared build` tworzy oba formaty.
   Commit: `build(shared): set up shared package with dual esm/cjs build`
 
-- [ ] **T1.2** `apps/api`: ręczny scaffold NestJS 11 (bez `nest new`, żeby nie tworzył własnego gita), konfiguracja env walidowana Zodem (`PORT`, `DATABASE_URL`, `CORS_ORIGIN`, `NODE_ENV`), globalny prefiks `/api`, CORS, `.env.example`. (R-TECH-2, D-02)
+- [x] **T1.2** `apps/api`: ręczny scaffold NestJS 11 (bez `nest new`, żeby nie tworzył własnego gita), konfiguracja env walidowana Zodem (`PORT`, `DATABASE_URL`, `CORS_ORIGIN`, `NODE_ENV`), globalny prefiks `/api`, CORS, `.env.example`. (R-TECH-2, D-02)
   Commit: `feat(api): scaffold nestjs application with validated config`
 
 - [ ] **T1.3** Vitest w api (`unplugin-swc`), pierwszy test: walidacja konfiguracji odrzuca brak `DATABASE_URL`.
@@ -254,3 +254,4 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 <!-- Claude Code dopisuje tu problemy spoza zakresu bieżącego zadania. Format: - (T…, data) opis -->
 - (T0.2, 2026-12-09) Lokalnie `core.autocrlf=true` (Windows), a `.editorconfig` wymusza LF — git ostrzega o zamianie LF→CRLF. Warto dodać `.gitattributes` z `* text=auto eol=lf`, zanim Prettier (T0.4) zacznie sprawdzać końce linii. → **Rozwiązane w T0.4** (`.gitattributes`).
+- (T1.2, 2026-12-10) Gdy api zacznie importować `@ev/shared` (T1.5), `pnpm dev` na świeżym klonie może wystartować `tsc` w api, zanim tsup zbuduje `packages/shared/dist` (oba `dev` ruszają równolegle). Do rozwiązania w T1.5, np. root `dev` = `pnpm --filter shared build && pnpm -r --parallel dev`.

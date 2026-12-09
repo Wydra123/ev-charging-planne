@@ -1,0 +1,46 @@
+import { z } from 'zod';
+
+const OriginListSchema = z
+  .string({ error: 'is required' })
+  .transform((value) =>
+    value
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter((origin) => origin.length > 0),
+  )
+  .pipe(z.array(z.url()).min(1, 'at least one origin is required'));
+
+export const EnvSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z.url({
+    protocol: /^postgres(ql)?$/,
+    error: (issue) => (issue.input === undefined ? 'is required' : 'must be a postgres:// URL'),
+  }),
+  /** Comma-separated list in the environment, e.g. `https://app.example.com,http://localhost:5173`. */
+  CORS_ORIGIN: OriginListSchema,
+});
+
+export type AppConfig = z.infer<typeof EnvSchema>;
+
+/** Injection token for the validated {@link AppConfig}. */
+export const APP_CONFIG = Symbol('APP_CONFIG');
+
+export class InvalidConfigError extends Error {
+  override readonly name = 'InvalidConfigError';
+}
+
+/**
+ * Validates environment variables and returns typed configuration.
+ * Throws {@link InvalidConfigError} listing every invalid variable, so a misconfigured
+ * deployment fails on startup instead of on the first request.
+ */
+export function parseEnv(source: Record<string, string | undefined>): AppConfig {
+  const result = EnvSchema.safeParse(source);
+  if (!result.success) {
+    throw new InvalidConfigError(
+      `Invalid environment configuration:\n${z.prettifyError(result.error)}`,
+    );
+  }
+  return result.data;
+}
