@@ -168,3 +168,15 @@ Kontekst: monorepo z trzema pakietami; T0.3 przekazywał `lint` do pakietów.
 Decyzja: `pnpm lint` = `eslint .` z jednym `eslint.config.mjs` (`recommendedTypeChecked`, `projectService` sam znajduje `tsconfig.json` każdego pakietu). Pakiety nie mają własnych skryptów `lint`. Prettier pomija Markdown (dokumenty pisane ręcznie) i fixtures. `.gitattributes` wymusza LF niezależnie od `core.autocrlf`.
 Alternatywy: `lint` w każdym pakiecie — trzy uruchomienia i więcej konfiguracji bez korzyści.
 Konsekwencje: nowa reguła lub wyjątek dla pakietu trafia do wspólnego configu (blok z `files: ['apps/web/**']`).
+
+### D-103 Kształt odpowiedzi `GET /api/health` (2026-12-10, T1.1)
+Kontekst: T1.5 podaje tylko pola `{ status, db, version }`, bez wartości `status`.
+Decyzja: `{ status: 'ok' | 'degraded', db: 'ok' | 'error', version: string }` (`HealthResponseSchema` w `@ev/shared`). `degraded` = API działa, ale baza nie odpowiada.
+Alternatywy: samo `status: 'ok'` — FE nie odróżniłby „API żyje, baza nie” bez czytania `db`.
+Konsekwencje: kod HTTP przy `degraded` (200 czy 503) ustalamy w T1.5.
+
+### D-104 Zgoda na skrypty instalacyjne tylko z listy (2026-12-10, T1.1)
+Kontekst: pnpm 12 domyślnie blokuje skrypty `postinstall` zależności i wtedy `pnpm install` kończy się kodem 1 (zablokowałoby to CI).
+Decyzja: dozwolone pakiety wpisujemy jawnie w `allowBuilds` w `pnpm-workspace.yaml` (`pnpm approve-builds <pakiet>`). Na start tylko `esbuild` (używany przez tsup; skrypt sprawdza binarkę platformy).
+Alternatywy: zezwolenie na wszystkie skrypty — gorsze dla bezpieczeństwa łańcucha dostaw.
+Konsekwencje: każda nowa zależność ze skryptem (np. `@swc/core`) wymaga świadomego dopisania do listy.

@@ -21,7 +21,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 ## Etap 1 — Szkielet wdrożony end-to-end
 
-- [ ] **T1.1** `packages/shared`: pakiet budowany tsupem do ESM + CJS + d.ts, eksport `HealthResponseSchema` (Zod) jako pierwszy kontrakt. (D-04)
+- [x] **T1.1** `packages/shared`: pakiet budowany tsupem do ESM + CJS + d.ts, eksport `HealthResponseSchema` (Zod) jako pierwszy kontrakt. (D-04)
   Gotowe gdy: `pnpm --filter shared build` tworzy oba formaty.
   Commit: `build(shared): set up shared package with dual esm/cjs build`
 
