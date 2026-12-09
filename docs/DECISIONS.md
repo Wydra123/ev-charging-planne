@@ -1,0 +1,152 @@
+# Decyzje projektowe
+
+> **Status:** decyzje D-01…D-60 to propozycje startowe. Przejrzyj je przed etapem 2 i zmień, co chcesz — Claude Code traktuje ten plik jako źródło prawdy.
+> Nowe decyzje podjęte w trakcie trafiają do sekcji „Log decyzji” na dole. README na końcu streszcza najważniejsze z nich.
+
+## Architektura
+
+**D-01 Monorepo pnpm** — `apps/api`, `apps/web`, `packages/shared`.
+Dlaczego: jeden kontrakt typów i schematów dla FE, BE i CLI, jeden CI; zadanie dopuszcza monorepo z wyraźnie rozdzielonymi aplikacjami (R-TECH-4).
+
+**D-02 NestJS 11 + nestjs-zod** — moduły, DI i Swagger „z pudełka”, łatwe testy, struktura czytelna dla kolejnego programisty (R-GEN-2).
+Wersja 11, a nie 12: `nestjs-zod` (walidacja + Swagger ze schematów Zod) ma peer deps tylko na Nest 10/11. Nest 12 wymagałby własnego pipe'a i ręcznego opisu Swaggera.
+
+**D-03 Drizzle ORM + pg** — migracje w czystym SQL (potrzebne `btree_gist` i `EXCLUDE`, których ORM-y nie modelują), bezpośredni dostęp do kodów błędów Postgresa (`23P01`).
+
+**D-04 Wspólne schematy Zod w `packages/shared`** — walidują wejście API (nestjs-zod) i odpowiedzi w FE. Jedno źródło prawdy o kształcie danych.
+
+**D-05 CLI jako drugi punkt wejścia backendu** (`nest-commander`) na tych samych serwisach co HTTP. Pokazuje, że logika nie zależy od transportu; serwisy nie mogą znać obiektów HTTP.
+
+## Energia
+
+**D-10 Granice dni w strefie `Europe/London`** — to siatka brytyjska, więc „dziś” to dzień kalendarzowy w Londynie w chwili zapytania. Dzień ma zwykle 48 slotów, **46** w dniu przejścia na czas letni (np. 2027-03-28) i **50** w dniu powrotu na zimowy (np. 2026-10-25).
+
+**D-11 Pobieranie danych** — jedno zapytanie `/generation/{start dziś}/{start dziś + 3 dni}` (granice z D-10, w UTC). Potem: odrzucamy sloty z `from` poza `[start, end)` (API dokłada slot kończący się w `from`), deduplikujemy po `from`, sortujemy rosnąco.
+
+**D-12 Średnia dnia** — średnia arytmetyczna z dostępnych slotów danego dnia (wszystkie mają po 30 min, więc to jednocześnie średnia ważona czasem). Udział czystej energii dnia = suma średnich pięciu czystych źródeł. Nie normalizujemy do 100% — API zwraca sumy 99,8–100,1 przez zaokrąglenia.
+
+**D-13 Kompletność danych (R-FAQ-1)** — każdy dzień zwraca `slotsAvailable`, `slotsExpected`, `isComplete`. Dzień bez żadnego slotu ma `cleanShare: null` i puste `fuels`. Najczystszy dzień = najwyższy `cleanShare` wśród dni z danymi; przy remisie wcześniejszy. FE ostrzega, gdy najczystszy dzień jest niepełny.
+
+**D-14 Horyzont okna** — „dwa kolejne dni” interpretujemy jako **48 h od teraz**, a nie „jutro + pojutrze”: użytkownik dostaje też dzisiejsze wieczorne okna, a prognoza API i tak sięga ok. 48 h. Kandydaci: sloty z `from >= now` (czyli najbliższy pełny slot; okno nie zaczyna się w przeszłości) i `to <= now + 48 h`, w ramach dostępnej prognozy.
+
+**D-15 Algorytm okna** — okno = `2 × hours` kolejnych **ciągłych** slotów (`poprzedni.to === następny.from`); okno nie przeskakuje dziur w danych. Przesuwamy okno po slotach (sumy prefiksowe). Porównujemy **sumy w całkowitych dziesiątych częściach procenta** (`Math.round(perc * 10)`), żeby uniknąć błędów float przy remisach; remis → najwcześniejsze okno. Brak pasującego okna → `503 INSUFFICIENT_DATA`.
+
+**D-16 Cache i awarie API** — odpowiedź zewnętrznego API trzymamy w pamięci 10 min (klucz = zakres). Timeout 8 s, jedno ponowienie przy błędzie sieci lub 5xx. Gdy API nie odpowiada, a jest cache: zwracamy przeterminowane dane z `stale: true`. Bez cache: `503 UPSTREAM_UNAVAILABLE`.
+
+**D-17 `generatedAt`** — odpowiedzi energii mają czas pobrania danych, żeby FE mógł pokazać „dane z 14:30”.
+
+## Rezerwacje
+
+**D-20 Przedziały półotwarte `[start, end)`** — 10:00–12:00 i 12:00–14:00 nie kolidują.
+
+**D-21 Reguły terminu (R-BE-5)** — start jest wielokrotnością 30 min (zgodnie ze slotami energii), `start >= now` według zegara serwera, najwyżej 30 dni naprzód; `hours` to liczba całkowita 1–6; `end = start + hours`. Walidacja zawsze na serwerze; FE tylko ją powiela dla wygody.
+
+**D-22 Brak nakładania (R-BE-6)** — ograniczenie `EXCLUDE USING gist (charger_id WITH =, tstzrange(start_at, end_at, '[)') WITH &&) WHERE (status = 'ACTIVE')` z rozszerzeniem `btree_gist`. Odporne na wyścigi (dwa równoległe żądania), w przeciwieństwie do „najpierw SELECT, potem INSERT”. Błąd `23P01` → `409 SLOT_TAKEN`; w `details` zwracamy kolidujący przedział (bez danych klienta).
+
+**D-23 Anulowanie** — miękkie: `status = 'CANCELLED'` + `cancelled_at`. Tylko własna rezerwacja (cudza lub nieistniejąca → `404`, nie zdradzamy istnienia) i tylko przed jej startem (inaczej `409 RESERVATION_STARTED`).
+
+**D-24 Tożsamość: anonimowy `X-Client-Id`** (UUID v4) — FE generuje go i trzyma w `localStorage`, CLI w pliku konfiguracyjnym w katalogu domowym. Logowanie nie było wymagane; to świadome uproszczenie, łatwe do zastąpienia prawdziwym uwierzytelnianiem. Brak/niepoprawny nagłówek → `400 MISSING_CLIENT_ID`.
+
+**D-25 Zajętość ładowarki** — `GET /api/chargers/:id/bookings` zwraca same przedziały z flagą `mine` (liczoną z `X-Client-Id`, jeśli jest), bez danych innych klientów.
+
+## API
+
+**D-30 Endpointy** (prefiks `/api`)
+
+| Metoda | Ścieżka | Opis | Sukces |
+|---|---|---|---|
+| GET | `/health` | status API i bazy | 200 |
+| GET | `/energy/mix` | miks na 3 dni | 200 |
+| GET | `/energy/best-window?hours=1..6` | najczystsze okno | 200 |
+| GET | `/chargers` | lista ładowarek | 200 |
+| GET | `/chargers/:id` | szczegóły ładowarki | 200 |
+| GET | `/chargers/:id/bookings?from=&to=` | zajęte przedziały (z `mine`) | 200 |
+| POST | `/reservations` | utwórz (`X-Client-Id`) | 201 |
+| GET | `/reservations` | moje rezerwacje (`X-Client-Id`) | 200 |
+| DELETE | `/reservations/:id` | anuluj (`X-Client-Id`) | 204 |
+| GET | `/docs` | Swagger UI | 200 |
+
+Przykład `GET /api/energy/mix` (wartości z fixture z 2026-12-09):
+
+```json
+{
+  "generatedAt": "2026-12-09T13:40:00Z",
+  "stale": false,
+  "cleanestDate": "2026-12-10",
+  "days": [
+    {
+      "date": "2026-12-09",
+      "fuels": { "biomass": 6.56, "coal": 0, "imports": 1.97, "gas": 38.18, "nuclear": 11.36, "other": 0.43, "hydro": 0.32, "solar": 0.79, "wind": 40.35 },
+      "cleanShare": 59.39,
+      "slotsAvailable": 48,
+      "slotsExpected": 48,
+      "isComplete": true
+    }
+  ]
+}
+```
+
+Przykład `GET /api/energy/best-window?hours=3`:
+
+```json
+{
+  "generatedAt": "2026-12-09T13:40:00Z",
+  "stale": false,
+  "window": { "start": "2026-12-10T03:00:00Z", "end": "2026-12-10T06:00:00Z", "hours": 3, "cleanShare": 79.17 }
+}
+```
+
+Wartości procentowe w API zaokrąglamy do 2 miejsc dopiero przy serializacji; FE pokazuje 1 miejsce.
+
+**D-31 Błędy** — `{ "error": { "code": "SLOT_TAKEN", "message": "…", "details": { … } } }`. FE tłumaczy komunikat po `code` (i18n), `message` jest awaryjny i dla CLI. Kody (`ErrorCode` w `packages/shared`):
+
+| Kod | HTTP | CLI exit |
+|---|---|---|
+| `VALIDATION_ERROR` | 400 | 1 |
+| `MISSING_CLIENT_ID` | 400 | 1 |
+| `RESERVATION_IN_PAST` | 422 | 1 |
+| `INVALID_DURATION` | 422 | 1 |
+| `INVALID_START_ALIGNMENT` | 422 | 1 |
+| `RESERVATION_TOO_FAR` | 422 | 1 |
+| `NOT_FOUND` | 404 | 1 |
+| `SLOT_TAKEN` | 409 | 2 |
+| `RESERVATION_STARTED` | 409 | 2 |
+| `INSUFFICIENT_DATA` | 503 | 3 |
+| `UPSTREAM_UNAVAILABLE` | 503 | 3 |
+| `INTERNAL_ERROR` | 500 | 4 |
+
+**D-32 Czasy** — API przyjmuje i zwraca ISO 8601 UTC z `Z`. FE pokazuje czas lokalny użytkownika, a gdy strefa różni się od brytyjskiej — dodatkowo czas UK.
+
+## Frontend
+
+**D-40 Wizualizacja miksu** — 3 karty dni (donut udziałów, duża liczba „% czystej energii”, odznaka „najczystszy dzień”, odznaka „niepełne dane: x/48”) + wykres porównawczy dni. Kolory paliw stałe w całej aplikacji i czytelne dla daltonistów.
+
+**D-41 Kalendarz** — własny widok tygodnia (dni × godziny) dla wybranej ładowarki. Pełna kontrola nad wyglądem, brak płatnych pluginów (widoki zasobów w FullCalendar są płatne). Pozycjonowanie bloków liczy czysta funkcja z testami.
+
+**D-42 i18n (PL/EN) i motyw jasny/ciemny od początku** — dodane na starcie kosztują chwilę, doklejane na końcu wymagają przeróbki wszystkich komponentów.
+
+## Infrastruktura
+
+**D-50 Wdrożenie** — web → Vercel, api → Render (Docker), baza → Neon. Darmowy Render usypia serwis po bezczynności, więc FE pokazuje stan „wybudzanie serwera” zamiast pustego ekranu.
+
+**D-51 Migracje i seed** — migracje uruchamiane automatycznie przy wdrożeniu; seed idempotentny (upsert po kodzie ładowarki).
+
+## Język
+
+**D-60** Kod, komentarze, commity: angielski. README: polski. UI: polski i angielski.
+
+---
+
+## Log decyzji
+
+Format:
+
+```
+### D-100 Tytuł (RRRR-MM-DD, T…)   ← kolejne: D-101, D-102…
+Kontekst: …
+Decyzja: …
+Alternatywy: …
+Konsekwencje: …
+```
+
+<!-- Nowe decyzje dopisuj poniżej. -->

@@ -1,0 +1,255 @@
+# Plan pracy
+
+Zasady: **1 zadanie = 1 commit.** Claude Code bierze jedno zadanie naraz (`/next` albo `/next T2.4`), pokazuje plan, po akceptacji implementuje, odhacza `[x]` i proponuje commit. Zadania `[ręczne]` robisz Ty.
+Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = decyzje z `DECISIONS.md`.
+
+---
+
+## Etap 0 — Repozytorium
+
+- [ ] **T0.1** `[ręczne]` Utwórz puste repo na GitHubie, sklonuj, skopiuj do niego pliki z tego zestawu, zrób pierwszy commit.
+  Commit: `chore(repo): add project docs and claude code setup`
+
+- [ ] **T0.2** Podstawy repo: `.gitignore` (node, dist, .env, coverage, playwright), `.editorconfig`, `.nvmrc` z aktualnym Node LTS, krótki `README.md` (nazwa + „w budowie” + link do `docs/`).
+  Commit: `chore(repo): add base repository config`
+
+- [ ] **T0.3** pnpm workspace: root `package.json` (`private`, `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), skrypty root delegujące do pakietów (`dev`, `build`, `lint`, `typecheck`, `test`, `test:int`). (R-TECH-4, D-01)
+  Commit: `chore(repo): set up pnpm workspace`
+
+- [ ] **T0.4** Wspólna konfiguracja: `tsconfig.base.json` (strict), ESLint flat config z typescript-eslint, Prettier, skrypty `lint` i `format`.
+  Commit: `chore(repo): add typescript, eslint and prettier config`
+
+## Etap 1 — Szkielet wdrożony end-to-end
+
+- [ ] **T1.1** `packages/shared`: pakiet budowany tsupem do ESM + CJS + d.ts, eksport `HealthResponseSchema` (Zod) jako pierwszy kontrakt. (D-04)
+  Gotowe gdy: `pnpm --filter shared build` tworzy oba formaty.
+  Commit: `build(shared): set up shared package with dual esm/cjs build`
+
+- [ ] **T1.2** `apps/api`: ręczny scaffold NestJS 11 (bez `nest new`, żeby nie tworzył własnego gita), konfiguracja env walidowana Zodem (`PORT`, `DATABASE_URL`, `CORS_ORIGIN`, `NODE_ENV`), globalny prefiks `/api`, CORS, `.env.example`. (R-TECH-2, D-02)
+  Commit: `feat(api): scaffold nestjs application with validated config`
+
+- [ ] **T1.3** Vitest w api (`unplugin-swc`), pierwszy test: walidacja konfiguracji odrzuca brak `DATABASE_URL`.
+  Commit: `test(api): set up vitest with swc`
+
+- [ ] **T1.4** `docker-compose.yml` z Postgresem 17 (`db`), `DatabaseModule` z Drizzle + `pg` Pool, `drizzle.config.ts`, skrypty `db:generate`, `db:migrate`.
+  Commit: `feat(db): add database module and local postgres`
+
+- [ ] **T1.5** `GET /api/health` → `{ status, db: 'ok' | 'error', version }` (sprawdza `select 1`), odpowiedź zgodna ze schematem z shared; test z zamockowaną bazą.
+  Commit: `feat(api): add health endpoint`
+
+- [ ] **T1.6** `apps/web`: Vite + React + TS + Tailwind 4, `VITE_API_URL`, strona pokazuje „API: ok / DB: ok” z `/api/health`. (R-TECH-1)
+  Commit: `feat(web): scaffold react app with api health status`
+
+- [ ] **T1.7** Vitest + Testing Library + MSW w web; test komponentu statusu (ok / błąd).
+  Commit: `test(web): set up vitest, testing library and msw`
+
+- [ ] **T1.8** GitHub Actions: pnpm z cache, `lint`, `typecheck`, `test`, `build` dla wszystkich pakietów (na push i PR).
+  Commit: `ci: add github actions workflow`
+
+- [ ] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`), `render.yaml`, `apps/web/vercel.json` (rewrite SPA), `docs/DEPLOYMENT.md` z instrukcją krok po kroku. (D-50)
+  Commit: `chore(repo): add deployment configuration`
+
+- [ ] **T1.10** `[ręczne]` Załóż bazę w Neon, serwis w Render, projekt w Vercel; ustaw zmienne env według `docs/DEPLOYMENT.md`. (R-DEPLOY-1, R-TECH-3)
+  ✅ **Checkpoint:** link do wdrożonego FE pokazuje „API: ok, DB: ok”.
+
+## Etap 2 — Domena energii + CLI
+
+- [ ] **T2.1** shared: `FUELS`, `CLEAN_FUELS`, schematy `DayMix`, `EnergyMixResponse`, `BestWindowQuery` (`hours` całkowite 1–6, z koercją ze stringa), `BestWindowResponse`, enum `ErrorCode` i schemat `ErrorResponse`. (R-DATA-3, D-30, D-31)
+  Commit: `feat(shared): add energy schemas and error codes`
+
+- [ ] **T2.2** api/common: interfejs `Clock` + `SystemClock` + `FixedClock` (do testów), klasa `DomainError` z `code`, globalny filtr wyjątków (mapowanie `code` → HTTP, Zod → `400 VALIDATION_ERROR`, nieznane → `500 INTERNAL_ERROR` bez wycieku stack trace). Testy filtra. (D-31)
+  Commit: `feat(api): add clock, domain errors and exception filter`
+
+- [ ] **T2.3** Przenieś fixture do `apps/api/test/fixtures/`. `CarbonIntensityClient`: `GET /generation/{from}/{to}`, walidacja surowej odpowiedzi Zodem, timeout 8 s, jedno ponowienie przy błędzie sieci/5xx, `UpstreamUnavailableError`. Testy z MSW (sukces, 500 → retry, timeout, zły kształt). (R-DATA-1, D-16)
+  Commit: `feat(api): add carbon intensity api client`
+
+- [ ] **T2.4** `domain/normalize-slots.ts` (czysta funkcja, D-11) + testy.
+  Wyrocznia dla fixture i zakresu `[2026-12-09T00:00Z, 2026-12-12T00:00Z)`: wejście 127 slotów → **126**; pierwszy `from` = `2026-12-09T00:00Z`; ostatni `to` = `2026-12-11T15:00Z`; brak dziur. Plus testy syntetyczne: duplikaty, zła kolejność.
+  Commit: `feat(api): normalize generation slots`
+
+- [ ] **T2.5** `domain/uk-day-ranges.ts`: dla `now` → 3 dni (`date`, `start`, `end` w UTC, `slotsExpected`). (D-10)
+  Wyrocznia: `now = 2026-12-09T13:40Z` → dni 2026-12-09/10/11, start pierwszego `2026-12-09T00:00Z`, po 48 slotów · dzień **2026-10-25 → 50** slotów (start `2026-10-24T23:00Z`) · dzień **2027-03-28 → 46** slotów · `now = 2026-07-01T23:30Z` → „dziś” = **2026-07-02** (start `2026-07-01T23:00Z`).
+  Commit: `feat(api): compute uk day ranges with dst handling`
+
+- [ ] **T2.6** `domain/daily-mix.ts`: średnie paliw per dzień, `cleanShare`, kompletność, `cleanestDate`. (R-BE-1, D-12, D-13)
+  Wyrocznia (fixture, `now = 2026-12-09T13:40Z`, porównuj `toBeCloseTo(x, 1)`):
+  | dzień | sloty | cleanShare | wind | gas |
+  |---|---|---|---|---|
+  | 2026-12-09 | 48/48 | 59.39 | 40.35 | 38.18 |
+  | 2026-12-10 | 48/48 | 66.70 | 50.71 | 30.03 |
+  | 2026-12-11 | 30/48 (niepełny) | 56.29 | 36.16 | 40.51 |
+  `cleanestDate` = **2026-12-10**. Plus testy syntetyczne: dzień bez danych → `cleanShare: null`, remis → wcześniejszy dzień.
+  Commit: `feat(api): calculate daily energy mix`
+
+- [ ] **T2.7** `domain/best-window.ts`: przesuwane okno po ciągłych slotach, sumy w dziesiątych częściach procenta, remis → najwcześniejsze, `null` gdy brak okna. (R-BE-2, R-DATA-2, D-14, D-15)
+  Wyrocznia (fixture, `now = 2026-12-09T13:40Z`, horyzont `now + 48 h`; pierwszy kandydat to slot `14:00Z`):
+  | h | start | end | cleanShare |
+  |---|---|---|---|
+  | 1 | 2026-12-10T04:00Z | 05:00Z | 80.70 |
+  | 2 | 2026-12-10T03:30Z | 05:30Z | 79.78 |
+  | 3 | 2026-12-10T03:00Z | 06:00Z | 79.17 |
+  | 4 | 2026-12-10T02:30Z | 06:30Z | 77.93 |
+  | 5 | 2026-12-10T02:00Z | 07:00Z | 76.82 |
+  | 6 | 2026-12-10T01:30Z | 07:30Z | 75.86 |
+  Plus testy syntetyczne: okno przez północ, dziura w danych przerywa okno, slot trwający w chwili `now` jest pominięty, okno nie wychodzi poza `now + 48 h`, za mało danych → `null`, wszystkie równe → najwcześniejsze.
+  Commit: `feat(api): find cleanest charging window`
+
+- [ ] **T2.8** `EnergyService`: składa klienta, normalizację i funkcje domenowe; cache 10 min, `stale` przy awarii API, `generatedAt`, `INSUFFICIENT_DATA` gdy brak okna. Testy z fałszywym klientem i `FixedClock`. (D-16, D-17)
+  Commit: `feat(api): add energy service with caching`
+
+- [ ] **T2.9** `EnergyController`: `GET /api/energy/mix`, `GET /api/energy/best-window` (DTO przez `createZodDto`). Testy e2e supertestem z fałszywym klientem: 200, `hours=0` / `7` / `abc` → 400, awaria → 503. (D-30)
+  Commit: `feat(api): expose energy endpoints`
+
+- [ ] **T2.10** Swagger pod `/api/docs` (nestjs-zod + `@nestjs/swagger`) dla endpointów energii i health.
+  Commit: `docs(api): add openapi documentation`
+
+- [ ] **T2.11** CLI: `cli.ts` z `nest-commander`, skrypt root `pnpm ev`, komenda `ev mix` (tabela `cli-table3`, kolory `picocolors`, oznaczenie najczystszego dnia i niepełnych danych), flaga `--json`, mapowanie błędów na kody wyjścia (D-31). (D-05)
+  Commit: `feat(cli): add mix command`
+
+- [ ] **T2.12** `ev window --hours <1-6>`: wynik + sparkline udziału czystej energii (`▁▂▃▄▅▆▇█`), `--json`. Testy obu komend przez `nest-commander-testing` (wyjście, kody wyjścia).
+  Commit: `feat(cli): add window command`
+
+## Etap 3 — Rezerwacje
+
+- [ ] **T3.1** shared: schematy `Charger`, `CreateReservationRequest` (`chargerId`, `start`, `hours`), `Reservation`, `Booking` (`start`, `end`, `mine`); nowe kody błędów rezerwacji. (D-21, D-25, D-31)
+  Commit: `feat(shared): add charger and reservation schemas`
+
+- [ ] **T3.2** Tabela `chargers` (`id` uuid, `code` unikalny, `name`, `city`, `address`, `lat`, `lng`, `power_kw`) + migracja.
+  Commit: `feat(db): add chargers table`
+
+- [ ] **T3.3** Tabela `reservations` (`id`, `charger_id` FK, `client_id`, `start_at`, `end_at` timestamptz, `status`, `created_at`, `cancelled_at`) + migracja z ręcznym SQL: `CREATE EXTENSION btree_gist`, `CHECK (end_at > start_at)`, `EXCLUDE` z D-22, indeks po `client_id`. (R-BE-6, R-BE-7, D-22)
+  Commit: `feat(db): add reservations table with overlap constraint`
+
+- [ ] **T3.4** Seed idempotentny (`pnpm --filter api db:seed`): 4–5 ładowarek w różnych miastach UK z prawdziwymi współrzędnymi. (R-BE-3, D-51)
+  Commit: `feat(db): seed sample chargers`
+
+- [ ] **T3.5** Testy integracyjne bazy (`pnpm test:int`, Testcontainers): helper startujący Postgresa i migracje; ograniczenie blokuje nakładanie na tej samej ładowarce, przepuszcza stykające się terminy, przepuszcza ten sam czas na różnych ładowarkach, ignoruje anulowane.
+  Commit: `test(db): verify reservation overlap constraint on real postgres`
+
+- [ ] **T3.6** `ChargersModule`: repozytorium, serwis, `GET /api/chargers`, `GET /api/chargers/:id` (404 `NOT_FOUND`). Testy e2e.
+  Commit: `feat(api): expose chargers endpoints`
+
+- [ ] **T3.7** `reservations/domain/validate-reservation.ts` (czysta funkcja): przeszłość, wyrównanie do 30 min, `hours` 1–6, limit 30 dni. Testy brzegowe (start == now, start = now − 1 min, 10:15, hours 0/7/1.5, dokładnie 30 dni). (R-BE-5, D-21)
+  Commit: `feat(api): validate reservation rules`
+
+- [ ] **T3.8** Dekorator/guard `X-Client-Id` (UUID v4, brak → `400 MISSING_CLIENT_ID`). Testy. (D-24)
+  Commit: `feat(api): identify clients by x-client-id header`
+
+- [ ] **T3.9** `ReservationsService.create` + `POST /api/reservations`: walidacja, zapis, `23P01` → `409 SLOT_TAKEN` z kolidującym przedziałem w `details`, nieistniejąca ładowarka → 404. Testy integracyjne, w tym **dwa równoległe żądania na ten sam termin → dokładnie jedno 201, drugie 409**. (R-BE-4, D-22)
+  Commit: `feat(api): create reservations`
+
+- [ ] **T3.10** `GET /api/reservations` — moje rezerwacje (nadchodzące i przeszłe, z danymi ładowarki), posortowane. Testy: cudze nie są widoczne.
+  Commit: `feat(api): list client reservations`
+
+- [ ] **T3.11** `DELETE /api/reservations/:id` — miękkie anulowanie według D-23. Testy: własna przed startem → 204, cudza → 404, rozpoczęta → 409, po anulowaniu termin znów wolny.
+  Commit: `feat(api): cancel reservations`
+
+- [ ] **T3.12** `GET /api/chargers/:id/bookings?from=&to=` — zajęte przedziały z flagą `mine`, bez danych innych klientów. Testy. (R-FE-5, D-25)
+  Commit: `feat(api): expose charger bookings`
+
+- [ ] **T3.13** Swagger dla ładowarek i rezerwacji (nagłówek `X-Client-Id`, przykłady błędów).
+  Commit: `docs(api): document reservation endpoints`
+
+- [ ] **T3.14** CLI: `ev chargers`, `ev reservations`; identyfikator klienta generowany przy pierwszym użyciu i zapisywany w `~/.config/ev-cli/config.json`. (D-24)
+  Commit: `feat(cli): add chargers and reservations commands`
+
+- [ ] **T3.15** CLI: `ev reserve --charger <code> --start "<YYYY-MM-DD HH:mm>" --hours <n>` (czas UK; bez flag → interaktywny kreator) i `ev cancel <id>`. Testy: konflikt → kod wyjścia 2 i czytelny komunikat.
+  Commit: `feat(cli): add reserve and cancel commands`
+
+- [ ] **T3.16** Migracje przy wdrożeniu (pre-deploy w Render) + instrukcja jednorazowego seeda produkcyjnego w `docs/DEPLOYMENT.md`. (D-51)
+  Commit: `chore(repo): run migrations on deploy`
+  ✅ **Checkpoint:** wszystkie endpointy działają na produkcji (sprawdź przez Swagger i `pnpm ev` z produkcyjnym `DATABASE_URL`).
+
+## Etap 4 — Design
+
+- [ ] **T4.1** `[ręczne]` Projekt w Claude Design albo Figmie: tokeny (kolory paliw, kolor „czystej” i „brudnej” energii, typografia, odstępy, jasny/ciemny) + ekrany: miks, okno ładowania, nowa rezerwacja z kalendarzem, moje rezerwacje — mobile i desktop. Limit: 1 dzień. Wynik zapisz w `docs/design/` (zrzuty, link).
+
+- [ ] **T4.2** Tokeny w kodzie: zmienne CSS dla motywów jasnego i ciemnego w Tailwind 4 (`@theme`), stała mapa kolorów paliw w `shared/ui`, inicjalizacja shadcn/ui.
+  Commit: `feat(web): add design tokens and ui primitives`
+
+## Etap 5 — Frontend wymaganych funkcji
+
+- [ ] **T5.1** Szkielet aplikacji: React Router (`/` miks, `/window`, `/reservations`, `/reservations/new`), layout z nawigacją (na mobile menu dolne lub hamburger), strona 404.
+  Commit: `feat(web): add app shell and routing`
+
+- [ ] **T5.2** Motyw jasny/ciemny/systemowy, zapamiętany wybór, przełącznik w nagłówku. (D-42)
+  Commit: `feat(web): add theme switching`
+
+- [ ] **T5.3** i18n (react-i18next): `pl.json`, `en.json`, przełącznik języka, wykrywanie języka przeglądarki, formatowanie dat i liczb zależne od języka. Od teraz zero tekstów na sztywno. (D-42)
+  Commit: `feat(web): add polish and english translations`
+
+- [ ] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `X-Client-Id` z `localStorage` (`crypto.randomUUID()`), `QueryClientProvider`. Testy (parsowanie, mapowanie błędu, generowanie id). (D-24, D-31)
+  Commit: `feat(web): add typed api client`
+
+- [ ] **T5.5** Obsługa uśpionego serwera: gdy pierwsze żądanie trwa > 3 s, baner „Wybudzamy serwer…”; ponowienia przez TanStack Query. (D-50)
+  Commit: `feat(web): handle api cold starts`
+
+- [ ] **T5.6** Widok miksu: 3 karty dni (donut, % czystej energii, odznaki „najczystszy” i „niepełne dane x/y”), stany ładowania / błędu / `stale`. Testy: oznaczenie najczystszego dnia, odznaka niepełnych danych. (R-FE-1, D-13, D-40)
+  Commit: `feat(web): show three-day energy mix`
+
+- [ ] **T5.7** Wykres porównawczy dni (np. słupki skumulowane paliw lub czysta vs reszta) pod kartami.
+  Commit: `feat(web): add day comparison chart`
+
+- [ ] **T5.8** Widok okna: wybór 1–6 h (przyciski segmentowe), karta wyniku (start, koniec, czas trwania, % czystej energii; czas lokalny + UK, gdy różny), stany `INSUFFICIENT_DATA` i błędu. Testy. (R-FE-2, D-32)
+  Commit: `feat(web): find best charging window`
+
+- [ ] **T5.9** Formularz rezerwacji: wybór ładowarki (nazwa + miasto), data, godzina co 30 min, 1–6 h; walidacja schematem z shared; toast sukcesu; błędy po `code` przetłumaczone, dla `SLOT_TAKEN` z kolidującym przedziałem. Testy (w tym komunikat 409). (R-FE-3, R-FE-6)
+  Commit: `feat(web): create reservations`
+
+- [ ] **T5.10** „Zarezerwuj to okno” w widoku okna → formularz wypełniony przez parametry URL.
+  Commit: `feat(web): prefill reservation from best window`
+
+- [ ] **T5.11** Kalendarz tygodnia dla wybranej ładowarki: bloki zajętości (własne wyróżnione), nawigacja między tygodniami, kliknięcie wolnego pola → formularz z tym terminem. Pozycjonowanie bloków jako czysta funkcja z testami. (R-FE-5, D-41)
+  Commit: `feat(web): add charger availability calendar`
+
+- [ ] **T5.12** Moje rezerwacje: zakładki nadchodzące/przeszłe, anulowanie z dialogiem potwierdzenia, odświeżenie listy i kalendarza, stan pusty. Testy. (R-FE-4)
+  Commit: `feat(web): list and cancel reservations`
+
+- [ ] **T5.13** Przegląd dostępności: etykiety pól, focus, obsługa klawiaturą, kontrast w obu motywach, `aria-live` dla komunikatów.
+  Commit: `fix(web): improve accessibility`
+
+- [ ] **T5.14** E2E Playwright na lokalnym stosie: miks się ładuje → znajdź okno 3 h → zarezerwuj → rezerwacja na liście i w kalendarzu → anuluj. Skrypt `test:e2e` (+ job w CI, jeśli nie spowalnia za bardzo).
+  Commit: `test(e2e): add reservation happy path`
+
+## Etap 6 — Wersja do oddania
+
+- [ ] **T6.1** `[ręczne]` Przejdź listę `REQUIREMENTS.md` punkt po punkcie na **wdrożonej** wersji (także na telefonie i w trybie incognito). Popraw braki w osobnych zadaniach `fix`. Potem `git tag v1.0.0` i push tagu.
+  ✅ **Od tej chwili zawsze masz co oddać.**
+
+## Etap 7 — Dodatki (w tej kolejności, każdy osobno)
+
+- [ ] **T7.1** Najczystsze **wolne** okno dla wybranej ładowarki: `GET /api/energy/best-window?hours=3&chargerId=…` pomija okna kolidujące z rezerwacjami; FE pokazuje je obok ogólnego najlepszego okna. Testy domenowe.
+  Commit: `feat: suggest cleanest available window for a charger`
+
+- [ ] **T7.2** Heatmapa 48 h: `GET /api/energy/slots` (udział czystej energii per slot); w FE pasek slotów pokolorowany wg udziału, suwak 1–6 h przesuwa podświetlone najlepsze okno na żywo.
+  Commit: `feat: add 48h clean energy heatmap`
+
+- [ ] **T7.3** Eksport: plik `.ics` dla jednej rezerwacji i wszystkich nadchodzących + CSV listy. Generowanie jako czyste funkcje z testami.
+  Commit: `feat(web): export reservations to ics and csv`
+
+- [ ] **T7.4** Szacunek CO₂: endpoint `/intensity` (gCO₂/kWh) z tego samego API; użytkownik podaje energię do naładowania (kWh), aplikacja pokazuje kg CO₂ w najlepszym oknie i przy ładowaniu od razu oraz różnicę.
+  Commit: `feat: estimate co2 savings for charging window`
+
+- [ ] **T7.5** Scena 3D (limit: 1 dzień): `@react-three/fiber` + `drei`, ładowana leniwie; własny model EV z Blendera (GLB, skompresowany); wiatraki kręcą się proporcjonalnie do udziału wiatru, jasność słońca zależy od solaru, bateria ładuje się w wybranym oknie. Statyczny fallback, obsługa `prefers-reduced-motion`, WebGL zamockowany w testach.
+  Commit: `feat(web): add interactive 3d energy scene`
+
+- [ ] **T7.6** Mapa ładowarek (`react-leaflet` + kafelki OSM z atrybucją), kliknięcie pinezki → wybór ładowarki w formularzu.
+  Commit: `feat(web): add chargers map`
+
+- [ ] **T7.7** (opcjonalnie) Trafność prognozy: porównanie prognozy z wartością rzeczywistą dla ostatnich 24 h (`/intensity` ma `forecast` i `actual`).
+  Commit: `feat: show forecast accuracy`
+
+## Etap 8 — Szlif i oddanie
+
+- [ ] **T8.1** README (po polsku): opis i linki (aplikacja, Swagger, repo), zrzuty ekranu/GIF, stack, uruchomienie lokalne (Docker Compose i pnpm), zmienne env, użycie CLI, architektura (diagram Mermaid), najważniejsze decyzje (skrót + link do `DECISIONS.md`), testy z uzasadnieniem i tabelą przypadków brzegowych, lista dodatków, znane ograniczenia. (R-DOC-1, R-TEST-1, R-GEN-3)
+  Commit: `docs: write project readme`
+
+- [ ] **T8.2** `[ręczne]` Test świeżego klona: sklonuj repo do pustego katalogu i uruchom wyłącznie według README. Każdy problem → zadanie `fix`.
+
+- [ ] **T8.3** `[ręczne]` Ostatni przegląd wdrożenia: Lighthouse, mobile, uśpiony serwer, tryb ciemny, EN. Tag `v1.x.0`, oddanie. Po oddaniu nie ruszaj `main` aż do oceny (R-FAQ-2).
+
+---
+
+## Zauważone po drodze
+
+<!-- Claude Code dopisuje tu problemy spoza zakresu bieżącego zadania. Format: - (T…, data) opis -->
