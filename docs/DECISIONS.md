@@ -186,3 +186,9 @@ Kontekst: szkielet Nest bez `nest new`; Nest CLI i ts-node nie są w Stacku.
 Decyzja: `build` = `tsc -p tsconfig.build.json` (CommonJS przez `module: NodeNext` bez `"type": "module"`). `dev` = jednorazowy `tsc`, potem równolegle `tsc --watch` i `node --watch --env-file-if-exists=.env dist/main.js` (`pnpm run "/^dev:/"` — działa w cmd/PowerShell i bashu). `.env` wczytuje sam Node, bez `dotenv`. Konfiguracja: `parseEnv` (Zod) w `common/config`, jedyne miejsce czytające `process.env`, wstrzykiwana tokenem `APP_CONFIG`; błędna konfiguracja zatrzymuje start z listą złych zmiennych.
 Alternatywy: `@nestjs/cli` (`nest start --watch`) — znany Nestowcom, ale ciężki (webpack, fork-ts-checker) i spoza Stacku.
 Konsekwencje: zero dodatkowych zależności; usunięte pliki źródłowe zostają w `dist/` do ręcznego wyczyszczenia.
+
+### D-106 Testy jednostkowe api obok kodu (2026-12-10, T1.3)
+Kontekst: CLAUDE.md przewiduje `apps/api/test/` dla testów integracyjnych/e2e, ale nie mówi, gdzie leżą testy jednostkowe.
+Decyzja: testy jednostkowe jako `src/**/*.spec.ts` obok testowanego pliku (`pnpm test`); `tsconfig.build.json` je wyklucza, więc nie trafiają do `dist/`. Integracyjne i e2e w `test/` z osobnym wzorcem (`test:int`, od T3.5). Vitest przez `unplugin-swc`, bo domyślna transformacja Vite gubi metadane dekoratorów. Config to `vitest.config.mts`, bo pakiet api jest CommonJS. Importy z `vitest` jawne, bez `globals`.
+Alternatywy: wszystkie testy w `test/` — dalej od kodu, łatwiej o nieaktualny test.
+Konsekwencje: `tsconfig.json` (typecheck, lint) obejmuje testy; `rootDir`/`outDir` są tylko w `tsconfig.build.json`.

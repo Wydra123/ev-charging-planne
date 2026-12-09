@@ -28,7 +28,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.2** `apps/api`: ręczny scaffold NestJS 11 (bez `nest new`, żeby nie tworzył własnego gita), konfiguracja env walidowana Zodem (`PORT`, `DATABASE_URL`, `CORS_ORIGIN`, `NODE_ENV`), globalny prefiks `/api`, CORS, `.env.example`. (R-TECH-2, D-02)
   Commit: `feat(api): scaffold nestjs application with validated config`
 
-- [ ] **T1.3** Vitest w api (`unplugin-swc`), pierwszy test: walidacja konfiguracji odrzuca brak `DATABASE_URL`.
+- [x] **T1.3** Vitest w api (`unplugin-swc`), pierwszy test: walidacja konfiguracji odrzuca brak `DATABASE_URL`.
   Commit: `test(api): set up vitest with swc`
 
 - [ ] **T1.4** `docker-compose.yml` z Postgresem 17 (`db`), `DatabaseModule` z Drizzle + `pg` Pool, `drizzle.config.ts`, skrypty `db:generate`, `db:migrate`.
