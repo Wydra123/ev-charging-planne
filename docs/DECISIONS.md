@@ -150,3 +150,9 @@ Konsekwencje: …
 ```
 
 <!-- Nowe decyzje dopisuj poniżej. -->
+
+### D-100 pnpm instalowany bez corepack (2026-12-09, T0.3)
+Kontekst: Node 26 (obecny LTS) nie zawiera już `corepack`, więc `corepack enable` nie zadziała.
+Decyzja: wersję pnpm przypinamy w `packageManager` (`pnpm@12.28.0`); pnpm 12 zapisuje ją też w `pnpm-lock.yaml`. Lokalnie instalacja przez `npm i -g pnpm@12.28.0`, w CI przez `pnpm/action-setup` (czyta `packageManager`).
+Alternatywy: osobna instalacja `corepack` z npm — dodatkowy krok bez korzyści.
+Konsekwencje: README (T8.1) musi podać polecenie instalacji pnpm.

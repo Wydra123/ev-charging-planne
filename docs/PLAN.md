@@ -13,7 +13,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T0.2** Podstawy repo: `.gitignore` (node, dist, .env, coverage, playwright), `.editorconfig`, `.nvmrc` z aktualnym Node LTS, krótki `README.md` (nazwa + „w budowie” + link do `docs/`).
   Commit: `chore(repo): add base repository config`
 
-- [ ] **T0.3** pnpm workspace: root `package.json` (`private`, `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), skrypty root delegujące do pakietów (`dev`, `build`, `lint`, `typecheck`, `test`, `test:int`). (R-TECH-4, D-01)
+- [x] **T0.3** pnpm workspace: root `package.json` (`private`, `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), skrypty root delegujące do pakietów (`dev`, `build`, `lint`, `typecheck`, `test`, `test:int`). (R-TECH-4, D-01)
   Commit: `chore(repo): set up pnpm workspace`
 
 - [ ] **T0.4** Wspólna konfiguracja: `tsconfig.base.json` (strict), ESLint flat config z typescript-eslint, Prettier, skrypty `lint` i `format`.
