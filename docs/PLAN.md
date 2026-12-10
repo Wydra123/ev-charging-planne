@@ -239,6 +239,24 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [ ] **T7.7** (opcjonalnie) Trafność prognozy: porównanie prognozy z wartością rzeczywistą dla ostatnich 24 h (`/intensity` ma `forecast` i `actual`).
   Commit: `feat: show forecast accuracy`
 
+- [ ] **T7.8** shared: `distanceKm(a, b)` (haversine) + testy (znane pary miast, ±1 km).
+  Commit: `feat(shared): add distance helper`
+- [ ] **T7.9** `GET /api/chargers?near=<lat>,<lng>` — lista posortowana z `distanceKm`; walidacja zakresów współrzędnych; lokalizacji nie zapisujemy. Testy e2e.
+  Commit: `feat(api): sort chargers by distance`
+- [ ] **T7.10** web: hook `useGeolocation` (idle/asking/granted/denied/outside-UK → fallback Londyn), mapa SVG UK z pinezkami (klik = wybór), sortowanie listy, odznaka „Najbliżej Ciebie”. Testy hooka i sortowania.
+  Commit: `feat(web): add nearest charger map`
+
+- [ ] **T7.11** db: `users.remind_lead_min` (null = wyłączone, domyślnie 60), `reservations.remind_at`, `reminder_sent_at` + indeks częściowy po `remind_at` (status ACTIVE, nie wysłane). `remind_at` liczony przy tworzeniu rezerwacji i przeliczany przy zmianie ustawień (tylko niewysłane).
+  Commit: `feat(db): add reminder columns`
+- [ ] **T7.12** api: interfejs `Mailer` + `ResendMailer` (HTTP API, klucz z env) + `FakeMailer`; szablon maila HTML + wersja tekstowa, czas Europe/London.
+  Commit: `feat(api): add mailer`
+- [ ] **T7.13** `POST /api/internal/reminders/run` (nagłówek `X-Cron-Secret`): atomowe „zajęcie” należnych przypomnień (`UPDATE … RETURNING`), wysyłka, cofnięcie przy błędzie. Testy z `FixedClock` + `FakeMailer`: wysyła raz, dwa równoległe wywołania → bez duplikatów, pomija anulowane i już rozpoczęte.
+  Commit: `feat(api): dispatch reservation reminders`
+- [ ] **T7.14** `PATCH /api/me/notifications`, pole `remind` w `CreateReservationRequest`, `PATCH /api/reservations/:id/reminder`; FE: karta Powiadomienia, checkbox w formularzu, dzwonek w Moich rezerwacjach. Testy.
+  Commit: `feat: reservation email reminders`
+- [ ] **T7.15** `.github/workflows/reminders.yml` (cron co 15 min → endpoint z sekretem) + opis w `docs/DEPLOYMENT.md` (Resend: klucz, domena lub tryb testowy).
+  Commit: `ci: schedule reminder dispatch`
+
 ## Etap 8 — Szlif i oddanie
 
 - [ ] **T8.1** README (po polsku): opis i linki (aplikacja, Swagger, repo), zrzuty ekranu/GIF, stack, uruchomienie lokalne (Docker Compose i pnpm), zmienne env, użycie CLI, architektura (diagram Mermaid), najważniejsze decyzje (skrót + link do `DECISIONS.md`), testy z uzasadnieniem i tabelą przypadków brzegowych, lista dodatków, znane ograniczenia. (R-DOC-1, R-TEST-1, R-GEN-3)
@@ -248,6 +266,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - [ ] **T8.3** `[ręczne]` Ostatni przegląd wdrożenia: Lighthouse, mobile, uśpiony serwer, tryb ciemny, EN. Tag `v1.x.0`, oddanie. Po oddaniu nie ruszaj `main` aż do oceny (R-FAQ-2).
 
+
 ---
 
 ## Zauważone po drodze
@@ -255,3 +274,5 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 <!-- Claude Code dopisuje tu problemy spoza zakresu bieżącego zadania. Format: - (T…, data) opis -->
 - (T0.2, 2026-12-09) Lokalnie `core.autocrlf=true` (Windows), a `.editorconfig` wymusza LF — git ostrzega o zamianie LF→CRLF. Warto dodać `.gitattributes` z `* text=auto eol=lf`, zanim Prettier (T0.4) zacznie sprawdzać końce linii. → **Rozwiązane w T0.4** (`.gitattributes`).
 - (T1.2, 2026-12-10) Gdy api zacznie importować `@ev/shared` (T1.5), `pnpm dev` na świeżym klonie może wystartować `tsc` w api, zanim tsup zbuduje `packages/shared/dist` (oba `dev` ruszają równolegle). Do rozwiązania w T1.5, np. root `dev` = `pnpm --filter shared build && pnpm -r --parallel dev`.
+
+
