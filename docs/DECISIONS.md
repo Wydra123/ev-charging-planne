@@ -192,3 +192,9 @@ Kontekst: CLAUDE.md przewiduje `apps/api/test/` dla testów integracyjnych/e2e, 
 Decyzja: testy jednostkowe jako `src/**/*.spec.ts` obok testowanego pliku (`pnpm test`); `tsconfig.build.json` je wyklucza, więc nie trafiają do `dist/`. Integracyjne i e2e w `test/` z osobnym wzorcem (`test:int`, od T3.5). Vitest przez `unplugin-swc`, bo domyślna transformacja Vite gubi metadane dekoratorów. Config to `vitest.config.mts`, bo pakiet api jest CommonJS. Importy z `vitest` jawne, bez `globals`.
 Alternatywy: wszystkie testy w `test/` — dalej od kodu, łatwiej o nieaktualny test.
 Konsekwencje: `tsconfig.json` (typecheck, lint) obejmuje testy; `rootDir`/`outDir` są tylko w `tsconfig.build.json`.
+
+### D-107 Drizzle 0.45 i miejsce migracji (2026-12-10, T1.4)
+Kontekst: Drizzle ORM 1.0 jest dopiero w RC; najnowsza stabilna to 0.45.
+Decyzja: `drizzle-orm@^0.45` + `drizzle-kit@^0.31`. Schemat w `src/database/schema.ts`, migracje SQL w `src/database/migrations/` (generowane `db:generate`, ręczny SQL z D-22 dopisywany do wygenerowanych plików). `drizzle.config.ts` sam wczytuje `.env` (`process.loadEnvFile`), bo drizzle-kit działa poza Nestem. `DatabaseModule` (globalny) udostępnia `PG_POOL` i `DRIZZLE`, a przy zamknięciu aplikacji woła `pool.end()`, żeby CLI i testy kończyły się bez wiszących połączeń.
+Alternatywy: Drizzle 1.0 RC — nowsze API, ale niestabilne przed oddaniem projektu.
+Konsekwencje: uruchamianie migracji na produkcji (drizzle-kit to devDependency) rozstrzygamy w T3.16.
