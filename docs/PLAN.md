@@ -31,7 +31,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.3** Vitest w api (`unplugin-swc`), pierwszy test: walidacja konfiguracji odrzuca brak `DATABASE_URL`.
   Commit: `test(api): set up vitest with swc`
 
-- [ ] **T1.4** `docker-compose.yml` z Postgresem 17 (`db`), `DatabaseModule` z Drizzle + `pg` Pool, `drizzle.config.ts`, skrypty `db:generate`, `db:migrate`.
+- [x] **T1.4** `docker-compose.yml` z Postgresem 17 (`db`), `DatabaseModule` z Drizzle + `pg` Pool, `drizzle.config.ts`, skrypty `db:generate`, `db:migrate`.
   Commit: `feat(db): add database module and local postgres`
 
 - [ ] **T1.5** `GET /api/health` → `{ status, db: 'ok' | 'error', version }` (sprawdza `select 1`), odpowiedź zgodna ze schematem z shared; test z zamockowaną bazą.
