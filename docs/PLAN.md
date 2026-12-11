@@ -81,7 +81,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   `cleanestDate` = **2026-12-10**. Plus testy syntetyczne: dzień bez danych → `cleanShare: null`, remis → wcześniejszy dzień.
   Commit: `feat(api): calculate daily energy mix`
 
-- [ ] **T2.7** `domain/best-window.ts`: przesuwane okno po ciągłych slotach, sumy w dziesiątych częściach procenta, remis → najwcześniejsze, `null` gdy brak okna. (R-BE-2, R-DATA-2, D-14, D-15)
+- [x] **T2.7** `domain/best-window.ts`: przesuwane okno po ciągłych slotach, sumy w dziesiątych częściach procenta, remis → najwcześniejsze, `null` gdy brak okna. (R-BE-2, R-DATA-2, D-14, D-15)
   Wyrocznia (fixture, `now = 2026-12-09T13:40Z`, horyzont `now + 48 h`; pierwszy kandydat to slot `14:00Z`):
   | h | start | end | cleanShare |
   |---|---|---|---|
@@ -94,7 +94,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Plus testy syntetyczne: okno przez północ, dziura w danych przerywa okno, slot trwający w chwili `now` jest pominięty, okno nie wychodzi poza `now + 48 h`, za mało danych → `null`, wszystkie równe → najwcześniejsze.
   Commit: `feat(api): find cleanest charging window`
 
-- [ ] **T2.8** `EnergyService`: składa klienta, normalizację i funkcje domenowe; cache 10 min, `stale` przy awarii API, `generatedAt`, `INSUFFICIENT_DATA` gdy brak okna. Testy z fałszywym klientem i `FixedClock`. (D-16, D-17)
+- [x] **T2.8** `EnergyService`: składa klienta, normalizację i funkcje domenowe; cache 10 min, `stale` przy awarii API, `generatedAt`, `INSUFFICIENT_DATA` gdy brak okna. Testy z fałszywym klientem i `FixedClock`. (D-16, D-17)
   Commit: `feat(api): add energy service with caching`
 
 - [ ] **T2.9** `EnergyController`: `GET /api/energy/mix`, `GET /api/energy/best-window` (DTO przez `createZodDto`). Testy e2e supertestem z fałszywym klientem: 200, `hours=0` / `7` / `abc` → 400, awaria → 503. (D-30)
@@ -277,3 +277,4 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 
 - (T2.2, 2026-12-11) `nestjs-zod` (T2.9) rzuca własny `ZodValidationException` (HttpException 400). Filtr zmapuje go już teraz na `400 VALIDATION_ERROR`, ale bez listy `issues` w `details` — w T2.9 dopisać obsługę (`getZodError()`), żeby błąd walidacji DTO miał ten sam kształt co `ZodError`.
+- (T2.7, 2026-12-11) Okno 4 h z fixture ma średnią dokładnie 77,925 % (6234 dziesiątych / 80). Przy zaokrąglaniu do 2 miejsc (D-30, T2.8/T2.9) `Math.round(x * 100) / 100` daje 77.93 jak wyrocznia, a `x.toFixed(2)` daje 77.92 (binarny zapis 77.925 jest odrobinę mniejszy). Używać `Math.round`. → **Rozwiązane w T2.8** (`roundPercent` w `EnergyService`, test 77.925 → 77.93).
