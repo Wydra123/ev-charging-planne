@@ -240,3 +240,9 @@ Kontekst: CI ma pilnować, by każdy commit był zielony (CLAUDE.md).
 Decyzja: `.github/workflows/ci.yml` — `push` tylko na `main` i każdy `pull_request` (bez podwójnych przebiegów na gałęziach z PR), `concurrency` anuluje starszy przebieg. Jeden job: `pnpm install --frozen-lockfile` → `lint` → `format:check` → `typecheck` → `test` → `build`, każdy jako osobny krok (od razu widać, co padło). Wersje pnpm i Node z `packageManager` i `.nvmrc`; cache pnpm przez `setup-node`.
 Alternatywy: macierz/joby per pakiet — szybsze przy dużym repo, tu niepotrzebna złożoność.
 Konsekwencje: `test:int` (Testcontainers) dochodzi do CI w T3.5.
+
+### D-115 Obraz api przez `pnpm deploy`, Render z `checksPass`, Vercel z jawnym pnpm (2026-12-11, T1.9)
+Kontekst: api jest częścią monorepo (lockfile i `packages/shared` w root); Node 26 nie ma corepack; darmowe usługi z D-50.
+Decyzja: `apps/api/Dockerfile` budowany z kontekstem w root: etap build instaluje tylko `@ev/api...`, buduje shared + api i robi `pnpm deploy --prod` (samodzielny katalog z `dist` i produkcyjnymi zależnościami; `"files": ["dist"]` w api, bo `dist/` jest w `.gitignore`); etap runtime `node:26-alpine` jako użytkownik `node`. Render: Blueprint (`render.yaml`), region Frankfurt (jak Neon), `healthCheckPath: /api/health`, `autoDeployTrigger: checksPass` (wdraża tylko po zielonym CI), `buildFilter` pomija zmiany samego web. Vercel: Root Directory `apps/web`, `installCommand` instaluje `pnpm@12.28.0` jawnie (bez corepack Vercel wziąłby własną wersję), build `pnpm --filter @ev/web... build`, rewrite SPA. Neon: połączenie bezpośrednie (bez poolera).
+Alternatywy: obraz z całym repo i `node_modules` — większy i z devDependencies; natywny runtime Node na Render — wymaga zgadywania wersji pnpm i budowania shared w komendzie startowej.
+Konsekwencje: migracje w obrazie dojdą w T3.16 (`files` w api do rozszerzenia). Wsparcie Node 26 na Vercel do potwierdzenia w T1.10.

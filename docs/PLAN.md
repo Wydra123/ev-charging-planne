@@ -46,7 +46,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.8** GitHub Actions: pnpm z cache, `lint`, `typecheck`, `test`, `build` dla wszystkich pakietów (na push i PR).
   Commit: `ci: add github actions workflow`
 
-- [ ] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`), `render.yaml`, `apps/web/vercel.json` (rewrite SPA), `docs/DEPLOYMENT.md` z instrukcją krok po kroku. (D-50)
+- [x] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`), `render.yaml`, `apps/web/vercel.json` (rewrite SPA), `docs/DEPLOYMENT.md` z instrukcją krok po kroku. (D-50)
   Commit: `chore(repo): add deployment configuration`
 
 - [ ] **T1.10** `[ręczne]` Załóż bazę w Neon, serwis w Render, projekt w Vercel; ustaw zmienne env według `docs/DEPLOYMENT.md`. (R-DEPLOY-1, R-TECH-3)
