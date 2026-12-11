@@ -4,3 +4,5 @@ packages:
 allowBuilds:
   '@swc/core': true
   esbuild: true
+  # Install-time telemetry of swagger-ui-dist; not needed to run anything (D-122).
+  '@scarf/scarf': false

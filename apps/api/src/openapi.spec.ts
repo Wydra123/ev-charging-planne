@@ -1,0 +1,104 @@
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
+import { configureApp } from './app.setup';
+import { EnergyController } from './energy/energy.controller';
+import { EnergyService } from './energy/energy.service';
+import { HealthController } from './health/health.controller';
+import { HealthService } from './health/health.service';
+import { setupOpenApi } from './openapi';
+
+/** The parts of the OpenAPI document the tests look at. */
+const OpenApiDocumentSchema = z.object({
+  info: z.object({ title: z.string() }),
+  paths: z.record(
+    z.string(),
+    z.object({
+      get: z.object({
+        parameters: z.array(z.unknown()),
+        responses: z.record(
+          z.string(),
+          z.object({
+            content: z.object({
+              'application/json': z.object({ schema: z.object({ $ref: z.string() }) }),
+            }),
+          }),
+        ),
+      }),
+    }),
+  ),
+  components: z.object({ schemas: z.record(z.string(), z.unknown()) }),
+});
+
+describe('OpenAPI documentation', () => {
+  let app: INestApplication<App>;
+  let document: z.infer<typeof OpenApiDocumentSchema>;
+
+  beforeAll(async () => {
+    // The document is built from controller metadata only; the services are never called.
+    const moduleRef = await Test.createTestingModule({
+      controllers: [HealthController, EnergyController],
+      providers: [
+        { provide: HealthService, useValue: {} },
+        { provide: EnergyService, useValue: {} },
+      ],
+    }).compile();
+    app = configureApp(moduleRef.createNestApplication<INestApplication<App>>({ logger: false }));
+    setupOpenApi(app);
+    await app.init();
+
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    document = OpenApiDocumentSchema.parse(response.body);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  /** `$ref` of the JSON schema of one response. */
+  const responseSchema = (path: string, status: string) =>
+    document.paths[path]?.get.responses[status]?.content['application/json'].schema.$ref;
+
+  it('serves Swagger UI at /api/docs', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs').expect(200);
+
+    expect(response.type).toBe('text/html');
+    expect(response.text).toContain('swagger-ui');
+  });
+
+  it('documents the health and energy endpoints', () => {
+    expect(document.info.title).toBe('EV Charging Planner API');
+    expect(Object.keys(document.paths).sort()).toEqual([
+      '/api/energy/best-window',
+      '/api/energy/mix',
+      '/api/health',
+    ]);
+  });
+
+  it.each([
+    ['/api/health', '200', 'HealthResponseDto_Output'],
+    ['/api/energy/mix', '200', 'EnergyMixResponseDto_Output'],
+    ['/api/energy/mix', '503', 'ErrorResponseDto_Output'],
+    ['/api/energy/best-window', '200', 'BestWindowResponseDto_Output'],
+    ['/api/energy/best-window', '400', 'ErrorResponseDto_Output'],
+    ['/api/energy/best-window', '503', 'ErrorResponseDto_Output'],
+  ])('describes %s %s with the %s schema', (path, status, schema) => {
+    expect(responseSchema(path, status)).toBe(`#/components/schemas/${schema}`);
+    expect(document.components.schemas).toHaveProperty(schema);
+  });
+
+  it('documents hours as a required whole number from 1 to 6', () => {
+    expect(document.paths['/api/energy/best-window']?.get.parameters).toEqual([
+      expect.objectContaining({
+        name: 'hours',
+        in: 'query',
+        required: true,
+        schema: { type: 'integer', minimum: 1, maximum: 6 },
+      }),
+    ]);
+  });
+});

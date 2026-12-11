@@ -100,7 +100,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T2.9** `EnergyController`: `GET /api/energy/mix`, `GET /api/energy/best-window` (DTO przez `createZodDto`). Testy e2e supertestem z fałszywym klientem: 200, `hours=0` / `7` / `abc` → 400, awaria → 503. (D-30)
   Commit: `feat(api): expose energy endpoints`
 
-- [ ] **T2.10** Swagger pod `/api/docs` (nestjs-zod + `@nestjs/swagger`) dla endpointów energii i health.
+- [x] **T2.10** Swagger pod `/api/docs` (nestjs-zod + `@nestjs/swagger`) dla endpointów energii i health.
   Commit: `docs(api): add openapi documentation`
 
 - [ ] **T2.11** CLI: `cli.ts` z `nest-commander`, skrypt root `pnpm ev`, komenda `ev mix` (tabela `cli-table3`, kolory `picocolors`, oznaczenie najczystszego dnia i niepełnych danych), flaga `--json`, mapowanie błędów na kody wyjścia (D-31). (D-05)
@@ -278,3 +278,4 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - (T2.2, 2026-12-11) `nestjs-zod` (T2.9) rzuca własny `ZodValidationException` (HttpException 400). Filtr zmapuje go już teraz na `400 VALIDATION_ERROR`, ale bez listy `issues` w `details` — w T2.9 dopisać obsługę (`getZodError()`), żeby błąd walidacji DTO miał ten sam kształt co `ZodError`. → **Rozwiązane w T2.9** (filtr rozpakowuje `ZodValidationException`).
 - (T2.7, 2026-12-11) Okno 4 h z fixture ma średnią dokładnie 77,925 % (6234 dziesiątych / 80). Przy zaokrąglaniu do 2 miejsc (D-30, T2.8/T2.9) `Math.round(x * 100) / 100` daje 77.93 jak wyrocznia, a `x.toFixed(2)` daje 77.92 (binarny zapis 77.925 jest odrobinę mniejszy). Używać `Math.round`. → **Rozwiązane w T2.8** (`roundPercent` w `EnergyService`, test 77.925 → 77.93).
+- (T2.10, 2026-12-11) Lokalny `docker build` z katalogu w OneDrive kończy się błędem `invalid file request apps/api/test/fixtures/carbon-generation-2026-12-09.json`: plik jest placeholderem OneDrive (reparse point „tylko w chmurze”), a BuildKit takich nie czyta. Render buduje z gita, więc go to nie dotyczy. Obejścia: „Zawsze zachowuj na tym urządzeniu” dla folderu repo albo dopisanie `apps/*/test` do `.dockerignore` (testy i fixtures nie są potrzebne w obrazie).

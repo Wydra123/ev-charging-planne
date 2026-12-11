@@ -6,6 +6,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
 import { APP_CONFIG, type AppConfig } from './common/config/app-config';
+import { setupOpenApi } from './openapi';
 
 async function bootstrap(): Promise<void> {
   const app = configureApp(await NestFactory.create(AppModule));
@@ -13,6 +14,7 @@ async function bootstrap(): Promise<void> {
 
   app.enableCors({ origin: config.CORS_ORIGIN });
   app.enableShutdownHooks();
+  setupOpenApi(app);
 
   await app.listen(config.PORT);
   Logger.log(`API listening on http://localhost:${config.PORT}/api`, 'Bootstrap');
