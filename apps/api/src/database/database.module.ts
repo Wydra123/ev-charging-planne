@@ -12,8 +12,10 @@ import * as schema from './schema';
     {
       provide: PG_POOL,
       inject: [APP_CONFIG],
-      // The pool connects lazily, on the first query.
-      useFactory: (config: AppConfig) => new Pool({ connectionString: config.DATABASE_URL }),
+      // The pool connects lazily, on the first query. Without a connection timeout pg waits
+      // forever, so an unreachable database would hang requests (e.g. the health check).
+      useFactory: (config: AppConfig) =>
+        new Pool({ connectionString: config.DATABASE_URL, connectionTimeoutMillis: 5_000 }),
     },
     {
       provide: DRIZZLE,

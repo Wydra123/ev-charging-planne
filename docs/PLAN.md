@@ -34,7 +34,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.4** `docker-compose.yml` z Postgresem 17 (`db`), `DatabaseModule` z Drizzle + `pg` Pool, `drizzle.config.ts`, skrypty `db:generate`, `db:migrate`.
   Commit: `feat(db): add database module and local postgres`
 
-- [ ] **T1.5** `GET /api/health` → `{ status, db: 'ok' | 'error', version }` (sprawdza `select 1`), odpowiedź zgodna ze schematem z shared; test z zamockowaną bazą.
+- [x] **T1.5** `GET /api/health` → `{ status, db: 'ok' | 'error', version }` (sprawdza `select 1`), odpowiedź zgodna ze schematem z shared; test z zamockowaną bazą.
   Commit: `feat(api): add health endpoint`
 
 - [ ] **T1.6** `apps/web`: Vite + React + TS + Tailwind 4, `VITE_API_URL`, strona pokazuje „API: ok / DB: ok” z `/api/health`. (R-TECH-1)
@@ -273,6 +273,6 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 <!-- Claude Code dopisuje tu problemy spoza zakresu bieżącego zadania. Format: - (T…, data) opis -->
 - (T0.2, 2026-12-09) Lokalnie `core.autocrlf=true` (Windows), a `.editorconfig` wymusza LF — git ostrzega o zamianie LF→CRLF. Warto dodać `.gitattributes` z `* text=auto eol=lf`, zanim Prettier (T0.4) zacznie sprawdzać końce linii. → **Rozwiązane w T0.4** (`.gitattributes`).
-- (T1.2, 2026-12-10) Gdy api zacznie importować `@ev/shared` (T1.5), `pnpm dev` na świeżym klonie może wystartować `tsc` w api, zanim tsup zbuduje `packages/shared/dist` (oba `dev` ruszają równolegle). Do rozwiązania w T1.5, np. root `dev` = `pnpm --filter shared build && pnpm -r --parallel dev`.
+- (T1.2, 2026-12-10) Gdy api zacznie importować `@ev/shared` (T1.5), `pnpm dev` na świeżym klonie może wystartować `tsc` w api, zanim tsup zbuduje `packages/shared/dist` (oba `dev` ruszają równolegle). Do rozwiązania w T1.5, np. root `dev` = `pnpm --filter shared build && pnpm -r --parallel dev`.  → **Rozwiązane w T1.5** (root `postinstall` buduje shared, `tsup --watch` nie czyści `dist/`; D-109).
 
 

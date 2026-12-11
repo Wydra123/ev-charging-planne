@@ -6,6 +6,7 @@
     "node": ">=26"
   },
   "scripts": {
+    "postinstall": "pnpm --filter @ev/shared build",
     "dev": "pnpm -r --parallel --if-present dev",
     "build": "pnpm -r --if-present build",
     "lint": "eslint .",

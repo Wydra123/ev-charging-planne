@@ -204,3 +204,15 @@ Kontekst: `@swc/core` 1.16 nie ładuje binarki z `node_modules`, tylko kopiuje j
 Decyzja: `"@swc/core": "~1.15.47"` w `apps/api` (poprawki 1.15.x tak, 1.16 nie). `unplugin-swc` bez zmian.
 Alternatywy: wyłączenie Smart App Control (decyzja o bezpieczeństwie maszyny, na wielu wersjach Windows nieodwracalna); rezygnacja z `unplugin-swc` na rzecz transformatora oxc w Vite (zmiana Stacku).
 Konsekwencje: CI (Linux) nie ma tego problemu. Wracamy do najnowszej wersji, gdy SWC przestanie kopiować binarkę albo projekt nie będzie rozwijany na Windows ze Smart App Control.
+
+### D-109 `@ev/shared` budowany przy instalacji (2026-12-11, T1.5)
+Kontekst: api importuje `@ev/shared` z `dist/` (CJS + `.d.cts`). Na świeżym klonie i w CI `dist/` nie istnieje, więc typecheck, lint i testy api by padały; przy `pnpm dev` `tsup --watch` czyścił `dist/` w chwili, gdy api je czytało.
+Decyzja: root `postinstall` = `pnpm --filter @ev/shared build` (po świeżej instalacji shared jest gotowy); w `tsup.config.ts` `clean` tylko przy jednorazowym buildzie, nie w trybie watch.
+Alternatywy: warunek eksportu `source` wskazujący `src/` (+ `customConditions` w tsconfig i Vitest) — bez budowania dla typecheck/testów, ale więcej konfiguracji do zrozumienia, a runtime i tak potrzebuje `dist/`.
+Konsekwencje: po zmianie w shared bez uruchomionego `pnpm dev` trzeba wywołać `pnpm --filter shared build`. pnpm 12 pomija `postinstall`, gdy instalacja nic nie zmienia.
+
+### D-110 `GET /api/health` zawsze zwraca 200 (2026-12-11, T1.5)
+Kontekst: D-103 odłożyło kod HTTP dla `status: 'degraded'`.
+Decyzja: 200, gdy proces żyje; stan bazy w body (`db: 'error'`, `status: 'degraded'`). Sprawdzenie bazy to `select 1`; pula ma `connectionTimeoutMillis: 5000`, więc niedostępna baza daje odpowiedź w ≤ 5 s zamiast zawieszenia. `version` z `apps/api/package.json`.
+Alternatywy: 503 przy `degraded` (readiness) — health check Rendera restartowałby api przy awarii lub uśpieniu bazy (Neon), co nic nie naprawia.
+Konsekwencje: monitoring i FE patrzą na pole `db`, nie na kod HTTP.

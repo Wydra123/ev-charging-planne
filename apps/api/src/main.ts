@@ -4,13 +4,13 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
+import { configureApp } from './app.setup';
 import { APP_CONFIG, type AppConfig } from './common/config/app-config';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = configureApp(await NestFactory.create(AppModule));
   const config = app.get<AppConfig>(APP_CONFIG);
 
-  app.setGlobalPrefix('api');
   app.enableCors({ origin: config.CORS_ORIGIN });
   app.enableShutdownHooks();
 
