@@ -57,7 +57,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T2.1** shared: `FUELS`, `CLEAN_FUELS`, schematy `DayMix`, `EnergyMixResponse`, `BestWindowQuery` (`hours` całkowite 1–6, z koercją ze stringa), `BestWindowResponse`, enum `ErrorCode` i schemat `ErrorResponse`. (R-DATA-3, D-30, D-31)
   Commit: `feat(shared): add energy schemas and error codes`
 
-- [ ] **T2.2** api/common: interfejs `Clock` + `SystemClock` + `FixedClock` (do testów), klasa `DomainError` z `code`, globalny filtr wyjątków (mapowanie `code` → HTTP, Zod → `400 VALIDATION_ERROR`, nieznane → `500 INTERNAL_ERROR` bez wycieku stack trace). Testy filtra. (D-31)
+- [x] **T2.2** api/common: interfejs `Clock` + `SystemClock` + `FixedClock` (do testów), klasa `DomainError` z `code`, globalny filtr wyjątków (mapowanie `code` → HTTP, Zod → `400 VALIDATION_ERROR`, nieznane → `500 INTERNAL_ERROR` bez wycieku stack trace). Testy filtra. (D-31)
   Commit: `feat(api): add clock, domain errors and exception filter`
 
 - [ ] **T2.3** Przenieś fixture do `apps/api/test/fixtures/`. `CarbonIntensityClient`: `GET /generation/{from}/{to}`, walidacja surowej odpowiedzi Zodem, timeout 8 s, jedno ponowienie przy błędzie sieci/5xx, `UpstreamUnavailableError`. Testy z MSW (sukces, 500 → retry, timeout, zły kształt). (R-DATA-1, D-16)
@@ -276,3 +276,4 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - (T1.2, 2026-12-10) Gdy api zacznie importować `@ev/shared` (T1.5), `pnpm dev` na świeżym klonie może wystartować `tsc` w api, zanim tsup zbuduje `packages/shared/dist` (oba `dev` ruszają równolegle). Do rozwiązania w T1.5, np. root `dev` = `pnpm --filter shared build && pnpm -r --parallel dev`.  → **Rozwiązane w T1.5** (root `postinstall` buduje shared, `tsup --watch` nie czyści `dist/`; D-109).
 
 
+- (T2.2, 2026-12-11) `nestjs-zod` (T2.9) rzuca własny `ZodValidationException` (HttpException 400). Filtr zmapuje go już teraz na `400 VALIDATION_ERROR`, ale bez listy `issues` w `details` — w T2.9 dopisać obsługę (`getZodError()`), żeby błąd walidacji DTO miał ten sam kształt co `ZodError`.
