@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "test:int": "pnpm -r --if-present test:int"
+    "test:int": "pnpm -r --if-present test:int",
+    "ev": "node --enable-source-maps --env-file-if-exists=apps/api/.env apps/api/dist/cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
