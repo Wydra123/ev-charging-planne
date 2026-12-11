@@ -222,3 +222,15 @@ Kontekst: szablon Vite tworzy trzy tsconfigi z referencjami; web musi znać adre
 Decyzja: jeden `apps/web/tsconfig.json` (Bundler, `react-jsx`, DOM) — prościej dla `projectService` w ESLint. `VITE_API_URL` = origin api **bez** `/api`, walidowany Zodem przy starcie (`src/lib/env.ts`); lokalnie bez proxy Vite — api ma `localhost:5173` w `CORS_ORIGIN`, więc dev działa jak produkcja. `eslint-plugin-react-hooks` (`recommended-latest`) dla `apps/web/**`. Zapytania przez hooki TanStack Query w folderze feature'a (`use-health.ts`), parsowane schematem z shared.
 Alternatywy: proxy `/api` w Vite — ukrywa problemy z CORS do czasu wdrożenia.
 Konsekwencje: brak `VITE_API_URL` przy buildzie produkcyjnym kończy się błędem w konsoli przy starcie aplikacji (ustawiamy go w Vercel, T1.10).
+
+### D-112 Testy web: jsdom, MSW 3 i twardy błąd przy żądaniu bez handlera (2026-12-11, T1.7)
+Kontekst: Testing Library potrzebuje DOM; MSW 3 zmienił opcję `onUnhandledRequest` na `onUnhandledFrame`, a strategia `'error'` tylko odrzuca `fetch` — komponent pokazuje wtedy stan błędu i test **przechodzi**, choć żądanie nie miało handlera.
+Decyzja: Vitest w `vite.config.ts` (`jsdom`, `src/**/*.spec.{ts,tsx}` jak w api, `VITE_API_URL=http://api.test`). `src/test/setup.ts`: własny `onUnhandledFrame` zapisuje żądanie i je odrzuca (nie idzie do sieci), a `afterEach` failuje test z listą takich żądań. Handlery MSW definiuje każdy test (`server.use`); `renderWithProviders` daje świeży `QueryClient` bez ponowień.
+Alternatywy: `happy-dom` — szybszy, ale mniej zgodny z Testing Library; strategia `'error'` — przepuszcza błędy jak opisano wyżej.
+Konsekwencje: test, który zapomni o handlerze, zawsze jest czerwony z URL-em żądania w komunikacie.
+
+### D-113 Nie omijamy `minimumReleaseAge` pnpm (2026-12-11, T1.7)
+Kontekst: pnpm 12 nie instaluje wersji młodszych niż 1 dzień (ochrona przed świeżo podmienionymi paczkami). Przy `pnpm add jsdom@^31.2.0` (wydany kilka godzin wcześniej) pnpm sam dopisał `minimumReleaseAgeExclude: jsdom@31.2.0` do `pnpm-workspace.yaml`.
+Decyzja: wyjątków nie dodajemy. Zakres wersji podajemy tak, by pasowała dojrzała wersja (tu `jsdom@^31.0.1` → 31.0.1); nowsze wejdą przy kolejnej aktualizacji.
+Alternatywy: wyjątek dla konkretnej wersji — tylko świadomie, z uzasadnieniem w tym logu (np. krytyczna poprawka bezpieczeństwa).
+Konsekwencje: „najnowsza stabilna” w praktyce znaczy „najnowsza starsza niż 1 dzień”. Po `pnpm add` sprawdzamy diff `pnpm-workspace.yaml`.

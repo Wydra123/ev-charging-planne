@@ -40,7 +40,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.6** `apps/web`: Vite + React + TS + Tailwind 4, `VITE_API_URL`, strona pokazuje „API: ok / DB: ok” z `/api/health`. (R-TECH-1)
   Commit: `feat(web): scaffold react app with api health status`
 
-- [ ] **T1.7** Vitest + Testing Library + MSW w web; test komponentu statusu (ok / błąd).
+- [x] **T1.7** Vitest + Testing Library + MSW w web; test komponentu statusu (ok / błąd).
   Commit: `test(web): set up vitest, testing library and msw`
 
 - [ ] **T1.8** GitHub Actions: pnpm z cache, `lint`, `typecheck`, `test`, `build` dla wszystkich pakietów (na push i PR).
