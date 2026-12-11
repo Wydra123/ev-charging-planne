@@ -54,7 +54,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 ## Etap 2 — Domena energii + CLI
 
-- [ ] **T2.1** shared: `FUELS`, `CLEAN_FUELS`, schematy `DayMix`, `EnergyMixResponse`, `BestWindowQuery` (`hours` całkowite 1–6, z koercją ze stringa), `BestWindowResponse`, enum `ErrorCode` i schemat `ErrorResponse`. (R-DATA-3, D-30, D-31)
+- [x] **T2.1** shared: `FUELS`, `CLEAN_FUELS`, schematy `DayMix`, `EnergyMixResponse`, `BestWindowQuery` (`hours` całkowite 1–6, z koercją ze stringa), `BestWindowResponse`, enum `ErrorCode` i schemat `ErrorResponse`. (R-DATA-3, D-30, D-31)
   Commit: `feat(shared): add energy schemas and error codes`
 
 - [ ] **T2.2** api/common: interfejs `Clock` + `SystemClock` + `FixedClock` (do testów), klasa `DomainError` z `code`, globalny filtr wyjątków (mapowanie `code` → HTTP, Zod → `400 VALIDATION_ERROR`, nieznane → `500 INTERNAL_ERROR` bez wycieku stack trace). Testy filtra. (D-31)

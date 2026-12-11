@@ -1,0 +1,28 @@
+import { z } from 'zod';
+
+/**
+ * Machine-readable error codes (D-31). The web app translates messages by code; HTTP statuses
+ * and CLI exit codes are mapped in one place in the API and in the CLI.
+ * Reservation codes are added together with the reservation schemas (T3.1).
+ */
+export const ErrorCodeSchema = z.enum([
+  'VALIDATION_ERROR',
+  'NOT_FOUND',
+  'INSUFFICIENT_DATA',
+  'UPSTREAM_UNAVAILABLE',
+  'INTERNAL_ERROR',
+]);
+export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
+/** Code values for use in code, e.g. `ErrorCode.INSUFFICIENT_DATA`. */
+export const ErrorCode = ErrorCodeSchema.enum;
+
+/** Body of every error response: `{ "error": { "code", "message", "details?" } }`. */
+export const ErrorResponseSchema = z.object({
+  error: z.object({
+    code: ErrorCodeSchema,
+    /** English fallback text, shown by the CLI and when the web app has no translation. */
+    message: z.string(),
+    details: z.record(z.string(), z.unknown()).optional(),
+  }),
+});
+export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
