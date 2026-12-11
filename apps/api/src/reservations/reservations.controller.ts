@@ -1,11 +1,12 @@
 import { CLIENT_ID_HEADER, type Reservation } from '@ev/shared';
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiHeader,
   ApiNotFoundResponse,
+  ApiOkResponse,
   ApiTags,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
@@ -25,6 +26,17 @@ import { ReservationsService } from './reservations.service';
 @Controller('reservations')
 export class ReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
+
+  /** The caller's reservations: upcoming, past and cancelled, ordered by start (R-BE-4). */
+  @Get()
+  @ApiOkResponse({ type: ReservationDto.Output, isArray: true })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto.Output,
+    description: 'MISSING_CLIENT_ID: no valid X-Client-Id.',
+  })
+  list(@ClientId() clientId: string): Promise<Reservation[]> {
+    return this.reservationsService.list(clientId);
+  }
 
   /** Books a charger for the caller (R-BE-4). */
   @Post()

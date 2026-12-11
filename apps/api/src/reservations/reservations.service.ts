@@ -1,4 +1,4 @@
-import type { Charger, CreateReservationRequest, Reservation } from '@ev/shared';
+import type { CreateReservationRequest, Reservation } from '@ev/shared';
 import { Injectable } from '@nestjs/common';
 
 import { ChargersService } from '../chargers/chargers.service';
@@ -44,9 +44,15 @@ export class ReservationsService {
       throw error;
     }
   }
+
+  /** All reservations of `clientId`, upcoming, past and cancelled, ordered by start (R-BE-4). */
+  async list(clientId: string): Promise<Reservation[]> {
+    const rows = await this.repository.findByClient(clientId);
+    return rows.map(({ reservation, charger }) => toReservation(reservation, charger));
+  }
 }
 
-function toReservation(row: ReservationRow, charger: Charger): Reservation {
+function toReservation(row: ReservationRow, charger: Reservation['charger']): Reservation {
   return {
     id: row.id,
     charger: { id: charger.id, code: charger.code, name: charger.name, city: charger.city },

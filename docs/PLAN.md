@@ -145,7 +145,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.9** `ReservationsService.create` + `POST /api/reservations`: walidacja, zapis, `23P01` → `409 SLOT_TAKEN` z kolidującym przedziałem w `details`, nieistniejąca ładowarka → 404. Testy integracyjne, w tym **dwa równoległe żądania na ten sam termin → dokładnie jedno 201, drugie 409**. (R-BE-4, D-22)
   Commit: `feat(api): create reservations`
 
-- [ ] **T3.10** `GET /api/reservations` — moje rezerwacje (nadchodzące i przeszłe, z danymi ładowarki), posortowane. Testy: cudze nie są widoczne.
+- [x] **T3.10** `GET /api/reservations` — moje rezerwacje (nadchodzące i przeszłe, z danymi ładowarki), posortowane. Testy: cudze nie są widoczne.
   Commit: `feat(api): list client reservations`
 
 - [ ] **T3.11** `DELETE /api/reservations/:id` — miękkie anulowanie według D-23. Testy: własna przed startem → 204, cudza → 404, rozpoczęta → 409, po anulowaniu termin znów wolny.

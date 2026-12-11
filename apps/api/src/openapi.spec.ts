@@ -122,6 +122,21 @@ describe('OpenAPI documentation', () => {
     );
   });
 
+  it('describes GET /api/reservations as a list for the client from X-Client-Id', () => {
+    const operation = document.paths['/api/reservations']?.get;
+
+    expect(operation?.responses['200']?.content['application/json'].schema).toEqual({
+      type: 'array',
+      items: { $ref: '#/components/schemas/ReservationDto_Output' },
+    });
+    expect(responseSchema('/api/reservations', '400')).toBe(
+      '#/components/schemas/ErrorResponseDto_Output',
+    );
+    expect(operation?.parameters).toEqual([
+      expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: true }),
+    ]);
+  });
+
   it('documents the reservation body and the required X-Client-Id header', () => {
     const operation = document.paths['/api/reservations']?.post;
 

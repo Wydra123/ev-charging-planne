@@ -1,5 +1,5 @@
 import { ErrorResponseSchema, ReservationSchema } from '@ev/shared';
-import type { DynamicModule, INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { eq } from 'drizzle-orm';
 import request from 'supertest';
@@ -7,17 +7,16 @@ import type { App } from 'supertest/types';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { configureApp } from '../src/app.setup';
-import { Clock, FixedClock } from '../src/common/clock';
+import { FixedClock } from '../src/common/clock';
 import { chargers, reservations } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { ReservationsModule } from '../src/reservations/reservations.module';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
+import { testClockModule } from './test-clock';
 
 const NOW = '2027-01-10T08:00:00.000Z';
 const ALICE = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
 const BOB = '8d2e4f6a-1b3c-4d5e-8f7a-9b0c1d2e3f4a';
-
-class TestClockModule {}
 
 describe('POST /api/reservations', () => {
   const { db, close } = connectTestDatabase();
@@ -25,13 +24,6 @@ describe('POST /api/reservations', () => {
   let app: INestApplication<App>;
   let london: string;
   let manchester: string;
-
-  const clockModule: DynamicModule = {
-    module: TestClockModule,
-    global: true,
-    providers: [{ provide: Clock, useValue: clock }],
-    exports: [Clock],
-  };
 
   /** Books `chargerId` for `clientId` from `start` (ISO) for `hours`. */
   const book = (chargerId: string, start: string, hours = 2, clientId = ALICE) =>
@@ -42,7 +34,7 @@ describe('POST /api/reservations', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [testDatabaseModule(db), clockModule, ReservationsModule],
+      imports: [testDatabaseModule(db), testClockModule(clock), ReservationsModule],
     }).compile();
     app = configureApp(moduleRef.createNestApplication<INestApplication<App>>({ logger: false }));
     await app.init();
