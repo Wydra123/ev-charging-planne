@@ -13,32 +13,32 @@ import { EnergyService } from './energy/energy.service';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
 import { setupOpenApi } from './openapi';
+import { ReservationsController } from './reservations/reservations.controller';
+import { ReservationsService } from './reservations/reservations.service';
+
+/** JSON content: a `$ref` for objects; `type: array` with `items.$ref` for lists. */
+const JsonContentSchema = z.object({
+  'application/json': z.object({
+    schema: z.object({
+      $ref: z.string().optional(),
+      type: z.string().optional(),
+      items: z.object({ $ref: z.string() }).optional(),
+    }),
+  }),
+});
+
+const OperationSchema = z.object({
+  parameters: z.array(z.unknown()),
+  requestBody: z.object({ required: z.boolean(), content: JsonContentSchema }).optional(),
+  responses: z.record(z.string(), z.object({ content: JsonContentSchema })),
+});
 
 /** The parts of the OpenAPI document the tests look at. */
 const OpenApiDocumentSchema = z.object({
   info: z.object({ title: z.string() }),
   paths: z.record(
     z.string(),
-    z.object({
-      get: z.object({
-        parameters: z.array(z.unknown()),
-        responses: z.record(
-          z.string(),
-          z.object({
-            content: z.object({
-              'application/json': z.object({
-                // A `$ref` for objects; `type: array` with `items.$ref` for lists.
-                schema: z.object({
-                  $ref: z.string().optional(),
-                  type: z.string().optional(),
-                  items: z.object({ $ref: z.string() }).optional(),
-                }),
-              }),
-            }),
-          }),
-        ),
-      }),
-    }),
+    z.object({ get: OperationSchema.optional(), post: OperationSchema.optional() }),
   ),
   components: z.object({ schemas: z.record(z.string(), z.unknown()) }),
 });
@@ -50,11 +50,12 @@ describe('OpenAPI documentation', () => {
   beforeAll(async () => {
     // The document is built from controller metadata only; the services are never called.
     const moduleRef = await Test.createTestingModule({
-      controllers: [HealthController, EnergyController, ChargersController],
+      controllers: [HealthController, EnergyController, ChargersController, ReservationsController],
       providers: [
         { provide: HealthService, useValue: {} },
         { provide: EnergyService, useValue: {} },
         { provide: ChargersService, useValue: {} },
+        { provide: ReservationsService, useValue: {} },
       ],
     }).compile();
     app = configureApp(moduleRef.createNestApplication<INestApplication<App>>({ logger: false }));
@@ -70,8 +71,8 @@ describe('OpenAPI documentation', () => {
   });
 
   /** `$ref` of the JSON schema of one response. */
-  const responseSchema = (path: string, status: string) =>
-    document.paths[path]?.get.responses[status]?.content['application/json'].schema.$ref;
+  const responseSchema = (path: string, status: string, method: 'get' | 'post' = 'get') =>
+    document.paths[path]?.[method]?.responses[status]?.content['application/json'].schema.$ref;
 
   it('serves Swagger UI at /api/docs', async () => {
     const response = await request(app.getHttpServer()).get('/api/docs').expect(200);
@@ -80,7 +81,7 @@ describe('OpenAPI documentation', () => {
     expect(response.text).toContain('swagger-ui');
   });
 
-  it('documents the health, energy and chargers endpoints', () => {
+  it('documents the health, energy, chargers and reservations endpoints', () => {
     expect(document.info.title).toBe('EV Charging Planner API');
     expect(Object.keys(document.paths).sort()).toEqual([
       '/api/chargers',
@@ -89,6 +90,7 @@ describe('OpenAPI documentation', () => {
       '/api/energy/mix',
       '/api/health',
       '/api/health/live',
+      '/api/reservations',
     ]);
   });
 
@@ -108,14 +110,37 @@ describe('OpenAPI documentation', () => {
     expect(document.components.schemas).toHaveProperty(schema);
   });
 
+  it.each([
+    ['201', 'ReservationDto_Output'],
+    ['400', 'ErrorResponseDto_Output'],
+    ['404', 'ErrorResponseDto_Output'],
+    ['409', 'ErrorResponseDto_Output'],
+    ['422', 'ErrorResponseDto_Output'],
+  ])('describes POST /api/reservations %s with the %s schema', (status, schema) => {
+    expect(responseSchema('/api/reservations', status, 'post')).toBe(
+      `#/components/schemas/${schema}`,
+    );
+  });
+
+  it('documents the reservation body and the required X-Client-Id header', () => {
+    const operation = document.paths['/api/reservations']?.post;
+
+    expect(operation?.requestBody?.content['application/json'].schema.$ref).toBe(
+      '#/components/schemas/CreateReservationRequestDto',
+    );
+    expect(operation?.parameters).toEqual([
+      expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: true }),
+    ]);
+  });
+
   it('describes the chargers list as an array of chargers', () => {
     expect(
-      document.paths['/api/chargers']?.get.responses['200']?.content['application/json'].schema,
+      document.paths['/api/chargers']?.get?.responses['200']?.content['application/json'].schema,
     ).toEqual({ type: 'array', items: { $ref: '#/components/schemas/ChargerDto_Output' } });
   });
 
   it('documents the charger id as a required UUID path parameter', () => {
-    expect(document.paths['/api/chargers/{id}']?.get.parameters).toEqual([
+    expect(document.paths['/api/chargers/{id}']?.get?.parameters).toEqual([
       expect.objectContaining({
         name: 'id',
         in: 'path',
@@ -126,7 +151,7 @@ describe('OpenAPI documentation', () => {
   });
 
   it('documents hours as a required whole number from 1 to 6', () => {
-    expect(document.paths['/api/energy/best-window']?.get.parameters).toEqual([
+    expect(document.paths['/api/energy/best-window']?.get?.parameters).toEqual([
       expect.objectContaining({
         name: 'hours',
         in: 'query',

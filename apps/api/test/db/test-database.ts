@@ -7,6 +7,9 @@ import { inject } from 'vitest';
 import { DRIZZLE, type Database } from '../../src/database/database.tokens';
 import * as schema from '../../src/database/schema';
 
+// Re-exported so integration tests import database helpers from one place.
+export { pgErrorCode } from '../../src/database/pg-error';
+
 export interface TestDatabase {
   db: Database;
   close: () => Promise<void>;
@@ -36,17 +39,4 @@ class TestDatabaseModule {}
 /** Empties all tables, so every test starts from a clean database. */
 export async function resetDatabase(db: Database): Promise<void> {
   await db.execute(sql`TRUNCATE reservations, chargers`);
-}
-
-/**
- * SQLSTATE of a failed query, e.g. `23P01` for an exclusion violation. Drizzle wraps the `pg` error,
- * so the code is looked up along the `cause` chain.
- */
-export function pgErrorCode(error: unknown): string | undefined {
-  for (let current = error; current instanceof Error; current = current.cause) {
-    if ('code' in current && typeof current.code === 'string') {
-      return current.code;
-    }
-  }
-  return undefined;
 }

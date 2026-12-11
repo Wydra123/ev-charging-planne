@@ -142,7 +142,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.8** Dekorator/guard `X-Client-Id` (UUID v4, brak → `400 MISSING_CLIENT_ID`). Testy. (D-24)
   Commit: `feat(api): identify clients by x-client-id header`
 
-- [ ] **T3.9** `ReservationsService.create` + `POST /api/reservations`: walidacja, zapis, `23P01` → `409 SLOT_TAKEN` z kolidującym przedziałem w `details`, nieistniejąca ładowarka → 404. Testy integracyjne, w tym **dwa równoległe żądania na ten sam termin → dokładnie jedno 201, drugie 409**. (R-BE-4, D-22)
+- [x] **T3.9** `ReservationsService.create` + `POST /api/reservations`: walidacja, zapis, `23P01` → `409 SLOT_TAKEN` z kolidującym przedziałem w `details`, nieistniejąca ładowarka → 404. Testy integracyjne, w tym **dwa równoległe żądania na ten sam termin → dokładnie jedno 201, drugie 409**. (R-BE-4, D-22)
   Commit: `feat(api): create reservations`
 
 - [ ] **T3.10** `GET /api/reservations` — moje rezerwacje (nadchodzące i przeszłe, z danymi ładowarki), posortowane. Testy: cudze nie są widoczne.

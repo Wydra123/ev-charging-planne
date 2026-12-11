@@ -1,0 +1,57 @@
+import { CLIENT_ID_HEADER, type Reservation } from '@ev/shared';
+import { Body, Controller, Post } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiHeader,
+  ApiNotFoundResponse,
+  ApiTags,
+  ApiUnprocessableEntityResponse,
+} from '@nestjs/swagger';
+
+import { ClientId } from '../common/client-id/client-id.decorator';
+import { ErrorResponseDto } from '../common/errors/error-response.dto';
+import { CreateReservationRequestDto, ReservationDto } from './reservation.dto';
+import { ReservationsService } from './reservations.service';
+
+@ApiTags('reservations')
+@ApiHeader({
+  name: CLIENT_ID_HEADER,
+  required: true,
+  description: 'Anonymous client id, a UUID v4 generated once by the client (D-24).',
+  schema: { type: 'string', format: 'uuid' },
+})
+@Controller('reservations')
+export class ReservationsController {
+  constructor(private readonly reservationsService: ReservationsService) {}
+
+  /** Books a charger for the caller (R-BE-4). */
+  @Post()
+  @ApiCreatedResponse({ type: ReservationDto.Output })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto.Output,
+    description:
+      'VALIDATION_ERROR: the body has a wrong shape; MISSING_CLIENT_ID: no valid X-Client-Id.',
+  })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto.Output,
+    description: 'NOT_FOUND: no charger has this id.',
+  })
+  @ApiConflictResponse({
+    type: ErrorResponseDto.Output,
+    description:
+      'SLOT_TAKEN: the charger is reserved at this time; `details.conflict` has the range.',
+  })
+  @ApiUnprocessableEntityResponse({
+    type: ErrorResponseDto.Output,
+    description:
+      'INVALID_DURATION, INVALID_START_ALIGNMENT, RESERVATION_IN_PAST or RESERVATION_TOO_FAR (D-21).',
+  })
+  create(
+    @ClientId() clientId: string,
+    @Body() body: CreateReservationRequestDto,
+  ): Promise<Reservation> {
+    return this.reservationsService.create(clientId, body);
+  }
+}
