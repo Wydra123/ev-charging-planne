@@ -1,8 +1,8 @@
-import type { HealthResponse } from '@ev/shared';
+import type { HealthResponse, LivenessResponse } from '@ev/shared';
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
-import { HealthResponseDto } from './health-response.dto';
+import { HealthResponseDto, LivenessResponseDto } from './health-response.dto';
 import { HealthService } from './health.service';
 
 @ApiTags('health')
@@ -21,5 +21,15 @@ export class HealthController {
   })
   check(): Promise<HealthResponse> {
     return this.health.check();
+  }
+
+  /**
+   * Liveness for the container health check and uptime monitoring (D-130): answers without
+   * touching the database, so a slow or unreachable database never marks the API as dead.
+   */
+  @Get('live')
+  @ApiOkResponse({ type: LivenessResponseDto.Output })
+  live(): LivenessResponse {
+    return { status: 'ok' };
   }
 }

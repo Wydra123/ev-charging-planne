@@ -9,3 +9,10 @@ export const HealthResponseSchema = z.object({
 });
 
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+
+/** Response of `GET /api/health/live`: the process answers; dependencies are not checked. */
+export const LivenessResponseSchema = z.object({
+  status: z.literal('ok'),
+});
+
+export type LivenessResponse = z.infer<typeof LivenessResponseSchema>;

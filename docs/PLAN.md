@@ -34,7 +34,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.4** `docker-compose.yml` z Postgresem 17 (`db`), `DatabaseModule` z Drizzle + `pg` Pool, `drizzle.config.ts`, skrypty `db:generate`, `db:migrate`.
   Commit: `feat(db): add database module and local postgres`
 
-- [ ] **T1.5** `GET /api/health` → `{ status, db: 'ok' | 'error', version }` (sprawdza `select 1`), odpowiedź zgodna ze schematem z shared; `GET /api/health/live` → `{ status: 'ok' }` bez zapytania do bazy (healthcheck i monitoring, D-50). Testy z zamockowaną bazą.
+- [x] **T1.5** `GET /api/health` → `{ status, db: 'ok' | 'error', version }` (sprawdza `select 1`), odpowiedź zgodna ze schematem z shared; `GET /api/health/live` → `{ status: 'ok' }` bez zapytania do bazy (healthcheck i monitoring, D-50). Testy z zamockowaną bazą.
   Commit: `feat(api): add health endpoints`
 
 - [x] **T1.6** `apps/web`: Vite + React + TS + Tailwind 4, `VITE_API_URL`, strona pokazuje „API: ok / DB: ok” z `/api/health`. (R-TECH-1)

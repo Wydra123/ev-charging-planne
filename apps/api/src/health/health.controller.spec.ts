@@ -1,4 +1,4 @@
-import { HealthResponseSchema } from '@ev/shared';
+import { HealthResponseSchema, LivenessResponseSchema } from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -58,5 +58,30 @@ describe('GET /api/health', () => {
     const server = (await startApp(() => Promise.resolve({ rows: [] }))).getHttpServer();
 
     await request(server).get('/health').expect(404);
+  });
+
+  describe('/live', () => {
+    it('reports ok', async () => {
+      const server = (await startApp(() => Promise.resolve({ rows: [] }))).getHttpServer();
+
+      const response = await request(server).get('/api/health/live').expect(200);
+
+      expect(LivenessResponseSchema.parse(response.body)).toEqual({ status: 'ok' });
+    });
+
+    it('stays ok without querying the database, even when it is down', async () => {
+      const execute = vi.fn(() => Promise.reject(new Error('connection refused')));
+      const server = (await startApp(execute)).getHttpServer();
+
+      await request(server).get('/api/health/live').expect(200, { status: 'ok' });
+
+      expect(execute).not.toHaveBeenCalled();
+    });
+
+    it('is served only under the /api prefix', async () => {
+      const server = (await startApp(() => Promise.resolve({ rows: [] }))).getHttpServer();
+
+      await request(server).get('/health/live').expect(404);
+    });
   });
 });

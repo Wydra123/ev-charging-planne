@@ -76,11 +76,13 @@ describe('OpenAPI documentation', () => {
       '/api/energy/best-window',
       '/api/energy/mix',
       '/api/health',
+      '/api/health/live',
     ]);
   });
 
   it.each([
     ['/api/health', '200', 'HealthResponseDto_Output'],
+    ['/api/health/live', '200', 'LivenessResponseDto_Output'],
     ['/api/energy/mix', '200', 'EnergyMixResponseDto_Output'],
     ['/api/energy/mix', '503', 'ErrorResponseDto_Output'],
     ['/api/energy/best-window', '200', 'BestWindowResponseDto_Output'],
