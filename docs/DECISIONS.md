@@ -198,3 +198,9 @@ Kontekst: Drizzle ORM 1.0 jest dopiero w RC; najnowsza stabilna to 0.45.
 Decyzja: `drizzle-orm@^0.45` + `drizzle-kit@^0.31`. Schemat w `src/database/schema.ts`, migracje SQL w `src/database/migrations/` (generowane `db:generate`, ręczny SQL z D-22 dopisywany do wygenerowanych plików). `drizzle.config.ts` sam wczytuje `.env` (`process.loadEnvFile`), bo drizzle-kit działa poza Nestem. `DatabaseModule` (globalny) udostępnia `PG_POOL` i `DRIZZLE`, a przy zamknięciu aplikacji woła `pool.end()`, żeby CLI i testy kończyły się bez wiszących połączeń.
 Alternatywy: Drizzle 1.0 RC — nowsze API, ale niestabilne przed oddaniem projektu.
 Konsekwencje: uruchamianie migracji na produkcji (drizzle-kit to devDependency) rozstrzygamy w T3.16.
+
+### D-108 `@swc/core` przypięty do 1.15 (2026-12-11, po T1.4)
+Kontekst: `@swc/core` 1.16 nie ładuje binarki z `node_modules`, tylko kopiuje ją do `C:\ProgramData\swc-native-…` i ładuje kopię. Na Windows z włączonym Smart App Control taka kopia (nowy plik bez reputacji) jest blokowana („Zasady kontroli aplikacji zablokowały ten plik”, Code Integrity 3077/3033) i `pnpm test` w api nie startuje. Wersja 1.15.47 ładuje binarkę bezpośrednio z pakietu i działa przy włączonym Smart App Control (sprawdzone, łącznie z metadanymi dekoratorów).
+Decyzja: `"@swc/core": "~1.15.47"` w `apps/api` (poprawki 1.15.x tak, 1.16 nie). `unplugin-swc` bez zmian.
+Alternatywy: wyłączenie Smart App Control (decyzja o bezpieczeństwie maszyny, na wielu wersjach Windows nieodwracalna); rezygnacja z `unplugin-swc` na rzecz transformatora oxc w Vite (zmiana Stacku).
+Konsekwencje: CI (Linux) nie ma tego problemu. Wracamy do najnowszej wersji, gdy SWC przestanie kopiować binarkę albo projekt nie będzie rozwijany na Windows ze Smart App Control.
