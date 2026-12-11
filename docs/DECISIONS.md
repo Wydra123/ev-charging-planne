@@ -127,7 +127,7 @@ Wartości procentowe w API zaokrąglamy do 2 miejsc dopiero przy serializacji; F
 
 ## Infrastruktura
 
-**D-50 Wdrożenie** — web → Vercel, api → Render (Docker), baza → Neon. Darmowy Render usypia serwis po bezczynności, więc FE pokazuje stan „wybudzanie serwera” zamiast pustego ekranu.
+**D-50 Wdrożenie** — api i web jako obrazy Docker na własnym VPS z Coolify (auto-deploy z `main`, HTTPS i domeny przez Coolify: `ev.<domena>` → web, `api.ev.<domena>` → api), baza → Neon (Frankfurt). Serwer nie jest usypiany; health check kontenera i zewnętrzny monitoring patrzą na `GET /api/health/live`. Gdy API jest nieosiągalne, FE pokazuje baner zamiast pustego ekranu.
 
 **D-51 Migracje i seed** — migracje uruchamiane automatycznie przy wdrożeniu; seed idempotentny (upsert po kodzie ładowarki).
 
@@ -336,3 +336,9 @@ Kontekst: plan wdrożenia na Coolify (T1.9, T1.10) potrzebuje adresu dla `HEALTH
 Decyzja: `GET /api/health/live` zwraca zawsze `200 { "status": "ok" }` bez żadnego zapytania; schemat `LivenessResponseSchema` w shared, opisany w Swaggerze. `GET /api/health` zostaje bez zmian i nadal raportuje stan bazy (FE, ręczna diagnostyka).
 Alternatywy: healthcheck na `/api/health` — wolna lub uśpiona baza (Neon) opóźniałaby albo psuła sprawdzenia i mogła prowadzić do restartów, które nic nie naprawiają; endpoint poza prefiksem `/api` — wyjątek od reguły, że całe api jest pod `/api`.
 Konsekwencje: `/live` mówi tylko, że proces odpowiada; awarię bazy widać w `/api/health` (`db: 'error'`).
+
+### D-131 Obrazy api i web pod Coolify (2026-12-11, T1.9; zastępuje część D-115 o Render i Vercel)
+Kontekst: D-50 zmieniło hosting na VPS z Coolify; web potrzebuje własnego obrazu zamiast Vercela, a api adresu health checku.
+Decyzja: oba obrazy budowane z kontekstem w root repo. `apps/api/Dockerfile` jak w D-115 (multi-stage, `pnpm deploy --prod`, użytkownik `node`) plus `HEALTHCHECK` na `/api/health/live` przez `wget` z busyboxa (bez doinstalowywania `curl`). `apps/web/Dockerfile`: etap build z `ARG VITE_API_URL` (build przerywa się, gdy jej brak, bo Vite wpisuje adres w bundle — D-111), runtime `nginxinc/nginx-unprivileged:alpine` (bez roota, port 8080). `apps/web/nginx.conf`: fallback SPA na `index.html`, `/assets/*` z `immutable` na rok (nazwy z hashem), `index.html` z `no-cache`, gzip. `render.yaml` i `apps/web/vercel.json` usunięte. Coolify: dwie aplikacje z GitHub App, health check włączony, bez mapowania portów na hosta (ruch tylko przez proxy Coolify).
+Alternatywy: `nginx:alpine` — działa jako root na porcie 80; serwowanie web przez api (jeden kontener) — miesza odpowiedzialności i wymaga zmian w Nest; Nixpacks zamiast Dockerfile — mniej kontroli w monorepo z pnpm 12 bez corepack; zostawienie `render.yaml`/`vercel.json` — dwie sprzeczne konfiguracje dla następnej osoby.
+Konsekwencje: Coolify wdraża po pushu bez czekania na CI (inaczej niż `checksPass` w Render), więc na `main` trafia tylko zielony kod. Zmiana `VITE_API_URL` wymaga przebudowania obrazu web. Bez health checku Coolify nie robi wdrożeń bez przerwy, dlatego jest włączony dla obu aplikacji.

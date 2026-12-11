@@ -21,6 +21,10 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build --chown=node:node /prod/api .
 USER node
-# The port comes from $PORT (Render sets it); 3000 is the default from src/common/config.
+# The port comes from $PORT; 3000 is the default from src/common/config.
 EXPOSE 3000
+# Liveness only (D-130): a database outage must not mark the container unhealthy.
+# busybox wget ships with alpine, so nothing extra is installed.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -q -O /dev/null "http://127.0.0.1:${PORT:-3000}/api/health/live" || exit 1
 CMD ["node", "--enable-source-maps", "dist/main.js"]

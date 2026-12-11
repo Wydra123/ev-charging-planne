@@ -46,7 +46,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.8** GitHub Actions: pnpm z cache, `lint`, `typecheck`, `test`, `build` dla wszystkich pakietów (na push i PR).
   Commit: `ci: add github actions workflow`
 
-- [ ] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`, użytkownik bez roota, `HEALTHCHECK` na `/api/health/live`), `apps/web/Dockerfile` (build Vite z `ARG VITE_API_URL`, nginx z fallbackiem SPA na `index.html`), `.dockerignore`, `docs/DEPLOYMENT.md` krok po kroku (serwer, Coolify, domeny, zmienne env z podziałem build/runtime, monitoring, aktualizacje). Kontekst budowania obu obrazów: katalog główny repo. (D-50)
+- [x] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`, użytkownik bez roota, `HEALTHCHECK` na `/api/health/live`), `apps/web/Dockerfile` (build Vite z `ARG VITE_API_URL`, nginx z fallbackiem SPA na `index.html`), `.dockerignore`, `docs/DEPLOYMENT.md` krok po kroku (serwer, Coolify, domeny, zmienne env z podziałem build/runtime, monitoring, aktualizacje). Kontekst budowania obu obrazów: katalog główny repo. (D-50)
   Gotowe gdy: oba obrazy budują się lokalnie, a uruchomiony kontener api odpowiada na `/api/health/live`.
   Commit: `chore(repo): add deployment configuration`
 

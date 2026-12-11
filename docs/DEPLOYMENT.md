@@ -1,108 +1,175 @@
 # Wdrożenie
 
 ```
-przeglądarka ──► Vercel (apps/web, statyczny build Vite)
-                     │  fetch ${VITE_API_URL}/api/...
-                     ▼
-                 Render (apps/api, obraz Docker) ──► Neon (PostgreSQL)
+przeglądarka ──► https://ev.<domena>      (apps/web: nginx ze statycznym buildem Vite)
+      │
+      └────────► https://api.ev.<domena>  (apps/api: Node + NestJS) ──► Neon (PostgreSQL)
+
+Oba kontenery działają na jednym VPS z Coolify; HTTPS i routing domen robi proxy Coolify (Traefik).
 ```
 
-| Element | Usługa | Konfiguracja w repo |
+| Element | Gdzie działa | Konfiguracja w repo |
 |---|---|---|
-| Frontend | Vercel | [`apps/web/vercel.json`](../apps/web/vercel.json) |
-| Backend | Render (Docker, plan free) | [`render.yaml`](../render.yaml), [`apps/api/Dockerfile`](../apps/api/Dockerfile) |
-| Baza | Neon (PostgreSQL) | — |
+| Frontend | VPS, Coolify (obraz Docker) | [`apps/web/Dockerfile`](../apps/web/Dockerfile), [`apps/web/nginx.conf`](../apps/web/nginx.conf) |
+| Backend | VPS, Coolify (obraz Docker) | [`apps/api/Dockerfile`](../apps/api/Dockerfile) |
+| Baza | Neon (PostgreSQL 17, Frankfurt) | — |
 
-Decyzje: D-50 (wybór usług), D-110 (health zawsze 200), D-111 (`VITE_API_URL`).
+Oba obrazy buduje się z **katalogu głównego repo** (potrzebują lockfile i `packages/shared`).
+Decyzje: D-50 (architektura), D-110 i D-130 (health), D-111 (`VITE_API_URL`), D-131 (obrazy i Coolify).
 
 ## Zmienne środowiskowe
 
-| Zmienna | Gdzie | Przykład | Uwagi |
-|---|---|---|---|
-| `DATABASE_URL` | Render | `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require` | z Neon, **z** `sslmode=require` |
-| `CORS_ORIGIN` | Render | `https://ev-charging-planner.vercel.app` | adres frontendu, bez `/` na końcu; kilka — po przecinku |
-| `NODE_ENV` | Render | `production` | ustawia `render.yaml` |
-| `PORT` | Render | — | ustawia Render sam |
-| `VITE_API_URL` | Vercel | `https://ev-charging-api.onrender.com` | adres api **bez** `/api` i bez `/` na końcu; wpisywany w build, więc po zmianie trzeba zrobić redeploy |
+| Zmienna | Aplikacja | Kiedy | Przykład | Uwagi |
+|---|---|---|---|---|
+| `VITE_API_URL` | web | **build** | `https://api.ev.example.com` | adres api **bez** `/api` i bez `/` na końcu; wpisywany w bundle, więc po zmianie trzeba zbudować obraz od nowa |
+| `DATABASE_URL` | api | runtime | `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require` | z Neon, **z** `sslmode=require`; sekret |
+| `CORS_ORIGIN` | api | runtime | `https://ev.example.com` | adres frontendu, bez `/` na końcu; kilka — po przecinku |
+| `NODE_ENV` | api | runtime | `production` | ustawia już `Dockerfile` |
+| `PORT` | api | runtime | `3000` | domyślnie 3000; nie trzeba ustawiać |
 
-Sekrety wpisujemy tylko w panelach usług, nigdy do repo.
+Sekrety wpisujemy tylko w panelu Coolify, nigdy do repo. Api nie ma żadnych zmiennych potrzebnych przy buildzie, a web żadnych w runtime.
 
 ## Przed startem
 
 - Kod jest wypchnięty na GitHub, a ostatni przebieg **Actions → CI** jest zielony.
-- Masz konta w [Neon](https://neon.tech), [Render](https://render.com) i [Vercel](https://vercel.com) (logowanie przez GitHub jest najprostsze).
+- Masz: VPS z Ubuntu LTS (min. 2 GB RAM, Coolify zaleca 2 vCPU), domenę z dostępem do DNS i konto w [Neon](https://neon.tech).
+- W przykładach domena to `example.com` — podstaw własną.
 
-## 1. Neon — baza danych
+## 1. Serwer
 
-1. **New Project**: nazwa np. `ev-charging-planner`, **Postgres 17**, region **AWS Europe Central 1 (Frankfurt)** — ten sam co api na Render.
-2. Na stronie projektu: **Connect** → wybierz bazę `neondb` → **wyłącz „Connection pooling”** (bezpośrednie połączenie; api ma własną pulę, a migracje w T3.16 potrzebują zwykłego połączenia).
+Region najlepiej Frankfurt (tam jest baza Neon).
+
+1. **Logowanie tylko kluczem SSH.** Dodaj swój klucz publiczny przy tworzeniu serwera (albo do `~/.ssh/authorized_keys`). Sprawdź, że logowanie kluczem działa, i dopiero wtedy w `/etc/ssh/sshd_config` ustaw `PasswordAuthentication no`, a potem `sudo systemctl restart ssh`.
+2. **Otwarte porty: tylko 22, 80, 443.**
+   - Zaporę ustaw **w panelu dostawcy** (security list / firewall chmury). Uwaga: porty wystawione przez Dockera omijają `ufw`, więc sam `ufw` nie wystarczy.
+   - **Oracle Cloud:** potrzebne są dwie rzeczy — reguły w **Security List** (lub NSG) sieci VCN **oraz** zapora w systemie (obraz Ubuntu od Oracle ma restrykcyjne reguły `iptables`; dodaj 80 i 443, np. `sudo iptables -I INPUT 6 -p tcp -m multiport --dports 80,443 -j ACCEPT` i `sudo netfilter-persistent save`).
+3. **Automatyczne łatki bezpieczeństwa:**
+   ```bash
+   sudo apt update && sudo apt install -y unattended-upgrades
+   sudo dpkg-reconfigure -plow unattended-upgrades
+   ```
+
+## 2. Coolify
+
+1. Instalacja (na serwerze, jako użytkownik z `sudo`):
+   ```bash
+   curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash
+   ```
+2. Panel działa na porcie 8000, który **nie** jest otwarty na świat. Otwórz go przez tunel SSH:
+   ```bash
+   ssh -L 8000:localhost:8000 <użytkownik>@<ip-serwera>
+   ```
+   i wejdź na `http://localhost:8000`. Pierwsze wejście tworzy konto administratora — **mocne, unikalne hasło** (najlepiej z menedżera haseł), potem włącz 2FA w profilu.
+3. Opcjonalnie panel pod własną domeną: rekord `A` `coolify.example.com` → IP serwera, w **Settings** ustaw **Instance's Domain** na `https://coolify.example.com`. Wtedy panel jest dostępny przez HTTPS bez tunelu.
+4. **Notifications → Email**: skonfiguruj wysyłkę (SMTP lub Resend) i włącz powiadomienia o nieudanych wdrożeniach i problemach z serwerem.
+5. **Servers → localhost → Configuration**: włącz automatyczne czyszczenie Dockera (**Docker Cleanup**) — stare obrazy po każdym wdrożeniu szybko zapełniają dysk.
+6. **Settings → Auto Update**: wyłącz; Coolify aktualizujemy ręcznie (patrz [Aktualizacje](#aktualizacje)).
+
+## 3. Domeny
+
+U operatora DNS dodaj dwa rekordy `A` wskazujące na IP serwera:
+
+| Rekord | Aplikacja |
+|---|---|
+| `ev.example.com` | web |
+| `api.ev.example.com` | api |
+
+Certyfikaty HTTPS (Let's Encrypt) wystawia Coolify sam, gdy domena wskazuje na serwer i port 80 jest otwarty.
+
+## 4. Neon — baza danych
+
+1. **New Project**: nazwa np. `ev-charging-planner`, **Postgres 17**, region **AWS Europe Central 1 (Frankfurt)**.
+2. Na stronie projektu: **Connect** → baza `neondb` → **wyłącz „Connection pooling”** (bezpośrednie połączenie; api ma własną pulę, a migracje (T3.16) potrzebują zwykłego połączenia).
 3. Skopiuj connection string. Musi kończyć się `?sslmode=require` (Neon dodaje to sam). To jest `DATABASE_URL`.
 
-Neon usypia bazę po kilku minutach bezczynności; pierwsze zapytanie po przerwie trwa ok. 1 s — to normalne.
+Neon usypia bazę po kilku minutach bezczynności; pierwsze zapytanie po przerwie trwa ok. 1 s — to normalne. Darmowy plan ma miesięczny limit czasu obliczeń (CU-h): zużycie widać w **Billing / Usage**.
 
-## 2. Render — api
+## 5. Aplikacje w Coolify
 
-1. **New → Blueprint** → wybierz repozytorium. Render znajdzie `render.yaml` i pokaże usługę `ev-charging-api`.
-2. Uzupełnij zmienne oznaczone jako wymagane:
-   - `DATABASE_URL` — z kroku 1,
-   - `CORS_ORIGIN` — adres frontendu jeszcze nie istnieje, więc **tymczasowo** wpisz `http://localhost:5173` (poprawisz w kroku 4).
-3. **Apply** / **Deploy**. Pierwszy build obrazu trwa kilka minut.
-4. Gdy status to **Live**, otwórz `https://<nazwa-usługi>.onrender.com/api/health`. Oczekiwany wynik:
+1. **Sources → + Add → GitHub App**: utwórz aplikację GitHub i daj jej dostęp tylko do tego repozytorium.
+2. **Projects → + Add** (np. `ev-charging-planner`) → środowisko `production`.
+
+### api
+
+1. **+ New → Private Repository (with GitHub App)** → repozytorium, gałąź `main`.
+2. **Build Pack: Dockerfile**. **Base Directory** `/`, **Dockerfile Location** `/apps/api/Dockerfile`.
+3. **Domains**: `https://api.ev.example.com`. **Ports Exposes**: `3000`. **Ports Mappings**: zostaw puste — ruch idzie przez proxy Coolify, kontener nie potrzebuje portu na hoście.
+4. **Environment Variables**: `DATABASE_URL` (z kroku 4) i `CORS_ORIGIN` = `https://ev.example.com`. Obie tylko w runtime — **odznacz** „Build Variable” / „Available at Buildtime”, żeby sekret nie trafił do warstw obrazu.
+5. **Health Checks**: włącz, ścieżka `/api/health/live`, port `3000`. Ten endpoint nie dotyka bazy (D-130), więc awaria Neona nie restartuje api.
+6. **Deploy**. Sprawdź `https://api.ev.example.com/api/health`:
    ```json
    { "status": "ok", "db": "ok", "version": "0.0.0" }
    ```
    `"db": "error"` → sprawdź `DATABASE_URL` (patrz [Problemy](#problemy)).
-5. Zapisz adres usługi (`https://….onrender.com`) — to `VITE_API_URL`.
 
-Kolejne wdrożenia dzieją się same po pushu na `main`, **po** zielonym CI (`autoDeployTrigger: checksPass`) i tylko gdy zmieniły się pliki api, shared lub konfiguracja root (`buildFilter`).
+### web
 
-## 3. Vercel — frontend
+1. **+ New → Private Repository (with GitHub App)** → to samo repozytorium, gałąź `main`.
+2. **Build Pack: Dockerfile**. **Base Directory** `/`, **Dockerfile Location** `/apps/web/Dockerfile`.
+3. **Domains**: `https://ev.example.com`. **Ports Exposes**: `8080` (nginx działa bez roota, więc nie na 80). **Ports Mappings**: puste.
+4. **Environment Variables**: `VITE_API_URL` = `https://api.ev.example.com` jako **Build Variable** / „Available at Buildtime” (w runtime nie jest potrzebna). Bez niej build kończy się błędem `Build argument VITE_API_URL is required`.
+5. **Health Checks**: włącz, ścieżka `/`, port `8080`.
+6. **Deploy**.
 
-1. **Add New → Project** → importuj repozytorium.
-2. **Root Directory**: `apps/web` (przycisk **Edit**). Zostaw zaznaczone „Include files outside the root directory” — build potrzebuje `packages/shared`.
-3. Framework: **Vite** (wykryty sam). Komend nie zmieniaj — biorą się z `apps/web/vercel.json`.
-4. **Environment Variables**: `VITE_API_URL` = adres z kroku 2.5 (bez `/api`, bez `/` na końcu).
-5. **Deploy**. Zapisz adres produkcyjny, np. `https://ev-charging-planner.vercel.app`.
+Kolejne wdrożenia dzieją się same po pushu na `main` (webhook GitHub App). Coolify **nie czeka** na wynik CI, więc na `main` trafia tylko kod z zielonym CI. Żeby nie przebudowywać obu aplikacji przy każdej zmianie, w **Watch Paths** można wpisać np. dla api `apps/api/**`, `packages/shared/**`, `pnpm-lock.yaml`, a dla web `apps/web/**`, `packages/shared/**`, `pnpm-lock.yaml`.
 
-Wersja Node: projekt wymaga Node 26 (`engines` w `package.json`). Jeśli build zgłosi niewspieraną wersję, w **Settings → Build and Deployment → Node.js Version** wybierz najnowszą dostępną i daj znać — dopiszemy to do decyzji (frontend to statyczny build, więc wersja Node ma tu małe znaczenie).
+Podczas wdrożenia stary kontener działa, dopóki nowy nie przejdzie health checku — dlatego migracje muszą być wstecznie zgodne (T3.16).
 
-## 4. Render — właściwy `CORS_ORIGIN`
+## 6. Monitoring
 
-1. Render → usługa → **Environment** → `CORS_ORIGIN` = adres z kroku 3.5 (dokładnie: `https://…vercel.app`, bez `/` na końcu).
-2. **Save, rebuild and deploy** (zmiana zmiennej wymaga restartu).
+W [UptimeRobot](https://uptimerobot.com) albo [Better Stack](https://betterstack.com) dodaj dwa monitory HTTP(S) z powiadomieniem mailem:
 
-Podglądy z gałęzi (preview deployments Vercel) mają inne adresy i nie przejdą CORS — to świadome; produkcyjny adres działa.
+| Monitor | Adres | Uwagi |
+|---|---|---|
+| api | `https://api.ev.example.com/api/health/live` | odpowiada, dopóki proces żyje |
+| web | `https://ev.example.com/` | |
 
-## 5. Checkpoint
+Opcjonalnie trzeci monitor typu „keyword” na `https://api.ev.example.com/api/health` ze słowem `"db":"ok"` — wykryje awarię bazy (ten endpoint zawsze zwraca 200, D-110).
 
-Otwórz adres z Vercel (najlepiej w oknie incognito i na telefonie). Strona ma pokazać:
+## 7. Checkpoint
+
+Otwórz `https://ev.example.com` (najlepiej w oknie incognito i na telefonie). Strona ma pokazać:
 
 > **API: ok · DB: ok**
 
-Po dłuższej przerwie pierwsze wejście może trwać do ok. minuty — darmowy Render usypia usługę (D-50; komunikat dla użytkownika dochodzi w T5.5).
+## Aktualizacje
+
+- **System:** łatki bezpieczeństwa instaluje `unattended-upgrades`. Co jakiś czas: `sudo apt update && sudo apt upgrade` i restart, jeśli system o to prosi (`/var/run/reboot-required`).
+- **Coolify:** ręcznie z panelu (powiadomienie o nowej wersji), najlepiej gdy nic nie jest wdrażane. Przed aktualizacją przejrzyj changelog.
+- **Obrazy bazowe** (`node:26-alpine`, `nginx-unprivileged:alpine`): pobierają się przy każdym buildzie; żeby wziąć łatki bez zmian w kodzie, zrób **Redeploy**.
+- **Przed oddaniem projektu** i aż do oceny nie aktualizuj serwera ani Coolify i nie wypychaj na `main` (T8.3).
 
 ## Problemy
 
 | Objaw | Przyczyna i rozwiązanie |
 |---|---|
-| „API: niedostępne”, w konsoli przeglądarki `blocked by CORS policy` | `CORS_ORIGIN` na Render nie jest **dokładnie** adresem frontendu (protokół `https`, brak `/` na końcu). Popraw i zrestartuj usługę. |
-| „API: niedostępne”, w zakładce Network żądanie wisi długo | Render budzi uśpioną usługę (do ~1 min). Odśwież po chwili. |
-| Biała strona, w konsoli `VITE_API_URL must be the API origin…` | Brak lub zły `VITE_API_URL` w Vercel. Popraw i zrób **Redeploy** (zmienna jest wpisywana w build). |
-| „API: niedostępne”, żądanie idzie na zły adres | `VITE_API_URL` wskazuje inną usługę albo ma `/api` na końcu. Popraw i zrób **Redeploy**. |
-| „DB: błąd” | Zły `DATABASE_URL` albo brak `sslmode=require`. Szczegóły w logach Render: `Database check failed: …`. |
-| Render: deploy nie startuje po pushu | CI nie jest zielone (`checksPass`) albo zmiana dotyczy tylko plików spoza `buildFilter`. Ręcznie: **Manual Deploy**. |
+| „API: niedostępne”, w konsoli przeglądarki `blocked by CORS policy` | `CORS_ORIGIN` w api nie jest **dokładnie** adresem frontendu (protokół `https`, brak `/` na końcu). Popraw i zrób **Restart** api. |
+| Biała strona, w konsoli `VITE_API_URL must be the API origin…` albo żądania idą na zły adres | Zły `VITE_API_URL` w web (np. z `/api` na końcu). Popraw i zrób **Redeploy** (zmienna jest wpisywana w build). |
+| Build web: `Build argument VITE_API_URL is required` | `VITE_API_URL` nie jest oznaczona jako zmienna buildu. |
+| „DB: błąd” | Zły `DATABASE_URL` albo brak `sslmode=require`. Szczegóły w logach api: `Database check failed: …`. |
 | Api nie startuje, w logach `Invalid environment configuration` | Brakuje zmiennej albo ma zły format — komunikat wymienia, której. |
+| Coolify: wdrożenie wisi, a potem jest wycofane | Health check nie przechodzi: sprawdź port (`3000` api, `8080` web) i ścieżkę w **Health Checks**. |
+| Brak certyfikatu HTTPS / błąd certyfikatu | Rekord DNS nie wskazuje jeszcze na serwer albo port 80 jest zamknięty (Let's Encrypt go potrzebuje). |
+| Strona nie odpowiada wcale | Porty 80/443 zamknięte w panelu dostawcy (Oracle: także `iptables` w systemie, krok 1.2). |
 
-## Lokalny test obrazu api
+## Lokalny test obrazów
 
-Ten sam obraz co na Render, z bazą z `docker compose`:
+Te same obrazy co na serwerze, z bazą z `docker compose`:
 
 ```bash
 docker compose up -d --wait db
+
 docker build -f apps/api/Dockerfile -t ev-api .
-docker run --rm -p 3100:10000 -e PORT=10000 \
+docker run --rm -p 3100:3000 \
   -e DATABASE_URL=postgres://ev:ev@host.docker.internal:5432/ev \
-  -e CORS_ORIGIN=http://localhost:5173 \
+  -e CORS_ORIGIN=http://localhost:8100 \
   ev-api
-# w drugim terminalu: curl http://localhost:3100/api/health
+# w drugim terminalu: curl http://localhost:3100/api/health/live
+#                     docker ps   → kolumna STATUS pokazuje „(healthy)”
+
+docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=http://localhost:3100 -t ev-web .
+docker run --rm -p 8100:8080 ev-web
+# http://localhost:8100 → „API: ok · DB: ok”
 ```
+
+Jeśli repo leży w folderze OneDrive, `docker build` może przerwać się błędem `invalid file request` (pliki „tylko w chmurze”). Wtedy zbuduj z kopii: `git clone . ../ev-build && cd ../ev-build`.
