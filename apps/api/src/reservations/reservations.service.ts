@@ -1,4 +1,4 @@
-import type { CreateReservationRequest, Reservation } from '@ev/shared';
+import type { Booking, BookingsQuery, CreateReservationRequest, Reservation } from '@ev/shared';
 import { Injectable } from '@nestjs/common';
 
 import { ChargersService } from '../chargers/chargers.service';
@@ -51,6 +51,31 @@ export class ReservationsService {
   async list(clientId: string): Promise<Reservation[]> {
     const rows = await this.repository.findByClient(clientId);
     return rows.map(({ reservation, charger }) => toReservation(reservation, charger));
+  }
+
+  /**
+   * Busy time ranges of a charger within `[from, to)`, for the calendar (D-25). `mine` is true for
+   * reservations of `clientId`; without a client id every range is someone else's.
+   *
+   * @throws ChargerNotFoundError when no charger has this id.
+   */
+  async listBookings(
+    chargerId: string,
+    query: BookingsQuery,
+    clientId: string | undefined,
+  ): Promise<Booking[]> {
+    const charger = await this.chargersService.get(chargerId);
+    const rows = await this.repository.findBookings(
+      charger.id,
+      new Date(query.from),
+      new Date(query.to),
+      clientId,
+    );
+    return rows.map(({ start, end, mine }) => ({
+      start: start.toISOString(),
+      end: end.toISOString(),
+      mine,
+    }));
   }
 
   /**

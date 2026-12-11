@@ -13,6 +13,7 @@ import { EnergyService } from './energy/energy.service';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
 import { setupOpenApi } from './openapi';
+import { ChargerBookingsController } from './reservations/charger-bookings.controller';
 import { ReservationsController } from './reservations/reservations.controller';
 import { ReservationsService } from './reservations/reservations.service';
 
@@ -55,7 +56,13 @@ describe('OpenAPI documentation', () => {
   beforeAll(async () => {
     // The document is built from controller metadata only; the services are never called.
     const moduleRef = await Test.createTestingModule({
-      controllers: [HealthController, EnergyController, ChargersController, ReservationsController],
+      controllers: [
+        HealthController,
+        EnergyController,
+        ChargersController,
+        ReservationsController,
+        ChargerBookingsController,
+      ],
       providers: [
         { provide: HealthService, useValue: {} },
         { provide: EnergyService, useValue: {} },
@@ -94,6 +101,7 @@ describe('OpenAPI documentation', () => {
     expect(Object.keys(document.paths).sort()).toEqual([
       '/api/chargers',
       '/api/chargers/{id}',
+      '/api/chargers/{id}/bookings',
       '/api/energy/best-window',
       '/api/energy/mix',
       '/api/health',
@@ -114,6 +122,8 @@ describe('OpenAPI documentation', () => {
     ['/api/chargers/{id}', '200', 'ChargerDto_Output'],
     ['/api/chargers/{id}', '400', 'ErrorResponseDto_Output'],
     ['/api/chargers/{id}', '404', 'ErrorResponseDto_Output'],
+    ['/api/chargers/{id}/bookings', '400', 'ErrorResponseDto_Output'],
+    ['/api/chargers/{id}/bookings', '404', 'ErrorResponseDto_Output'],
   ])('describes %s %s with the %s schema', (path, status, schema) => {
     expect(responseSchema(path, status)).toBe(`#/components/schemas/${schema}`);
     expect(document.components.schemas).toHaveProperty(schema);
@@ -166,6 +176,24 @@ describe('OpenAPI documentation', () => {
         }),
       ]),
     );
+  });
+
+  it('describes the bookings of a charger as a list with an optional X-Client-Id', () => {
+    const operation = document.paths['/api/chargers/{id}/bookings']?.get;
+
+    expect(operation?.responses['200']?.content?.['application/json'].schema).toEqual({
+      type: 'array',
+      items: { $ref: '#/components/schemas/BookingDto_Output' },
+    });
+    expect(operation?.parameters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'id', in: 'path', required: true }),
+        expect.objectContaining({ name: 'from', in: 'query', required: true }),
+        expect.objectContaining({ name: 'to', in: 'query', required: true }),
+        expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: false }),
+      ]),
+    );
+    expect(operation?.parameters).toHaveLength(4);
   });
 
   it('documents the reservation body and the required X-Client-Id header', () => {

@@ -44,3 +44,24 @@ export const BookingSchema = z.object({
   mine: z.boolean(),
 });
 export type Booking = z.infer<typeof BookingSchema>;
+
+/** Longest window of `GET /api/chargers/:id/bookings`; the calendar shows one week (D-41). */
+export const MAX_BOOKINGS_RANGE_DAYS = 31;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Query of `GET /api/chargers/:id/bookings`: reservations overlapping `[from, to)` (D-20, D-25).
+ * Both are required and the window is at most {@link MAX_BOOKINGS_RANGE_DAYS} days.
+ */
+export const BookingsQuerySchema = z
+  .object({ from: InstantSchema, to: InstantSchema })
+  .refine(({ from, to }) => Date.parse(from) < Date.parse(to), {
+    path: ['to'],
+    message: 'must be after from',
+  })
+  .refine(({ from, to }) => Date.parse(to) - Date.parse(from) <= MAX_BOOKINGS_RANGE_DAYS * DAY_MS, {
+    path: ['to'],
+    message: `must be at most ${MAX_BOOKINGS_RANGE_DAYS} days after from`,
+  });
+export type BookingsQuery = z.infer<typeof BookingsQuerySchema>;

@@ -6,7 +6,7 @@ import type { App } from 'supertest/types';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { configureApp } from '../../app.setup';
-import { ClientId } from './client-id.decorator';
+import { ClientId, OptionalClientId } from './client-id.decorator';
 
 const CLIENT_ID = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
 
@@ -15,6 +15,11 @@ class WhoAmIController {
   @Get()
   whoAmI(@ClientId() clientId: string): { clientId: string } {
     return { clientId };
+  }
+
+  @Get('maybe')
+  maybe(@OptionalClientId() clientId: string | undefined): { clientId: string | null } {
+    return { clientId: clientId ?? null };
   }
 }
 
@@ -64,5 +69,25 @@ describe('@ClientId()', () => {
     const response = await whoAmI().set('X-Client-Id', value).expect(400);
 
     expect(ErrorResponseSchema.parse(response.body).error.code).toBe('MISSING_CLIENT_ID');
+  });
+
+  describe('@OptionalClientId()', () => {
+    const maybe = () => request(app.getHttpServer()).get('/api/whoami/maybe');
+
+    it('gives undefined when the header is absent', async () => {
+      await maybe().expect(200, { clientId: null });
+    });
+
+    it('passes a valid id, lower-cased', async () => {
+      await maybe()
+        .set('X-Client-Id', CLIENT_ID.toUpperCase())
+        .expect(200, { clientId: CLIENT_ID });
+    });
+
+    it('still rejects a header that is not a UUID v4 with 400 MISSING_CLIENT_ID', async () => {
+      const response = await maybe().set('X-Client-Id', 'abc').expect(400);
+
+      expect(ErrorResponseSchema.parse(response.body).error.code).toBe('MISSING_CLIENT_ID');
+    });
   });
 });

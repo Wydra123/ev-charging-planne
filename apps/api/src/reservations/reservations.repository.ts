@@ -1,6 +1,6 @@
 import type { Reservation } from '@ev/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, gt, lt } from 'drizzle-orm';
+import { and, asc, eq, gt, lt, sql } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { chargers, reservations } from '../database/schema';
@@ -92,6 +92,37 @@ export class ReservationsRepository {
       .from(reservations)
       .where(and(eq(reservations.id, id), eq(reservations.clientId, clientId)));
     return row;
+  }
+
+  /**
+   * ACTIVE reservations of the charger overlapping `[from, to)`, whole (not clipped), by start.
+   * Only the time and whether it is `clientId`'s own: nothing about other clients (D-25).
+   */
+  async findBookings(
+    chargerId: string,
+    from: Date,
+    to: Date,
+    clientId: string | undefined,
+  ): Promise<{ start: Date; end: Date; mine: boolean }[]> {
+    return this.db
+      .select({
+        start: reservations.startAt,
+        end: reservations.endAt,
+        mine:
+          clientId === undefined
+            ? sql<boolean>`false`
+            : sql<boolean>`${reservations.clientId} = ${clientId}`,
+      })
+      .from(reservations)
+      .where(
+        and(
+          eq(reservations.chargerId, chargerId),
+          eq(reservations.status, 'ACTIVE'),
+          lt(reservations.startAt, to),
+          gt(reservations.endAt, from),
+        ),
+      )
+      .orderBy(asc(reservations.startAt));
   }
 
   /** The earliest ACTIVE reservation of the charger overlapping `[start, end)` (D-20). */

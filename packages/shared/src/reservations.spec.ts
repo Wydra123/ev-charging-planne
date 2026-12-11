@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   BookingSchema,
+  BookingsQuerySchema,
   type CreateReservationRequest,
   CreateReservationRequestSchema,
   type Reservation,
@@ -76,5 +77,35 @@ describe('BookingSchema', () => {
 
     expect(BookingSchema.parse(booking)).toEqual(booking);
     expect(BookingSchema.safeParse({ start: booking.start, end: booking.end }).success).toBe(false);
+  });
+});
+
+describe('BookingsQuerySchema', () => {
+  it('accepts a window of up to 31 days', () => {
+    const query = { from: '2027-01-01T00:00:00Z', to: '2027-02-01T00:00:00Z' };
+
+    expect(BookingsQuerySchema.parse(query)).toEqual(query);
+  });
+
+  it.each([
+    ['to equal to from', '2027-01-10T00:00:00Z', '2027-01-10T00:00:00Z', 'must be after from'],
+    ['to before from', '2027-01-10T00:00:00Z', '2027-01-09T00:00:00Z', 'must be after from'],
+    [
+      'a window longer than 31 days',
+      '2027-01-01T00:00:00Z',
+      '2027-02-01T00:30:00Z',
+      'must be at most 31 days after from',
+    ],
+  ])('rejects %s', (_case, from, to, message) => {
+    const result = BookingsQuerySchema.safeParse({ from, to });
+
+    expect(result.error?.issues).toEqual([expect.objectContaining({ path: ['to'], message })]);
+  });
+
+  it.each([
+    ['a missing to', { from: '2027-01-01T00:00:00Z' }],
+    ['a time without Z', { from: '2027-01-01T00:00:00', to: '2027-01-02T00:00:00Z' }],
+  ])('rejects %s', (_case, query) => {
+    expect(BookingsQuerySchema.safeParse(query).success).toBe(false);
   });
 });
