@@ -97,7 +97,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T2.8** `EnergyService`: składa klienta, normalizację i funkcje domenowe; cache 10 min, `stale` przy awarii API, `generatedAt`, `INSUFFICIENT_DATA` gdy brak okna. Testy z fałszywym klientem i `FixedClock`. (D-16, D-17)
   Commit: `feat(api): add energy service with caching`
 
-- [ ] **T2.9** `EnergyController`: `GET /api/energy/mix`, `GET /api/energy/best-window` (DTO przez `createZodDto`). Testy e2e supertestem z fałszywym klientem: 200, `hours=0` / `7` / `abc` → 400, awaria → 503. (D-30)
+- [x] **T2.9** `EnergyController`: `GET /api/energy/mix`, `GET /api/energy/best-window` (DTO przez `createZodDto`). Testy e2e supertestem z fałszywym klientem: 200, `hours=0` / `7` / `abc` → 400, awaria → 503. (D-30)
   Commit: `feat(api): expose energy endpoints`
 
 - [ ] **T2.10** Swagger pod `/api/docs` (nestjs-zod + `@nestjs/swagger`) dla endpointów energii i health.
@@ -276,5 +276,5 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - (T1.2, 2026-12-10) Gdy api zacznie importować `@ev/shared` (T1.5), `pnpm dev` na świeżym klonie może wystartować `tsc` w api, zanim tsup zbuduje `packages/shared/dist` (oba `dev` ruszają równolegle). Do rozwiązania w T1.5, np. root `dev` = `pnpm --filter shared build && pnpm -r --parallel dev`.  → **Rozwiązane w T1.5** (root `postinstall` buduje shared, `tsup --watch` nie czyści `dist/`; D-109).
 
 
-- (T2.2, 2026-12-11) `nestjs-zod` (T2.9) rzuca własny `ZodValidationException` (HttpException 400). Filtr zmapuje go już teraz na `400 VALIDATION_ERROR`, ale bez listy `issues` w `details` — w T2.9 dopisać obsługę (`getZodError()`), żeby błąd walidacji DTO miał ten sam kształt co `ZodError`.
+- (T2.2, 2026-12-11) `nestjs-zod` (T2.9) rzuca własny `ZodValidationException` (HttpException 400). Filtr zmapuje go już teraz na `400 VALIDATION_ERROR`, ale bez listy `issues` w `details` — w T2.9 dopisać obsługę (`getZodError()`), żeby błąd walidacji DTO miał ten sam kształt co `ZodError`. → **Rozwiązane w T2.9** (filtr rozpakowuje `ZodValidationException`).
 - (T2.7, 2026-12-11) Okno 4 h z fixture ma średnią dokładnie 77,925 % (6234 dziesiątych / 80). Przy zaokrąglaniu do 2 miejsc (D-30, T2.8/T2.9) `Math.round(x * 100) / 100` daje 77.93 jak wyrocznia, a `x.toFixed(2)` daje 77.92 (binarny zapis 77.925 jest odrobinę mniejszy). Używać `Math.round`. → **Rozwiązane w T2.8** (`roundPercent` w `EnergyService`, test 77.925 → 77.93).

@@ -1,6 +1,7 @@
 import { type ErrorCode, ErrorResponseSchema } from '@ev/shared';
-import { Controller, Get, type INestApplication, Param, Post } from '@nestjs/common';
+import { Controller, Get, type INestApplication, Param, Post, Query } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -18,6 +19,8 @@ class TestDomainError extends DomainError {
   }
 }
 
+class TestQueryDto extends createZodDto(z.object({ hours: z.coerce.number().min(1) })) {}
+
 @Controller('test')
 class ThrowingController {
   @Get('domain/:code')
@@ -29,6 +32,11 @@ class ThrowingController {
   zod(): never {
     z.object({ hours: z.number().min(1) }).parse({ hours: 0 });
     throw new Error('unreachable');
+  }
+
+  @Get('dto')
+  dto(@Query() query: TestQueryDto): number {
+    return query.hours;
   }
 
   @Get('unexpected')
@@ -77,6 +85,15 @@ describe('AllExceptionsFilter', () => {
 
   it('maps a Zod validation error to 400 VALIDATION_ERROR with the issues', async () => {
     const error = await getError('/api/test/zod', 400);
+
+    expect(error.code).toBe('VALIDATION_ERROR');
+    expect(error.details).toEqual({
+      issues: [{ path: 'hours', message: expect.any(String) as unknown }],
+    });
+  });
+
+  it('gives an invalid DTO (ZodValidationPipe) the same 400 VALIDATION_ERROR with the issues', async () => {
+    const error = await getError('/api/test/dto?hours=0', 400);
 
     expect(error.code).toBe('VALIDATION_ERROR');
     expect(error.details).toEqual({

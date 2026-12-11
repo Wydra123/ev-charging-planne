@@ -8,6 +8,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import { ZodValidationException } from 'nestjs-zod';
 import { ZodError } from 'zod';
 
 import { DomainError } from './domain-error';
@@ -53,18 +54,16 @@ function toErrorReply(exception: unknown): ErrorReply {
   }
 
   if (exception instanceof ZodError) {
-    const issues = exception.issues.map((issue) => ({
-      path: issue.path.map(String).join('.'),
-      message: issue.message,
-    }));
-    return errorReply(
-      HttpStatus.BAD_REQUEST,
-      ErrorCode.VALIDATION_ERROR,
-      'Request validation failed',
-      {
-        issues,
-      },
-    );
+    return validationErrorReply(exception);
+  }
+
+  // Thrown by ZodValidationPipe for an invalid DTO; it wraps the ZodError, so unwrap it to give
+  // DTO errors the same `details.issues` as any other validation error.
+  if (exception instanceof ZodValidationException) {
+    const zodError = exception.getZodError();
+    if (zodError instanceof ZodError) {
+      return validationErrorReply(zodError);
+    }
   }
 
   // Exceptions raised by Nest itself, e.g. an unknown route (404) or a malformed JSON body (400).
@@ -82,6 +81,21 @@ function toErrorReply(exception: unknown): ErrorReply {
     HttpStatus.INTERNAL_SERVER_ERROR,
     ErrorCode.INTERNAL_ERROR,
     'Internal server error',
+  );
+}
+
+function validationErrorReply(error: ZodError): ErrorReply {
+  const issues = error.issues.map((issue) => ({
+    path: issue.path.map(String).join('.'),
+    message: issue.message,
+  }));
+  return errorReply(
+    HttpStatus.BAD_REQUEST,
+    ErrorCode.VALIDATION_ERROR,
+    'Request validation failed',
+    {
+      issues,
+    },
   );
 }
 
