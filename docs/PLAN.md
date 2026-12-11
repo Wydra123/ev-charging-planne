@@ -43,7 +43,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.7** Vitest + Testing Library + MSW w web; test komponentu statusu (ok / błąd).
   Commit: `test(web): set up vitest, testing library and msw`
 
-- [ ] **T1.8** GitHub Actions: pnpm z cache, `lint`, `typecheck`, `test`, `build` dla wszystkich pakietów (na push i PR).
+- [x] **T1.8** GitHub Actions: pnpm z cache, `lint`, `typecheck`, `test`, `build` dla wszystkich pakietów (na push i PR).
   Commit: `ci: add github actions workflow`
 
 - [ ] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`), `render.yaml`, `apps/web/vercel.json` (rewrite SPA), `docs/DEPLOYMENT.md` z instrukcją krok po kroku. (D-50)

@@ -234,3 +234,9 @@ Kontekst: pnpm 12 nie instaluje wersji młodszych niż 1 dzień (ochrona przed �
 Decyzja: wyjątków nie dodajemy. Zakres wersji podajemy tak, by pasowała dojrzała wersja (tu `jsdom@^31.0.1` → 31.0.1); nowsze wejdą przy kolejnej aktualizacji.
 Alternatywy: wyjątek dla konkretnej wersji — tylko świadomie, z uzasadnieniem w tym logu (np. krytyczna poprawka bezpieczeństwa).
 Konsekwencje: „najnowsza stabilna” w praktyce znaczy „najnowsza starsza niż 1 dzień”. Po `pnpm add` sprawdzamy diff `pnpm-workspace.yaml`.
+
+### D-114 CI: jeden job, push na `main` + PR (2026-12-11, T1.8)
+Kontekst: CI ma pilnować, by każdy commit był zielony (CLAUDE.md).
+Decyzja: `.github/workflows/ci.yml` — `push` tylko na `main` i każdy `pull_request` (bez podwójnych przebiegów na gałęziach z PR), `concurrency` anuluje starszy przebieg. Jeden job: `pnpm install --frozen-lockfile` → `lint` → `format:check` → `typecheck` → `test` → `build`, każdy jako osobny krok (od razu widać, co padło). Wersje pnpm i Node z `packageManager` i `.nvmrc`; cache pnpm przez `setup-node`.
+Alternatywy: macierz/joby per pakiet — szybsze przy dużym repo, tu niepotrzebna złożoność.
+Konsekwencje: `test:int` (Testcontainers) dochodzi do CI w T3.5.
