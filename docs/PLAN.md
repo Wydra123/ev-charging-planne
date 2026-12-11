@@ -136,7 +136,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.6** `ChargersModule`: repozytorium, serwis, `GET /api/chargers`, `GET /api/chargers/:id` (404 `NOT_FOUND`). Testy e2e.
   Commit: `feat(api): expose chargers endpoints`
 
-- [ ] **T3.7** `reservations/domain/validate-reservation.ts` (czysta funkcja): przeszłość, wyrównanie do 30 min, `hours` 1–6, limit 30 dni. Testy brzegowe (start == now, start = now − 1 min, 10:15, hours 0/7/1.5, dokładnie 30 dni). (R-BE-5, D-21)
+- [x] **T3.7** `reservations/domain/validate-reservation.ts` (czysta funkcja): przeszłość, wyrównanie do 30 min, `hours` 1–6, limit 30 dni. Testy brzegowe (start == now, start = now − 1 min, 10:15, hours 0/7/1.5, dokładnie 30 dni). (R-BE-5, D-21)
   Commit: `feat(api): validate reservation rules`
 
 - [ ] **T3.8** Dekorator/guard `X-Client-Id` (UUID v4, brak → `400 MISSING_CLIENT_ID`). Testy. (D-24)
