@@ -16,7 +16,9 @@ export const CreateReservationRequestSchema = z.object({
 export type CreateReservationRequest = z.infer<typeof CreateReservationRequestSchema>;
 
 /** Cancelling is soft: the reservation stays, with `CANCELLED` and `cancelledAt` (D-23). */
-export const ReservationStatusSchema = z.enum(['ACTIVE', 'CANCELLED']);
+export const RESERVATION_STATUSES = ['ACTIVE', 'CANCELLED'] as const;
+
+export const ReservationStatusSchema = z.enum(RESERVATION_STATUSES);
 export type ReservationStatus = z.infer<typeof ReservationStatusSchema>;
 
 /** One of the client's own reservations, with the charger it is for. */

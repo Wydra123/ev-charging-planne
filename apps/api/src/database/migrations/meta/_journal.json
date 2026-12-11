@@ -8,6 +8,13 @@
       "when": 1797017694779,
       "tag": "0000_add_chargers",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797018322331,
+      "tag": "0001_add_reservations",
+      "breakpoints": true
     }
   ]
 }
