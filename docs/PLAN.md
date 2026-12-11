@@ -34,8 +34,8 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.4** `docker-compose.yml` z Postgresem 17 (`db`), `DatabaseModule` z Drizzle + `pg` Pool, `drizzle.config.ts`, skrypty `db:generate`, `db:migrate`.
   Commit: `feat(db): add database module and local postgres`
 
-- [x] **T1.5** `GET /api/health` → `{ status, db: 'ok' | 'error', version }` (sprawdza `select 1`), odpowiedź zgodna ze schematem z shared; test z zamockowaną bazą.
-  Commit: `feat(api): add health endpoint`
+- [ ] **T1.5** `GET /api/health` → `{ status, db: 'ok' | 'error', version }` (sprawdza `select 1`), odpowiedź zgodna ze schematem z shared; `GET /api/health/live` → `{ status: 'ok' }` bez zapytania do bazy (healthcheck i monitoring, D-50). Testy z zamockowaną bazą.
+  Commit: `feat(api): add health endpoints`
 
 - [x] **T1.6** `apps/web`: Vite + React + TS + Tailwind 4, `VITE_API_URL`, strona pokazuje „API: ok / DB: ok” z `/api/health`. (R-TECH-1)
   Commit: `feat(web): scaffold react app with api health status`
@@ -46,10 +46,17 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.8** GitHub Actions: pnpm z cache, `lint`, `typecheck`, `test`, `build` dla wszystkich pakietów (na push i PR).
   Commit: `ci: add github actions workflow`
 
-- [x] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`), `render.yaml`, `apps/web/vercel.json` (rewrite SPA), `docs/DEPLOYMENT.md` z instrukcją krok po kroku. (D-50)
+- [ ] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`, użytkownik bez roota, `HEALTHCHECK` na `/api/health/live`), `apps/web/Dockerfile` (build Vite z `ARG VITE_API_URL`, nginx z fallbackiem SPA na `index.html`), `.dockerignore`, `docs/DEPLOYMENT.md` krok po kroku (serwer, Coolify, domeny, zmienne env z podziałem build/runtime, monitoring, aktualizacje). Kontekst budowania obu obrazów: katalog główny repo. (D-50)
+  Gotowe gdy: oba obrazy budują się lokalnie, a uruchomiony kontener api odpowiada na `/api/health/live`.
   Commit: `chore(repo): add deployment configuration`
 
-- [ ] **T1.10** `[ręczne]` Załóż bazę w Neon, serwis w Render, projekt w Vercel; ustaw zmienne env według `docs/DEPLOYMENT.md`. (R-DEPLOY-1, R-TECH-3)
+- [ ] **T1.10** `[ręczne]` Wdrożenie według `docs/DEPLOYMENT.md`: (R-DEPLOY-1, R-TECH-3)
+  1. VPS (Ubuntu LTS, Frankfurt): SSH tylko kluczem, otwarte porty 22/80/443 (w Oracle: reguły sieci w panelu i zapora w systemie), `unattended-upgrades`.
+  2. Coolify: instalacja, mocne hasło, powiadomienia mailem, automatyczne czyszczenie Dockera.
+  3. Domena: `ev.<domena>` → web, `api.ev.<domena>` → api; HTTPS wystawia Coolify.
+  4. Neon: projekt we Frankfurcie, Postgres 17, `DATABASE_URL` z `sslmode=require`.
+  5. Coolify: dwie aplikacje z repo przez GitHub App (auto-deploy z `main`); `VITE_API_URL` dostępna przy buildzie, sekrety api tylko w runtime; health check włączony, bez mapowania portów na hosta.
+  6. UptimeRobot albo Better Stack na `/api/health/live` i stronę główną.
   ✅ **Checkpoint:** link do wdrożonego FE pokazuje „API: ok, DB: ok”.
 
 ## Etap 2 — Domena energii + CLI
@@ -156,9 +163,8 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [ ] **T3.15** CLI: `ev reserve --charger <code> --start "<YYYY-MM-DD HH:mm>" --hours <n>` (czas UK; bez flag → interaktywny kreator) i `ev cancel <id>`. Testy: konflikt → kod wyjścia 2 i czytelny komunikat.
   Commit: `feat(cli): add reserve and cancel commands`
 
-- [ ] **T3.16** Migracje przy wdrożeniu (pre-deploy w Render) + instrukcja jednorazowego seeda produkcyjnego w `docs/DEPLOYMENT.md`. (D-51)
-  Commit: `chore(repo): run migrations on deploy`
-  ✅ **Checkpoint:** wszystkie endpointy działają na produkcji (sprawdź przez Swagger i `pnpm ev` z produkcyjnym `DATABASE_URL`).
+- [ ] **T3.16** Migracje przy starcie kontenera api (skrypt `migrate` z Drizzle uruchamiany przed `main`; przy jednej instancji wystarcza). Tylko migracje wstecznie zgodne (dodawanie, nie zmiana nazw), bo przy wdrożeniu stary i nowy kontener chwilę działają razem. W `docs/DEPLOYMENT.md` instrukcja jednorazowego seeda produkcyjnego przez terminal kontenera w Coolify. (D-51)
+  Commit: `chore(api): run migrations on container start`
 
 ## Etap 4 — Design
 
@@ -181,8 +187,8 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [ ] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `X-Client-Id` z `localStorage` (`crypto.randomUUID()`), `QueryClientProvider`. Testy (parsowanie, mapowanie błędu, generowanie id). (D-24, D-31)
   Commit: `feat(web): add typed api client`
 
-- [ ] **T5.5** Obsługa uśpionego serwera: gdy pierwsze żądanie trwa > 3 s, baner „Wybudzamy serwer…”; ponowienia przez TanStack Query. (D-50)
-  Commit: `feat(web): handle api cold starts`
+- [ ] **T5.5** Brak połączenia z API: baner „Nie możemy połączyć się z serwerem” zamiast pustego ekranu, ponowienia przez TanStack Query. (D-50)
+  Commit: `feat(web): handle api connection errors`
 
 - [ ] **T5.6** Widok miksu: 3 karty dni (donut, % czystej energii, odznaki „najczystszy” i „niepełne dane x/y”), stany ładowania / błędu / `stale`. Testy: oznaczenie najczystszego dnia, odznaka niepełnych danych. (R-FE-1, D-13, D-40)
   Commit: `feat(web): show three-day energy mix`
@@ -264,7 +270,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - [ ] **T8.2** `[ręczne]` Test świeżego klona: sklonuj repo do pustego katalogu i uruchom wyłącznie według README. Każdy problem → zadanie `fix`.
 
-- [ ] **T8.3** `[ręczne]` Ostatni przegląd wdrożenia: Lighthouse, mobile, uśpiony serwer, tryb ciemny, EN. Tag `v1.x.0`, oddanie. Po oddaniu nie ruszaj `main` aż do oceny (R-FAQ-2).
+- [ ] **T8.3** `[ręczne]` Ostatni przegląd wdrożenia: Lighthouse, mobile, tryb ciemny, EN, pierwsze wejście w incognito, monitoring działa, zużycie Neona (CU-h) z zapasem do końca miesiąca. Tag `v1.x.0`, oddanie. Od kilku dni przed oddaniem aż do oceny nie aktualizuj serwera ani Coolify i nie ruszaj `main` (R-FAQ-2).
 
 
 ---

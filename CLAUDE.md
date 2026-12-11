@@ -39,7 +39,7 @@ Instaluj najnowsze stabilne wersje, chyba że niżej jest inaczej.
 - **apps/api:** **NestJS 11** (nie 12 — `nestjs-zod` ma peer deps tylko na Nest 10/11), `nestjs-zod`, `@nestjs/swagger` 11, Drizzle ORM + drizzle-kit + `pg`, `nest-commander` (CLI, z promptami), `cli-table3`, `picocolors`, `date-fns` + `@date-fns/tz`.
 - **apps/web:** React 19, Vite, React Router, TanStack Query, Tailwind CSS 4 + shadcn/ui (z `sonner` do toastów), Recharts, react-i18next, React Hook Form + `@hookform/resolvers` (Zod), `date-fns` + `@date-fns/tz`.
 - **Testy:** Vitest wszędzie (w api przez `unplugin-swc`, bo dekoratory Nest potrzebują metadanych), `supertest`, `@testcontainers/postgresql`, `nest-commander-testing`, Testing Library (`react`, `user-event`, `jest-dom`), MSW, Playwright.
-- **Infra:** Docker Compose (lokalny Postgres 17), GitHub Actions, Neon (DB), Render (api, Docker), Vercel (web).
+- **Infra:** Docker Compose (lokalny Postgres 17), GitHub Actions, Neon (DB), VPS z Coolify (api i web jako obrazy Docker, auto-deploy z `main`).
 - **Dopiero w zadaniach dodatków:** `three`, `@react-three/fiber`, `@react-three/drei`, `leaflet`, `react-leaflet`.
 
 ## Struktura
