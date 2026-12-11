@@ -63,7 +63,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T2.3** Przenieś fixture do `apps/api/test/fixtures/`. `CarbonIntensityClient`: `GET /generation/{from}/{to}`, walidacja surowej odpowiedzi Zodem, timeout 8 s, jedno ponowienie przy błędzie sieci/5xx, `UpstreamUnavailableError`. Testy z MSW (sukces, 500 → retry, timeout, zły kształt). (R-DATA-1, D-16)
   Commit: `feat(api): add carbon intensity api client`
 
-- [ ] **T2.4** `domain/normalize-slots.ts` (czysta funkcja, D-11) + testy.
+- [x] **T2.4** `domain/normalize-slots.ts` (czysta funkcja, D-11) + testy.
   Wyrocznia dla fixture i zakresu `[2026-12-09T00:00Z, 2026-12-12T00:00Z)`: wejście 127 slotów → **126**; pierwszy `from` = `2026-12-09T00:00Z`; ostatni `to` = `2026-12-11T15:00Z`; brak dziur. Plus testy syntetyczne: duplikaty, zła kolejność.
   Commit: `feat(api): normalize generation slots`
 

@@ -5,7 +5,7 @@ playwright-report/
 test-results/
 
 # Real API response kept byte-for-byte as a test fixture.
-apps/api/test/fixtures/
+apps/api/test/fixtures/*.json
 
 # Markdown is written by hand (CLAUDE.md and docs/REQUIREMENTS.md must not be rewritten).
 *.md

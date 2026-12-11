@@ -264,3 +264,9 @@ Kontekst: D-16 mówi „timeout 8 s, jedno ponowienie przy błędzie sieci lub 5
 Decyzja: ponawiamy raz, natychmiast, tylko po błędzie sieci i 5xx. **Timeout nie jest ponawiany** (najgorszy przypadek 8 s zamiast 16 s; potem i tak działa fallback na cache z `stale: true`, T2.8). 4xx i zły kształt odpowiedzi — bez ponowienia (wynik byłby ten sam). Każda porażka → `UpstreamUnavailableError` (503) z ogólnym komunikatem; przyczyna tylko w logu. Slot musi mieć wszystkie 9 znanych paliw; **nieznane paliwa są ignorowane** z ostrzeżeniem w logu, żeby nowe źródło w API nie wyłączyło aplikacji. Czasy API mają format `YYYY-MM-DDThh:mmZ` (bez sekund) — `z.iso.datetime({ precision: -1 })`. Klient zwraca `GenerationSlot { from: Date, to: Date, fuels: Record<Fuel, number> }` — wejście czystych funkcji z T2.4–T2.7. Fixture przeniesiony do `apps/api/test/fixtures/`.
 Alternatywy: ścisłe odrzucanie nieznanego paliwa — 503 aż do poprawki kodu.
 Konsekwencje: rejestracja klienta w Nest (`useFactory`) razem z `EnergyModule` w T2.8.
+
+### D-119 `normalizeSlots`: duplikaty i helper fixture (2026-12-11, T2.4)
+Kontekst: D-11 każe deduplikować po `from`, ale nie mówi, który duplikat zostaje.
+Decyzja: zostaje **pierwsze wystąpienie** (wynik deterministyczny; w realnych odpowiedziach duplikatów nie widzieliśmy). Funkcja nie uzupełnia dziur — brakujące sloty uwzględniają `dailyMix` (kompletność) i `bestWindow` (ciągłość). Typ `TimeRange { start, end }` (półotwarty) mieszka w `normalize-slots.ts`. Testy domenowe ładują fixture przez `test/fixtures/generation-fixture.ts`; `apps/api/tsconfig.json` obejmuje `test/`, a Prettier pomija w `test/fixtures/` tylko pliki `*.json`.
+Alternatywy: ostatnie wystąpienie („świeższe”) — API nie gwarantuje kolejności, więc nie byłoby to bardziej poprawne.
+Konsekwencje: brak.
