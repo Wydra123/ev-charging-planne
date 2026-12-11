@@ -1,6 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
-import { ErrorCode, ErrorResponseSchema } from './errors';
+import { ErrorCode, ErrorCodeSchema, ErrorResponseSchema } from './errors';
+
+describe('ErrorCodeSchema', () => {
+  it('has exactly the codes of the D-31 table', () => {
+    expect([...ErrorCodeSchema.options].sort()).toEqual(
+      [
+        'VALIDATION_ERROR',
+        'MISSING_CLIENT_ID',
+        'RESERVATION_IN_PAST',
+        'INVALID_DURATION',
+        'INVALID_START_ALIGNMENT',
+        'RESERVATION_TOO_FAR',
+        'NOT_FOUND',
+        'SLOT_TAKEN',
+        'RESERVATION_STARTED',
+        'INSUFFICIENT_DATA',
+        'UPSTREAM_UNAVAILABLE',
+        'INTERNAL_ERROR',
+      ].sort(),
+    );
+  });
+});
 
 describe('ErrorResponseSchema', () => {
   it('accepts an error with details', () => {

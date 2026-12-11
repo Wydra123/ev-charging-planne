@@ -3,11 +3,17 @@ import { z } from 'zod';
 /**
  * Machine-readable error codes (D-31). The web app translates messages by code; HTTP statuses
  * and CLI exit codes are mapped in one place in the API and in the CLI.
- * Reservation codes are added together with the reservation schemas (T3.1).
  */
 export const ErrorCodeSchema = z.enum([
   'VALIDATION_ERROR',
+  'MISSING_CLIENT_ID',
+  'RESERVATION_IN_PAST',
+  'INVALID_DURATION',
+  'INVALID_START_ALIGNMENT',
+  'RESERVATION_TOO_FAR',
   'NOT_FOUND',
+  'SLOT_TAKEN',
+  'RESERVATION_STARTED',
   'INSUFFICIENT_DATA',
   'UPSTREAM_UNAVAILABLE',
   'INTERNAL_ERROR',

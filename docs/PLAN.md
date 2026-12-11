@@ -111,7 +111,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 ## Etap 3 — Rezerwacje
 
-- [ ] **T3.1** shared: schematy `Charger`, `CreateReservationRequest` (`chargerId`, `start`, `hours`), `Reservation`, `Booking` (`start`, `end`, `mine`); nowe kody błędów rezerwacji. (D-21, D-25, D-31)
+- [x] **T3.1** shared: schematy `Charger`, `CreateReservationRequest` (`chargerId`, `start`, `hours`), `Reservation`, `Booking` (`start`, `end`, `mine`); nowe kody błędów rezerwacji. (D-21, D-25, D-31)
   Commit: `feat(shared): add charger and reservation schemas`
 
 - [ ] **T3.2** Tabela `chargers` (`id` uuid, `code` unikalny, `name`, `city`, `address`, `lat`, `lng`, `power_kw`) + migracja.

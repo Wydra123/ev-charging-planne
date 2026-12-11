@@ -73,7 +73,14 @@ describe('AllExceptionsFilter', () => {
   // Expected statuses written out from the D-31 table, not taken from the mapping under test.
   it.each([
     ['VALIDATION_ERROR', 400],
+    ['MISSING_CLIENT_ID', 400],
+    ['RESERVATION_IN_PAST', 422],
+    ['INVALID_DURATION', 422],
+    ['INVALID_START_ALIGNMENT', 422],
+    ['RESERVATION_TOO_FAR', 422],
     ['NOT_FOUND', 404],
+    ['SLOT_TAKEN', 409],
+    ['RESERVATION_STARTED', 409],
     ['INSUFFICIENT_DATA', 503],
     ['UPSTREAM_UNAVAILABLE', 503],
     ['INTERNAL_ERROR', 500],

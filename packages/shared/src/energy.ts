@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { ChargingHoursSchema, DateSchema, InstantSchema, PercentSchema } from './primitives';
+
 /** Fuel types reported by the Carbon Intensity API, in the order the API returns them. */
 export const FUELS = [
   'biomass',
@@ -25,17 +27,6 @@ export const CLEAN_FUELS = [
   'solar',
 ] as const satisfies readonly Fuel[];
 
-/** Allowed charging window and reservation length, in whole hours (R-BE-2, D-21). */
-export const MIN_CHARGING_HOURS = 1;
-export const MAX_CHARGING_HOURS = 6;
-
-/** UTC instant in ISO 8601; offsets other than `Z` are rejected (D-32). */
-const InstantSchema = z.iso.datetime();
-/** Calendar date `YYYY-MM-DD`; for energy days it is the date in Europe/London (D-10). */
-const DateSchema = z.iso.date();
-/** Percentage share of generation. Sums may slightly exceed 100 because the API rounds (D-12). */
-const PercentSchema = z.number().nonnegative();
-
 export const DayMixSchema = z.object({
   date: DateSchema,
   /** Average share per fuel; empty when the day has no data at all (D-13). */
@@ -59,8 +50,6 @@ export const EnergyMixResponseSchema = z.object({
   days: z.array(DayMixSchema).length(3),
 });
 export type EnergyMixResponse = z.infer<typeof EnergyMixResponseSchema>;
-
-const ChargingHoursSchema = z.number().int().min(MIN_CHARGING_HOURS).max(MAX_CHARGING_HOURS);
 
 /** Query of `GET /api/energy/best-window`; `hours` arrives as a string in the URL. */
 export const BestWindowQuerySchema = z.object({

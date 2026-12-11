@@ -10,7 +10,14 @@ import { DomainError } from '../common/errors/domain-error';
  */
 export const ERROR_EXIT_CODE: Record<ErrorCode, number> = {
   [ErrorCode.VALIDATION_ERROR]: 1,
+  [ErrorCode.MISSING_CLIENT_ID]: 1,
+  [ErrorCode.RESERVATION_IN_PAST]: 1,
+  [ErrorCode.INVALID_DURATION]: 1,
+  [ErrorCode.INVALID_START_ALIGNMENT]: 1,
+  [ErrorCode.RESERVATION_TOO_FAR]: 1,
   [ErrorCode.NOT_FOUND]: 1,
+  [ErrorCode.SLOT_TAKEN]: 2,
+  [ErrorCode.RESERVATION_STARTED]: 2,
   [ErrorCode.INSUFFICIENT_DATA]: 3,
   [ErrorCode.UPSTREAM_UNAVAILABLE]: 3,
   [ErrorCode.INTERNAL_ERROR]: 4,
