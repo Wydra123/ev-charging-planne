@@ -106,7 +106,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T2.11** CLI: `cli.ts` z `nest-commander`, skrypt root `pnpm ev`, komenda `ev mix` (tabela `cli-table3`, kolory `picocolors`, oznaczenie najczystszego dnia i niepełnych danych), flaga `--json`, mapowanie błędów na kody wyjścia (D-31). (D-05)
   Commit: `feat(cli): add mix command`
 
-- [ ] **T2.12** `ev window --hours <1-6>`: wynik + sparkline udziału czystej energii (`▁▂▃▄▅▆▇█`), `--json`. Testy obu komend przez `nest-commander-testing` (wyjście, kody wyjścia).
+- [x] **T2.12** `ev window --hours <1-6>`: wynik + sparkline udziału czystej energii (`▁▂▃▄▅▆▇█`), `--json`. Testy obu komend przez `nest-commander-testing` (wyjście, kody wyjścia).
   Commit: `feat(cli): add window command`
 
 ## Etap 3 — Rezerwacje

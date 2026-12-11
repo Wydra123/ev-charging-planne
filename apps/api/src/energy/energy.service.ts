@@ -4,6 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Clock } from '../common/clock';
 import { CarbonIntensityClient } from './carbon-intensity.client';
 import { bestWindow } from './domain/best-window';
+import { cleanShareSeries } from './domain/clean-share-series';
 import { dailyMix } from './domain/daily-mix';
 import type { GenerationSlot } from './domain/generation-slot';
 import { normalizeSlots, type TimeRange } from './domain/normalize-slots';
@@ -13,6 +14,13 @@ import { UpstreamUnavailableError } from './upstream-unavailable.error';
 
 /** How long fetched generation data is served without asking the API again (D-16). */
 export const CACHE_TTL_MS = 10 * 60 * 1000;
+
+/** Clean share of each half-hour a charging window could use (D-14); shown by `ev window`. */
+export interface CleanShareForecast {
+  generatedAt: string;
+  stale: boolean;
+  slots: { from: string; to: string; cleanShare: number }[];
+}
 
 interface Generation {
   slots: GenerationSlot[];
@@ -79,6 +87,21 @@ export class EnergyService {
         hours: window.hours,
         cleanShare: roundPercent(window.cleanShare),
       },
+    };
+  }
+
+  async getCleanShareForecast(): Promise<CleanShareForecast> {
+    const now = this.clock.now();
+    const generation = await this.loadGeneration(ukDayRanges(now));
+
+    return {
+      generatedAt: generation.fetchedAt.toISOString(),
+      stale: generation.stale,
+      slots: cleanShareSeries(generation.slots, now).map((slot) => ({
+        from: slot.from.toISOString(),
+        to: slot.to.toISOString(),
+        cleanShare: roundPercent(slot.cleanShare),
+      })),
     };
   }
 

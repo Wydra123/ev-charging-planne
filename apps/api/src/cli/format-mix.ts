@@ -2,6 +2,8 @@ import { CLEAN_FUELS, type EnergyMixResponse, type Fuel, FUELS } from '@ev/share
 import Table from 'cli-table3';
 import type { Colors } from 'picocolors/types';
 
+import { formatInstant } from './format-time';
+
 const FUEL_LABELS: Record<Fuel, string> = {
   biomass: 'Biomass',
   coal: 'Coal',
@@ -68,9 +70,4 @@ export function formatMix(mix: EnergyMixResponse, colors: Colors): string {
   }
 
   return [table.toString(), ...notes].join('\n');
-}
-
-/** `2026-12-09T13:40:00.000Z` → `2026-12-09 13:40 UTC`. */
-function formatInstant(iso: string): string {
-  return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }

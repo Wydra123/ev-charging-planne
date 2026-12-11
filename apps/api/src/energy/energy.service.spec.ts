@@ -94,6 +94,27 @@ describe('EnergyService', () => {
     });
   });
 
+  it('returns the clean share of each half-hour in the window horizon from the same fetch', async () => {
+    const { service, fetchGeneration } = setup();
+
+    const window = await service.getBestWindow(1);
+    const forecast = await service.getCleanShareForecast();
+
+    expect(fetchGeneration).toHaveBeenCalledTimes(1);
+    expect(forecast.generatedAt).toBe(window.generatedAt);
+    expect(forecast.slots).toHaveLength(95);
+    expect(forecast.slots[0]).toMatchObject({
+      from: '2026-12-09T14:00:00.000Z',
+      to: '2026-12-09T14:30:00.000Z',
+    });
+    const inWindow = forecast.slots.filter(
+      (slot) => slot.from >= window.window.start && slot.to <= window.window.end,
+    );
+    // The two half-hours of the best 1-hour window average 80.7 %.
+    expect(inWindow).toHaveLength(2);
+    expect((inWindow[0]?.cleanShare ?? 0) + (inWindow[1]?.cleanShare ?? 0)).toBeCloseTo(161.4, 1);
+  });
+
   it('throws INSUFFICIENT_DATA when no window fits the forecast', async () => {
     const { service, fetchGeneration } = setup();
     fetchGeneration.mockResolvedValue([]);

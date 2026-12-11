@@ -1,5 +1,6 @@
 import { ErrorCode } from '@ev/shared';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { DomainError } from '../common/errors/domain-error';
 import { exitCodeFor } from './exit-codes';
@@ -20,6 +21,13 @@ describe('exitCodeFor', () => {
     ['INTERNAL_ERROR', 4],
   ] as const)('exits with %i for %s', (code, exitCode) => {
     expect(exitCodeFor(new TestDomainError(code))).toBe(exitCode);
+  });
+
+  it('exits with 1 for invalid input (ZodError), like 400 over HTTP', () => {
+    const result = z.number().max(6).safeParse(7);
+
+    expect(result.success).toBe(false);
+    expect(exitCodeFor(result.error)).toBe(1);
   });
 
   it('exits with 4 for an error that is not a domain error', () => {

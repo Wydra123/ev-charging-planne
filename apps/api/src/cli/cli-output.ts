@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import pc from 'picocolors';
+import { ZodError } from 'zod';
 
 import { DomainError } from '../common/errors/domain-error';
 import { exitCodeFor } from './exit-codes';
@@ -20,6 +21,11 @@ export class CliOutput {
   fail(error: unknown): void {
     if (error instanceof DomainError) {
       this.writeStderr(`${pc.red('Error:')} ${error.message} ${pc.dim(`(${error.code})`)}\n`);
+    } else if (error instanceof ZodError) {
+      const issues = error.issues.map(
+        (issue) => `${issue.path.map(String).join('.')}: ${issue.message}`,
+      );
+      this.writeStderr(`${pc.red('Invalid input:')} ${issues.join('; ')}\n`);
     } else {
       this.logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
       this.writeStderr(`${pc.red('Error:')} Unexpected error.\n`);

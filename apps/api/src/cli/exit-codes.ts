@@ -1,4 +1,5 @@
 import { ErrorCode } from '@ev/shared';
+import { ZodError } from 'zod';
 
 import { DomainError } from '../common/errors/domain-error';
 
@@ -15,9 +16,16 @@ export const ERROR_EXIT_CODE: Record<ErrorCode, number> = {
   [ErrorCode.INTERNAL_ERROR]: 4,
 };
 
-/** Exit code for anything a command throws; errors that are not domain errors count as internal. */
+/**
+ * Exit code for anything a command throws. Invalid input (`ZodError`) is a validation error, as in
+ * the HTTP exception filter; anything else that is not a domain error counts as internal.
+ */
 export function exitCodeFor(error: unknown): number {
-  return error instanceof DomainError
-    ? ERROR_EXIT_CODE[error.code]
-    : ERROR_EXIT_CODE[ErrorCode.INTERNAL_ERROR];
+  if (error instanceof DomainError) {
+    return ERROR_EXIT_CODE[error.code];
+  }
+  if (error instanceof ZodError) {
+    return ERROR_EXIT_CODE[ErrorCode.VALIDATION_ERROR];
+  }
+  return ERROR_EXIT_CODE[ErrorCode.INTERNAL_ERROR];
 }

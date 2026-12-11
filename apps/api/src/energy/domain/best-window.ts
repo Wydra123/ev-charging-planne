@@ -8,6 +8,18 @@ export const WINDOW_HORIZON_HOURS = 48;
 const SLOTS_PER_HOUR = 2;
 const HOUR_MS = 60 * 60 * 1000;
 
+/**
+ * Whether a slot can be part of a charging window (D-14): it starts at or after `now`, so the slot
+ * in progress is skipped, and it ends within `now + 48 h`.
+ */
+export function isInWindowHorizon(slot: GenerationSlot, now: Date): boolean {
+  const earliest = now.getTime();
+  return (
+    slot.from.getTime() >= earliest &&
+    slot.to.getTime() <= earliest + WINDOW_HORIZON_HOURS * HOUR_MS
+  );
+}
+
 export interface BestWindow {
   start: Date;
   end: Date;
@@ -35,8 +47,6 @@ export function bestWindow(
   now: Date,
 ): BestWindow | null {
   const size = hours * SLOTS_PER_HOUR;
-  const earliest = now.getTime();
-  const horizon = earliest + WINDOW_HORIZON_HOURS * HOUR_MS;
 
   let best: { start: Date; end: Date; tenths: number } | null = null;
   // The last `size` slots of the current contiguous run and the sum of their clean tenths.
@@ -44,7 +54,7 @@ export function bestWindow(
   let sum = 0;
 
   for (const slot of slots) {
-    if (slot.from.getTime() < earliest || slot.to.getTime() > horizon) {
+    if (!isInWindowHorizon(slot, now)) {
       continue;
     }
 
