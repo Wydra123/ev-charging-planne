@@ -216,3 +216,9 @@ Kontekst: D-103 odłożyło kod HTTP dla `status: 'degraded'`.
 Decyzja: 200, gdy proces żyje; stan bazy w body (`db: 'error'`, `status: 'degraded'`). Sprawdzenie bazy to `select 1`; pula ma `connectionTimeoutMillis: 5000`, więc niedostępna baza daje odpowiedź w ≤ 5 s zamiast zawieszenia. `version` z `apps/api/package.json`.
 Alternatywy: 503 przy `degraded` (readiness) — health check Rendera restartowałby api przy awarii lub uśpieniu bazy (Neon), co nic nie naprawia.
 Konsekwencje: monitoring i FE patrzą na pole `db`, nie na kod HTTP.
+
+### D-111 Szkielet web: jeden tsconfig, `VITE_API_URL` jako origin, react-hooks w ESLint (2026-12-11, T1.6)
+Kontekst: szablon Vite tworzy trzy tsconfigi z referencjami; web musi znać adres api; reguły hooków nie są w Stacku.
+Decyzja: jeden `apps/web/tsconfig.json` (Bundler, `react-jsx`, DOM) — prościej dla `projectService` w ESLint. `VITE_API_URL` = origin api **bez** `/api`, walidowany Zodem przy starcie (`src/lib/env.ts`); lokalnie bez proxy Vite — api ma `localhost:5173` w `CORS_ORIGIN`, więc dev działa jak produkcja. `eslint-plugin-react-hooks` (`recommended-latest`) dla `apps/web/**`. Zapytania przez hooki TanStack Query w folderze feature'a (`use-health.ts`), parsowane schematem z shared.
+Alternatywy: proxy `/api` w Vite — ukrywa problemy z CORS do czasu wdrożenia.
+Konsekwencje: brak `VITE_API_URL` przy buildzie produkcyjnym kończy się błędem w konsoli przy starcie aplikacji (ustawiamy go w Vercel, T1.10).
