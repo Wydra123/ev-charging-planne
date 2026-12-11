@@ -114,7 +114,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.1** shared: schematy `Charger`, `CreateReservationRequest` (`chargerId`, `start`, `hours`), `Reservation`, `Booking` (`start`, `end`, `mine`); nowe kody błędów rezerwacji. (D-21, D-25, D-31)
   Commit: `feat(shared): add charger and reservation schemas`
 
-- [ ] **T3.2** Tabela `chargers` (`id` uuid, `code` unikalny, `name`, `city`, `address`, `lat`, `lng`, `power_kw`) + migracja.
+- [x] **T3.2** Tabela `chargers` (`id` uuid, `code` unikalny, `name`, `city`, `address`, `lat`, `lng`, `power_kw`) + migracja.
   Commit: `feat(db): add chargers table`
 
 - [ ] **T3.3** Tabela `reservations` (`id`, `charger_id` FK, `client_id`, `start_at`, `end_at` timestamptz, `status`, `created_at`, `cancelled_at`) + migracja z ręcznym SQL: `CREATE EXTENSION btree_gist`, `CHECK (end_at > start_at)`, `EXCLUDE` z D-22, indeks po `client_id`. (R-BE-6, R-BE-7, D-22)
