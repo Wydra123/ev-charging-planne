@@ -154,7 +154,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.12** `GET /api/chargers/:id/bookings?from=&to=` — zajęte przedziały z flagą `mine`, bez danych innych klientów. Testy. (R-FE-5, D-25)
   Commit: `feat(api): expose charger bookings`
 
-- [ ] **T3.13** Swagger dla ładowarek i rezerwacji (nagłówek `X-Client-Id`, przykłady błędów).
+- [x] **T3.13** Swagger dla ładowarek i rezerwacji (nagłówek `X-Client-Id`, przykłady błędów).
   Commit: `docs(api): document reservation endpoints`
 
 - [ ] **T3.14** CLI: `ev chargers`, `ev reservations`; identyfikator klienta generowany przy pierwszym użyciu i zapisywany w `~/.config/ev-cli/config.json`. (D-24)

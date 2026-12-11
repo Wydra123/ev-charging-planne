@@ -16,6 +16,14 @@ export function setupOpenApi(app: INestApplication): void {
         'All instants are ISO 8601 in UTC; errors have the shape `{ "error": { code, message, details? } }`.',
     )
     .setVersion(APP_VERSION)
+    .addTag('energy', 'Great Britain generation mix and the cleanest charging window.')
+    .addTag('chargers', 'Charging stations and their busy times.')
+    .addTag(
+      'reservations',
+      'Reservations of the client identified by the `X-Client-Id` header: a UUID v4 the client ' +
+        'generates once and keeps (there is no login). Times are half-open `[start, end)`.',
+    )
+    .addTag('health', 'Liveness and database status.')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

@@ -1,0 +1,67 @@
+// Errors and bodies shown as examples in the OpenAPI document (ApiErrorResponse renders the errors
+// like the API does). Times are fixed, so the document does not change between builds.
+import type { CreateReservationRequest } from '@ev/shared';
+
+import { EXAMPLE_CHARGER_ID } from '../chargers/openapi-examples';
+import { MissingClientIdError } from '../common/client-id/missing-client-id.error';
+import {
+  InvalidDurationError,
+  InvalidStartAlignmentError,
+  ReservationInPastError,
+  ReservationTooFarError,
+} from './domain/reservation-rule.errors';
+import { MAX_DAYS_AHEAD, RESERVATION_SLOT_MINUTES } from './domain/validate-reservation';
+import { ReservationNotFoundError } from './reservation-not-found.error';
+import { ReservationStartedError } from './reservation-started.error';
+import {
+  BookingsQueryDto,
+  CreateReservationRequestDto,
+  ReservationIdParamDto,
+} from './reservation.dto';
+import { SlotTakenError } from './slot-taken.error';
+
+const EXAMPLE_RESERVATION_ID = '9d1c7e52-0b3a-4f6e-8a2d-5c4b3a2f1e0d';
+
+export const CREATE_RESERVATION_EXAMPLE: CreateReservationRequest = {
+  chargerId: EXAMPLE_CHARGER_ID,
+  start: '2027-01-10T10:00:00.000Z',
+  hours: 2,
+};
+
+export const MISSING_CLIENT_ID = new MissingClientIdError();
+
+/** `start` without `Z` (D-32). */
+export const INVALID_RESERVATION_BODY = CreateReservationRequestDto.schema.safeParse({
+  ...CREATE_RESERVATION_EXAMPLE,
+  start: '2027-01-10T10:00:00',
+}).error;
+
+export const INVALID_RESERVATION_ID = ReservationIdParamDto.schema.safeParse({ id: '42' }).error;
+
+/** `to` equal to `from`. */
+export const INVALID_BOOKINGS_QUERY = BookingsQueryDto.schema.safeParse({
+  from: '2027-01-10T00:00:00.000Z',
+  to: '2027-01-10T00:00:00.000Z',
+}).error;
+
+export const SLOT_TAKEN = new SlotTakenError({
+  start: new Date('2027-01-10T09:00:00.000Z'),
+  end: new Date('2027-01-10T11:00:00.000Z'),
+});
+
+export const RULE_VIOLATIONS = [
+  new InvalidDurationError(7),
+  new InvalidStartAlignmentError(new Date('2027-01-10T10:15:00.000Z'), RESERVATION_SLOT_MINUTES),
+  new ReservationInPastError(new Date('2027-01-09T10:00:00.000Z')),
+  new ReservationTooFarError(
+    new Date('2027-03-01T10:00:00.000Z'),
+    new Date('2027-02-09T10:00:00.000Z'),
+    MAX_DAYS_AHEAD,
+  ),
+];
+
+export const RESERVATION_NOT_FOUND = new ReservationNotFoundError(EXAMPLE_RESERVATION_ID);
+
+export const RESERVATION_STARTED = new ReservationStartedError(
+  new Date('2027-01-10T10:00:00.000Z'),
+);

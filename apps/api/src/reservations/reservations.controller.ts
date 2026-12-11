@@ -1,20 +1,28 @@
-import { CLIENT_ID_HEADER, type Reservation } from '@ev/shared';
+import type { Reservation } from '@ev/shared';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import {
-  ApiBadRequestResponse,
-  ApiConflictResponse,
+  ApiBody,
   ApiCreatedResponse,
-  ApiHeader,
   ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
   ApiTags,
-  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 
+import { CHARGER_NOT_FOUND } from '../chargers/openapi-examples';
+import { ApiClientIdHeader } from '../common/client-id/api-client-id-header.decorator';
 import { ClientId } from '../common/client-id/client-id.decorator';
-import { ErrorResponseDto } from '../common/errors/error-response.dto';
+import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
+import {
+  CREATE_RESERVATION_EXAMPLE,
+  INVALID_RESERVATION_BODY,
+  INVALID_RESERVATION_ID,
+  MISSING_CLIENT_ID,
+  RESERVATION_NOT_FOUND,
+  RESERVATION_STARTED,
+  RULE_VIOLATIONS,
+  SLOT_TAKEN,
+} from './openapi-examples';
 import {
   CreateReservationRequestDto,
   ReservationDto,
@@ -23,12 +31,7 @@ import {
 import { ReservationsService } from './reservations.service';
 
 @ApiTags('reservations')
-@ApiHeader({
-  name: CLIENT_ID_HEADER,
-  required: true,
-  description: 'Anonymous client id, a UUID v4 generated once by the client (D-24).',
-  schema: { type: 'string', format: 'uuid' },
-})
+@ApiClientIdHeader(true)
 @Controller('reservations')
 export class ReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
@@ -36,36 +39,37 @@ export class ReservationsController {
   /** The caller's reservations: upcoming, past and cancelled, ordered by start (R-BE-4). */
   @Get()
   @ApiOkResponse({ type: ReservationDto.Output, isArray: true })
-  @ApiBadRequestResponse({
-    type: ErrorResponseDto.Output,
-    description: 'MISSING_CLIENT_ID: no valid X-Client-Id.',
-  })
+  @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'No valid X-Client-Id.', MISSING_CLIENT_ID)
   list(@ClientId() clientId: string): Promise<Reservation[]> {
     return this.reservationsService.list(clientId);
   }
 
   /** Books a charger for the caller (R-BE-4). */
   @Post()
+  @ApiBody({
+    type: CreateReservationRequestDto,
+    examples: {
+      twoHours: { summary: 'Two hours from 10:00 UTC', value: CREATE_RESERVATION_EXAMPLE },
+    },
+  })
   @ApiCreatedResponse({ type: ReservationDto.Output })
-  @ApiBadRequestResponse({
-    type: ErrorResponseDto.Output,
-    description:
-      'VALIDATION_ERROR: the body has a wrong shape; MISSING_CLIENT_ID: no valid X-Client-Id.',
-  })
-  @ApiNotFoundResponse({
-    type: ErrorResponseDto.Output,
-    description: 'NOT_FOUND: no charger has this id.',
-  })
-  @ApiConflictResponse({
-    type: ErrorResponseDto.Output,
-    description:
-      'SLOT_TAKEN: the charger is reserved at this time; `details.conflict` has the range.',
-  })
-  @ApiUnprocessableEntityResponse({
-    type: ErrorResponseDto.Output,
-    description:
-      'INVALID_DURATION, INVALID_START_ALIGNMENT, RESERVATION_IN_PAST or RESERVATION_TOO_FAR (D-21).',
-  })
+  @ApiErrorResponse(
+    HttpStatus.BAD_REQUEST,
+    'The body has a wrong shape, or there is no valid X-Client-Id.',
+    INVALID_RESERVATION_BODY,
+    MISSING_CLIENT_ID,
+  )
+  @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No charger has this id.', CHARGER_NOT_FOUND)
+  @ApiErrorResponse(
+    HttpStatus.CONFLICT,
+    'The charger is reserved at this time; `details.conflict` has the range.',
+    SLOT_TAKEN,
+  )
+  @ApiErrorResponse(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+    'The time breaks a booking rule (D-21).',
+    ...RULE_VIOLATIONS,
+  )
   create(
     @ClientId() clientId: string,
     @Body() body: CreateReservationRequestDto,
@@ -78,18 +82,22 @@ export class ReservationsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
   @ApiNoContentResponse({ description: 'Cancelled, or it already was.' })
-  @ApiBadRequestResponse({
-    type: ErrorResponseDto.Output,
-    description: 'VALIDATION_ERROR: `id` is not a UUID; MISSING_CLIENT_ID: no valid X-Client-Id.',
-  })
-  @ApiNotFoundResponse({
-    type: ErrorResponseDto.Output,
-    description: "NOT_FOUND: no reservation with this id, or it is another client's.",
-  })
-  @ApiConflictResponse({
-    type: ErrorResponseDto.Output,
-    description: 'RESERVATION_STARTED: the reservation has already started.',
-  })
+  @ApiErrorResponse(
+    HttpStatus.BAD_REQUEST,
+    '`id` is not a UUID, or there is no valid X-Client-Id.',
+    INVALID_RESERVATION_ID,
+    MISSING_CLIENT_ID,
+  )
+  @ApiErrorResponse(
+    HttpStatus.NOT_FOUND,
+    "No reservation with this id, or it is another client's.",
+    RESERVATION_NOT_FOUND,
+  )
+  @ApiErrorResponse(
+    HttpStatus.CONFLICT,
+    'The reservation has already started.',
+    RESERVATION_STARTED,
+  )
   cancel(@ClientId() clientId: string, @Param() params: ReservationIdParamDto): Promise<void> {
     return this.reservationsService.cancel(clientId, params.id);
   }

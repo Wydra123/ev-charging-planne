@@ -1,18 +1,13 @@
-import { type Booking, CLIENT_ID_HEADER, MAX_BOOKINGS_RANGE_DAYS } from '@ev/shared';
-import { Controller, Get, Param, Query } from '@nestjs/common';
-import {
-  ApiBadRequestResponse,
-  ApiHeader,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiParam,
-  ApiQuery,
-  ApiTags,
-} from '@nestjs/swagger';
+import { type Booking, MAX_BOOKINGS_RANGE_DAYS } from '@ev/shared';
+import { Controller, Get, HttpStatus, Param, Query } from '@nestjs/common';
+import { ApiOkResponse, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { ChargerIdParamDto } from '../chargers/charger.dto';
+import { CHARGER_NOT_FOUND } from '../chargers/openapi-examples';
+import { ApiClientIdHeader } from '../common/client-id/api-client-id-header.decorator';
 import { OptionalClientId } from '../common/client-id/client-id.decorator';
-import { ErrorResponseDto } from '../common/errors/error-response.dto';
+import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
+import { INVALID_BOOKINGS_QUERY, MISSING_CLIENT_ID } from './openapi-examples';
 import { BookingDto, BookingsQueryDto } from './reservation.dto';
 import { ReservationsService } from './reservations.service';
 
@@ -34,22 +29,15 @@ export class ChargerBookingsController {
     schema: { type: 'string', format: 'date-time' },
     description: `After \`from\`, at most ${MAX_BOOKINGS_RANGE_DAYS} days later.`,
   })
-  @ApiHeader({
-    name: CLIENT_ID_HEADER,
-    required: false,
-    description: 'Optional; marks the caller’s own reservations with `mine: true`.',
-    schema: { type: 'string', format: 'uuid' },
-  })
+  @ApiClientIdHeader(false, 'Optional; marks the caller’s own reservations with `mine: true`.')
   @ApiOkResponse({ type: BookingDto.Output, isArray: true })
-  @ApiBadRequestResponse({
-    type: ErrorResponseDto.Output,
-    description:
-      'VALIDATION_ERROR: bad `id`, `from` or `to`; MISSING_CLIENT_ID: X-Client-Id is not a UUID v4.',
-  })
-  @ApiNotFoundResponse({
-    type: ErrorResponseDto.Output,
-    description: 'NOT_FOUND: no charger has this id.',
-  })
+  @ApiErrorResponse(
+    HttpStatus.BAD_REQUEST,
+    'Bad `id`, `from` or `to`, or an X-Client-Id that is not a UUID v4.',
+    INVALID_BOOKINGS_QUERY,
+    MISSING_CLIENT_ID,
+  )
+  @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No charger has this id.', CHARGER_NOT_FOUND)
   list(
     @Param() params: ChargerIdParamDto,
     @Query() query: BookingsQueryDto,

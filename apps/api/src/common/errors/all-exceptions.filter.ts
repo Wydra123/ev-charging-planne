@@ -14,7 +14,7 @@ import { ZodError } from 'zod';
 import { DomainError } from './domain-error';
 import { ERROR_HTTP_STATUS } from './error-http-status';
 
-interface ErrorReply {
+export interface ErrorReply {
   status: number;
   body: ErrorResponse;
 }
@@ -43,7 +43,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
   }
 }
 
-function toErrorReply(exception: unknown): ErrorReply {
+/** The HTTP reply for any exception; also builds the error examples of the OpenAPI document. */
+export function toErrorReply(exception: unknown): ErrorReply {
   if (exception instanceof DomainError) {
     return errorReply(
       ERROR_HTTP_STATUS[exception.code],

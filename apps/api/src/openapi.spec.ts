@@ -1,3 +1,4 @@
+import { ClientIdSchema, CreateReservationRequestSchema, ErrorResponseSchema } from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -25,6 +26,9 @@ const JsonContentSchema = z.object({
       type: z.string().optional(),
       items: z.object({ $ref: z.string() }).optional(),
     }),
+    examples: z
+      .record(z.string(), z.object({ summary: z.string(), value: z.unknown() }))
+      .optional(),
   }),
 });
 
@@ -38,6 +42,7 @@ const OperationSchema = z.object({
 /** The parts of the OpenAPI document the tests look at. */
 const OpenApiDocumentSchema = z.object({
   info: z.object({ title: z.string() }),
+  tags: z.array(z.object({ name: z.string(), description: z.string() })),
   paths: z.record(
     z.string(),
     z.object({
@@ -233,5 +238,89 @@ describe('OpenAPI documentation', () => {
         schema: { type: 'integer', minimum: 1, maximum: 6 },
       }),
     ]);
+  });
+
+  describe('examples', () => {
+    /** Examples of one response, by name. */
+    const examplesOf = (path: string, method: 'get' | 'post' | 'delete', status: string) =>
+      document.paths[path]?.[method]?.responses[status]?.content?.['application/json'].examples ??
+      {};
+
+    it.each([
+      ['/api/chargers/{id}', 'get', '400', ['VALIDATION_ERROR']],
+      ['/api/chargers/{id}', 'get', '404', ['NOT_FOUND']],
+      ['/api/chargers/{id}/bookings', 'get', '400', ['MISSING_CLIENT_ID', 'VALIDATION_ERROR']],
+      ['/api/chargers/{id}/bookings', 'get', '404', ['NOT_FOUND']],
+      ['/api/reservations', 'get', '400', ['MISSING_CLIENT_ID']],
+      ['/api/reservations', 'post', '400', ['MISSING_CLIENT_ID', 'VALIDATION_ERROR']],
+      ['/api/reservations', 'post', '404', ['NOT_FOUND']],
+      ['/api/reservations', 'post', '409', ['SLOT_TAKEN']],
+      [
+        '/api/reservations',
+        'post',
+        '422',
+        [
+          'INVALID_DURATION',
+          'INVALID_START_ALIGNMENT',
+          'RESERVATION_IN_PAST',
+          'RESERVATION_TOO_FAR',
+        ],
+      ],
+      ['/api/reservations/{id}', 'delete', '400', ['MISSING_CLIENT_ID', 'VALIDATION_ERROR']],
+      ['/api/reservations/{id}', 'delete', '404', ['NOT_FOUND']],
+      ['/api/reservations/{id}', 'delete', '409', ['RESERVATION_STARTED']],
+    ] as const)('shows %s %s %s with an example per code', (path, method, status, codes) => {
+      const examples = examplesOf(path, method, status);
+
+      expect(Object.keys(examples).sort()).toEqual(codes);
+      for (const [code, example] of Object.entries(examples)) {
+        const body = ErrorResponseSchema.parse(example.value);
+        expect(body.error.code).toBe(code);
+        expect(example.summary).toBe(body.error.message);
+      }
+    });
+
+    it('shows the conflicting range in the SLOT_TAKEN example', () => {
+      const example = examplesOf('/api/reservations', 'post', '409')['SLOT_TAKEN'];
+
+      expect(ErrorResponseSchema.parse(example?.value).error.details).toEqual({
+        conflict: { start: '2027-01-10T09:00:00.000Z', end: '2027-01-10T11:00:00.000Z' },
+      });
+    });
+
+    it.each([
+      ['/api/reservations', 'get'],
+      ['/api/chargers/{id}/bookings', 'get'],
+    ] as const)('fills X-Client-Id of %s with a valid client id', (path, method) => {
+      const header = z
+        .array(
+          z.object({ name: z.string(), schema: z.object({ example: z.unknown().optional() }) }),
+        )
+        .parse(document.paths[path]?.[method]?.parameters)
+        .find((parameter) => parameter.name === 'X-Client-Id');
+
+      expect(ClientIdSchema.safeParse(header?.schema.example).success).toBe(true);
+    });
+
+    it('gives a reservation body example that the API accepts', () => {
+      const body = z
+        .object({
+          examples: z.record(z.string(), z.object({ value: z.unknown() })),
+        })
+        .parse(document.paths['/api/reservations']?.post?.requestBody?.content['application/json']);
+
+      for (const example of Object.values(body.examples)) {
+        expect(CreateReservationRequestSchema.safeParse(example.value).success).toBe(true);
+      }
+    });
+
+    it('describes every tag', () => {
+      expect(document.tags.map((tag) => tag.name).sort()).toEqual([
+        'chargers',
+        'energy',
+        'health',
+        'reservations',
+      ]);
+    });
   });
 });

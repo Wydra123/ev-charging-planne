@@ -1,16 +1,11 @@
 import type { Charger } from '@ev/shared';
-import { Controller, Get, Param } from '@nestjs/common';
-import {
-  ApiBadRequestResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiParam,
-  ApiTags,
-} from '@nestjs/swagger';
+import { Controller, Get, HttpStatus, Param } from '@nestjs/common';
+import { ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 
-import { ErrorResponseDto } from '../common/errors/error-response.dto';
+import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
 import { ChargerDto, ChargerIdParamDto } from './charger.dto';
 import { ChargersService } from './chargers.service';
+import { CHARGER_NOT_FOUND, INVALID_CHARGER_ID } from './openapi-examples';
 
 @ApiTags('chargers')
 @Controller('chargers')
@@ -27,14 +22,8 @@ export class ChargersController {
   @Get(':id')
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
   @ApiOkResponse({ type: ChargerDto.Output })
-  @ApiBadRequestResponse({
-    type: ErrorResponseDto.Output,
-    description: 'VALIDATION_ERROR: `id` is not a UUID.',
-  })
-  @ApiNotFoundResponse({
-    type: ErrorResponseDto.Output,
-    description: 'NOT_FOUND: no charger has this id.',
-  })
+  @ApiErrorResponse(HttpStatus.BAD_REQUEST, '`id` is not a UUID.', INVALID_CHARGER_ID)
+  @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No charger has this id.', CHARGER_NOT_FOUND)
   get(@Param() params: ChargerIdParamDto): Promise<Charger> {
     return this.chargersService.get(params.id);
   }
