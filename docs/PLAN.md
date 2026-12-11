@@ -120,7 +120,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.3** Tabela `reservations` (`id`, `charger_id` FK, `client_id`, `start_at`, `end_at` timestamptz, `status`, `created_at`, `cancelled_at`) + migracja z ręcznym SQL: `CREATE EXTENSION btree_gist`, `CHECK (end_at > start_at)`, `EXCLUDE` z D-22, indeks po `client_id`. (R-BE-6, R-BE-7, D-22)
   Commit: `feat(db): add reservations table with overlap constraint`
 
-- [ ] **T3.4** Seed idempotentny (`pnpm --filter api db:seed`): 4–5 ładowarek w różnych miastach UK z prawdziwymi współrzędnymi. (R-BE-3, D-51)
+- [x] **T3.4** Seed idempotentny (`pnpm --filter api db:seed`): 4–5 ładowarek w różnych miastach UK z prawdziwymi współrzędnymi. (R-BE-3, D-51)
   Commit: `feat(db): seed sample chargers`
 
 - [ ] **T3.5** Testy integracyjne bazy (`pnpm test:int`, Testcontainers): helper startujący Postgresa i migracje; ograniczenie blokuje nakładanie na tej samej ładowarce, przepuszcza stykające się terminy, przepuszcza ten sam czas na różnych ładowarkach, ignoruje anulowane.
