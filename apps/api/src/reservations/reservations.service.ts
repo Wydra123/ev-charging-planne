@@ -5,6 +5,8 @@ import { ChargersService } from '../chargers/chargers.service';
 import { Clock } from '../common/clock';
 import { PG_EXCLUSION_VIOLATION, pgErrorCode } from '../database/pg-error';
 import { validateReservation } from './domain/validate-reservation';
+import { ReservationNotFoundError } from './reservation-not-found.error';
+import { ReservationStartedError } from './reservation-started.error';
 import { ReservationsRepository, type ReservationRow } from './reservations.repository';
 import { SlotTakenError } from './slot-taken.error';
 
@@ -49,6 +51,30 @@ export class ReservationsService {
   async list(clientId: string): Promise<Reservation[]> {
     const rows = await this.repository.findByClient(clientId);
     return rows.map(({ reservation, charger }) => toReservation(reservation, charger));
+  }
+
+  /**
+   * Cancels a reservation of `clientId` before it starts (D-23). Cancelling an already cancelled
+   * reservation changes nothing and succeeds, so a repeated request is harmless.
+   *
+   * @throws ReservationNotFoundError for an unknown id or another client's reservation.
+   * @throws ReservationStartedError when the reservation has started (`start <= now`).
+   */
+  async cancel(clientId: string, id: string): Promise<void> {
+    const now = this.clock.now();
+    if (await this.repository.cancel(id, clientId, now)) {
+      return;
+    }
+
+    // Nothing was cancelled; find out why.
+    const reservation = await this.repository.findOwn(id, clientId);
+    if (!reservation) {
+      throw new ReservationNotFoundError(id);
+    }
+    if (reservation.status === 'CANCELLED') {
+      return;
+    }
+    throw new ReservationStartedError(reservation.startAt);
   }
 }
 

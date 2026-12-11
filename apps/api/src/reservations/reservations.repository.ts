@@ -64,6 +64,36 @@ export class ReservationsRepository {
       .orderBy(asc(reservations.startAt), asc(reservations.createdAt));
   }
 
+  /**
+   * Cancels an ACTIVE reservation of the client that has not started yet (D-23). One conditional
+   * UPDATE, so a concurrent cancel or start cannot slip between a check and the write.
+   * @returns whether a reservation was cancelled.
+   */
+  async cancel(id: string, clientId: string, now: Date): Promise<boolean> {
+    const cancelled = await this.db
+      .update(reservations)
+      .set({ status: 'CANCELLED', cancelledAt: now })
+      .where(
+        and(
+          eq(reservations.id, id),
+          eq(reservations.clientId, clientId),
+          eq(reservations.status, 'ACTIVE'),
+          gt(reservations.startAt, now),
+        ),
+      )
+      .returning({ id: reservations.id });
+    return cancelled.length > 0;
+  }
+
+  /** A reservation by id, only if it belongs to the client. */
+  async findOwn(id: string, clientId: string): Promise<ReservationRow | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(reservations)
+      .where(and(eq(reservations.id, id), eq(reservations.clientId, clientId)));
+    return row;
+  }
+
   /** The earliest ACTIVE reservation of the charger overlapping `[start, end)` (D-20). */
   async findActiveOverlap(
     chargerId: string,

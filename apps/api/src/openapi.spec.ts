@@ -30,7 +30,8 @@ const JsonContentSchema = z.object({
 const OperationSchema = z.object({
   parameters: z.array(z.unknown()),
   requestBody: z.object({ required: z.boolean(), content: JsonContentSchema }).optional(),
-  responses: z.record(z.string(), z.object({ content: JsonContentSchema })),
+  // `content` is missing for responses without a body, e.g. 204.
+  responses: z.record(z.string(), z.object({ content: JsonContentSchema.optional() })),
 });
 
 /** The parts of the OpenAPI document the tests look at. */
@@ -38,7 +39,11 @@ const OpenApiDocumentSchema = z.object({
   info: z.object({ title: z.string() }),
   paths: z.record(
     z.string(),
-    z.object({ get: OperationSchema.optional(), post: OperationSchema.optional() }),
+    z.object({
+      get: OperationSchema.optional(),
+      post: OperationSchema.optional(),
+      delete: OperationSchema.optional(),
+    }),
   ),
   components: z.object({ schemas: z.record(z.string(), z.unknown()) }),
 });
@@ -71,8 +76,11 @@ describe('OpenAPI documentation', () => {
   });
 
   /** `$ref` of the JSON schema of one response. */
-  const responseSchema = (path: string, status: string, method: 'get' | 'post' = 'get') =>
-    document.paths[path]?.[method]?.responses[status]?.content['application/json'].schema.$ref;
+  const responseSchema = (
+    path: string,
+    status: string,
+    method: 'get' | 'post' | 'delete' = 'get',
+  ) => document.paths[path]?.[method]?.responses[status]?.content?.['application/json'].schema.$ref;
 
   it('serves Swagger UI at /api/docs', async () => {
     const response = await request(app.getHttpServer()).get('/api/docs').expect(200);
@@ -91,6 +99,7 @@ describe('OpenAPI documentation', () => {
       '/api/health',
       '/api/health/live',
       '/api/reservations',
+      '/api/reservations/{id}',
     ]);
   });
 
@@ -125,7 +134,7 @@ describe('OpenAPI documentation', () => {
   it('describes GET /api/reservations as a list for the client from X-Client-Id', () => {
     const operation = document.paths['/api/reservations']?.get;
 
-    expect(operation?.responses['200']?.content['application/json'].schema).toEqual({
+    expect(operation?.responses['200']?.content?.['application/json'].schema).toEqual({
       type: 'array',
       items: { $ref: '#/components/schemas/ReservationDto_Output' },
     });
@@ -135,6 +144,28 @@ describe('OpenAPI documentation', () => {
     expect(operation?.parameters).toEqual([
       expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: true }),
     ]);
+  });
+
+  it('describes DELETE /api/reservations/{id} with 204 and the error responses', () => {
+    const operation = document.paths['/api/reservations/{id}']?.delete;
+
+    expect(operation?.responses['204']).toBeDefined();
+    expect(operation?.responses['204']?.content).toBeUndefined();
+    for (const status of ['400', '404', '409']) {
+      expect(responseSchema('/api/reservations/{id}', status, 'delete')).toBe(
+        '#/components/schemas/ErrorResponseDto_Output',
+      );
+    }
+    expect(operation?.parameters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: true }),
+        expect.objectContaining({
+          name: 'id',
+          in: 'path',
+          schema: { type: 'string', format: 'uuid' },
+        }),
+      ]),
+    );
   });
 
   it('documents the reservation body and the required X-Client-Id header', () => {
@@ -150,7 +181,7 @@ describe('OpenAPI documentation', () => {
 
   it('describes the chargers list as an array of chargers', () => {
     expect(
-      document.paths['/api/chargers']?.get?.responses['200']?.content['application/json'].schema,
+      document.paths['/api/chargers']?.get?.responses['200']?.content?.['application/json'].schema,
     ).toEqual({ type: 'array', items: { $ref: '#/components/schemas/ChargerDto_Output' } });
   });
 

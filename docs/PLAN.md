@@ -148,7 +148,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.10** `GET /api/reservations` — moje rezerwacje (nadchodzące i przeszłe, z danymi ładowarki), posortowane. Testy: cudze nie są widoczne.
   Commit: `feat(api): list client reservations`
 
-- [ ] **T3.11** `DELETE /api/reservations/:id` — miękkie anulowanie według D-23. Testy: własna przed startem → 204, cudza → 404, rozpoczęta → 409, po anulowaniu termin znów wolny.
+- [x] **T3.11** `DELETE /api/reservations/:id` — miękkie anulowanie według D-23. Testy: własna przed startem → 204, cudza → 404, rozpoczęta → 409, po anulowaniu termin znów wolny.
   Commit: `feat(api): cancel reservations`
 
 - [ ] **T3.12** `GET /api/chargers/:id/bookings?from=&to=` — zajęte przedziały z flagą `mine`, bez danych innych klientów. Testy. (R-FE-5, D-25)
