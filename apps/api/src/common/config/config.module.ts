@@ -1,11 +1,27 @@
 import { Global, Module } from '@nestjs/common';
 
-import { APP_CONFIG, parseEnv } from './app-config';
+import {
+  APP_CONFIG,
+  type AppConfig,
+  DATABASE_CONFIG,
+  type DatabaseConfig,
+  parseEnv,
+} from './app-config';
 
-/** The only place that reads `process.env`; everything else injects {@link APP_CONFIG}. */
+/**
+ * Reads `process.env` for the HTTP app; everything else injects {@link APP_CONFIG} or
+ * {@link DATABASE_CONFIG}. The CLI has its own `CliConfigModule`.
+ */
 @Global()
 @Module({
-  providers: [{ provide: APP_CONFIG, useFactory: () => parseEnv(process.env) }],
-  exports: [APP_CONFIG],
+  providers: [
+    { provide: APP_CONFIG, useFactory: () => parseEnv(process.env) },
+    {
+      provide: DATABASE_CONFIG,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): DatabaseConfig => ({ DATABASE_URL: config.DATABASE_URL }),
+    },
+  ],
+  exports: [APP_CONFIG, DATABASE_CONFIG],
 })
 export class ConfigModule {}

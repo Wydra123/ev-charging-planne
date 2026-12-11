@@ -26,6 +26,14 @@ export type AppConfig = z.infer<typeof EnvSchema>;
 /** Injection token for the validated {@link AppConfig}. */
 export const APP_CONFIG = Symbol('APP_CONFIG');
 
+/** What the database needs; the CLI has only this, not the HTTP settings (D-140). */
+export const DatabaseConfigSchema = EnvSchema.pick({ DATABASE_URL: true });
+
+export type DatabaseConfig = z.infer<typeof DatabaseConfigSchema>;
+
+/** Injection token for the validated {@link DatabaseConfig}. */
+export const DATABASE_CONFIG = Symbol('DATABASE_CONFIG');
+
 export class InvalidConfigError extends Error {
   override readonly name = 'InvalidConfigError';
 }
@@ -36,7 +44,16 @@ export class InvalidConfigError extends Error {
  * deployment fails on startup instead of on the first request.
  */
 export function parseEnv(source: Record<string, string | undefined>): AppConfig {
-  const result = EnvSchema.safeParse(source);
+  return parseWith(EnvSchema, source);
+}
+
+/** Like {@link parseEnv}, for processes that only need the database (the CLI). */
+export function parseDatabaseEnv(source: Record<string, string | undefined>): DatabaseConfig {
+  return parseWith(DatabaseConfigSchema, source);
+}
+
+function parseWith<T>(schema: z.ZodType<T>, source: Record<string, string | undefined>): T {
+  const result = schema.safeParse(source);
   if (!result.success) {
     throw new InvalidConfigError(
       `Invalid environment configuration:\n${z.prettifyError(result.error)}`,

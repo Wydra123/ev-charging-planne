@@ -10,5 +10,7 @@ import { ReservationsService } from './reservations.service';
   imports: [ChargersModule],
   controllers: [ReservationsController, ChargerBookingsController],
   providers: [ReservationsRepository, ReservationsService],
+  // The CLI lists reservations through the service (D-05).
+  exports: [ReservationsService],
 })
 export class ReservationsModule {}

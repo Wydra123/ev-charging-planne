@@ -2,7 +2,7 @@ import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/comm
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
-import { APP_CONFIG, type AppConfig } from '../common/config/app-config';
+import { DATABASE_CONFIG, type DatabaseConfig } from '../common/config/app-config';
 import { DRIZZLE, PG_POOL, type Database } from './database.tokens';
 import * as schema from './schema';
 
@@ -11,10 +11,10 @@ import * as schema from './schema';
   providers: [
     {
       provide: PG_POOL,
-      inject: [APP_CONFIG],
+      inject: [DATABASE_CONFIG],
       // The pool connects lazily, on the first query. Without a connection timeout pg waits
       // forever, so an unreachable database would hang requests (e.g. the health check).
-      useFactory: (config: AppConfig) =>
+      useFactory: (config: DatabaseConfig) =>
         new Pool({ connectionString: config.DATABASE_URL, connectionTimeoutMillis: 5_000 }),
     },
     {

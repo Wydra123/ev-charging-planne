@@ -157,7 +157,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.13** Swagger dla ładowarek i rezerwacji (nagłówek `X-Client-Id`, przykłady błędów).
   Commit: `docs(api): document reservation endpoints`
 
-- [ ] **T3.14** CLI: `ev chargers`, `ev reservations`; identyfikator klienta generowany przy pierwszym użyciu i zapisywany w `~/.config/ev-cli/config.json`. (D-24)
+- [x] **T3.14** CLI: `ev chargers`, `ev reservations`; identyfikator klienta generowany przy pierwszym użyciu i zapisywany w `~/.config/ev-cli/config.json`. (D-24)
   Commit: `feat(cli): add chargers and reservations commands`
 
 - [ ] **T3.15** CLI: `ev reserve --charger <code> --start "<YYYY-MM-DD HH:mm>" --hours <n>` (czas UK; bez flag → interaktywny kreator) i `ev cancel <id>`. Testy: konflikt → kod wyjścia 2 i czytelny komunikat.
