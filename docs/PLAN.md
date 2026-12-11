@@ -60,7 +60,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T2.2** api/common: interfejs `Clock` + `SystemClock` + `FixedClock` (do testów), klasa `DomainError` z `code`, globalny filtr wyjątków (mapowanie `code` → HTTP, Zod → `400 VALIDATION_ERROR`, nieznane → `500 INTERNAL_ERROR` bez wycieku stack trace). Testy filtra. (D-31)
   Commit: `feat(api): add clock, domain errors and exception filter`
 
-- [ ] **T2.3** Przenieś fixture do `apps/api/test/fixtures/`. `CarbonIntensityClient`: `GET /generation/{from}/{to}`, walidacja surowej odpowiedzi Zodem, timeout 8 s, jedno ponowienie przy błędzie sieci/5xx, `UpstreamUnavailableError`. Testy z MSW (sukces, 500 → retry, timeout, zły kształt). (R-DATA-1, D-16)
+- [x] **T2.3** Przenieś fixture do `apps/api/test/fixtures/`. `CarbonIntensityClient`: `GET /generation/{from}/{to}`, walidacja surowej odpowiedzi Zodem, timeout 8 s, jedno ponowienie przy błędzie sieci/5xx, `UpstreamUnavailableError`. Testy z MSW (sukces, 500 → retry, timeout, zły kształt). (R-DATA-1, D-16)
   Commit: `feat(api): add carbon intensity api client`
 
 - [ ] **T2.4** `domain/normalize-slots.ts` (czysta funkcja, D-11) + testy.
