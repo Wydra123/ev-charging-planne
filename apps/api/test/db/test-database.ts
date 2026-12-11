@@ -1,9 +1,10 @@
+import type { DynamicModule } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { inject } from 'vitest';
 
-import type { Database } from '../../src/database/database.tokens';
+import { DRIZZLE, type Database } from '../../src/database/database.tokens';
 import * as schema from '../../src/database/schema';
 
 export interface TestDatabase {
@@ -16,6 +17,21 @@ export function connectTestDatabase(): TestDatabase {
   const pool = new Pool({ connectionString: inject('databaseUrl') });
   return { db: drizzle(pool, { schema }), close: () => pool.end() };
 }
+
+/**
+ * Stands in for `DatabaseModule` in e2e tests: provides the test database under the same token,
+ * without reading the environment or closing a pool the test still owns.
+ */
+export function testDatabaseModule(db: Database): DynamicModule {
+  return {
+    module: TestDatabaseModule,
+    global: true,
+    providers: [{ provide: DRIZZLE, useValue: db }],
+    exports: [DRIZZLE],
+  };
+}
+
+class TestDatabaseModule {}
 
 /** Empties all tables, so every test starts from a clean database. */
 export async function resetDatabase(db: Database): Promise<void> {
