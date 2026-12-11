@@ -71,7 +71,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Wyrocznia: `now = 2026-12-09T13:40Z` → dni 2026-12-09/10/11, start pierwszego `2026-12-09T00:00Z`, po 48 slotów · dzień **2026-10-25 → 50** slotów (start `2026-10-24T23:00Z`) · dzień **2027-03-28 → 46** slotów · `now = 2026-07-01T23:30Z` → „dziś” = **2026-07-02** (start `2026-07-01T23:00Z`).
   Commit: `feat(api): compute uk day ranges with dst handling`
 
-- [ ] **T2.6** `domain/daily-mix.ts`: średnie paliw per dzień, `cleanShare`, kompletność, `cleanestDate`. (R-BE-1, D-12, D-13)
+- [x] **T2.6** `domain/daily-mix.ts`: średnie paliw per dzień, `cleanShare`, kompletność, `cleanestDate`. (R-BE-1, D-12, D-13)
   Wyrocznia (fixture, `now = 2026-12-09T13:40Z`, porównuj `toBeCloseTo(x, 1)`):
   | dzień | sloty | cleanShare | wind | gas |
   |---|---|---|---|---|
