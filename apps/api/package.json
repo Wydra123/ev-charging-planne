@@ -18,10 +18,12 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@date-fns/tz": "^1.5.0",
     "@ev/shared": "workspace:*",
     "@nestjs/common": "^11.2.12",
     "@nestjs/core": "^11.2.12",
     "@nestjs/platform-express": "^11.2.12",
+    "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",

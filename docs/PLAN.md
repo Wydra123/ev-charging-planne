@@ -67,7 +67,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Wyrocznia dla fixture i zakresu `[2026-12-09T00:00Z, 2026-12-12T00:00Z)`: wejście 127 slotów → **126**; pierwszy `from` = `2026-12-09T00:00Z`; ostatni `to` = `2026-12-11T15:00Z`; brak dziur. Plus testy syntetyczne: duplikaty, zła kolejność.
   Commit: `feat(api): normalize generation slots`
 
-- [ ] **T2.5** `domain/uk-day-ranges.ts`: dla `now` → 3 dni (`date`, `start`, `end` w UTC, `slotsExpected`). (D-10)
+- [x] **T2.5** `domain/uk-day-ranges.ts`: dla `now` → 3 dni (`date`, `start`, `end` w UTC, `slotsExpected`). (D-10)
   Wyrocznia: `now = 2026-12-09T13:40Z` → dni 2026-12-09/10/11, start pierwszego `2026-12-09T00:00Z`, po 48 slotów · dzień **2026-10-25 → 50** slotów (start `2026-10-24T23:00Z`) · dzień **2027-03-28 → 46** slotów · `now = 2026-07-01T23:30Z` → „dziś” = **2026-07-02** (start `2026-07-01T23:00Z`).
   Commit: `feat(api): compute uk day ranges with dst handling`
 
