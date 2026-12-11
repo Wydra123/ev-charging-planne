@@ -10,5 +10,5 @@
     "types": ["node"],
     "sourceMap": true
   },
-  "include": ["src", "test", "vitest.config.mts", "drizzle.config.ts"]
+  "include": ["src", "test", "vitest.config.mts", "vitest.int.config.mts", "drizzle.config.ts"]
 }

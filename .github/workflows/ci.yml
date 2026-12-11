@@ -36,4 +36,6 @@ jobs:
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test
+      # Integration tests start PostgreSQL 17 in Docker via Testcontainers (D-129).
+      - run: pnpm test:int
       - run: pnpm build

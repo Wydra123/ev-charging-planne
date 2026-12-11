@@ -6,3 +6,7 @@ allowBuilds:
   esbuild: true
   # Install-time telemetry of swagger-ui-dist; not needed to run anything (D-122).
   '@scarf/scarf': false
+  # testcontainers (dev only): optional native speed-ups of ssh2 and a version check; JS fallbacks work (D-129).
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

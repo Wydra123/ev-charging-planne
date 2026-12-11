@@ -123,7 +123,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.4** Seed idempotentny (`pnpm --filter api db:seed`): 4–5 ładowarek w różnych miastach UK z prawdziwymi współrzędnymi. (R-BE-3, D-51)
   Commit: `feat(db): seed sample chargers`
 
-- [ ] **T3.5** Testy integracyjne bazy (`pnpm test:int`, Testcontainers): helper startujący Postgresa i migracje; ograniczenie blokuje nakładanie na tej samej ładowarce, przepuszcza stykające się terminy, przepuszcza ten sam czas na różnych ładowarkach, ignoruje anulowane.
+- [x] **T3.5** Testy integracyjne bazy (`pnpm test:int`, Testcontainers): helper startujący Postgresa i migracje; ograniczenie blokuje nakładanie na tej samej ładowarce, przepuszcza stykające się terminy, przepuszcza ten sam czas na różnych ładowarkach, ignoruje anulowane.
   Commit: `test(db): verify reservation overlap constraint on real postgres`
 
 - [ ] **T3.6** `ChargersModule`: repozytorium, serwis, `GET /api/chargers`, `GET /api/chargers/:id` (404 `NOT_FOUND`). Testy e2e.
