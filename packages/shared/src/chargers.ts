@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { InstantSchema } from './primitives';
+
 /** A charging station (R-BE-3); returned by `GET /api/chargers` and `GET /api/chargers/:id`. */
 export const ChargerSchema = z.object({
   id: z.uuid(),
@@ -39,3 +41,17 @@ export const ChargersQuerySchema = z.object({
     .optional(),
 });
 export type ChargersQuery = z.infer<typeof ChargersQuerySchema>;
+
+/**
+ * `GET /api/chargers/:id/screen`: what the charger's screen shows now (D-199) — the 4-digit code
+ * that confirms arrival (D-149) and when it changes. There are no real chargers, so the demo shows
+ * the screen in the app.
+ */
+export const ChargerScreenSchema = z.object({
+  /** The charger's code, e.g. `LDN-01`, as its screen shows it. */
+  chargerCode: z.string().min(1),
+  code: z.string().regex(/^\d{4}$/),
+  /** When the next code replaces this one (every 5 minutes). */
+  validUntil: InstantSchema,
+});
+export type ChargerScreen = z.infer<typeof ChargerScreenSchema>;

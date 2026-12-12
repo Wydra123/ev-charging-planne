@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHARGER_CODE_PERIOD_MS, chargerCode, isChargerCode } from './charger-code';
+import {
+  CHARGER_CODE_PERIOD_MS,
+  chargerCode,
+  chargerCodeValidUntil,
+  isChargerCode,
+} from './charger-code';
 
 // The SHA-256 key of the RFC 6238 test vectors. At 59 s (step 1 of 30 s) the 8-digit code there is
 // 46119246; the same step here (5 min to 10 min) gives its last 4 digits.
@@ -41,5 +46,20 @@ describe('isChargerCode', () => {
     expect(isChargerCode('another secret', code, AT)).toBe(false);
     expect(isChargerCode(SECRET, `${code}0`, AT)).toBe(false);
     expect(isChargerCode(SECRET, '', AT)).toBe(false);
+  });
+});
+
+describe('chargerCodeValidUntil', () => {
+  it('is the end of the code’s 5-minute step', () => {
+    expect(chargerCodeValidUntil(AT)).toEqual(new Date('2027-01-10T08:55:00.000Z'));
+    expect(chargerCodeValidUntil(new Date('2027-01-10T08:54:59.999Z'))).toEqual(
+      new Date('2027-01-10T08:55:00.000Z'),
+    );
+  });
+
+  it('moves on to the next step exactly when the code changes', () => {
+    expect(chargerCodeValidUntil(new Date('2027-01-10T08:55:00.000Z'))).toEqual(
+      new Date('2027-01-10T09:00:00.000Z'),
+    );
   });
 });

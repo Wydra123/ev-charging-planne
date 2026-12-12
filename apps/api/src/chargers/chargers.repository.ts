@@ -27,6 +27,15 @@ export class ChargersRepository {
     return this.db.select(CHARGER_COLUMNS).from(chargers).orderBy(asc(chargers.code));
   }
 
+  /** The charger's code and the key of its screen's arrival code (D-197), for the demo screen. */
+  async findScreenKey(id: string): Promise<{ code: string; codeSecret: string } | undefined> {
+    const [charger] = await this.db
+      .select({ code: chargers.code, codeSecret: chargers.codeSecret })
+      .from(chargers)
+      .where(eq(chargers.id, id));
+    return charger;
+  }
+
   async findById(id: string): Promise<Charger | undefined> {
     const [charger] = await this.db
       .select(CHARGER_COLUMNS)

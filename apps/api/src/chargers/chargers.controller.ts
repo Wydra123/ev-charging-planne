@@ -1,9 +1,15 @@
-import type { Charger, ChargerNear } from '@ev/shared';
-import { Controller, Get, HttpStatus, Param, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import type { Charger, ChargerNear, ChargerScreen } from '@ev/shared';
+import { Controller, Get, Header, HttpStatus, Param, Query } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
-import { ChargerDto, ChargerIdParamDto, ChargerListItemDto, ChargersQueryDto } from './charger.dto';
+import {
+  ChargerDto,
+  ChargerIdParamDto,
+  ChargerListItemDto,
+  ChargerScreenDto,
+  ChargersQueryDto,
+} from './charger.dto';
 import { ChargersService } from './chargers.service';
 import { CHARGER_NOT_FOUND, INVALID_CHARGER_ID, INVALID_NEAR } from './openapi-examples';
 
@@ -40,5 +46,27 @@ export class ChargersController {
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No charger has this id.', CHARGER_NOT_FOUND)
   get(@Param() params: ChargerIdParamDto): Promise<Charger> {
     return this.chargersService.get(params.id);
+  }
+
+  /**
+   * The charger's screen for the demo (D-199): a real charger would show the code itself, from the
+   * same key. Public like the screen on site; the code only matters together with a reservation.
+   */
+  @Get(':id/screen')
+  // A new code every 5 minutes: no cache may keep an old one.
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'The charger’s screen (demo)',
+    description:
+      'The 4-digit code a charger’s screen shows to confirm arrival (`POST ' +
+      '/api/reservations/{id}/check-in`), changing every 5 minutes. There are no real chargers, ' +
+      'so the demo shows the screen in the app.',
+  })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ type: ChargerScreenDto.Output })
+  @ApiErrorResponse(HttpStatus.BAD_REQUEST, '`id` is not a UUID.', INVALID_CHARGER_ID)
+  @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No charger has this id.', CHARGER_NOT_FOUND)
+  screen(@Param() params: ChargerIdParamDto): Promise<ChargerScreen> {
+    return this.chargersService.screen(params.id);
   }
 }

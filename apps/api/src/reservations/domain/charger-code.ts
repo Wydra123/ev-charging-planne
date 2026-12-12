@@ -27,6 +27,11 @@ export function isChargerCode(secret: string, code: string, now: Date): boolean 
   });
 }
 
+/** When the code shown at `at` gives way to the next one: the end of its 5-minute step. */
+export function chargerCodeValidUntil(at: Date): Date {
+  return new Date((stepOf(at) + 1) * CHARGER_CODE_PERIOD_MS);
+}
+
 function stepOf(at: Date): number {
   return Math.floor(at.getTime() / CHARGER_CODE_PERIOD_MS);
 }

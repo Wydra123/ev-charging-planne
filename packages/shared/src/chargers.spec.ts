@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Charger, ChargerSchema, ChargersQuerySchema } from './chargers';
+import { type Charger, ChargerSchema, ChargerScreenSchema, ChargersQuerySchema } from './chargers';
 
 const charger: Charger = {
   id: '3f2b8c1e-6a4d-4e8f-9b7a-2c5d1e0f4a6b',
@@ -56,5 +56,21 @@ describe('ChargersQuerySchema', () => {
 
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.path[0]).toBe('near');
+  });
+});
+
+describe('ChargerScreenSchema', () => {
+  const screen = {
+    chargerCode: 'LDN-01',
+    code: '0482',
+    validUntil: '2027-01-10T08:55:00.000Z',
+  };
+
+  it('accepts a 4-digit code, leading zero included', () => {
+    expect(ChargerScreenSchema.parse(screen)).toEqual(screen);
+  });
+
+  it.each(['482', '48210', '48a1'])('rejects the code %s', (code) => {
+    expect(ChargerScreenSchema.safeParse({ ...screen, code }).success).toBe(false);
   });
 });
