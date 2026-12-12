@@ -2,7 +2,7 @@
 
 ```
 przeglądarka ──► https://ev-charging-planner.vercel.app        (Vercel)
-                   ├─ /api/*  ──proxy──► https://ev-charging-api.onrender.com  (Render: obraz Docker z api)
+                   ├─ /api/*  ──proxy──► https://ev-charging-planne.onrender.com  (Render: obraz Docker z api)
                    │                         └──► Neon (PostgreSQL 17)
                    └─ reszta  ──► statyczny build Vite (apps/web)
 ```
@@ -48,8 +48,8 @@ Sekrety wpisujemy tylko w panelach Render i Vercel, nigdy do repo. Api nie ma ż
    - `DATABASE_URL` — z kroku 1,
    - `CORS_ORIGIN` — `<web>`, np. `https://ev-charging-planner.vercel.app`.
 3. **Apply**. Pierwszy build trwa kilka minut. Potem kontener najpierw wykonuje migracje bazy — w **Logs** pierwsza linia aplikacji to `Database migrations are up to date.` — a dopiero potem startuje serwer (patrz [Migracje bazy](#migracje-bazy)).
-4. Sprawdź adres usługi (na górze jej strony). Oczekiwany: `https://ev-charging-api.onrender.com`. **Jeśli Render nadał inny** (np. z dopiskiem `-xxxx`, bo nazwa była zajęta), popraw `destination` pierwszego wpisu `rewrites` w [`apps/web/vercel.json`](../apps/web/vercel.json) i wypchnij zmianę.
-5. Otwórz `https://ev-charging-api.onrender.com/api/health`:
+4. Sprawdź adres usługi (na górze jej strony). W tym projekcie to `https://ev-charging-planne.onrender.com` — adres `ev-charging-api.onrender.com` należy do obcej usługi. **Jeśli Render nadał inny**, popraw `destination` pierwszego wpisu `rewrites` w [`apps/web/vercel.json`](../apps/web/vercel.json) i wypchnij zmianę. Inaczej Vercel wysyła zapytania api, także logowanie, pod cudzy adres.
+5. Otwórz `https://ev-charging-planne.onrender.com/api/health`:
    ```json
    { "status": "ok", "db": "ok", "version": "0.0.0" }
    ```
@@ -114,7 +114,7 @@ Otwórz `<web>` (najlepiej w oknie incognito i na telefonie):
 
 - **Render** usypia usługę po 15 minutach bez ruchu z zewnątrz; pierwsze żądanie po przerwie budzi ją ok. minuty (proxy Vercela czeka do 120 s). Darmowe 750 godzin w miesiącu wystarcza na jedną usługę działającą bez przerwy. Render może też zrestartować usługę w dowolnej chwili — api nie trzyma stanu w pamięci, więc nic się nie gubi.
 - **Neon** usypia bazę po 5 minutach bez zapytań; obudzenie trwa ułamek sekundy. Darmowy plan ma miesięczny limit obliczeń (CU-h, zużycie w **Billing / Usage**); po jego wyczerpaniu baza stoi do następnego miesiąca. Dlatego nic nie powinno pytać bazy w kółko — stąd health check bez bazy.
-- **Opcjonalnie, żeby api nie zasypiało** (np. na czas oceny): w [UptimeRobot](https://uptimerobot.com) albo [Better Stack](https://betterstack.com) monitor HTTP(S) co 5 minut na `https://ev-charging-api.onrender.com/api/health/live`, z powiadomieniem mailem. Ten adres nie dotyka bazy, więc Neon dalej zasypia. **Nie** monitoruj tak `/api/health` — budziłby bazę co 5 minut i zużył limit Neona.
+- **Opcjonalnie, żeby api nie zasypiało** (np. na czas oceny): w [UptimeRobot](https://uptimerobot.com) albo [Better Stack](https://betterstack.com) monitor HTTP(S) co 5 minut na `https://ev-charging-planne.onrender.com/api/health/live`, z powiadomieniem mailem. Ten adres nie dotyka bazy, więc Neon dalej zasypia. **Nie** monitoruj tak `/api/health` — budziłby bazę co 5 minut i zużył limit Neona.
 
 ## Podglądy (preview deployments)
 
