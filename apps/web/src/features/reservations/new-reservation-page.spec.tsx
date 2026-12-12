@@ -520,3 +520,105 @@ describe('cleanest free window', () => {
     expect(screen.queryByRole('button', { name: 'Użyj' })).not.toBeInTheDocument();
   });
 });
+
+describe('nearest charger', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    visitorIn('Europe/London');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    restoreDeviceZone();
+    Reflect.deleteProperty(navigator, 'geolocation');
+  });
+
+  /** The browser answers the next request for the location with `answer`, a moment later. */
+  function locationAnswers(
+    answer: { latitude: number; longitude: number } | { code: number },
+  ): void {
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (
+          success: (position: { coords: { latitude: number; longitude: number } }) => void,
+          failure: (error: { code: number }) => void,
+        ) => {
+          setTimeout(() => ('code' in answer ? failure(answer) : success({ coords: answer })));
+        },
+      },
+    });
+  }
+
+  const radioNames = () =>
+    screen.getAllByRole('radio').map((radio) => radio.closest('label')?.textContent ?? '');
+
+  it('sorts the chargers from the visitor and picks the nearest', async () => {
+    locationAnswers({ latitude: 52.4862, longitude: -1.8904 });
+    const { user } = await renderForm();
+
+    await user.click(screen.getByRole('button', { name: 'Użyj mojej lokalizacji' }));
+
+    expect(
+      await screen.findByText('Lokalizacja przybliżona. Najbliżej: Manchester, 113 km.'),
+    ).toBeVisible();
+    expect(radioNames()).toEqual([
+      expect.stringMatching(/^Manchester · .*113 kmNajbliżej Ciebie$/),
+      expect.stringMatching(/^Bristol · .*125 km$/),
+      expect.stringMatching(/^Cardiff · .*143 km$/),
+    ]);
+    expect(screen.getByRole('radio', { name: /Manchester/ })).toBeChecked();
+    expect(screen.getByText('Pokazujemy 3 najbliższe z 5 ładowarek')).toBeVisible();
+    expect(screen.getByText(/Lokalizacja zostaje w przeglądarce/)).toBeVisible();
+  });
+
+  it('keeps a charger already picked', async () => {
+    locationAnswers({ latitude: 52.4862, longitude: -1.8904 });
+    const { user } = await renderForm();
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+
+    await user.click(screen.getByRole('button', { name: 'Użyj mojej lokalizacji' }));
+    await screen.findByText(/^Lokalizacja przybliżona/);
+
+    expect(screen.getByRole('radio', { name: /Temple Meads/ })).toBeChecked();
+  });
+
+  it('sorts but picks nothing for a visitor outside the UK', async () => {
+    locationAnswers({ latitude: 50.0647, longitude: 19.945 });
+    const { user } = await renderForm();
+
+    await user.click(screen.getByRole('button', { name: 'Użyj mojej lokalizacji' }));
+
+    expect(
+      await screen.findByText('Planujesz przyjazd? Wybierz ładowarkę na mapie.'),
+    ).toBeVisible();
+    expect(radioNames()[0]).toMatch(/^Londyn|^London/);
+    expect(screen.getAllByRole('radio').some((radio) => (radio as HTMLInputElement).checked)).toBe(
+      false,
+    );
+  });
+
+  it('goes back to the usual order when the location is turned off', async () => {
+    locationAnswers({ latitude: 52.4862, longitude: -1.8904 });
+    const { user } = await renderForm();
+    await user.click(screen.getByRole('button', { name: 'Użyj mojej lokalizacji' }));
+    await screen.findByText(/^Lokalizacja przybliżona/);
+
+    await user.click(screen.getByRole('button', { name: 'Wyłącz lokalizację' }));
+
+    expect(screen.getByText('Włącz lokalizację, a pokażemy najbliższą ładowarkę.')).toBeVisible();
+    expect(radioNames()[0]).toMatch(/^Bristol/);
+    expect(screen.queryByText('Najbliżej Ciebie')).not.toBeInTheDocument();
+  });
+
+  it('says when the location is refused', async () => {
+    locationAnswers({ code: 1 });
+    const { user } = await renderForm();
+
+    await user.click(screen.getByRole('button', { name: 'Użyj mojej lokalizacji' }));
+
+    expect(await screen.findByText(/^Brak dostępu do lokalizacji/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Użyj mojej lokalizacji' })).toBeVisible();
+  });
+});

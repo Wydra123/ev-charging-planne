@@ -169,12 +169,28 @@
       "count": "Showing {{shown}} of {{total}} chargers",
       "countWithSelected": "Showing {{shown}} and the selected one of {{total}} chargers",
       "countAll": "All chargers: {{total}}",
+      "countNearest": "Showing the {{shown}} nearest of {{total}} chargers",
+      "countNearestWithSelected": "Showing the {{shown}} nearest and the picked one of {{total}} chargers",
+      "km": "{{km}} km",
+      "nearest": "Nearest to you",
       "showAll": "Show all ({{total}})",
       "collapse": "Show fewer",
       "loading": "Loading chargers…",
       "error": "Could not load the chargers.",
       "retry": "Try again",
       "empty": "There are no chargers yet."
+    },
+    "location": {
+      "off": "Turn on your location and we will show the nearest charger.",
+      "asking": "Finding your location…",
+      "found": "Approximate location. Nearest: {{city}}, {{km}} km.",
+      "outsideUk": "Planning a trip? Pick a charger on the map.",
+      "denied": "No access to your location. Allow it in the browser or pick a charger from the list.",
+      "unavailable": "We could not find your location. Try again or pick a charger from the list.",
+      "use": "Use my location",
+      "searching": "Searching…",
+      "turnOff": "Turn location off",
+      "privacy": "Your location stays in the browser — we only use it to sort the chargers."
     },
     "day": {
       "legend": "Day",

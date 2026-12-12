@@ -7,7 +7,7 @@ import {
   type Reservation,
 } from '@ev/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ReactNode, useCallback, useId, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -22,6 +22,7 @@ import { Field } from '@/shared/ui/field';
 
 import { AvailabilityCalendar } from './availability-calendar';
 import { BestFreeWindowTip } from './best-free-window-tip';
+import { ChargerFinder } from './charger-finder';
 import { ChargerList } from './charger-list';
 import { DayCalendar } from './day-calendar';
 import { ReservationAlert } from './reservation-alert';
@@ -32,6 +33,8 @@ import { bookableDays, endOf, startSlots, ukDate } from './start-slots';
 import { termIn } from './term-in';
 import { useChargers } from './use-chargers';
 import { useCreateReservation } from './use-create-reservation';
+import { nearestChargers } from './nearest-chargers';
+import { useGeolocation } from './use-geolocation';
 import { mondayOf } from './week-calendar';
 
 /**
@@ -66,6 +69,7 @@ export function ReservationForm() {
   const [prefill] = useState(() => prefillFrom(params, now));
   const chargers = useChargers();
   const create = useCreateReservation();
+  const geolocation = useGeolocation();
 
   // Typed by the schema, not by the first values: a link may leave the hours out.
   const {
@@ -73,6 +77,7 @@ export function ReservationForm() {
     control,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors, isSubmitted },
   } = useForm<z.input<ReservationFormSchema>, unknown, z.output<ReservationFormSchema>>({
     resolver: zodResolver(ReservationFormSchema),
@@ -87,6 +92,30 @@ export function ReservationForm() {
     control,
     name: ['chargerId', 'date', 'hours', 'start'],
   });
+
+  const located = geolocation.state.status === 'on' ? geolocation.state : undefined;
+  // Sorted in the browser: the location never leaves the device (D-188).
+  const nearest = useMemo(
+    () => (chargers.data && located ? nearestChargers(chargers.data, located.position) : undefined),
+    [chargers.data, located],
+  );
+  const nearestCharger = nearest?.chargers[0];
+
+  // Once a location in the UK is found, the nearest charger is picked, unless one already is.
+  const autoPicked = useRef(false);
+  useEffect(() => {
+    if (!located) {
+      autoPicked.current = false;
+      return;
+    }
+    if (autoPicked.current || !located.inUk || !nearestCharger) {
+      return;
+    }
+    autoPicked.current = true;
+    if (!getValues('chargerId')) {
+      setValue('chargerId', nearestCharger.id, { shouldValidate: isSubmitted });
+    }
+  }, [located, nearestCharger, getValues, setValue, isSubmitted]);
 
   const bookable = bookableDays(now);
   const slots = date ? startSlots(date, now) : [];
@@ -212,12 +241,27 @@ export function ReservationForm() {
           ) : chargers.data.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('reservation.charger.empty')}</p>
           ) : (
-            <ChargerList
-              chargers={chargers.data}
-              selectedId={chargerId}
-              field={chargerField}
-              invalid={!!errors.chargerId}
-            />
+            <>
+              <ChargerFinder
+                location={geolocation.state}
+                nearest={
+                  nearestCharger && {
+                    city: nearestCharger.city,
+                    km: nearest.km.get(nearestCharger.id) ?? 0,
+                  }
+                }
+                onLocate={geolocation.locate}
+                onTurnOff={geolocation.turnOff}
+              />
+              <ChargerList
+                chargers={nearest?.chargers ?? chargers.data}
+                selectedId={chargerId}
+                field={chargerField}
+                invalid={!!errors.chargerId}
+                km={nearest?.km}
+                nearestId={nearest?.nearestId}
+              />
+            </>
           )}
         </Fieldset>
 

@@ -169,12 +169,28 @@
       "count": "Pokazujemy {{shown}} z {{total}} ładowarek",
       "countWithSelected": "Pokazujemy {{shown}} i wybraną z {{total}} ładowarek",
       "countAll": "Wszystkie ładowarki: {{total}}",
+      "countNearest": "Pokazujemy {{shown}} najbliższe z {{total}} ładowarek",
+      "countNearestWithSelected": "Pokazujemy {{shown}} najbliższe i wybraną z {{total}} ładowarek",
+      "km": "{{km}} km",
+      "nearest": "Najbliżej Ciebie",
       "showAll": "Pokaż wszystkie ({{total}})",
       "collapse": "Zwiń listę",
       "loading": "Wczytujemy ładowarki…",
       "error": "Nie udało się wczytać ładowarek.",
       "retry": "Spróbuj ponownie",
       "empty": "Nie ma jeszcze żadnej ładowarki."
+    },
+    "location": {
+      "off": "Włącz lokalizację, a pokażemy najbliższą ładowarkę.",
+      "asking": "Ustalam Twoją lokalizację…",
+      "found": "Lokalizacja przybliżona. Najbliżej: {{city}}, {{km}} km.",
+      "outsideUk": "Planujesz przyjazd? Wybierz ładowarkę na mapie.",
+      "denied": "Brak dostępu do lokalizacji. Zezwól na nią w przeglądarce albo wybierz ładowarkę z listy.",
+      "unavailable": "Nie udało się ustalić lokalizacji. Spróbuj ponownie albo wybierz ładowarkę z listy.",
+      "use": "Użyj mojej lokalizacji",
+      "searching": "Szukam…",
+      "turnOff": "Wyłącz lokalizację",
+      "privacy": "Lokalizacja zostaje w przeglądarce — używamy jej tylko do posortowania ładowarek."
     },
     "day": {
       "legend": "Dzień",

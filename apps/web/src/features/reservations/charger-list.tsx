@@ -11,19 +11,25 @@ import { cn } from '@/lib/utils';
 const VISIBLE_CHARGERS = 3;
 
 /**
- * The chargers as radio cards: the first three in the API's order, the picked one if it is further
- * down, and all of them on request.
+ * The chargers as radio cards: the first three in the API's order (or the nearest three, once the
+ * visitor's location is known, with distances and „Najbliżej Ciebie”, D-188), the picked one if it
+ * is further down, and all of them on request.
  */
 export function ChargerList({
   chargers,
   selectedId,
   field,
   invalid,
+  km,
+  nearestId,
 }: {
   chargers: readonly Charger[];
   selectedId: string;
   field: UseFormRegisterReturn<'chargerId'>;
   invalid: boolean;
+  /** Distances by charger id when the list is sorted from the visitor's location. */
+  km?: ReadonlyMap<string, number>;
+  nearestId?: string;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -36,11 +42,12 @@ export function ChargerList({
   const shown = showAll ? chargers : selectedFurther ? [...first, selected] : first;
 
   const total = chargers.length;
+  const near = km ? 'Nearest' : '';
   const count = showAll
     ? t('reservation.charger.countAll', { total })
     : selectedFurther
-      ? t('reservation.charger.countWithSelected', { shown: first.length, total })
-      : t('reservation.charger.count', { shown: first.length, total });
+      ? t(`reservation.charger.count${near}WithSelected`, { shown: first.length, total })
+      : t(`reservation.charger.count${near}`, { shown: first.length, total });
 
   return (
     <>
@@ -69,6 +76,20 @@ export function ChargerList({
                 })}
               </span>
             </span>
+            {km?.has(charger.id) && (
+              <span className="flex shrink-0 flex-col items-end gap-1">
+                <span className="rounded-full bg-chip px-2 py-px font-mono text-xs font-semibold whitespace-nowrap">
+                  {t('reservation.charger.km', {
+                    km: format.number(Math.round(km.get(charger.id) ?? 0)),
+                  })}
+                </span>
+                {charger.id === nearestId && (
+                  <span className="rounded-full bg-ring px-2 py-px text-xs font-bold whitespace-nowrap text-white">
+                    {t('reservation.charger.nearest')}
+                  </span>
+                )}
+              </span>
+            )}
           </label>
         ))}
       </div>

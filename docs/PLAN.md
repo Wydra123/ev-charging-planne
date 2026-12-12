@@ -298,7 +298,9 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.9** `GET /api/chargers?near=<lat>,<lng>` — lista posortowana z `distanceKm`; walidacja zakresów współrzędnych; lokalizacji nie zapisujemy. Testy e2e. (D-187)
   Commit: `feat(api): sort chargers by distance`
 - [ ] **T7.10** web: hook `useGeolocation` (idle/asking/granted/denied/outside-UK → fallback Londyn), mapa SVG UK z pinezkami (klik = wybór), sortowanie listy, odznaka „Najbliżej Ciebie”. Testy hooka i sortowania.
-  Commit: `feat(web): add nearest charger map`
+  Commit: `feat(web): add nearest charger map` → podzielone (D-188):
+  - [x] **T7.10a** `useGeolocation`, sortowanie listy w przeglądarce, odległości i „Najbliżej Ciebie”, pole lokalizacji z projektu (poza UK bez podmiany na Londyn). Commit: `feat(web): sort chargers by the visitor's location`
+  - [ ] **T7.10b** mapa SVG UK z pinezkami (klik = wybór), „Ty”, linia do najbliższej, przybliżanie, grupy pinezek. Commit: `feat(web): add nearest charger map`
 
 - [ ] **T7.11** db: `users.remind_lead_min` (null = wyłączone, domyślnie 60), `reservations.remind_at`, `reminder_sent_at` + indeks częściowy po `remind_at` (status ACTIVE, nie wysłane). `remind_at` liczony przy tworzeniu rezerwacji i przeliczany przy zmianie ustawień (tylko niewysłane).
   Commit: `feat(db): add reminder columns`
