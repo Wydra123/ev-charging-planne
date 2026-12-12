@@ -127,6 +127,18 @@ describe('NewReservationPage', () => {
     expect(screen.getByText('Pokazujemy 3 i wybraną z 5 ładowarek')).toBeVisible();
   });
 
+  it('picks the charger of a pin on the map, as its card would', async () => {
+    const { user } = await renderForm();
+
+    await user.click(screen.getByRole('button', { name: 'London · King’s Cross Rapid (LDN-01)' }));
+
+    expect(screen.getByRole('radio', { name: /King’s Cross Rapid/ })).toBeChecked();
+    expect(
+      screen.getByRole('button', { name: 'London · King’s Cross Rapid (LDN-01)' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Pokazujemy 3 i wybraną z 5 ładowarek')).toBeVisible();
+  });
+
   it('offers the days from today to 30 days ahead, month by month', async () => {
     const { user } = await renderForm();
 

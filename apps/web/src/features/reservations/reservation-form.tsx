@@ -24,6 +24,7 @@ import { AvailabilityCalendar } from './availability-calendar';
 import { BestFreeWindowTip } from './best-free-window-tip';
 import { ChargerFinder } from './charger-finder';
 import { ChargerList } from './charger-list';
+import { ChargerMap } from './charger-map';
 import { DayCalendar } from './day-calendar';
 import { ReservationAlert } from './reservation-alert';
 import { prefillFrom } from './reservation-link';
@@ -168,6 +169,12 @@ export function ReservationForm() {
     setWeek(mondayOf(ukDate(instant)));
   };
 
+  /** A pin on the map picks its charger, as its card in the list would. */
+  const pickCharger = (id: string) => {
+    setValue('chargerId', id, { shouldValidate: isSubmitted });
+    forgetRefusal();
+  };
+
   const confirm = (reservation: Reservation) => {
     toast.success(t('reservation.success.title'), {
       description: t('reservation.success.text', {
@@ -252,6 +259,16 @@ export function ReservationForm() {
                 }
                 onLocate={geolocation.locate}
                 onTurnOff={geolocation.turnOff}
+                map={
+                  <ChargerMap
+                    chargers={chargers.data}
+                    selectedId={chargerId}
+                    onPick={pickCharger}
+                    location={located?.position}
+                    km={nearest?.km}
+                    nearestId={nearest?.nearestId}
+                  />
+                }
               />
               <ChargerList
                 chargers={nearest?.chargers ?? chargers.data}

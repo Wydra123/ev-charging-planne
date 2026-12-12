@@ -292,6 +292,28 @@
         "title": "Could not book",
         "text": "Something went wrong. Please try again."
       }
+    },
+    "map": {
+      "pin": "{{city}} · {{name}} ({{code}})",
+      "nearest": "nearest to you",
+      "groupLabel": "Chargers: {{n}}",
+      "groupZoom": "Chargers ({{n}}): {{names}} — zoom in",
+      "groupOpen": "Chargers ({{n}}): {{names}} — expand",
+      "you": "You",
+      "youLeft": "← You",
+      "youRight": "You →",
+      "hint": "Click a group (the number in a circle) or use + to zoom in on an area with many chargers.",
+      "hintZoomed": "Drag the map to move it. A number in a circle is several chargers close together — click it to expand them.",
+      "zoom": {
+        "label": "Map zoom",
+        "in": "Zoom in",
+        "out": "Zoom out",
+        "fit": "Show the whole of Great Britain",
+        "level1": "All of Great Britain",
+        "level2": "Region ×2",
+        "level4": "Area ×4",
+        "level8": "City ×8"
+      }
     }
   },
   "reservations": {

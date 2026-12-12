@@ -292,6 +292,28 @@
         "title": "Nie udało się zarezerwować",
         "text": "Coś poszło nie tak. Spróbuj ponownie."
       }
+    },
+    "map": {
+      "pin": "{{city}} · {{name}} ({{code}})",
+      "nearest": "najbliżej Ciebie",
+      "groupLabel": "Ładowarki: {{n}}",
+      "groupZoom": "Ładowarki ({{n}}): {{names}} — przybliż",
+      "groupOpen": "Ładowarki ({{n}}): {{names}} — rozwiń",
+      "you": "Ty",
+      "youLeft": "← Ty",
+      "youRight": "Ty →",
+      "hint": "Kliknij grupę (liczba w kółku) albo użyj +, żeby przybliżyć obszar z wieloma ładowarkami.",
+      "hintZoomed": "Przeciągnij mapę, żeby ją przesunąć. Liczba w kółku to kilka ładowarek blisko siebie — kliknij, żeby je rozwinąć.",
+      "zoom": {
+        "label": "Powiększenie mapy",
+        "in": "Przybliż mapę",
+        "out": "Oddal mapę",
+        "fit": "Pokaż całą Wielką Brytanię",
+        "level1": "Cała Wielka Brytania",
+        "level2": "Region ×2",
+        "level4": "Okolica ×4",
+        "level8": "Miasto ×8"
+      }
     }
   },
   "reservations": {
