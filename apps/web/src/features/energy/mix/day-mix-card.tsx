@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 
 import { DayMixPanel } from './day-mix-panel';
+import { shareScale } from './intraday-bars';
 import type { DayNames } from './use-day-names';
 
 /** How far a finger has to move sideways on the panel to switch the day. */
@@ -37,6 +38,8 @@ export function DayMixCard({
   const swipeStart = useRef<number | null>(null);
   const last = days.length - 1;
   const go = (index: number) => onSelect(Math.min(last, Math.max(0, index)));
+  // One scale for every day's intraday bars, so the tabs compare at a glance.
+  const scale = shareScale(days);
 
   const endSwipe = (event: PointerEvent) => {
     if (swipeStart.current === null) return;
@@ -125,7 +128,12 @@ export function DayMixCard({
                     aria-hidden={hidden}
                     className="min-w-0 flex-[0_0_100%] px-0.5 py-1"
                   >
-                    <DayMixPanel day={day} names={dayNames} cleanest={day.date === cleanestDate} />
+                    <DayMixPanel
+                      day={day}
+                      names={dayNames}
+                      cleanest={day.date === cleanestDate}
+                      scale={scale}
+                    />
                   </TabsContent>
                 )
               );

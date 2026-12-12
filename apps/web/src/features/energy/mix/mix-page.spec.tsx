@@ -2,7 +2,7 @@ import type { DayMix, EnergyMixResponse } from '@ev/shared';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MIX } from '@/test/energy-mix';
 import { apiUrl, server } from '@/test/msw-server';
@@ -53,7 +53,22 @@ function cleanestBanner(): HTMLElement {
   return screen.getByRole('region', { name: 'Najczystszy dzień' });
 }
 
+function intradayChart(): HTMLElement {
+  return within(shownPanel()).getByRole('img', { name: /^Wykres słupkowy/ });
+}
+
 describe('MixPage', () => {
+  // The moment the forecast of the design was fetched: 13:40 UK time on its first day. Only the
+  // date is fake, so timers of user-event and MSW keep running.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(MIX.generatedAt);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('shows today first among the three days, each with its clean share', async () => {
     await renderMix();
 
@@ -94,6 +109,45 @@ describe('MixPage', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['Gaz38,2%', 'Import2,0%', 'Inne0,4%', 'Węgiel0,0%']);
+  });
+
+  describe('the intraday chart', () => {
+    it('has a bar per half-hour of the day and names the cleanest one in UK time', async () => {
+      await renderMix();
+
+      expect(intradayChart()).toHaveAccessibleName(
+        'Wykres słupkowy: udział czystej energii w każdej półgodzinie dnia, najczyściej ok. 04:30 (79,9%)',
+      );
+      expect(intradayChart().children).toHaveLength(48);
+      expect(
+        within(shownPanel()).getByRole('heading', { name: 'W ciągu dnia' }).parentElement,
+      ).toHaveTextContent('Najczyściej ok. 04:30 · 79,9%');
+    });
+
+    it('marks the current time on today only', async () => {
+      const { user } = await renderMix();
+
+      expect(within(shownPanel()).getByText('teraz')).toBeVisible();
+
+      await user.click(dayTab('Jutro'));
+
+      expect(within(shownPanel()).queryByText('teraz')).not.toBeInTheDocument();
+    });
+
+    it('says when the forecast of a partial day ends, keeping a bar for every half-hour', async () => {
+      const { user } = await renderMix();
+
+      await user.click(dayTab('Pojutrze'));
+
+      expect(within(shownPanel()).getByText('brak prognozy po 15:00')).toBeVisible();
+      expect(intradayChart().children).toHaveLength(48);
+    });
+
+    it('says nothing about the end of the forecast on a full day', async () => {
+      await renderMix();
+
+      expect(within(shownPanel()).queryByText(/brak prognozy/)).not.toBeInTheDocument();
+    });
   });
 
   describe('the cleanest day', () => {
@@ -180,6 +234,7 @@ describe('MixPage', () => {
       within(panel).getByText('Carbon Intensity API nie ma jeszcze prognozy na ten dzień.'),
     ).toBeVisible();
     expect(within(panel).queryByRole('list')).not.toBeInTheDocument();
+    expect(within(panel).queryByRole('heading', { name: 'W ciągu dnia' })).not.toBeInTheDocument();
   });
 
   it('moves between days with the arrows, which stop at both ends', async () => {
@@ -329,5 +384,6 @@ describe('MixPage', () => {
       'Tomorrow, Thursday 10 December — 66.7% of energy from clean sources',
     );
     expect(screen.getByRole('tab', { name: /^Today/ })).toHaveTextContent('Wednesday 9 December');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Cleanest around 04:30 · 79.9%');
   });
 });

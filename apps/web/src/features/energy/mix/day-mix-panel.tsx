@@ -6,19 +6,26 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/shared/ui/badge';
 
 import { FuelList } from './fuel-list';
+import type { ShareScale } from './intraday-bars';
+import { IntradayChart } from './intraday-chart';
 import { MixDonut } from './mix-donut';
 import { CLEAN_FUEL_ORDER, fuelShares, OTHER_FUEL_ORDER, sumShares } from './mix-shares';
 import type { DayNames } from './use-day-names';
 
-/** One day of the mix: the donut, the clean share with its badges, and the fuels by side. */
+/**
+ * One day of the mix: the donut, the clean share with its badges, the fuels by side and the clean
+ * share through the day, drawn on the scale all the days share.
+ */
 export function DayMixPanel({
   day,
   names,
   cleanest,
+  scale,
 }: {
   day: DayMix;
   names: DayNames;
   cleanest: boolean;
+  scale: ShareScale;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -60,20 +67,23 @@ export function DayMixPanel({
         {day.cleanShare === null ? (
           <p className="text-muted-foreground">{t('mix.day.noDataNote')}</p>
         ) : (
-          <div className="flex flex-wrap gap-x-8 gap-y-5">
-            <FuelList
-              title="mix.day.clean"
-              tone="clean"
-              total={day.cleanShare}
-              shares={fuelShares(day.fuels, CLEAN_FUEL_ORDER)}
-            />
-            <FuelList
-              title="mix.day.other"
-              tone="fossil"
-              total={sumShares(otherShares)}
-              shares={otherShares}
-            />
-          </div>
+          <>
+            <div className="flex flex-wrap gap-x-8 gap-y-5">
+              <FuelList
+                title="mix.day.clean"
+                tone="clean"
+                total={day.cleanShare}
+                shares={fuelShares(day.fuels, CLEAN_FUEL_ORDER)}
+              />
+              <FuelList
+                title="mix.day.other"
+                tone="fossil"
+                total={sumShares(otherShares)}
+                shares={otherShares}
+              />
+            </div>
+            <IntradayChart day={day} scale={scale} />
+          </>
         )}
       </div>
     </article>

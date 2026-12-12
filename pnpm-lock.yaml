@@ -294,6 +294,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@date-fns/tz':
+        specifier: ^1.5.0
+        version: 1.5.0
       '@ev/shared':
         specifier: workspace:*
         version: link:../../packages/shared

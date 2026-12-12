@@ -65,6 +65,13 @@
       "clean": "Czyste źródła",
       "other": "Pozostałe"
     },
+    "intraday": {
+      "title": "W ciągu dnia",
+      "best": "Najczyściej ok. <strong>{{time}}</strong> · {{share}}",
+      "chart": "Wykres słupkowy: udział czystej energii w każdej półgodzinie dnia, najczyściej ok. {{time}} ({{share}})",
+      "now": "teraz",
+      "forecastEnd": "brak prognozy po {{time}}"
+    },
     "loading": "Wczytywanie prognozy…",
     "stale": "Carbon Intensity API chwilowo nie odpowiada. Pokazujemy ostatnią pobraną prognozę: z {{date}}, {{time}} czasu UK.",
     "error": {

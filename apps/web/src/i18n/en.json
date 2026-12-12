@@ -65,6 +65,13 @@
       "clean": "Clean sources",
       "other": "Other"
     },
+    "intraday": {
+      "title": "Through the day",
+      "best": "Cleanest around <strong>{{time}}</strong> · {{share}}",
+      "chart": "Bar chart: the clean energy share in each half-hour of the day, cleanest around {{time}} ({{share}})",
+      "now": "now",
+      "forecastEnd": "no forecast after {{time}}"
+    },
     "loading": "Loading the forecast…",
     "stale": "Carbon Intensity API is not responding right now. Showing the last forecast we fetched: from {{date}}, {{time}} UK time.",
     "error": {
