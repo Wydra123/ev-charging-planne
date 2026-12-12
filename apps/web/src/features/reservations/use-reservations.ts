@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 
+import { bestFreeWindowsQueryKey } from './use-best-free-window';
 import { bookingsQueryKey } from './use-bookings';
 
 export const RESERVATIONS_QUERY_KEY = ['reservations'] as const;
@@ -31,6 +32,7 @@ export function useCancelReservation() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: RESERVATIONS_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: bookingsQueryKey(reservation.charger.id) }),
+      queryClient.invalidateQueries({ queryKey: bestFreeWindowsQueryKey(reservation.charger.id) }),
     ]);
 
   return useMutation({

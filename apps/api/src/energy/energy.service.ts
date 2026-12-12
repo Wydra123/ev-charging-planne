@@ -69,11 +69,16 @@ export class EnergyService {
     };
   }
 
-  /** @throws InsufficientDataError when no window of `hours` fits the forecast. */
-  async getBestWindow(hours: number): Promise<BestWindowResponse> {
+  /**
+   * Cleanest window of `hours` in the next 48 hours; with `busy`, one that overlaps none of those
+   * ranges (a charger's reservations, D-182).
+   *
+   * @throws InsufficientDataError when no window of `hours` fits the forecast.
+   */
+  async getBestWindow(hours: number, busy: readonly TimeRange[] = []): Promise<BestWindowResponse> {
     const now = this.clock.now();
     const generation = await this.loadGeneration(ukDayRanges(now));
-    const window = bestWindow(generation.slots, hours, now);
+    const window = bestWindow(generation.slots, hours, now, busy);
     if (window === null) {
       throw new InsufficientDataError(hours);
     }

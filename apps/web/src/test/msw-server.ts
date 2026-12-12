@@ -38,7 +38,11 @@ export const server = setupServer(
         );
   }),
   http.get(apiUrl('/api/chargers'), () => HttpResponse.json(CHARGERS)),
-  // A picked charger shows its week; free unless a test says otherwise.
+  // A picked charger shows its week; free unless a test says otherwise, so its cleanest free
+  // window is the cleanest window of the forecast.
   http.get(apiUrl('/api/chargers/:id/bookings'), () => HttpResponse.json([])),
+  http.get(apiUrl('/api/chargers/:id/best-window'), ({ request }) =>
+    HttpResponse.json(bestWindow(Number(new URL(request.url).searchParams.get('hours')))),
+  ),
   http.get(apiUrl('/api/reservations'), () => HttpResponse.json([])),
 );

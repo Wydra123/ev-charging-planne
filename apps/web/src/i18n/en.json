@@ -212,6 +212,10 @@
         "unavailable": "Unavailable"
       }
     },
+    "tip": {
+      "text": "Cleanest free window ({{hours}} h): <strong>{{day}}, {{from}}–{{to}}</strong> · <share>{{share}}</share>",
+      "use": "Use it"
+    },
     "submit": "Book",
     "submitting": "Booking…",
     "success": {

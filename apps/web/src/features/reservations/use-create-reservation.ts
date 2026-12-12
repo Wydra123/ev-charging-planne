@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 
+import { bestFreeWindowsQueryKey } from './use-best-free-window';
 import { bookingsQueryKey } from './use-bookings';
 import { CHARGERS_QUERY_KEY } from './use-chargers';
 import { RESERVATIONS_QUERY_KEY } from './use-reservations';
@@ -15,9 +16,12 @@ export function useCreateReservation() {
     mutationFn: (body: CreateReservationRequest) =>
       apiFetch('/api/reservations', { method: 'POST', body, schema: ReservationSchema }),
     onSuccess: (reservation) => {
-      // The calendar shows the new reservation as the visitor's own and „Moje rezerwacje” lists
-      // it; the toast does not wait for either.
+      // The calendar shows the new reservation as the visitor's own, the cleanest free window moves
+      // past it and „Moje rezerwacje” lists it; the toast does not wait for any of them.
       void queryClient.invalidateQueries({ queryKey: bookingsQueryKey(reservation.charger.id) });
+      void queryClient.invalidateQueries({
+        queryKey: bestFreeWindowsQueryKey(reservation.charger.id),
+      });
       void queryClient.invalidateQueries({ queryKey: RESERVATIONS_QUERY_KEY });
     },
     onError: (error) => {

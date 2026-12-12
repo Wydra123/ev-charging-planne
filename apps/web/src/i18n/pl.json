@@ -212,6 +212,10 @@
         "unavailable": "Niedostępne"
       }
     },
+    "tip": {
+      "text": "Najczystsze wolne okno ({{hours}} h): <strong>{{day}}, {{from}}–{{to}}</strong> · <share>{{share}}</share>",
+      "use": "Użyj"
+    },
     "submit": "Zarezerwuj",
     "submitting": "Rezerwujemy…",
     "success": {

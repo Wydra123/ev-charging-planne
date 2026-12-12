@@ -1,10 +1,11 @@
-import type { Booking, ErrorCode, Reservation } from '@ev/shared';
+import type { BestWindowResponse, Booking, ErrorCode, Reservation } from '@ev/shared';
 import { screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { signedInAs } from '@/test/accounts';
+import { bestWindow } from '@/test/best-window';
 import { CHARGERS } from '@/test/chargers';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
@@ -416,5 +417,106 @@ describe('availability calendar', () => {
 
     expect(await screen.findByText('Twoja')).toBeVisible();
     expect(block('03:00–06:00')).toHaveTextContent('Twoja');
+  });
+});
+
+describe('cleanest free window', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    visitorIn('Europe/London');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    restoreDeviceZone();
+  });
+
+  /** Answers `GET /api/chargers/:id/best-window` with what `answer()` gives now; keeps the URLs. */
+  function serveFreeWindow(answer: () => BestWindowResponse | undefined): URL[] {
+    const requests: URL[] = [];
+    server.use(
+      http.get(apiUrl('/api/chargers/:id/best-window'), ({ request }) => {
+        requests.push(new URL(request.url));
+        return HttpResponse.json(answer());
+      }),
+    );
+    return requests;
+  }
+
+  const useButton = () => screen.findByRole('button', { name: 'Użyj' });
+
+  it('suggests the cleanest free window of the picked charger and length', async () => {
+    const requests = serveFreeWindow(() => bestWindow(3));
+    const { user } = await renderForm();
+
+    await user.click(screen.getByRole('button', { name: '3 h' }));
+    expect(screen.queryByRole('button', { name: 'Użyj' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+
+    expect(await useButton()).toHaveAccessibleDescription(
+      'Najczystsze wolne okno (3 h): czw., 10.12, 03:00–06:00 · 79%',
+    );
+    expect(requests.map((url) => [url.pathname, url.searchParams.get('hours')])).toEqual([
+      [`/api/chargers/${BRISTOL.id}/best-window`, '3'],
+    ]);
+  });
+
+  it('puts the window in the form and shows its week', async () => {
+    const { user } = await renderForm();
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+    await user.click(screen.getByRole('button', { name: '3 h' }));
+
+    await user.click(await useButton());
+
+    expect(screen.getByRole('button', { name: 'czwartek, 10 grudnia' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(startSelect()).toHaveDisplayValue('03:00');
+    expect(block('03:00–06:00')).toHaveTextContent('Wybrany');
+  });
+
+  it('moves past a new reservation right after booking it', async () => {
+    let free = bestWindow(3);
+    serveFreeWindow(() => free);
+    serveReservations();
+    const { user } = await renderForm();
+
+    await fillIn(user);
+    free = {
+      generatedAt: NOW.toISOString(),
+      stale: false,
+      window: {
+        start: '2026-12-10T06:00:00Z',
+        end: '2026-12-10T09:00:00Z',
+        hours: 3,
+        cleanShare: 70.65,
+      },
+    };
+    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+
+    await vi.waitFor(async () =>
+      expect(await useButton()).toHaveAccessibleDescription(
+        'Najczystsze wolne okno (3 h): czw., 10.12, 06:00–09:00 · 71%',
+      ),
+    );
+  });
+
+  it('shows nothing when the charger has no free window', async () => {
+    let asked = false;
+    server.use(
+      http.get(apiUrl('/api/chargers/:id/best-window'), () => {
+        asked = true;
+        return apiError(503, 'INSUFFICIENT_DATA');
+      }),
+    );
+    const { user } = await renderForm();
+
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+    await user.click(screen.getByRole('button', { name: '3 h' }));
+
+    await vi.waitFor(() => expect(asked).toBe(true));
+    expect(screen.queryByRole('button', { name: 'Użyj' })).not.toBeInTheDocument();
   });
 });

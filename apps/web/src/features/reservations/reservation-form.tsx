@@ -21,6 +21,7 @@ import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 
 import { AvailabilityCalendar } from './availability-calendar';
+import { BestFreeWindowTip } from './best-free-window-tip';
 import { ChargerList } from './charger-list';
 import { DayCalendar } from './day-calendar';
 import { ReservationAlert } from './reservation-alert';
@@ -129,6 +130,14 @@ export function ReservationForm() {
     },
     [now, isSubmitted, setValue, resetCreate],
   );
+
+  /** „Użyj” on the cleanest free window: its day and start, and the calendar shows its week. */
+  const takeWindow = (instant: string) => {
+    // The form's starts are written by `toISOString`; any other spelling of the instant would
+    // match none of them.
+    pickHour(new Date(instant).toISOString());
+    setWeek(mondayOf(ukDate(instant)));
+  };
 
   const confirm = (reservation: Reservation) => {
     toast.success(t('reservation.success.title'), {
@@ -296,6 +305,8 @@ export function ReservationForm() {
             }
           />
         )}
+
+        <BestFreeWindowTip chargerId={charger?.id} hours={hours} onUse={takeWindow} />
 
         {/* aria-disabled, not disabled: pressing it while something is missing says what. */}
         <Button

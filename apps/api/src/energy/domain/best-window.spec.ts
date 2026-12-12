@@ -177,4 +177,40 @@ describe('bestWindow', () => {
       end: '2026-12-09T13:00:00.000Z',
     });
   });
+
+  describe('with busy ranges (D-182)', () => {
+    const now = new Date('2026-12-09T12:00:00Z');
+    const range = (start: string, end: string) => ({ start: new Date(start), end: new Date(end) });
+
+    it('skips windows that overlap a busy range and may end where it starts', () => {
+      const data = slots('2026-12-09T12:00:00Z', [10, 90, 90, 20, 50, 50]);
+      const busy = [range('2026-12-09T13:00:00Z', '2026-12-09T14:00:00Z')];
+
+      // 12:30–13:30 would be cleanest; 12:00–13:00 ties with 14:00–15:00 and is earlier.
+      expect(describeWindow(bestWindow(data, 1, now, busy))).toEqual({
+        start: '2026-12-09T12:00:00.000Z',
+        end: '2026-12-09T13:00:00.000Z',
+      });
+    });
+
+    it('allows a window that starts when a busy range ends', () => {
+      const data = slots('2026-12-09T12:00:00Z', [90, 90, 10, 10]);
+      const busy = [range('2026-12-09T11:00:00Z', '2026-12-09T12:30:00Z')];
+
+      expect(describeWindow(bestWindow(data, 1, now, busy))).toEqual({
+        start: '2026-12-09T12:30:00.000Z',
+        end: '2026-12-09T13:30:00.000Z',
+      });
+    });
+
+    it('returns null when every window overlaps a busy range', () => {
+      const data = slots('2026-12-09T12:00:00Z', [50, 50, 50, 50]);
+      const busy = [
+        range('2026-12-09T13:00:00Z', '2026-12-09T13:30:00Z'),
+        range('2026-12-09T12:00:00Z', '2026-12-09T12:30:00Z'),
+      ];
+
+      expect(bestWindow(data, 1, now, busy)).toBeNull();
+    });
+  });
 });

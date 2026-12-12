@@ -1,6 +1,7 @@
 import { CLEAN_FUELS } from '@ev/shared';
 
 import type { GenerationSlot } from './generation-slot';
+import type { TimeRange } from './normalize-slots';
 
 /** How far ahead of `now` a charging window may end (D-14). */
 export const WINDOW_HORIZON_HOURS = 48;
@@ -37,14 +38,19 @@ export interface BestWindow {
  * midnight. Clean shares are compared as whole tenths of a percent so that float noise cannot decide
  * a tie; on a tie the earliest window wins.
  *
+ * With `busy` ranges (a charger's reservations, D-182) a window that overlaps any of them is
+ * skipped; ranges are half-open (D-20), so a window may end exactly when a reservation starts.
+ *
  * @param slots slots after `normalizeSlots` (sorted, no duplicates).
  * @param hours window length in whole hours, already validated to 1–6 at the edge.
+ * @param busy time the window must not overlap, in any order.
  * @returns the best window, or `null` when no window of that length fits the data.
  */
 export function bestWindow(
   slots: readonly GenerationSlot[],
   hours: number,
   now: Date,
+  busy: readonly TimeRange[] = [],
 ): BestWindow | null {
   const size = hours * SLOTS_PER_HOUR;
 
@@ -74,7 +80,12 @@ export function bestWindow(
 
     const first = current[0];
     // Strictly greater, so the earliest window wins a tie.
-    if (first && current.length === size && (best === null || sum > best.tenths)) {
+    if (
+      first &&
+      current.length === size &&
+      (best === null || sum > best.tenths) &&
+      !overlapsAny(first.slot.from, slot.to, busy)
+    ) {
       best = { start: first.slot.from, end: slot.to, tenths: sum };
     }
   }
@@ -83,6 +94,13 @@ export function bestWindow(
     return null;
   }
   return { start: best.start, end: best.end, hours, cleanShare: best.tenths / size / 10 };
+}
+
+/** Whether `[start, end)` overlaps any of the half-open `ranges` (D-20). */
+function overlapsAny(start: Date, end: Date, ranges: readonly TimeRange[]): boolean {
+  return ranges.some(
+    (range) => range.start.getTime() < end.getTime() && range.end.getTime() > start.getTime(),
+  );
 }
 
 /** Clean share of one slot in whole tenths of a percent (D-15). */

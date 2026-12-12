@@ -1,20 +1,31 @@
-import type { Booking, BookingsQuery, CreateReservationRequest, Reservation } from '@ev/shared';
+import type {
+  BestWindowResponse,
+  Booking,
+  BookingsQuery,
+  CreateReservationRequest,
+  Reservation,
+} from '@ev/shared';
 import { Injectable } from '@nestjs/common';
 
 import { ChargersService } from '../chargers/chargers.service';
 import { Clock } from '../common/clock';
 import { PG_EXCLUSION_VIOLATION, pgErrorCode } from '../database/pg-error';
+import { WINDOW_HORIZON_HOURS } from '../energy/domain/best-window';
+import { EnergyService } from '../energy/energy.service';
 import { validateReservation } from './domain/validate-reservation';
 import { ReservationNotFoundError } from './reservation-not-found.error';
 import { ReservationStartedError } from './reservation-started.error';
 import { ReservationsRepository, type ReservationRow } from './reservations.repository';
 import { SlotTakenError } from './slot-taken.error';
 
+const HOUR_MS = 60 * 60 * 1000;
+
 @Injectable()
 export class ReservationsService {
   constructor(
     private readonly repository: ReservationsRepository,
     private readonly chargersService: ChargersService,
+    private readonly energyService: EnergyService,
     private readonly clock: Clock,
   ) {}
 
@@ -76,6 +87,21 @@ export class ReservationsService {
       end: end.toISOString(),
       mine,
     }));
+  }
+
+  /**
+   * Cleanest window of `hours` in the next 48 hours when the charger is free: windows that overlap
+   * its active reservations are skipped (D-182).
+   *
+   * @throws ChargerNotFoundError when no charger has this id.
+   * @throws InsufficientDataError when no free window of `hours` fits the forecast.
+   */
+  async bestFreeWindow(chargerId: string, hours: number): Promise<BestWindowResponse> {
+    const charger = await this.chargersService.get(chargerId);
+    const now = this.clock.now();
+    const horizonEnd = new Date(now.getTime() + WINDOW_HORIZON_HOURS * HOUR_MS);
+    const busy = await this.repository.findBookings(charger.id, now, horizonEnd, undefined);
+    return this.energyService.getBestWindow(hours, busy);
   }
 
   /**

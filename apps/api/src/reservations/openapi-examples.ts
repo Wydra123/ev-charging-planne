@@ -3,6 +3,7 @@
 import type { CreateReservationRequest } from '@ev/shared';
 
 import { EXAMPLE_CHARGER_ID } from '../chargers/openapi-examples';
+import { BestWindowQueryDto } from '../energy/best-window-query.dto';
 import {
   InvalidDurationError,
   InvalidStartAlignmentError,
@@ -40,6 +41,9 @@ export const INVALID_BOOKINGS_QUERY = BookingsQueryDto.schema.safeParse({
   from: '2027-01-10T00:00:00.000Z',
   to: '2027-01-10T00:00:00.000Z',
 }).error;
+
+/** Seven hours, more than a charging window may last. */
+export const INVALID_BEST_WINDOW_QUERY = BestWindowQueryDto.schema.safeParse({ hours: '7' }).error;
 
 export const SLOT_TAKEN = new SlotTakenError({
   start: new Date('2027-01-10T09:00:00.000Z'),

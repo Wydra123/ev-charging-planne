@@ -272,7 +272,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 ## Etap 7 — Dodatki (w tej kolejności, każdy osobno)
 
-- [ ] **T7.1** Najczystsze **wolne** okno dla wybranej ładowarki: `GET /api/energy/best-window?hours=3&chargerId=…` pomija okna kolidujące z rezerwacjami; FE pokazuje je obok ogólnego najlepszego okna. Testy domenowe.
+- [x] **T7.1** Najczystsze **wolne** okno dla wybranej ładowarki: `GET /api/energy/best-window?hours=3&chargerId=…` pomija okna kolidujące z rezerwacjami; FE pokazuje je obok ogólnego najlepszego okna. Testy domenowe. → Zrobione jako `GET /api/chargers/:id/best-window?hours=3` i podpowiedź „Najczystsze wolne okno” w formularzu rezerwacji, jak w projekcie (D-182).
   Commit: `feat: suggest cleanest available window for a charger`
 
 - [ ] **T7.2** Heatmapa 48 h: `GET /api/energy/slots` (udział czystej energii per slot); w FE pasek slotów pokolorowany wg udziału, suwak 1–6 h przesuwa podświetlone najlepsze okno na żywo.

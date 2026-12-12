@@ -132,6 +132,7 @@ describe('OpenAPI documentation', () => {
       '/api/auth/register',
       '/api/chargers',
       '/api/chargers/{id}',
+      '/api/chargers/{id}/best-window',
       '/api/chargers/{id}/bookings',
       '/api/energy/best-window',
       '/api/energy/mix',
@@ -156,6 +157,10 @@ describe('OpenAPI documentation', () => {
     ['/api/chargers/{id}', '404', 'ErrorResponseDto_Output'],
     ['/api/chargers/{id}/bookings', '400', 'ErrorResponseDto_Output'],
     ['/api/chargers/{id}/bookings', '404', 'ErrorResponseDto_Output'],
+    ['/api/chargers/{id}/best-window', '200', 'BestWindowResponseDto_Output'],
+    ['/api/chargers/{id}/best-window', '400', 'ErrorResponseDto_Output'],
+    ['/api/chargers/{id}/best-window', '404', 'ErrorResponseDto_Output'],
+    ['/api/chargers/{id}/best-window', '503', 'ErrorResponseDto_Output'],
   ])('describes %s %s with the %s schema', (path, status, schema) => {
     expect(responseSchema(path, status)).toBe(`#/components/schemas/${schema}`);
     expect(document.components.schemas).toHaveProperty(schema);
@@ -328,6 +333,14 @@ describe('OpenAPI documentation', () => {
       ['/api/chargers/{id}', 'get', '404', ['NOT_FOUND']],
       ['/api/chargers/{id}/bookings', 'get', '400', ['VALIDATION_ERROR']],
       ['/api/chargers/{id}/bookings', 'get', '404', ['NOT_FOUND']],
+      ['/api/chargers/{id}/best-window', 'get', '400', ['VALIDATION_ERROR']],
+      ['/api/chargers/{id}/best-window', 'get', '404', ['NOT_FOUND']],
+      [
+        '/api/chargers/{id}/best-window',
+        'get',
+        '503',
+        ['INSUFFICIENT_DATA', 'UPSTREAM_UNAVAILABLE'],
+      ],
       ['/api/reservations', 'get', '401', ['UNAUTHENTICATED']],
       ['/api/reservations', 'post', '400', ['VALIDATION_ERROR']],
       ['/api/reservations', 'post', '401', ['UNAUTHENTICATED']],
