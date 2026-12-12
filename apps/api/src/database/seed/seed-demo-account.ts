@@ -66,6 +66,7 @@ export async function seedDemoAccount(db: Database, now: Date): Promise<DemoSeed
         status: reservation.cancelledAt ? 'CANCELLED' : 'ACTIVE',
         createdAt: reservation.createdAt,
         cancelledAt: reservation.cancelledAt,
+        cancelledBy: reservation.cancelledAt ? 'USER' : null,
         remindAt: reservation.remindAt,
         reminderSentAt: reservation.reminderSentAt,
         checkedInAt: reservation.checkedInAt,

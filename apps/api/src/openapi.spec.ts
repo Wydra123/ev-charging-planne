@@ -13,6 +13,8 @@ import type { App } from 'supertest/types';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+import { AdminReservationsController } from './admin/admin-reservations.controller';
+import { AdminReservationsService } from './admin/admin-reservations.service';
 import { AdminController } from './admin/admin.controller';
 import { AdminService } from './admin/admin.service';
 import { configureApp } from './app.setup';
@@ -93,6 +95,7 @@ describe('OpenAPI documentation', () => {
         MeController,
         NotificationsController,
         AdminController,
+        AdminReservationsController,
       ],
       providers: [
         { provide: AuthService, useValue: {} },
@@ -106,6 +109,7 @@ describe('OpenAPI documentation', () => {
         { provide: RemindersService, useValue: {} },
         AdminGuard,
         { provide: AdminService, useValue: {} },
+        { provide: AdminReservationsService, useValue: {} },
       ],
     }).compile();
     app = configureApp(moduleRef.createNestApplication<INestApplication<App>>({ logger: false }));
@@ -139,6 +143,8 @@ describe('OpenAPI documentation', () => {
     expect(Object.keys(document.paths).sort()).toEqual([
       '/api/admin/activity',
       '/api/admin/overview',
+      '/api/admin/reservations',
+      '/api/admin/reservations/{id}/attended',
       '/api/auth/demo',
       '/api/auth/login',
       '/api/auth/logout',
@@ -235,6 +241,11 @@ describe('OpenAPI documentation', () => {
     ['/api/admin/activity', 'get', '200', 'ActivityListDto_Output'],
     ['/api/admin/activity', 'get', '400', 'ErrorResponseDto_Output'],
     ['/api/admin/activity', 'get', '403', 'ErrorResponseDto_Output'],
+    ['/api/admin/reservations', 'get', '403', 'ErrorResponseDto_Output'],
+    ['/api/admin/reservations/{id}/attended', 'post', '200', 'AdminReservationDto_Output'],
+    ['/api/admin/reservations/{id}/attended', 'post', '400', 'ErrorResponseDto_Output'],
+    ['/api/admin/reservations/{id}/attended', 'post', '404', 'ErrorResponseDto_Output'],
+    ['/api/admin/reservations/{id}/attended', 'post', '409', 'ErrorResponseDto_Output'],
   ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
     expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
   });
@@ -295,6 +306,15 @@ describe('OpenAPI documentation', () => {
       items: { $ref: '#/components/schemas/ReservationDto_Output' },
     });
     expect(operation?.parameters).toEqual([]);
+  });
+
+  it('describes GET /api/admin/reservations as a list', () => {
+    const operation = document.paths['/api/admin/reservations']?.get;
+
+    expect(operation?.responses['200']?.content?.['application/json'].schema).toEqual({
+      type: 'array',
+      items: { $ref: '#/components/schemas/AdminReservationDto_Output' },
+    });
   });
 
   it('describes DELETE /api/reservations/{id} with 204 and the error responses', () => {
@@ -490,6 +510,7 @@ describe('OpenAPI documentation', () => {
 
     it('describes every tag', () => {
       expect(document.tags.map((tag) => tag.name).sort()).toEqual([
+        'admin',
         'auth',
         'chargers',
         'energy',

@@ -4,6 +4,8 @@ import {
   ACTIVITY_SOURCES,
   type ActivityAction,
   type ActivityDetails,
+  CANCELLED_BY,
+  CHECK_IN_METHODS,
   COLOR_MODES,
   DEFAULT_COLOR_MODE,
   DEFAULT_REMIND_LEAD_MIN,
@@ -58,9 +60,6 @@ export const chargers = pgTable(
   ],
 );
 
-/** How a client confirmed arrival (D-149): the location near the charger or the code on its screen. */
-export const CHECK_IN_METHODS = ['LOCATION', 'CODE'] as const;
-
 /**
  * Reservations of chargers (R-BE-4, R-BE-7), `[start_at, end_at)` (D-20). Cancelling is soft (D-23).
  *
@@ -87,13 +86,15 @@ export const reservations = pgTable(
     status: text('status', { enum: RESERVATION_STATUSES }).notNull().default('ACTIVE'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    /** Who cancelled (D-206); `null` for a reservation cancelled before this was recorded. */
+    cancelledBy: text('cancelled_by', { enum: CANCELLED_BY }),
     /** When the reminder e-mail is due; `null` for a reservation without one (D-190). */
     remindAt: timestamp('remind_at', { withTimezone: true }),
     /** When the reminder went out; set once, so a reservation is reminded of at most once. */
     reminderSentAt: timestamp('reminder_sent_at', { withTimezone: true }),
     /** When the client confirmed being at the charger (D-149); `null` until then. */
     checkedInAt: timestamp('checked_in_at', { withTimezone: true }),
-    /** How arrival was confirmed; kept for the admin panel, not sent to the client. */
+    /** How arrival was confirmed; for the admin panel, not sent to the client (D-206). */
     checkInMethod: text('check_in_method', { enum: CHECK_IN_METHODS }),
     /** Wrong charger codes so far; capped, so the 4-digit code cannot be guessed (D-197). */
     checkInFailures: integer('check_in_failures').notNull().default(0),
@@ -105,6 +106,7 @@ export const reservations = pgTable(
       'reservations_cancelled_at_matches_status',
       sql`(${table.status} = 'CANCELLED') = (${table.cancelledAt} IS NOT NULL)`,
     ),
+    check('reservations_cancelled_by_valid', sql`${table.cancelledBy} ${oneOf(CANCELLED_BY)}`),
     check(
       'reservations_check_in_method_valid',
       sql`${table.checkInMethod} ${oneOf(CHECK_IN_METHODS)}`,

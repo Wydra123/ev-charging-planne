@@ -31,6 +31,7 @@ export function setupOpenApi(app: INestApplication): void {
     )
     .addCookieAuth(SESSION_COOKIE_NAME)
     .addTag('health', 'Liveness and database status.')
+    .addTag('admin', 'The admin panel: only for accounts with the ADMIN role (403 for others).')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

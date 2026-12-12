@@ -31,6 +31,8 @@ export const ERROR_EXIT_CODE: Record<ErrorCode, number> = {
   [ErrorCode.TOO_MANY_ATTEMPTS]: 1,
   // Who is asking, like FORBIDDEN (D-198).
   [ErrorCode.RESERVATIONS_BLOCKED]: 1,
+  // The admin panel's only (D-206); the CLI never meets it, but the map is exhaustive.
+  [ErrorCode.NOT_A_NO_SHOW]: 2,
   [ErrorCode.INSUFFICIENT_DATA]: 3,
   [ErrorCode.UPSTREAM_UNAVAILABLE]: 3,
   [ErrorCode.INTERNAL_ERROR]: 4,

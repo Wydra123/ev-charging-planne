@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
+import { MeSchema } from './accounts';
 import { ActivityDetailsSchema, ActivityEntrySchema, ActivitySourceSchema } from './activity';
 import { InstantSchema } from './primitives';
+import { CancelledBySchema, CheckInMethodSchema, ReservationSchema } from './reservations';
 
 /** E-mails a day on Resend's free plan, shown against the e-mails sent today (D-205). */
 export const MAIL_DAILY_LIMIT = 100;
@@ -77,3 +79,23 @@ export type ActivityQuery = z.infer<typeof ActivityQuerySchema>;
 /** `GET /api/admin/activity`: the latest entries, newest first. */
 export const ActivityListSchema = z.object({ entries: z.array(ActivityEntrySchema) });
 export type ActivityList = z.infer<typeof ActivityListSchema>;
+
+/** How many days back `GET /api/admin/reservations` goes; every later reservation is listed (D-206). */
+export const ADMIN_RESERVATIONS_DAYS = 30;
+
+/** A reservation in the admin panel, with its client and how arrival was confirmed (D-206). */
+export const AdminReservationSchema = ReservationSchema.pick({
+  id: true,
+  charger: true,
+  start: true,
+  end: true,
+  status: true,
+  createdAt: true,
+  cancelledAt: true,
+  checkedInAt: true,
+}).extend({
+  user: MeSchema.pick({ id: true, email: true, firstName: true, lastName: true }),
+  checkInMethod: CheckInMethodSchema.nullable(),
+  cancelledBy: CancelledBySchema.nullable(),
+});
+export type AdminReservation = z.infer<typeof AdminReservationSchema>;

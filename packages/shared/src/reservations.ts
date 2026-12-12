@@ -26,6 +26,19 @@ export const RESERVATION_STATUSES = ['ACTIVE', 'CANCELLED', 'NO_SHOW'] as const;
 export const ReservationStatusSchema = z.enum(RESERVATION_STATUSES);
 export type ReservationStatus = z.infer<typeof ReservationStatusSchema>;
 
+/**
+ * How arrival was confirmed (D-149): the client's location near the charger, the code on its
+ * screen, or an admin who corrected a no-show (D-206).
+ */
+export const CHECK_IN_METHODS = ['LOCATION', 'CODE', 'ADMIN'] as const;
+export const CheckInMethodSchema = z.enum(CHECK_IN_METHODS);
+export type CheckInMethod = z.infer<typeof CheckInMethodSchema>;
+
+/** Who cancelled a reservation: its client or an admin (D-206). */
+export const CANCELLED_BY = ['USER', 'ADMIN'] as const;
+export const CancelledBySchema = z.enum(CANCELLED_BY);
+export type CancelledBy = z.infer<typeof CancelledBySchema>;
+
 /** One of the client's own reservations, with the charger it is for. */
 export const ReservationSchema = z.object({
   id: z.uuid(),

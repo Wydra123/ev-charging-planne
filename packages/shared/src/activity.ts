@@ -27,6 +27,11 @@ export const ACTIVITY_ACTIONS = [
   /** The database refused an overlapping reservation (EXCLUDE). Details: `charger` (code). */
   'db.slotTaken',
   /**
+   * An admin marked a no-show as attended (D-206). Details: `reservation` (number), `user`
+   * (e-mail), `charger` (code), `unblocked` (whether that lifted the user's block).
+   */
+  'admin.attended',
+  /**
    * An answered API request, kept in memory only (D-204). Details: `method`, `path`, `status`,
    * `ms`.
    */

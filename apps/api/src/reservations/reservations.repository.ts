@@ -1,9 +1,9 @@
-import type { Reservation } from '@ev/shared';
+import type { CheckInMethod, Reservation } from '@ev/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
-import { CHECK_IN_METHODS, chargers, reservations, users } from '../database/schema';
+import { chargers, reservations, users } from '../database/schema';
 import type { ConflictingRange } from './slot-taken.error';
 
 export type ReservationRow = typeof reservations.$inferSelect;
@@ -101,7 +101,7 @@ export class ReservationsRepository {
   async cancel(id: string, userId: string, now: Date): Promise<boolean> {
     const cancelled = await this.db
       .update(reservations)
-      .set({ status: 'CANCELLED', cancelledAt: now })
+      .set({ status: 'CANCELLED', cancelledAt: now, cancelledBy: 'USER' })
       .where(
         and(
           eq(reservations.id, id),
@@ -194,7 +194,7 @@ export class ReservationsRepository {
     id: string,
     userId: string,
     at: Date,
-    method: (typeof CHECK_IN_METHODS)[number],
+    method: Exclude<CheckInMethod, 'ADMIN'>,
   ): Promise<boolean> {
     const changed = await this.db
       .update(reservations)

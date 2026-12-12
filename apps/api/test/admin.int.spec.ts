@@ -24,7 +24,7 @@ import { testClockModule } from './test-clock';
 // Midday in London (GMT in December), so the UK day is the UTC day.
 const STARTED = '2026-12-10T12:00:00.000Z';
 const NOW = '2026-12-10T12:30:00.000Z';
-const MIGRATIONS = 9;
+const MIGRATIONS = 10;
 
 describe('admin overview and activity (D-205)', () => {
   const { db, close } = connectTestDatabase();

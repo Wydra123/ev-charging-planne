@@ -88,7 +88,11 @@ describe('DELETE /api/reservations/:id', () => {
 
     await cancel(id).expect(204, '');
 
-    expect(await stored(id)).toMatchObject({ status: 'CANCELLED', cancelledAt: new Date(NOW) });
+    expect(await stored(id)).toMatchObject({
+      status: 'CANCELLED',
+      cancelledAt: new Date(NOW),
+      cancelledBy: 'USER',
+    });
   });
 
   it('frees the time for a new reservation and lists the cancelled one', async () => {

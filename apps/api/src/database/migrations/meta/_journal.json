@@ -64,6 +64,13 @@
       "when": 1797114217938,
       "tag": "0008_add_api_traffic",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797115808191,
+      "tag": "0009_admin_reservations",
+      "breakpoints": true
     }
   ]
 }
