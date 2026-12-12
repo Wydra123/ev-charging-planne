@@ -4,10 +4,11 @@ import { Link } from 'react-router';
 import { Logo } from '@/shared/ui/logo';
 
 import { ChargingScene } from './charging-scene';
+import { LiveFigures } from './live-figures';
 
 /**
- * The dark half of the sign-in screen: what the app is for. The design's two live figures under
- * the text (clean energy now, the cleanest window) come with the energy screens (T5.8a).
+ * The dark half of the sign-in screen: what the app is for, with two live figures from the
+ * forecast under the text.
  */
 export function LoginHero() {
   const { t } = useTranslation();
@@ -29,6 +30,7 @@ export function LoginHero() {
           {t('login.tagline')}
         </h1>
         <p className="max-w-[520px] text-hero-ink/80">{t('login.intro')}</p>
+        <LiveFigures />
       </div>
     </section>
   );

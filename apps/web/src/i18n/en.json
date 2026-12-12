@@ -156,6 +156,11 @@
     "scene": "Wind turbines and the sun power a charger with a car plugged in",
     "tagline": "Charge when the wind blows and the sun shines.",
     "intro": "The UK energy mix forecast, the cleanest charging windows and charger reservations in one place.",
+    "live": {
+      "now": "{{share}} clean energy right now",
+      "window": "Cleanest window: {{day}} {{from}}–{{to}}",
+      "windowUk": "Cleanest window: {{day}} {{from}}–{{to}} ({{ukFrom}}–{{ukTo}} UK time)"
+    },
     "formLabel": "Sign in",
     "signIn": "Sign in",
     "signingIn": "Signing in…",

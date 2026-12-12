@@ -156,6 +156,11 @@
     "scene": "Wiatraki i słońce zasilają ładowarkę, do której podłączone jest auto",
     "tagline": "Ładuj wtedy, gdy wieje i świeci.",
     "intro": "Prognoza miksu energetycznego UK, najczystsze okna ładowania i rezerwacje ładowarek w jednym miejscu.",
+    "live": {
+      "now": "Teraz {{share}} czystej energii",
+      "window": "Najczystsze okno: {{day}} {{from}}–{{to}}",
+      "windowUk": "Najczystsze okno: {{day}} {{from}}–{{to}} ({{ukFrom}}–{{ukTo}} czasu UK)"
+    },
     "formLabel": "Logowanie",
     "signIn": "Zaloguj się",
     "signingIn": "Logowanie…",

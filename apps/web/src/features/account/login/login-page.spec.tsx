@@ -1,11 +1,15 @@
 import type { ErrorCode, Me } from '@ev/shared';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ENERGY_MIX_QUERY_KEY } from '@/features/energy/use-energy-mix';
+import { bestWindowQueryKey } from '@/features/energy/window/use-best-window';
 import { KASIA, signedInAs } from '@/test/accounts';
+import { MIX } from '@/test/energy-mix';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
+import { restoreDeviceZone, visitorIn } from '@/test/time-zone';
 
 const OLA: Me = {
   ...KASIA,
@@ -278,6 +282,65 @@ describe('LoginPage', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(
         'Konto demo jest chwilowo niedostępne.',
       );
+    });
+  });
+
+  describe('live figures', () => {
+    // The design's moment: 13:40 UK time on 9 December 2026. Only the date is fake, so timers of
+    // user-event and MSW keep running.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(MIX.generatedAt);
+      visitorIn('Europe/London');
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      restoreDeviceZone();
+    });
+
+    function about(): HTMLElement {
+      return screen.getByRole('region', { name: 'O aplikacji' });
+    }
+
+    it('shows the clean share of the current half-hour and the cleanest 3-hour window', async () => {
+      renderAppAt('/login');
+
+      expect(await within(about()).findByText('Teraz 55,0% czystej energii')).toBeVisible();
+      expect(await within(about()).findByText('Najczystsze okno: czw. 03:00–06:00')).toBeVisible();
+    });
+
+    it('adds the UK time to the window for a visitor whose clock differs', async () => {
+      visitorIn('Europe/Warsaw');
+
+      renderAppAt('/login');
+
+      expect(
+        await within(about()).findByText(
+          'Najczystsze okno: czw. 04:00–07:00 (03:00–06:00 czasu UK)',
+        ),
+      ).toBeVisible();
+    });
+
+    it('leaves out a figure the API cannot give', async () => {
+      server.use(
+        http.get(apiUrl('/api/energy/mix'), () =>
+          apiError(503, 'UPSTREAM_UNAVAILABLE', 'Carbon Intensity API is down.'),
+        ),
+        http.get(apiUrl('/api/energy/best-window'), () =>
+          apiError(503, 'INSUFFICIENT_DATA', 'No window fits the forecast.'),
+        ),
+      );
+
+      const { queryClient } = renderAppAt('/login');
+      // Both answers have come back, so nothing more is on its way to the panel.
+      await waitFor(() => {
+        expect(queryClient.getQueryState(ENERGY_MIX_QUERY_KEY)?.status).toBe('error');
+        expect(queryClient.getQueryState(bestWindowQueryKey(3))?.status).toBe('error');
+      });
+
+      expect(within(about()).queryByRole('list')).not.toBeInTheDocument();
+      expect(screen.queryByText(/czystej energii/)).not.toBeInTheDocument();
     });
   });
 

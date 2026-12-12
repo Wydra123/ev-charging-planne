@@ -2,19 +2,12 @@ import type { BestWindowResponse } from '@ev/shared';
 import { screen } from '@testing-library/react';
 import i18n from 'i18next';
 import { delay, http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { bestWindow } from '@/test/best-window';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
-
-// The device's own zone. In Node, removing TZ again does not bring it back, so tests set it back.
-const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-/** Puts the visitor's device in a time zone: the one the page shows its times in. */
-function visitorIn(timeZone: string): void {
-  vi.stubEnv('TZ', timeZone);
-}
+import { restoreDeviceZone, visitorIn } from '@/test/time-zone';
 
 function serve(answer: (hours: number) => Response): void {
   server.use(
@@ -57,8 +50,7 @@ describe('WindowPage', () => {
   });
 
   afterEach(() => {
-    visitorIn(DEVICE_ZONE);
-    vi.unstubAllEnvs();
+    restoreDeviceZone();
   });
 
   it('shows the cleanest 3-hour window first, in UK time for a visitor in the UK', async () => {
