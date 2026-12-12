@@ -4,6 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EV Charging Planner</title>
+    <script>
+      // Puts the page in the last account's theme and mode before the first paint, so it does not
+      // flash the default while the app loads (D-160). ThemeSync (src/app/theme) takes over once
+      // the account is known. Mirrors resolveAppearance. A block, so its names stay out of the
+      // global scope.
+      {
+        let saved = null;
+        try {
+          saved = JSON.parse(localStorage.getItem('ev.appearance') ?? 'null');
+        } catch {
+          // Storage switched off or a broken value: start from the default look.
+        }
+        const theme = ['classic', 'sakura', 'paris'].includes(saved?.theme)
+          ? saved.theme
+          : 'classic';
+        const mode = saved?.colorMode;
+        const dark =
+          mode === 'dark' ||
+          (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.palette = theme;
+        document.documentElement.classList.toggle('dark', dark);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

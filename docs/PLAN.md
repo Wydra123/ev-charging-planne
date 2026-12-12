@@ -207,16 +207,16 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T5.1** Szkielet aplikacji: React Router (`/` miks, `/window`, `/reservations`, `/reservations/new`, `/login`, `/account`), layout z nawigacją według projektu (poniżej 960 px menu), strona 404.
   Commit: `feat(web): add app shell and routing`
 
-- [ ] **T5.2** Stosowanie motywu: niezalogowany → Klasyczny w trybie systemowym; zalogowany → motyw i tryb z konta (`GET /api/me`), tryb systemowy śledzi `prefers-color-scheme`. Bez przełącznika w nagłówku — wybór jest w „Moje konto” (T5.12a). (D-42, D-147)
+- [x] **T5.2** Stosowanie motywu: niezalogowany → Klasyczny w trybie systemowym; zalogowany → motyw i tryb z konta (`GET /api/me`), tryb systemowy śledzi `prefers-color-scheme`. Bez przełącznika w nagłówku — wybór jest w „Moje konto” (T5.12a). (D-42, D-147)
   Commit: `feat(web): apply account theme`
 
 - [ ] **T5.3** i18n (react-i18next): `pl.json`, `en.json`, przełącznik języka, wykrywanie języka przeglądarki, formatowanie dat i liczb zależne od języka. Od teraz zero tekstów na sztywno. (D-42)
   Commit: `feat(web): add polish and english translations`
 
-- [ ] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `credentials: 'include'` (ciasteczko sesji), `QueryClientProvider`. Testy (parsowanie, mapowanie błędu). (D-31, D-143)
+- [ ] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `credentials: 'include'` (ciasteczko sesji), `QueryClientProvider`; przenieść na niego `useHealth` i `useMe` (T5.2). Testy (parsowanie, mapowanie błędu). (D-31, D-143)
   Commit: `feat(web): add typed api client`
 
-- [ ] **T5.4a** Sesja w web: hook `useMe` (`GET /api/me`), ekran `/login` według projektu (logowanie, rejestracja, „Wejdź na konto demo”, „przejdź dalej bez logowania”), wylogowanie, przejście do rezerwacji wymaga sesji (401 → `/login?next=…`, po zalogowaniu powrót). Testy (MSW). (D-143, D-146)
+- [ ] **T5.4a** Sesja w web: na hooku `useMe` z T5.2 (`GET /api/me`), ekran `/login` według projektu (logowanie, rejestracja, „Wejdź na konto demo”, „przejdź dalej bez logowania”), wylogowanie, przejście do rezerwacji wymaga sesji (401 → `/login?next=…`, po zalogowaniu powrót). Testy (MSW). (D-143, D-146)
   Commit: `feat(web): add login and session handling`
 
 - [ ] **T5.5** Brak połączenia z API: baner „Nie możemy połączyć się z serwerem” zamiast pustego ekranu, ponowienia przez TanStack Query. (D-50)
