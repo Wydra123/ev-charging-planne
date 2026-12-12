@@ -53,9 +53,9 @@ function serveReservations(answer?: () => Response): unknown[] {
   return bodies;
 }
 
-async function renderForm() {
+async function renderForm(path = '/reservations/new') {
   signedInAs();
-  const view = renderAppAt('/reservations/new');
+  const view = renderAppAt(path);
   await screen.findByRole('radio', { name: /Temple Meads/ });
   return view;
 }
@@ -227,6 +227,35 @@ describe('NewReservationPage', () => {
     await fillIn(user);
 
     expect(screen.getByText('Twój czas (CET): czw., 10.12, 04:00–07:00')).toBeVisible();
+  });
+
+  it('fills the term in from the address', async () => {
+    await renderForm('/reservations/new?start=2026-12-10T03:00:00Z&hours=3');
+
+    expect(screen.getByRole('button', { name: 'czwartek, 10 grudnia' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: '3 h' })).toHaveAttribute('aria-pressed', 'true');
+    expect(startSelect()).toHaveDisplayValue('03:00');
+    expect(screen.getByText('Wybierz jeszcze: ładowarkę')).toBeVisible();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('says when the start in the address can no longer be booked', async () => {
+    const { user } = await renderForm('/reservations/new?start=2026-12-09T10:00:00Z&hours=3');
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Termin z linku jest już niedostępny: minął albo wypada ponad 30 dni naprzód.',
+    );
+    expect(screen.getByRole('button', { name: 'środa, 9 grudnia (dziś)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(startSelect()).toHaveValue('');
+
+    await user.selectOptions(startSelect(), '14:00');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('says when the chargers cannot be loaded and loads them again on request', async () => {

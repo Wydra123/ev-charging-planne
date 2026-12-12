@@ -126,7 +126,9 @@
       "start": "Start",
       "end": "Koniec",
       "inUk": "{{day}}, {{time}} czasu UK",
-      "cleanShare": "czystej energii"
+      "cleanShare": "czystej energii",
+      "book": "Zarezerwuj to okno",
+      "otherTime": "Wybierz inny termin"
     },
     "loading": "Szukamy najczystszego okna…",
     "insufficient": {
@@ -139,6 +141,9 @@
     "title": "Zarezerwuj ładowarkę",
     "lead": "Wybierz ładowarkę, dzień i godzinę. Rezerwujesz do 30 dni naprzód, na 1–6 pełnych godzin.",
     "form": "Nowa rezerwacja",
+    "prefill": {
+      "unavailable": "Termin z linku jest już niedostępny: minął albo wypada ponad 30 dni naprzód. Wybierz inną godzinę."
+    },
     "charger": {
       "legend": "Ładowarka",
       "name": "{{city}} · {{name}}",

@@ -7,11 +7,12 @@ import {
   type Reservation,
 } from '@ev/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
+import type { z } from 'zod';
 
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 import { useNow } from '@/features/energy/use-now';
@@ -22,6 +23,7 @@ import { Field } from '@/shared/ui/field';
 import { ChargerList } from './charger-list';
 import { DayCalendar } from './day-calendar';
 import { ReservationAlert } from './reservation-alert';
+import { prefillFrom } from './reservation-link';
 import { reservationProblem } from './reservation-problem';
 import { ReservationSummary } from './reservation-summary';
 import { bookableDays, startSlots, ukDate } from './start-slots';
@@ -38,6 +40,8 @@ const ReservationFormSchema = CreateReservationRequestSchema.extend({
   date: DateSchema,
 });
 
+type ReservationFormSchema = typeof ReservationFormSchema;
+
 const HOUR_OPTIONS = Array.from(
   { length: MAX_CHARGING_HOURS - MIN_CHARGING_HOURS + 1 },
   (_, index) => MIN_CHARGING_HOURS + index,
@@ -53,18 +57,27 @@ export function ReservationForm() {
   const format = useFormat();
   const navigate = useNavigate();
   const now = useNow();
+  const [params] = useSearchParams();
+  // A link (e.g. „Zarezerwuj to okno”) fills the form in once, when it opens.
+  const [prefill] = useState(() => prefillFrom(params, now));
   const chargers = useChargers();
   const create = useCreateReservation();
 
+  // Typed by the schema, not by the first values: a link may leave the hours out.
   const {
     register,
     control,
     handleSubmit,
     setValue,
     formState: { errors, isSubmitted },
-  } = useForm({
+  } = useForm<z.input<ReservationFormSchema>, unknown, z.output<ReservationFormSchema>>({
     resolver: zodResolver(ReservationFormSchema),
-    defaultValues: { chargerId: '', date: '', start: '' },
+    defaultValues: {
+      chargerId: '',
+      date: prefill.date,
+      start: prefill.start,
+      hours: prefill.hours,
+    },
   });
   const [chargerId, date, hours, start] = useWatch({
     control,
@@ -131,6 +144,11 @@ export function ReservationForm() {
       onSubmit={(event) => void onSubmit(event)}
       className="flex w-full flex-col gap-5.5 rounded-[18px] border border-line bg-surface p-6 desktop:max-w-118"
     >
+      {prefill.startUnavailable && !start && (
+        <p role="status" className="rounded-xl bg-warn-bg px-3.5 py-3 text-sm text-warn-ink">
+          {t('reservation.prefill.unavailable')}
+        </p>
+      )}
       <Fieldset
         legend={t('reservation.charger.legend')}
         error={errors.chargerId && t('reservation.errors.charger')}

@@ -2,8 +2,9 @@ import type { BestWindowResponse } from '@ev/shared';
 import { screen } from '@testing-library/react';
 import i18n from 'i18next';
 import { delay, http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { signedInAs } from '@/test/accounts';
 import { bestWindow } from '@/test/best-window';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
@@ -50,6 +51,7 @@ describe('WindowPage', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     restoreDeviceZone();
   });
 
@@ -87,6 +89,43 @@ describe('WindowPage', () => {
 
     expect(hoursButton(3)).toHaveAttribute('aria-pressed', 'true');
     expect(resultCard()).toHaveTextContent('Najczystsze okno · 3 h');
+  });
+
+  it('leads on to a reservation of the window, or of its length only', async () => {
+    const { user } = await renderWindow();
+    await user.click(hoursButton(4));
+    await screen.findByText('Najczystsze okno · 4 h');
+
+    expect(screen.getByRole('link', { name: 'Zarezerwuj to okno' })).toHaveAttribute(
+      'href',
+      '/reservations/new?start=2026-12-10T02%3A30%3A00Z&hours=4',
+    );
+    expect(screen.getByRole('link', { name: 'Wybierz inny termin' })).toHaveAttribute(
+      'href',
+      '/reservations/new?hours=4',
+    );
+  });
+
+  it('opens the reservation form filled in with the window', async () => {
+    // The design's moment, so the window is still ahead and can be booked.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-09T13:40:00Z'));
+    signedInAs();
+    const { user } = await renderWindow();
+
+    await user.click(screen.getByRole('link', { name: 'Zarezerwuj to okno' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Zarezerwuj ładowarkę' }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'czwartek, 10 grudnia' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: '3 h' })).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('combobox', { name: 'Godzina rozpoczęcia (czas UK)' }),
+    ).toHaveDisplayValue('03:00');
   });
 
   it('adds the UK time to each end for a visitor whose clock differs', async () => {

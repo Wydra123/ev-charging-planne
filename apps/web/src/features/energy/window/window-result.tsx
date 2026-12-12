@@ -1,9 +1,12 @@
 import type { ChargingWindow } from '@ev/shared';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
+import { reservationPath } from '@/features/reservations/reservation-link';
 import { useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
 
 import { differsFromUk, UK_TIME_ZONE, ukZoneName, visitorTimeZone, zoneName } from '../uk-zone';
 
@@ -11,8 +14,9 @@ const TIME = { hour: '2-digit', minute: '2-digit' } as const;
 const DAY = { weekday: 'short', day: 'numeric', month: 'numeric' } as const;
 
 /**
- * The design's dark card with the cleanest window: its length, start, end and clean share. Times
- * are the visitor's; when their clock differs from the UK's, each end adds the UK time (D-32).
+ * The design's dark card with the cleanest window: its length, start, end and clean share, and the
+ * way on to book it. Times are the visitor's; when their clock differs from the UK's, each end
+ * adds the UK time (D-32).
  * The card is a live region, so a screen reader hears the new window after another pick.
  */
 export function WindowResult({
@@ -64,6 +68,25 @@ export function WindowResult({
           </p>
           <p className="mt-1 text-[15px] opacity-85">{t('window.result.cleanShare')}</p>
         </div>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <Button asChild className="rounded-xl">
+          <Link to={reservationPath({ start: chargingWindow.start, hours: chargingWindow.hours })}>
+            {t('window.result.book')}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+        {/* Keeps the length picked here; the day and the hour are the visitor's to choose. */}
+        <Button
+          asChild
+          variant="outline"
+          className="rounded-xl border-hero-ink/30 text-hero-ink hover:bg-hero-ink/10"
+        >
+          <Link to={reservationPath({ hours: chargingWindow.hours })}>
+            {t('window.result.otherTime')}
+          </Link>
+        </Button>
       </div>
     </div>
   );

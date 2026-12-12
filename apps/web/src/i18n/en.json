@@ -126,7 +126,9 @@
       "start": "Start",
       "end": "End",
       "inUk": "{{day}}, {{time}} UK time",
-      "cleanShare": "clean energy"
+      "cleanShare": "clean energy",
+      "book": "Book this window",
+      "otherTime": "Choose another time"
     },
     "loading": "Looking for the cleanest window…",
     "insufficient": {
@@ -139,6 +141,9 @@
     "title": "Book a charger",
     "lead": "Pick a charger, a day and a time. You can book up to 30 days ahead, for 1–6 whole hours.",
     "form": "New reservation",
+    "prefill": {
+      "unavailable": "The time in the link is no longer available: it has passed or is more than 30 days ahead. Choose another time."
+    },
     "charger": {
       "legend": "Charger",
       "name": "{{city}} · {{name}}",
