@@ -1,6 +1,14 @@
 import { CHECK_IN_WINDOW_MIN, reservationNumber } from '@ev/shared';
 
-import { UK_TIME_ZONE } from '../energy/domain/uk-day-ranges';
+import {
+  COLOR,
+  DISPLAY_FONT,
+  escapeHtml,
+  FONT,
+  logoHtml,
+  MONO_FONT,
+  UK_FORMAT,
+} from '../mail/email-style';
 import type { MailMessage } from '../mail/mailer';
 
 /** What the reminder of one reservation says (design `Email`). */
@@ -18,52 +26,10 @@ export interface ReminderEmailInput {
   appUrl: string;
 }
 
-// E-mails are in Polish, like the design: accounts have no language yet, and the app starts in
-// Polish (D-191). Times are UK times, as everywhere in the app.
-const LOCALE = 'pl-PL';
-const time = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: UK_TIME_ZONE,
-  hour: '2-digit',
-  minute: '2-digit',
-});
-const longDay = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: UK_TIME_ZONE,
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-});
-const shortWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: UK_TIME_ZONE, weekday: 'short' });
-const dayMonth = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: UK_TIME_ZONE,
-  day: '2-digit',
-  month: '2-digit',
-});
-const decimal = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const { time, longDay, shortWeekday, dayMonth, decimal } = UK_FORMAT;
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
-
-// The design's light palette; e-mail clients ignore CSS variables and most of <style>.
-const COLOR = {
-  page: '#E9E7E0',
-  card: '#FFFFFF',
-  soft: '#F5F4EF',
-  ink: '#15171C',
-  muted: '#5B5E66',
-  line: '#E2DFD6',
-  field: '#D5D1C7',
-  clean: '#0B7A64',
-  cleanBg: '#E3F4EE',
-  cleanBorder: '#B9E3D6',
-  track: '#CFE9E0',
-  cta: '#D4F75A',
-  warnBg: '#FFF0D2',
-  warnInk: '#7A4A00',
-  logo: ['#2F5F56', '#2F9C85', '#D4F75A', '#2F9C85', '#2F5F56'],
-};
-const FONT = "Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const DISPLAY_FONT = "'Bricolage Grotesque', Geist, -apple-system, 'Segoe UI', Arial, sans-serif";
-const MONO_FONT = "'Geist Mono', ui-monospace, Menlo, Consolas, monospace";
 
 /**
  * The reminder e-mail of a reservation (design `Email`), as HTML and as plain text (D-191), with
@@ -129,12 +95,7 @@ export function reminderEmail(input: ReminderEmailInput): Omit<MailMessage, 'to'
       `<td style="padding:12px 0;${border}font-weight:600">${value}</td></tr>`
     );
   };
-  const logo = COLOR.logo
-    .map(
-      (color, index) =>
-        `<span style="display:inline-block;width:4px;height:${[8, 12, 18, 13, 9][index] ?? 8}px;margin-right:2px;border-radius:2px;background:${color};vertical-align:bottom"></span>`,
-    )
-    .join('');
+  const logo = logoHtml();
   const button = (href: string, label: string, primary: boolean) =>
     `<a href="${e(href)}" style="display:inline-block;box-sizing:border-box;min-width:200px;margin:0 10px 10px 0;padding:14px 18px;border-radius:12px;text-align:center;text-decoration:none;font-weight:${primary ? 700 : 600};${
       primary
@@ -240,13 +201,4 @@ function polishPlural(count: number, one: string, few: string, many: string): st
   const lastDigit = count % 10;
   const lastTwo = count % 100;
   return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }

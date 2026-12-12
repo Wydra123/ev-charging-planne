@@ -342,7 +342,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Podział (trzy widoki panelu, każdy z własnymi zapytaniami i testami):
   - [x] **T7.21a** api: `GET /api/admin/overview` (ruch 24 h, baza, rezerwacje dziś, poczta, wersja, Carbon Intensity, zadania) i `GET /api/admin/activity` (dziennik z ostatnimi żądaniami, filtr źródła). Testy. (D-205)
   - [x] **T7.21b** api: rezerwacje w panelu — lista (30 dni wstecz i później, z klientem), „był(a) na miejscu” dla nieobecności (zdejmuje blokadę poniżej limitu), kto anulował; wpis w dzienniku. Testy. (D-206)
-  - [ ] **T7.21c** api: anulowanie rezerwacji przez admina z mailem do klienta; wpis w dzienniku. Testy.
+  - [x] **T7.21c** api: anulowanie rezerwacji przez admina z mailem do klienta; wpis w dzienniku. Testy. (D-207)
   - [ ] **T7.21d** api: użytkownicy w panelu — lista z liczbą rezerwacji i nieobecności, blokada i odblokowanie konta; wpisy w dzienniku. Testy.
   - [ ] **T7.21e** api: e-mail od admina do użytkownika (szablony w web); wpis w dzienniku. Testy.
   Commit: `feat(api): add admin endpoints`

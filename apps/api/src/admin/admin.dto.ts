@@ -1,6 +1,7 @@
 import {
   ActivityListSchema,
   ActivityQuerySchema,
+  AdminCancelResultSchema,
   AdminOverviewSchema,
   AdminReservationSchema,
 } from '@ev/shared';
@@ -17,3 +18,6 @@ export class ActivityListDto extends createZodDto(ActivityListSchema) {}
 
 /** A reservation in the admin panel (D-206). */
 export class AdminReservationDto extends createZodDto(AdminReservationSchema) {}
+
+/** Response of `POST /api/admin/reservations/:id/cancel` (D-207). */
+export class AdminCancelResultDto extends createZodDto(AdminCancelResultSchema) {}

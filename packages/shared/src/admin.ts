@@ -99,3 +99,10 @@ export const AdminReservationSchema = ReservationSchema.pick({
   cancelledBy: CancelledBySchema.nullable(),
 });
 export type AdminReservation = z.infer<typeof AdminReservationSchema>;
+
+/** `POST /api/admin/reservations/:id/cancel`: the cancelled reservation and whether its client was e-mailed (D-207). */
+export const AdminCancelResultSchema = z.object({
+  reservation: AdminReservationSchema,
+  emailed: z.boolean(),
+});
+export type AdminCancelResult = z.infer<typeof AdminCancelResultSchema>;

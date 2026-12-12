@@ -32,6 +32,13 @@ export const ACTIVITY_ACTIONS = [
    */
   'admin.attended',
   /**
+   * An admin cancelled a reservation (D-207). Details: `reservation` (number), `user` (e-mail),
+   * `charger` (code).
+   */
+  'admin.cancel',
+  /** The e-mail about a reservation an admin cancelled. Details: `reservation`, `user`. */
+  'mail.cancelled',
+  /**
    * An answered API request, kept in memory only (D-204). Details: `method`, `path`, `status`,
    * `ms`.
    */

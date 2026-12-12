@@ -46,6 +46,26 @@ export class AdminReservationsRepository {
     return changed.length > 0;
   }
 
+  /**
+   * Cancels an ACTIVE reservation that has not started yet, on behalf of an admin (D-207). One
+   * conditional UPDATE, like the client's own cancel.
+   * @returns whether the reservation was cancelled.
+   */
+  async cancel(id: string, now: Date): Promise<boolean> {
+    const cancelled = await this.db
+      .update(reservations)
+      .set({ status: 'CANCELLED', cancelledAt: now, cancelledBy: 'ADMIN' })
+      .where(
+        and(
+          eq(reservations.id, id),
+          eq(reservations.status, 'ACTIVE'),
+          gt(reservations.startAt, now),
+        ),
+      )
+      .returning({ id: reservations.id });
+    return cancelled.length > 0;
+  }
+
   /** The earliest ACTIVE reservation of the charger overlapping `[start, end)`. */
   async findActiveOverlap(
     chargerId: string,

@@ -1,4 +1,4 @@
-import type { AdminReservation, Me } from '@ev/shared';
+import type { AdminCancelResult, AdminReservation, Me } from '@ev/shared';
 import {
   Controller,
   Get,
@@ -22,9 +22,14 @@ import {
   RESERVATION_NOT_FOUND,
   SLOT_TAKEN,
 } from '../reservations/openapi-examples';
-import { AdminReservationDto } from './admin.dto';
+import { AdminCancelResultDto, AdminReservationDto } from './admin.dto';
 import { AdminReservationsService } from './admin-reservations.service';
-import { ADMIN_ONLY, NOT_A_NO_SHOW } from './openapi-examples';
+import {
+  ADMIN_ONLY,
+  NOT_A_NO_SHOW,
+  RESERVATION_ALREADY_CANCELLED,
+  RESERVATION_STARTED,
+} from './openapi-examples';
 
 /** Reservations in the admin panel (design `Admin`, D-206). */
 @ApiTags('admin')
@@ -69,5 +74,28 @@ export class AdminReservationsController {
     @Param() params: ReservationIdParamDto,
   ): Promise<AdminReservation> {
     return this.reservationsService.markAttended(admin, params.id);
+  }
+
+  /**
+   * Cancels a reservation that has not started and e-mails its client (D-207); the cancellation
+   * stands when the e-mail fails (`emailed: false`). Logged in the activity log.
+   */
+  @Post(':id/cancel')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ type: AdminCancelResultDto.Output, description: JSON_ONLY_NOTE })
+  @ApiErrorResponse(HttpStatus.BAD_REQUEST, '`id` is not a UUID.', INVALID_RESERVATION_ID)
+  @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No reservation has this id.', RESERVATION_NOT_FOUND)
+  @ApiErrorResponse(
+    HttpStatus.CONFLICT,
+    'Cancelled already, or it has started.',
+    RESERVATION_ALREADY_CANCELLED,
+    RESERVATION_STARTED,
+  )
+  cancel(
+    @CurrentUser() admin: Me,
+    @Param() params: ReservationIdParamDto,
+  ): Promise<AdminCancelResult> {
+    return this.reservationsService.cancel(admin, params.id);
   }
 }

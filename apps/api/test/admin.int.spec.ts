@@ -7,6 +7,7 @@ import type { App } from 'supertest/types';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { AdminModule } from '../src/admin/admin.module';
+import { ADMIN_CONFIG } from '../src/admin/admin.tokens';
 import { configureApp } from '../src/app.setup';
 import { ChargersModule } from '../src/chargers/chargers.module';
 import { FixedClock } from '../src/common/clock';
@@ -57,6 +58,8 @@ describe('admin overview and activity (D-205)', () => {
     })
       .overrideProvider(Mailer)
       .useValue(new FakeMailer())
+      .overrideProvider(ADMIN_CONFIG)
+      .useValue({ appUrl: 'https://ev.example.com' })
       .overrideProvider(CarbonIntensityClient)
       .useValue({ fetchGeneration: () => Promise.resolve(loadGenerationFixture()) })
       .compile();
