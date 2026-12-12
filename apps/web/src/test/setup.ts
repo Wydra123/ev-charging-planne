@@ -12,8 +12,9 @@ import { server } from './msw-server';
 initI18n('pl');
 
 // findBy… and waitFor give up after 1 s by default: too little for the first page of a file while
-// other files render in parallel. A broken page still fails, only a little later.
-configure({ asyncUtilTimeout: 3000 });
+// other files render in parallel (it took up to 4 s on a busy machine). A broken page still fails,
+// only a little later.
+configure({ asyncUtilTimeout: 5000 });
 
 // jsdom has no scrolling and prints "Not implemented" when ScrollRestoration (T5.1) calls this.
 window.scrollTo = () => {};

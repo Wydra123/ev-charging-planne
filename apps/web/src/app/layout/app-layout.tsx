@@ -1,4 +1,4 @@
-import { isValidElement, type ReactElement } from 'react';
+import { isValidElement, type ReactElement, Suspense } from 'react';
 import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 
 import { ConnectionBanner } from '../connection/connection-banner';
@@ -28,9 +28,12 @@ export function AppLayout() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto max-w-[1200px] px-8 pt-11 pb-16">
+      <main className="mx-auto max-w-page px-8 pt-11 pb-16">
         <ConnectionBanner className="mb-8" />
-        <Outlet />
+        {/* A page's own code loads on its first visit (D-166); the header stays meanwhile. */}
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </main>
       {footer}
       {/* A new page starts at the top; back and forward restore where the user was. */}

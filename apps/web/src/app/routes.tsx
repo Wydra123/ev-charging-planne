@@ -1,14 +1,25 @@
+import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
 
-import { LoginPage } from '@/features/account/login/login-page';
 import { RequireSession } from '@/features/account/require-session';
 import { SessionCard } from '@/features/account/session-card';
 import { DataSourceFooter } from '@/features/energy/mix/data-source-footer';
-import { MixPage } from '@/features/energy/mix/mix-page';
 
 import { AppLayout, type PageHandle } from './layout/app-layout';
 import { NotFoundPage } from './not-found-page';
 import { PagePlaceholder } from './page-placeholder';
+
+/**
+ * Screens with code of their own (forms, charts, later maps) load it on their first visit (D-166),
+ * so opening one page does not download all of them. Small pages stay in the main bundle.
+ */
+export const pageLoaders = {
+  mix: () => import('@/features/energy/mix/mix-page'),
+  login: () => import('@/features/account/login/login-page'),
+};
+
+const MixPage = lazy(() => pageLoaders.mix().then((module) => ({ default: module.MixPage })));
+const LoginPage = lazy(() => pageLoaders.login().then((module) => ({ default: module.LoginPage })));
 
 /** All pages of the app. Exported apart from the router, so tests render them in memory. */
 export const routes: RouteObject[] = [
@@ -42,5 +53,6 @@ export const routes: RouteObject[] = [
     ],
   },
   // A full screen of its own in the design, without the app's header.
+  // No Suspense of its own: there is no layout to keep on screen, so React waits for the page.
   { path: 'login', element: <LoginPage /> },
 ];

@@ -1,0 +1,42 @@
+# Render Blueprint for the API (docs/DEPLOYMENT.md, D-168). Secrets are entered in the Render
+# dashboard when the Blueprint is created; nothing secret lives in this file.
+services:
+  - type: web
+    name: ev-charging-api
+    runtime: docker
+    plan: free
+    # Next to the Neon database (AWS Frankfurt). Cannot be changed after the service is created.
+    region: frankfurt
+    branch: main
+    # Built from the repository root: the API needs the workspace lockfile and packages/shared.
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # Liveness without a database query (D-130). Render calls it every few seconds; a check that
+    # queried the database would keep Neon awake for as long as the API runs and use up its free
+    # compute allowance. The database state is in GET /api/health.
+    healthCheckPath: /api/health/live
+    # Deploy only commits whose GitHub Actions CI passed.
+    autoDeployTrigger: checksPass
+    # Skip rebuilds for changes that cannot affect the API (e.g. web-only commits).
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - tsconfig.base.json
+        - .dockerignore
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # The port the API listens on and Render routes to (the image's default, see EXPOSE).
+      - key: PORT
+        value: '3000'
+      # Neon connection string without pooling, e.g.
+      # postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # The web app's Vercel address, e.g. https://ev-charging-planner.vercel.app
+      - key: CORS_ORIGIN
+        sync: false

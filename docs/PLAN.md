@@ -49,15 +49,19 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T1.9** Konfiguracja wdrożenia: `apps/api/Dockerfile` (multi-stage, `pnpm deploy --filter api`, użytkownik bez roota, `HEALTHCHECK` na `/api/health/live`), `apps/web/Dockerfile` (build Vite z `ARG VITE_API_URL`, nginx z fallbackiem SPA na `index.html`), `.dockerignore`, `docs/DEPLOYMENT.md` krok po kroku (serwer, Coolify, domeny, zmienne env z podziałem build/runtime, monitoring, aktualizacje). Kontekst budowania obu obrazów: katalog główny repo. (D-50)
   Gotowe gdy: oba obrazy budują się lokalnie, a uruchomiony kontener api odpowiada na `/api/health/live`.
   Commit: `chore(repo): add deployment configuration`
+  Wariant z Coolify odłożony (D-168); instrukcja w `docs/DEPLOYMENT-COOLIFY.md`.
+
+- [x] **T1.9a** Zmiana planu wdrożenia na Render (api z obrazu Docker) + Vercel (web) + Neon: `render.yaml` (Blueprint, health check `/api/health/live`, auto-deploy po zielonym CI), `apps/web/vercel.json` (proxy `/api/*` do Rendera, fallback SPA na `index.html`), `.dockerignore` bez testów i dokumentacji, nowy `docs/DEPLOYMENT.md` krok po kroku (Neon, Render, Vercel, zmienne env). Pliki Coolify bez zmian. (D-50, D-168)
+  Gotowe gdy: obraz api buduje się lokalnie, a uruchomiony kontener wykonuje migracje i odpowiada na `/api/health/live` i `/api/health` (`"db": "ok"`).
+  Commit: `chore(repo): add deployment configuration`
 
 - [ ] **T1.10** `[ręczne]` Wdrożenie według `docs/DEPLOYMENT.md`: (R-DEPLOY-1, R-TECH-3)
-  1. VPS (Ubuntu LTS, Frankfurt): SSH tylko kluczem, otwarte porty 22/80/443 (w Oracle: reguły sieci w panelu i zapora w systemie), `unattended-upgrades`.
-  2. Coolify: instalacja, mocne hasło, powiadomienia mailem, automatyczne czyszczenie Dockera.
-  3. Domena: `ev.<domena>` → web, `api.ev.<domena>` → api; HTTPS wystawia Coolify.
-  4. Neon: projekt we Frankfurcie, Postgres 17, `DATABASE_URL` z `sslmode=require`.
-  5. Coolify: dwie aplikacje z repo przez GitHub App (auto-deploy z `main`); `VITE_API_URL` dostępna przy buildzie, sekrety api tylko w runtime; health check włączony, bez mapowania portów na hosta.
-  6. UptimeRobot albo Better Stack na `/api/health/live` i stronę główną.
-  ✅ **Checkpoint:** link do wdrożonego FE pokazuje „API: ok, DB: ok”.
+  1. Neon: projekt we Frankfurcie, Postgres 17, połączenie bez poolingu, `DATABASE_URL` z `sslmode=require`.
+  2. Render: Blueprint z `render.yaml`, w panelu `DATABASE_URL` i `CORS_ORIGIN` (adres frontendu na Vercelu); adres usługi zgodny z `rewrites` w `apps/web/vercel.json`.
+  3. Vercel: projekt z repo, Root Directory `apps/web`, Node 26.x, `VITE_API_URL` = adres frontendu na Vercelu.
+  4. Seed z własnego komputera na bazie Neon (`DATABASE_URL=… pnpm --filter @ev/api db:seed`).
+  5. Opcjonalnie UptimeRobot albo Better Stack co 5 min na `/api/health/live` Rendera (api nie zasypia, Neon tak).
+  ✅ **Checkpoint:** link do wdrożonego FE pokazuje miks energii na trzy dni, „Wejdź na konto demo” loguje i sesja przetrwa odświeżenie strony, a `/api/health` zwraca `"db": "ok"`.
 
 ## Etap 2 — Domena energii + CLI
 
@@ -334,7 +338,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - [ ] **T8.2** `[ręczne]` Test świeżego klona: sklonuj repo do pustego katalogu i uruchom wyłącznie według README. Każdy problem → zadanie `fix`.
 
-- [ ] **T8.3** `[ręczne]` Ostatni przegląd wdrożenia: Lighthouse, mobile, tryb ciemny, EN, pierwsze wejście w incognito, monitoring działa, zużycie Neona (CU-h) z zapasem do końca miesiąca. Tag `v1.x.0`, oddanie. Od kilku dni przed oddaniem aż do oceny nie aktualizuj serwera ani Coolify i nie ruszaj `main` (R-FAQ-2).
+- [ ] **T8.3** `[ręczne]` Ostatni przegląd wdrożenia: Lighthouse, mobile, tryb ciemny, EN, pierwsze wejście w incognito, monitoring działa, zużycie Neona (CU-h) z zapasem do końca miesiąca. Tag `v1.x.0`, oddanie. Od kilku dni przed oddaniem aż do oceny nie zmieniaj ustawień Render, Vercel i Neon i nie ruszaj `main` (R-FAQ-2).
 
 
 ---
@@ -348,10 +352,10 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - (T2.2, 2026-12-11) `nestjs-zod` (T2.9) rzuca własny `ZodValidationException` (HttpException 400). Filtr zmapuje go już teraz na `400 VALIDATION_ERROR`, ale bez listy `issues` w `details` — w T2.9 dopisać obsługę (`getZodError()`), żeby błąd walidacji DTO miał ten sam kształt co `ZodError`. → **Rozwiązane w T2.9** (filtr rozpakowuje `ZodValidationException`).
 - (T2.7, 2026-12-11) Okno 4 h z fixture ma średnią dokładnie 77,925 % (6234 dziesiątych / 80). Przy zaokrąglaniu do 2 miejsc (D-30, T2.8/T2.9) `Math.round(x * 100) / 100` daje 77.93 jak wyrocznia, a `x.toFixed(2)` daje 77.92 (binarny zapis 77.925 jest odrobinę mniejszy). Używać `Math.round`. → **Rozwiązane w T2.8** (`roundPercent` w `EnergyService`, test 77.925 → 77.93).
-- (T2.10, 2026-12-11) Lokalny `docker build` z katalogu w OneDrive kończy się błędem `invalid file request apps/api/test/fixtures/carbon-generation-2026-12-09.json`: plik jest placeholderem OneDrive (reparse point „tylko w chmurze”), a BuildKit takich nie czyta. Render buduje z gita, więc go to nie dotyczy. Obejścia: „Zawsze zachowuj na tym urządzeniu” dla folderu repo albo dopisanie `apps/*/test` do `.dockerignore` (testy i fixtures nie są potrzebne w obrazie).
+- (T2.10, 2026-12-11) Lokalny `docker build` z katalogu w OneDrive kończy się błędem `invalid file request apps/api/test/fixtures/carbon-generation-2026-12-09.json`: plik jest placeholderem OneDrive (reparse point „tylko w chmurze”), a BuildKit takich nie czyta. Render buduje z gita, więc go to nie dotyczy. Obejścia: „Zawsze zachowuj na tym urządzeniu” dla folderu repo albo dopisanie `apps/*/test` do `.dockerignore` (testy i fixtures nie są potrzebne w obrazie). → **Rozwiązane w T1.9a:** `.dockerignore` pomija `apps/*/test`, `apps/*/e2e` i `docs` (D-168).
 - (T5.1, 2026-12-12) Linia „API: ok · DB: ok” (`HealthStatus`) jest na razie na tymczasowej stronie `/`, bo checkpoint w `docs/DEPLOYMENT.md` (krok „7. Checkpoint”) na niej polega. W T5.6 ekran miksu zastąpi tę stronę — wtedy trzeba zmienić checkpoint (np. na „widać karty 3 dni”) albo przenieść status w inne miejsce. → **Rozwiązane w T5.6** (checkpoint sprawdza karty miksu, bazę — `/api/health`; `HealthStatus` usunięty, D-165).
 - (T5.3, 2026-12-12) Testy web drukują `Not implemented: Window's scrollTo() method` (jsdom nie ma `scrollTo`, a woła je `ScrollRestoration` z T5.1). Testy przechodzą, to tylko szum w wyniku. Poprawka: atrapa `window.scrollTo = () => {}` w `apps/web/src/test/setup.ts`. → **Rozwiązane w T5.3** (atrapa w `setup.ts`).
 - (T5.3, 2026-12-12) Pojedyncze `pnpm test` padło na `EBUSY: resource busy or locked` przy czytaniu pliku z `node_modules` (zod) — Windows/OneDrive zablokował plik w trakcie; ponowne uruchomienie przechodzi. Prawdopodobnie to samo, co jednorazowy błąd w T3.21. Jak przy T2.10: pomaga „Zawsze zachowuj na tym urządzeniu” dla folderu repo albo trzymanie repo poza OneDrive.
-- (T5.4a, 2026-12-12) Jedno z pięciu uruchomień `pnpm test` z katalogu głównego (api i web równolegle) dało 2 błędy w api (`energy.controller.spec`, `health.controller.spec`), których kodu zadanie nie dotyka; osobno i w kolejnych przebiegach przechodzą. Przyczyny nie złapałem — prawdopodobnie limit czasu pod obciążeniem, jak test logowania w web, który z tego powodu wypełnia pola wklejaniem zamiast pisania znak po znaku. Gdyby wracało: podnieść `testTimeout` w api albo uruchamiać pakiety po kolei. W T5.6 wróciło raz (te same dwa testy, ~7–9 s); web dostał w tym zadaniu dłuższe limity (D-165), api jeszcze nie.
-- (T5.6, 2026-12-12) `vite build` ostrzega, że jedyny plik JS aplikacji ma ~660 kB (> 500 kB) — wszystkie ekrany i biblioteki są w jednym pliku. Będzie rósł z kolejnymi ekranami (Recharts w T5.7, mapa w dodatkach). Poprawka: leniwe ładowanie tras (`lazy` w React Router), osobne zadanie.
-- (T5.6, 2026-12-12) W projekcie treść stron ma 1200 px szerokości (`<main>` bez `box-sizing: border-box`, padding na zewnątrz), a nagłówek 1136 px; layout z T5.1 daje obu 1136 px. Przez to przy 1440 px zdanie w karcie „Najczystszy dzień” łamie się na dwie linie, a w projekcie mieści się w jednej. Do decyzji, czy poszerzyć `<main>` do projektu (wtedy treść nie będzie równo z logo w nagłówku).
+- (T5.4a, 2026-12-12) Jedno z pięciu uruchomień `pnpm test` z katalogu głównego (api i web równolegle) dało 2 błędy w api (`energy.controller.spec`, `health.controller.spec`), których kodu zadanie nie dotyka; osobno i w kolejnych przebiegach przechodzą. Przyczyny nie złapałem — prawdopodobnie limit czasu pod obciążeniem, jak test logowania w web, który z tego powodu wypełnia pola wklejaniem zamiast pisania znak po znaku. Gdyby wracało: podnieść `testTimeout` w api albo uruchamiać pakiety po kolei. W T5.6 wróciło raz (te same dwa testy, ~7–9 s); web dostał w tym zadaniu dłuższe limity (D-165), api jeszcze nie. → **Rozwiązane po T5.6** (`testTimeout: 15_000` w `apps/api/vitest.config.mts`; 5 przebiegów `pnpm test` z rzędu zielonych).
+- (T5.6, 2026-12-12) `vite build` ostrzega, że jedyny plik JS aplikacji ma ~660 kB (> 500 kB) — wszystkie ekrany i biblioteki są w jednym pliku. Będzie rósł z kolejnymi ekranami (Recharts w T5.7, mapa w dodatkach). Poprawka: leniwe ładowanie tras (`lazy` w React Router), osobne zadanie. → **Rozwiązane po T5.6** (strony z własnym kodem ładowane na żądanie, React i router w osobnym pliku; największy plik 319 kB, D-166).
+- (T5.6, 2026-12-12) W projekcie treść stron ma 1200 px szerokości (`<main>` bez `box-sizing: border-box`, padding na zewnątrz), a nagłówek 1136 px; layout z T5.1 daje obu 1136 px. Przez to przy 1440 px zdanie w karcie „Najczystszy dzień” łamie się na dwie linie, a w projekcie mieści się w jednej. Do decyzji, czy poszerzyć `<main>` do projektu (wtedy treść nie będzie równo z logo w nagłówku). → **Rozwiązane po T5.6** (`max-w-page`, D-167).

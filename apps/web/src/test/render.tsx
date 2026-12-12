@@ -6,7 +6,11 @@ import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
 import { createQueryClient } from '@/app/query-client';
-import { routes } from '@/app/routes';
+import { pageLoaders, routes } from '@/app/routes';
+
+// The app loads some pages on demand (D-166). Loading them with the test file keeps that time out
+// of each test's limits; lazy() then finds them ready.
+await Promise.all(Object.values(pageLoaders).map((load) => load()));
 
 /**
  * Renders with a fresh query client per test: the app's own (it forgets an ended session), but

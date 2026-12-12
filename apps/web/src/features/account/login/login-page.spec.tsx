@@ -65,6 +65,7 @@ describe('LoginPage', () => {
     it('signs in and goes back to the page that asked for it', async () => {
       const sent = fakeAuthApi();
       const { router, user } = renderAppAt('/login?next=%2Freservations');
+      await screen.findByRole('heading', { level: 2, name: 'Zaloguj się' });
 
       await fill(user, 'E-mail', '  Ola@Example.com ');
       await fill(user, 'Hasło', 'Zielone1!');

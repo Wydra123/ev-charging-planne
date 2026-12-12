@@ -16,6 +16,10 @@
      and puts layouts in one column. */
   --breakpoint-desktop: 60.0625rem;
 
+  /* max-w-page: pages and their footer are 1200 px of content plus 32 px margins, as in every screen
+     of the design. The header is narrower (1136 px of content), also as in the design. */
+  --container-page: 79rem;
+
   /* The radii the design uses most; shadcn components use rounded-md and rounded-lg. */
   --radius-sm: 8px;
   --radius-md: 10px;
