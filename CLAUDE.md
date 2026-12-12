@@ -67,7 +67,7 @@ apps/
       app/             router, providery, layout
       features/        energy/, window/, reservations/ (komponenty, hooki, testy obok)
       shared/ui/       komponenty shadcn i wspólne
-      lib/api/         klient API, X-Client-Id
+      lib/api/         klient API (sesja w ciasteczku)
       i18n/            pl.json, en.json
     e2e/               Playwright
 packages/

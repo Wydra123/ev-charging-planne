@@ -207,9 +207,6 @@ describe('OpenAPI documentation', () => {
     expect(responseSchema(path, '401', method)).toBe(
       '#/components/schemas/ErrorResponseDto_Output',
     );
-    expect(operation?.parameters).not.toContainEqual(
-      expect.objectContaining({ name: 'X-Client-Id' }),
-    );
   });
 
   it('describes GET /api/reservations as a list for the signed-in user', () => {

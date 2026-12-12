@@ -4,7 +4,6 @@ import { HttpStatus } from '@nestjs/common';
 /** HTTP status for each error code (D-31). Exhaustive: a new code does not compile until mapped. */
 export const ERROR_HTTP_STATUS: Record<ErrorCode, HttpStatus> = {
   VALIDATION_ERROR: HttpStatus.BAD_REQUEST,
-  MISSING_CLIENT_ID: HttpStatus.BAD_REQUEST,
   UNAUTHENTICATED: HttpStatus.UNAUTHORIZED,
   INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
   FORBIDDEN: HttpStatus.FORBIDDEN,

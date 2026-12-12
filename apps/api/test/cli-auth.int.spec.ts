@@ -1,6 +1,6 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -15,7 +15,8 @@ const NOW = '2027-01-10T08:00:00Z';
 const EMAIL = 'kasia@example.com';
 const PASSWORD = 'Charge#2026';
 
-const ConfigFileSchema = z.object({ clientId: z.uuid(), sessionToken: z.string().optional() });
+// Strict: the file holds the session token and nothing else (D-155).
+const ConfigFileSchema = z.strictObject({ sessionToken: z.string().optional() });
 
 describe('ev login and ev logout (D-145)', () => {
   const { db, close } = connectTestDatabase();
@@ -125,19 +126,6 @@ describe('ev login and ev logout (D-145)', () => {
       expect((await storedSessions()).map((session) => session.tokenHash)).toEqual([
         hashSessionToken(second),
       ]);
-    });
-
-    it('keeps the client id of the config file', async () => {
-      const clientId = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
-      await mkdir(dirname(configPath), { recursive: true });
-      await writeFile(configPath, JSON.stringify({ clientId }));
-
-      await login();
-
-      expect(await savedConfig()).toEqual({
-        clientId,
-        sessionToken: expect.any(String) as unknown,
-      });
     });
   });
 

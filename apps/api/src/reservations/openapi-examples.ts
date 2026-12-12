@@ -3,7 +3,6 @@
 import type { CreateReservationRequest } from '@ev/shared';
 
 import { EXAMPLE_CHARGER_ID } from '../chargers/openapi-examples';
-import { MissingClientIdError } from '../common/client-id/missing-client-id.error';
 import {
   InvalidDurationError,
   InvalidStartAlignmentError,
@@ -27,8 +26,6 @@ export const CREATE_RESERVATION_EXAMPLE: CreateReservationRequest = {
   start: '2027-01-10T10:00:00.000Z',
   hours: 2,
 };
-
-export const MISSING_CLIENT_ID = new MissingClientIdError();
 
 /** `start` without `Z` (D-32). */
 export const INVALID_RESERVATION_BODY = CreateReservationRequestDto.schema.safeParse({

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-/** Injection token for the path of the CLI's own config file (client id and session token, D-145). */
+/** Injection token for the path of the CLI's own config file (the session token, D-145). */
 export const CLI_CONFIG_PATH = Symbol('CLI_CONFIG_PATH');
 
 /** `$XDG_CONFIG_HOME/ev-cli/config.json`, by default `~/.config/ev-cli/config.json`. */

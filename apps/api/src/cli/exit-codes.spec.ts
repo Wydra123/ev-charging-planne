@@ -15,7 +15,6 @@ describe('exitCodeFor', () => {
   // Expected codes written out from the D-31 table, not taken from the mapping under test.
   it.each([
     ['VALIDATION_ERROR', 1],
-    ['MISSING_CLIENT_ID', 1],
     ['UNAUTHENTICATED', 1],
     ['INVALID_CREDENTIALS', 1],
     ['FORBIDDEN', 1],

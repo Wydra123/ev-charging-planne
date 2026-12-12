@@ -7,7 +7,6 @@ describe('ErrorCodeSchema', () => {
     expect([...ErrorCodeSchema.options].sort()).toEqual(
       [
         'VALIDATION_ERROR',
-        'MISSING_CLIENT_ID',
         'UNAUTHENTICATED',
         'INVALID_CREDENTIALS',
         'FORBIDDEN',

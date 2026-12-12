@@ -73,7 +73,6 @@ describe('AllExceptionsFilter', () => {
   // Expected statuses written out from the D-31 table, not taken from the mapping under test.
   it.each([
     ['VALIDATION_ERROR', 400],
-    ['MISSING_CLIENT_ID', 400],
     ['UNAUTHENTICATED', 401],
     ['INVALID_CREDENTIALS', 401],
     ['FORBIDDEN', 403],
