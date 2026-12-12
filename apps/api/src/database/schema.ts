@@ -16,6 +16,7 @@ import {
 } from '@ev/shared';
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   doublePrecision,
@@ -208,3 +209,18 @@ export const auditLog = pgTable(
     index('audit_log_at_idx').on(table.at.desc()),
   ],
 );
+
+/**
+ * Requests to the API per UTC hour (D-204), for the traffic chart of the admin panel. Counted in
+ * memory and added here once a minute, so a request costs no database write of its own.
+ */
+export const apiTraffic = pgTable('api_traffic', {
+  hour: timestamp('hour', { withTimezone: true }).primaryKey(),
+  requests: integer('requests').notNull(),
+  /** Answers 400–499: also the 401 of a visitor who is not signed in. */
+  clientErrors: integer('client_errors').notNull(),
+  /** Answers 500–599. */
+  serverErrors: integer('server_errors').notNull(),
+  /** Sum of the response times, for the average. */
+  durationMs: bigint('duration_ms', { mode: 'number' }).notNull(),
+});

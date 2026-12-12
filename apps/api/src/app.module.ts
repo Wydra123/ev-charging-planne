@@ -10,6 +10,7 @@ import { HealthModule } from './health/health.module';
 import { NoShowsModule } from './no-shows/no-shows.module';
 import { RemindersModule } from './reminders/reminders.module';
 import { ReservationsModule } from './reservations/reservations.module';
+import { TrafficModule } from './traffic/traffic.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { ReservationsModule } from './reservations/reservations.module';
     ReservationsModule,
     RemindersModule,
     NoShowsModule,
+    TrafficModule,
   ],
 })
 export class AppModule {}
