@@ -293,10 +293,16 @@ describe('OpenAPI documentation', () => {
     expect(operation?.parameters).toEqual([]);
   });
 
-  it('describes the chargers list as an array of chargers', () => {
-    expect(
-      document.paths['/api/chargers']?.get?.responses['200']?.content?.['application/json'].schema,
-    ).toEqual({ type: 'array', items: { $ref: '#/components/schemas/ChargerDto_Output' } });
+  it('describes the chargers list as an array of chargers, with a distance after `near`', () => {
+    const operation = document.paths['/api/chargers']?.get;
+
+    expect(operation?.responses['200']?.content?.['application/json'].schema).toEqual({
+      type: 'array',
+      items: { $ref: '#/components/schemas/ChargerListItemDto_Output' },
+    });
+    expect(operation?.parameters).toEqual([
+      expect.objectContaining({ name: 'near', in: 'query', required: false }),
+    ]);
   });
 
   it('documents the charger id as a required UUID path parameter', () => {
@@ -332,6 +338,7 @@ describe('OpenAPI documentation', () => {
       {};
 
     it.each([
+      ['/api/chargers', 'get', '400', ['VALIDATION_ERROR']],
       ['/api/chargers/{id}', 'get', '400', ['VALIDATION_ERROR']],
       ['/api/chargers/{id}', 'get', '404', ['NOT_FOUND']],
       ['/api/chargers/{id}/bookings', 'get', '400', ['VALIDATION_ERROR']],

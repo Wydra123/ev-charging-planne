@@ -13,3 +13,29 @@ export const ChargerSchema = z.object({
   powerKw: z.number().positive(),
 });
 export type Charger = z.infer<typeof ChargerSchema>;
+
+/** A charger in `GET /api/chargers?near=…`: with its distance from that point (D-187). */
+export const ChargerNearSchema = ChargerSchema.extend({
+  /** Great-circle distance in kilometres, rounded to 0.1 km. */
+  distanceKm: z.number().nonnegative(),
+});
+export type ChargerNear = z.infer<typeof ChargerNearSchema>;
+
+const COORDINATES = /^(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/;
+
+/**
+ * Query of `GET /api/chargers`: `near=<lat>,<lng>` in degrees (e.g. `51.5074,-0.1278`) sorts the
+ * chargers by distance from that point (D-187). The point is only used for sorting, never stored.
+ */
+export const ChargersQuerySchema = z.object({
+  near: z
+    .string()
+    .regex(COORDINATES, { error: 'must be <lat>,<lng> in degrees, e.g. 51.5074,-0.1278' })
+    .transform((value) => {
+      const [lat = '', lng = ''] = value.split(',');
+      return { lat: Number(lat), lng: Number(lng) };
+    })
+    .pipe(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }))
+    .optional(),
+});
+export type ChargersQuery = z.infer<typeof ChargersQuerySchema>;

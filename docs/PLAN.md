@@ -295,7 +295,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - [x] **T7.8** shared: `distanceKm(a, b)` (haversine) + testy (znane pary miast, ±1 km). (D-186)
   Commit: `feat(shared): add distance helper`
-- [ ] **T7.9** `GET /api/chargers?near=<lat>,<lng>` — lista posortowana z `distanceKm`; walidacja zakresów współrzędnych; lokalizacji nie zapisujemy. Testy e2e.
+- [x] **T7.9** `GET /api/chargers?near=<lat>,<lng>` — lista posortowana z `distanceKm`; walidacja zakresów współrzędnych; lokalizacji nie zapisujemy. Testy e2e. (D-187)
   Commit: `feat(api): sort chargers by distance`
 - [ ] **T7.10** web: hook `useGeolocation` (idle/asking/granted/denied/outside-UK → fallback Londyn), mapa SVG UK z pinezkami (klik = wybór), sortowanie listy, odznaka „Najbliżej Ciebie”. Testy hooka i sortowania.
   Commit: `feat(web): add nearest charger map`

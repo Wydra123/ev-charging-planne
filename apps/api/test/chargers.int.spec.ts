@@ -1,4 +1,4 @@
-import { ChargerSchema, ErrorResponseSchema } from '@ev/shared';
+import { ChargerNearSchema, ChargerSchema, ErrorResponseSchema } from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -55,6 +55,47 @@ describe('chargers endpoints', () => {
     it('returns an empty list when there are no chargers', async () => {
       await request(server()).get('/api/chargers').expect(200, []);
     });
+
+    // Oracle (haversine computed separately) from Birmingham city centre, 52.4862,-1.8904.
+    it('lists the chargers from the nearest to `near`, with their distances', async () => {
+      await seedChargers(db);
+
+      const response = await request(server())
+        .get('/api/chargers')
+        .query({ near: '52.4862,-1.8904' })
+        .expect(200);
+
+      const chargers = ChargerNearSchema.array().parse(response.body);
+      expect(chargers.map((charger) => [charger.code, charger.distanceKm])).toEqual([
+        ['MAN-01', 112.8],
+        ['BRS-01', 124.6],
+        ['CDF-01', 142.8],
+        ['LDN-01', 160.6],
+        ['EDI-01', 394.4],
+      ]);
+    });
+
+    it('lists the chargers without distances when `near` is not given', async () => {
+      await seedChargers(db);
+
+      const response = await request(server()).get('/api/chargers').expect(200);
+
+      // Strict: a charger with any other field, such as `distanceKm`, fails.
+      expect(ChargerSchema.strict().array().safeParse(response.body).success).toBe(true);
+    });
+
+    it.each(['London', '52.4862', '91,0', '0,181', '52.4862, -1.8904', ''])(
+      'answers 400 VALIDATION_ERROR for near=%s',
+      async (near) => {
+        const response = await request(server()).get('/api/chargers').query({ near }).expect(400);
+
+        const { error } = ErrorResponseSchema.parse(response.body);
+        expect(error.code).toBe('VALIDATION_ERROR');
+        expect(error.details).toEqual({
+          issues: [expect.objectContaining({ path: expect.stringMatching(/^near/) as unknown })],
+        });
+      },
+    );
   });
 
   describe('GET /api/chargers/:id', () => {
