@@ -4,6 +4,7 @@ import {
   AdminCancelResultSchema,
   AdminOverviewSchema,
   AdminReservationSchema,
+  AdminUserSchema,
 } from '@ev/shared';
 import { createZodDto } from 'nestjs-zod';
 
@@ -21,3 +22,6 @@ export class AdminReservationDto extends createZodDto(AdminReservationSchema) {}
 
 /** Response of `POST /api/admin/reservations/:id/cancel` (D-207). */
 export class AdminCancelResultDto extends createZodDto(AdminCancelResultSchema) {}
+
+/** An account in the admin panel (D-208). */
+export class AdminUserDto extends createZodDto(AdminUserSchema) {}

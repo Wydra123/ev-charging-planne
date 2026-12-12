@@ -15,6 +15,8 @@ import { z } from 'zod';
 
 import { AdminReservationsController } from './admin/admin-reservations.controller';
 import { AdminReservationsService } from './admin/admin-reservations.service';
+import { AdminUsersController } from './admin/admin-users.controller';
+import { AdminUsersService } from './admin/admin-users.service';
 import { AdminController } from './admin/admin.controller';
 import { AdminService } from './admin/admin.service';
 import { configureApp } from './app.setup';
@@ -96,6 +98,7 @@ describe('OpenAPI documentation', () => {
         NotificationsController,
         AdminController,
         AdminReservationsController,
+        AdminUsersController,
       ],
       providers: [
         { provide: AuthService, useValue: {} },
@@ -110,6 +113,7 @@ describe('OpenAPI documentation', () => {
         AdminGuard,
         { provide: AdminService, useValue: {} },
         { provide: AdminReservationsService, useValue: {} },
+        { provide: AdminUsersService, useValue: {} },
       ],
     }).compile();
     app = configureApp(moduleRef.createNestApplication<INestApplication<App>>({ logger: false }));
@@ -146,6 +150,7 @@ describe('OpenAPI documentation', () => {
       '/api/admin/reservations',
       '/api/admin/reservations/{id}/attended',
       '/api/admin/reservations/{id}/cancel',
+      '/api/admin/users',
       '/api/auth/demo',
       '/api/auth/login',
       '/api/auth/logout',
@@ -312,13 +317,17 @@ describe('OpenAPI documentation', () => {
     expect(operation?.parameters).toEqual([]);
   });
 
-  it('describes GET /api/admin/reservations as a list', () => {
-    const operation = document.paths['/api/admin/reservations']?.get;
+  it.each([
+    ['/api/admin/reservations', 'AdminReservationDto_Output'],
+    ['/api/admin/users', 'AdminUserDto_Output'],
+  ])('describes GET %s as a list of %s', (path, schema) => {
+    const operation = document.paths[path]?.get;
 
     expect(operation?.responses['200']?.content?.['application/json'].schema).toEqual({
       type: 'array',
-      items: { $ref: '#/components/schemas/AdminReservationDto_Output' },
+      items: { $ref: `#/components/schemas/${schema}` },
     });
+    expect(Object.keys(operation?.responses ?? {}).sort()).toEqual(['200', '401', '403']);
   });
 
   it('describes DELETE /api/reservations/{id} with 204 and the error responses', () => {

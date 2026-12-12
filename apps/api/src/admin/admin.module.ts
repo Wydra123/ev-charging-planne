@@ -10,6 +10,9 @@ import { AdminOverviewRepository } from './admin-overview.repository';
 import { AdminReservationsController } from './admin-reservations.controller';
 import { AdminReservationsRepository } from './admin-reservations.repository';
 import { AdminReservationsService } from './admin-reservations.service';
+import { AdminUsersController } from './admin-users.controller';
+import { AdminUsersRepository } from './admin-users.repository';
+import { AdminUsersService } from './admin-users.service';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { ADMIN_CONFIG, type AdminConfig } from './admin.tokens';
@@ -17,7 +20,7 @@ import { ADMIN_CONFIG, type AdminConfig } from './admin.tokens';
 /** The admin panel's API (D-205). */
 @Module({
   imports: [AuthCoreModule, ActivityModule, TrafficModule, EnergyModule, MailModule],
-  controllers: [AdminController, AdminReservationsController],
+  controllers: [AdminController, AdminReservationsController, AdminUsersController],
   providers: [
     {
       provide: ADMIN_CONFIG,
@@ -31,6 +34,8 @@ import { ADMIN_CONFIG, type AdminConfig } from './admin.tokens';
     AdminService,
     AdminReservationsRepository,
     AdminReservationsService,
+    AdminUsersRepository,
+    AdminUsersService,
   ],
 })
 export class AdminModule {}

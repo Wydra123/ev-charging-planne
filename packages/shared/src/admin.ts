@@ -106,3 +106,23 @@ export const AdminCancelResultSchema = z.object({
   emailed: z.boolean(),
 });
 export type AdminCancelResult = z.infer<typeof AdminCancelResultSchema>;
+
+/** An account in the admin panel, with its reservation history (D-208). */
+export const AdminUserSchema = MeSchema.pick({
+  id: true,
+  email: true,
+  firstName: true,
+  lastName: true,
+  role: true,
+  isDemo: true,
+}).extend({
+  createdAt: InstantSchema,
+  /** The latest the API knows of: the sign-up, a sign-in still signed in, a reservation made. */
+  lastActiveAt: InstantSchema,
+  /** Reservations not cancelled, past and upcoming. */
+  reservations: Count,
+  noShows: Count,
+  /** Until when new reservations are blocked after no-shows (D-198); `null` when they are not. */
+  reservationsBlockedUntil: InstantSchema.nullable(),
+});
+export type AdminUser = z.infer<typeof AdminUserSchema>;
