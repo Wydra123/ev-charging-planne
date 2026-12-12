@@ -6,7 +6,7 @@ import { stripVTControlCharacters } from 'node:util';
 import { CommandTestFactory } from 'nest-commander-testing';
 import { vi } from 'vitest';
 
-import { CLI_CONFIG_PATH } from '../src/cli/cli-config';
+import { CLI_CONFIG_PATH, CLI_INTERACTIVE } from '../src/cli/cli-config';
 import { CliModule } from '../src/cli/cli.module';
 import { CliOutput } from '../src/cli/cli-output';
 import { Clock, FixedClock } from '../src/common/clock';
@@ -52,6 +52,11 @@ export interface CliRunOptions {
   /** Path of the CLI config file (client id); by default a file that does not exist yet. */
   configPath?: string;
   now?: string;
+  /**
+   * Answers to the prompts, in question order (as `CommandTestFactory.setAnswers` takes them).
+   * Given, the CLI runs as in a terminal; otherwise it has no terminal and must not prompt.
+   */
+  answers?: unknown[];
 }
 
 /**
@@ -86,6 +91,8 @@ export async function runCli(
       .useValue({ DATABASE_URL: 'postgres://cli-test@127.0.0.1:1/none' })
       .overrideProvider(CLI_CONFIG_PATH)
       .useValue(options.configPath ?? join(tmpdir(), `ev-cli-test-${randomUUID()}`, 'config.json'))
+      .overrideProvider(CLI_INTERACTIVE)
+      .useValue(options.answers !== undefined)
       .overrideProvider(Clock)
       .useValue(new FixedClock(options.now ?? '2026-12-09T13:40:00Z'))
       .overrideProvider(CarbonIntensityClient)
@@ -96,6 +103,8 @@ export async function runCli(
       builder.overrideProvider(DRIZZLE).useValue(options.database);
     }
     const app = await builder.compile();
+    // A static setting of the factory: reset on every run so answers do not leak between tests.
+    CommandTestFactory.setAnswers(options.answers ?? []);
 
     await CommandTestFactory.run(app, args);
   } finally {

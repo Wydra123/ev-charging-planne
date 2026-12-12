@@ -17,8 +17,11 @@ export class CliOutput {
     this.writeStdout(`${text}\n`);
   }
 
-  /** Reports a failed command; call it instead of rethrowing (nest-commander would exit with 0). */
-  fail(error: unknown): void {
+  /**
+   * Reports a failed command; call it instead of rethrowing (nest-commander would exit with 0).
+   * `hint` is an extra line under the message, e.g. what to do next.
+   */
+  fail(error: unknown, hint?: string): void {
     if (error instanceof DomainError) {
       this.writeStderr(`${pc.red('Error:')} ${error.message} ${pc.dim(`(${error.code})`)}\n`);
     } else if (error instanceof ZodError) {
@@ -29,6 +32,9 @@ export class CliOutput {
     } else {
       this.logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
       this.writeStderr(`${pc.red('Error:')} Unexpected error.\n`);
+    }
+    if (hint) {
+      this.writeStderr(`${pc.dim(hint)}\n`);
     }
     this.setExitCode(exitCodeFor(error));
   }

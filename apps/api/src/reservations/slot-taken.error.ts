@@ -13,7 +13,7 @@ export class SlotTakenError extends DomainError {
   readonly code = ErrorCode.SLOT_TAKEN;
 
   /** `conflict` is missing only if the other reservation was cancelled in the meantime. */
-  constructor(conflict: ConflictingRange | undefined) {
+  constructor(readonly conflict: ConflictingRange | undefined) {
     super(
       'The charger is already reserved at this time.',
       conflict && {

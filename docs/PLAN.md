@@ -160,7 +160,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.14** CLI: `ev chargers`, `ev reservations`; identyfikator klienta generowany przy pierwszym użyciu i zapisywany w `~/.config/ev-cli/config.json`. (D-24)
   Commit: `feat(cli): add chargers and reservations commands`
 
-- [ ] **T3.15** CLI: `ev reserve --charger <code> --start "<YYYY-MM-DD HH:mm>" --hours <n>` (czas UK; bez flag → interaktywny kreator) i `ev cancel <id>`. Testy: konflikt → kod wyjścia 2 i czytelny komunikat.
+- [x] **T3.15** CLI: `ev reserve --charger <code> --start "<YYYY-MM-DD HH:mm>" --hours <n>` (czas UK; bez flag → interaktywny kreator) i `ev cancel <id>`. Testy: konflikt → kod wyjścia 2 i czytelny komunikat.
   Commit: `feat(cli): add reserve and cancel commands`
 
 - [ ] **T3.16** Migracje przy starcie kontenera api (skrypt `migrate` z Drizzle uruchamiany przed `main`; przy jednej instancji wystarcza). Tylko migracje wstecznie zgodne (dodawanie, nie zmiana nazw), bo przy wdrożeniu stary i nowy kontener chwilę działają razem. W `docs/DEPLOYMENT.md` instrukcja jednorazowego seeda produkcyjnego przez terminal kontenera w Coolify. (D-51)

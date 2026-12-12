@@ -7,3 +7,9 @@ export const CLI_CONFIG_PATH = Symbol('CLI_CONFIG_PATH');
 export function cliConfigPath(env: Record<string, string | undefined>, homeDir: string): string {
   return join(env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'ev-cli', 'config.json');
 }
+
+/**
+ * Injection token: whether the CLI may ask questions (stdin is a terminal). Without one, a prompt
+ * would wait for input that never comes, so commands fail instead (D-141).
+ */
+export const CLI_INTERACTIVE = Symbol('CLI_INTERACTIVE');

@@ -5,11 +5,21 @@ export function formatInstant(iso: string): string {
 
 /** `2026-12-10 03:00–06:00 UTC`, or both dates when the range crosses midnight. */
 export function formatRange(startIso: string, endIso: string): string {
-  const startDate = startIso.slice(0, 10);
-  const endDate = endIso.slice(0, 10);
-  const start = startIso.slice(11, 16);
-  const end = endIso.slice(11, 16);
+  return joinRange(
+    `${startIso.slice(0, 10)} ${startIso.slice(11, 16)}`,
+    `${endIso.slice(0, 10)} ${endIso.slice(11, 16)}`,
+    'UTC',
+  );
+}
+
+/**
+ * Joins two `YYYY-MM-DD HH:mm` times of one zone into a range, writing the date once when both
+ * fall on the same day.
+ */
+export function joinRange(start: string, end: string, zone: string): string {
+  const [startDate, startTime] = start.split(' ');
+  const [endDate, endTime] = end.split(' ');
   return startDate === endDate
-    ? `${startDate} ${start}–${end} UTC`
-    : `${startDate} ${start} – ${endDate} ${end} UTC`;
+    ? `${startDate} ${startTime}–${endTime} ${zone}`
+    : `${start} – ${end} ${zone}`;
 }
