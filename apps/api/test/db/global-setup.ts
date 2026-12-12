@@ -1,10 +1,8 @@
-import { join } from 'node:path';
-
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { Pool } from 'pg';
 import type { TestProject } from 'vitest/node';
+
+import { runMigrations } from '../../src/database/run-migrations';
+import { MIGRATIONS_FOLDER } from './migrations-folder';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -20,14 +18,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
   const container = await new PostgreSqlContainer('postgres:17-alpine').start();
   const databaseUrl = container.getConnectionUri();
 
-  const pool = new Pool({ connectionString: databaseUrl });
-  try {
-    await migrate(drizzle(pool), {
-      migrationsFolder: join(__dirname, '..', '..', 'src', 'database', 'migrations'),
-    });
-  } finally {
-    await pool.end();
-  }
+  // The same code the api container runs on start (D-142).
+  await runMigrations(databaseUrl, MIGRATIONS_FOLDER);
 
   project.provide('databaseUrl', databaseUrl);
   return async () => {

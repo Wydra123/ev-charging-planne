@@ -79,7 +79,7 @@ Certyfikaty HTTPS (Let's Encrypt) wystawia Coolify sam, gdy domena wskazuje na s
 ## 4. Neon — baza danych
 
 1. **New Project**: nazwa np. `ev-charging-planner`, **Postgres 17**, region **AWS Europe Central 1 (Frankfurt)**.
-2. Na stronie projektu: **Connect** → baza `neondb` → **wyłącz „Connection pooling”** (bezpośrednie połączenie; api ma własną pulę, a migracje (T3.16) potrzebują zwykłego połączenia).
+2. Na stronie projektu: **Connect** → baza `neondb` → **wyłącz „Connection pooling”** (bezpośrednie połączenie; api ma własną pulę, a migracje przy starcie kontenera potrzebują zwykłego połączenia).
 3. Skopiuj connection string. Musi kończyć się `?sslmode=require` (Neon dodaje to sam). To jest `DATABASE_URL`.
 
 Neon usypia bazę po kilku minutach bezczynności; pierwsze zapytanie po przerwie trwa ok. 1 s — to normalne. Darmowy plan ma miesięczny limit czasu obliczeń (CU-h): zużycie widać w **Billing / Usage**.
@@ -96,11 +96,16 @@ Neon usypia bazę po kilku minutach bezczynności; pierwsze zapytanie po przerwi
 3. **Domains**: `https://api.ev.example.com`. **Ports Exposes**: `3000`. **Ports Mappings**: zostaw puste — ruch idzie przez proxy Coolify, kontener nie potrzebuje portu na hoście.
 4. **Environment Variables**: `DATABASE_URL` (z kroku 4) i `CORS_ORIGIN` = `https://ev.example.com`. Obie tylko w runtime — **odznacz** „Build Variable” / „Available at Buildtime”, żeby sekret nie trafił do warstw obrazu.
 5. **Health Checks**: włącz, ścieżka `/api/health/live`, port `3000`. Ten endpoint nie dotyka bazy (D-130), więc awaria Neona nie restartuje api.
-6. **Deploy**. Sprawdź `https://api.ev.example.com/api/health`:
+6. **Deploy**. Kontener najpierw wykonuje migracje bazy — w logach (**Logs**) pierwsza linia to `Database migrations are up to date.` — a dopiero potem startuje serwer (patrz [Migracje bazy](#migracje-bazy)). Sprawdź `https://api.ev.example.com/api/health`:
    ```json
    { "status": "ok", "db": "ok", "version": "0.0.0" }
    ```
    `"db": "error"` → sprawdź `DATABASE_URL` (patrz [Problemy](#problemy)).
+7. **Ładowarki (seed) — raz, po pierwszym wdrożeniu.** W aplikacji api otwórz **Terminal**, wybierz działający kontener i wpisz:
+   ```bash
+   node dist/database/seed.js
+   ```
+   Wynik: `Seeded 5 chargers.` Kontener ma już `DATABASE_URL`, więc nic więcej nie trzeba podawać. Seed jest idempotentny (upsert po kodzie ładowarki, D-51): ponowne uruchomienie aktualizuje dane ładowarek i nie rusza rezerwacji. Sprawdź `https://api.ev.example.com/api/chargers` — lista 5 ładowarek.
 
 ### web
 
@@ -113,7 +118,7 @@ Neon usypia bazę po kilku minutach bezczynności; pierwsze zapytanie po przerwi
 
 Kolejne wdrożenia dzieją się same po pushu na `main` (webhook GitHub App). Coolify **nie czeka** na wynik CI, więc na `main` trafia tylko kod z zielonym CI. Żeby nie przebudowywać obu aplikacji przy każdej zmianie, w **Watch Paths** można wpisać np. dla api `apps/api/**`, `packages/shared/**`, `pnpm-lock.yaml`, a dla web `apps/web/**`, `packages/shared/**`, `pnpm-lock.yaml`.
 
-Podczas wdrożenia stary kontener działa, dopóki nowy nie przejdzie health checku — dlatego migracje muszą być wstecznie zgodne (T3.16).
+Podczas wdrożenia stary kontener działa, dopóki nowy nie przejdzie health checku — dlatego migracje muszą być wstecznie zgodne (patrz [Migracje bazy](#migracje-bazy)).
 
 ## 6. Monitoring
 
@@ -132,6 +137,16 @@ Otwórz `https://ev.example.com` (najlepiej w oknie incognito i na telefonie). S
 
 > **API: ok · DB: ok**
 
+## Migracje bazy
+
+Każdy start kontenera api to `node dist/database/migrate.js && exec node dist/main.js` (`CMD` w [`apps/api/Dockerfile`](../apps/api/Dockerfile), D-142):
+
+- Migracje to pliki SQL z [`apps/api/src/database/migrations`](../apps/api/src/database/migrations), wykonywane migratorem Drizzle w jednej transakcji. Już wykonane są pomijane (lista w tabeli `drizzle.__drizzle_migrations`), więc restart kontenera nic nie zmienia.
+- **Nieudana migracja** (np. zły `DATABASE_URL`, błąd w SQL): w logach `Database migration failed: …`, kontener kończy się kodem 1, serwer nie startuje, nowy kontener nie przechodzi health checku i Coolify zostawia stary. Transakcja jest wycofana, więc baza zostaje w poprzednim stanie.
+- Wystarcza przy **jednej instancji** api. Przy kilku równoległych startach migracje trzeba by przenieść do osobnego kroku wdrożenia.
+
+**Tylko migracje wstecznie zgodne.** Przez chwilę działają naraz stary kontener (stary kod, już nowa baza) i nowy. Dlatego jedna migracja może tylko **dodawać**: nową tabelę, nową kolumnę z wartością domyślną albo `NULL`, nowy indeks. Zmiana nazwy lub usunięcie kolumny/tabeli to dwa wdrożenia: najpierw kod, który przestaje jej używać (i ewentualnie zapisuje do nowej), dopiero w następnym wdrożeniu migracja, która ją usuwa.
+
 ## Aktualizacje
 
 - **System:** łatki bezpieczeństwa instaluje `unattended-upgrades`. Co jakiś czas: `sudo apt update && sudo apt upgrade` i restart, jeśli system o to prosi (`/var/run/reboot-required`).
@@ -148,6 +163,8 @@ Otwórz `https://ev.example.com` (najlepiej w oknie incognito i na telefonie). S
 | Build web: `Build argument VITE_API_URL is required` | `VITE_API_URL` nie jest oznaczona jako zmienna buildu. |
 | „DB: błąd” | Zły `DATABASE_URL` albo brak `sslmode=require`. Szczegóły w logach api: `Database check failed: …`. |
 | Api nie startuje, w logach `Invalid environment configuration` | Brakuje zmiennej albo ma zły format — komunikat wymienia, której. |
+| Api nie startuje, w logach `Database migration failed: …` | Przyczyna jest w nawiasie: np. `password authentication failed` → zły `DATABASE_URL`; błąd SQL → popraw migrację w nowym commicie. Stary kontener działa dalej, baza jest bez zmian. |
+| Strona działa, ale lista ładowarek jest pusta | Nie był uruchomiony seed (krok 7 w sekcji api). |
 | Coolify: wdrożenie wisi, a potem jest wycofane | Health check nie przechodzi: sprawdź port (`3000` api, `8080` web) i ścieżkę w **Health Checks**. |
 | Brak certyfikatu HTTPS / błąd certyfikatu | Rekord DNS nie wskazuje jeszcze na serwer albo port 80 jest zamknięty (Let's Encrypt go potrzebuje). |
 | Strona nie odpowiada wcale | Porty 80/443 zamknięte w panelu dostawcy (Oracle: także `iptables` w systemie, krok 1.2). |
@@ -164,8 +181,10 @@ docker run --rm -p 3100:3000 \
   -e DATABASE_URL=postgres://ev:ev@host.docker.internal:5432/ev \
   -e CORS_ORIGIN=http://localhost:8100 \
   ev-api
+# pierwsza linia logu: „Database migrations are up to date.”
 # w drugim terminalu: curl http://localhost:3100/api/health/live
 #                     docker ps   → kolumna STATUS pokazuje „(healthy)”
+#                     docker exec <id-kontenera> node dist/database/seed.js
 
 docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=http://localhost:3100 -t ev-web .
 docker run --rm -p 8100:8080 ev-web

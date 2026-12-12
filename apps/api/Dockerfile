@@ -27,4 +27,6 @@ EXPOSE 3000
 # busybox wget ships with alpine, so nothing extra is installed.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD wget -q -O /dev/null "http://127.0.0.1:${PORT:-3000}/api/health/live" || exit 1
-CMD ["node", "--enable-source-maps", "dist/main.js"]
+# Pending migrations first (D-142): if they fail, the container exits before the server starts and
+# the platform keeps the previous one. `exec` makes node PID 1, so it receives SIGTERM on stop.
+CMD ["sh", "-c", "node --enable-source-maps dist/database/migrate.js && exec node --enable-source-maps dist/main.js"]
