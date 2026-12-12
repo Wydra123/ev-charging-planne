@@ -14,7 +14,7 @@ function mainNav(): HTMLElement {
 describe('routes', () => {
   it.each([
     ['/', pl.mix.title],
-    ['/window', 'Okno ładowania'],
+    ['/window', pl.window.title],
   ])('shows the page of %s inside the app layout, to a guest too', async (path, title) => {
     renderAppAt(path);
 

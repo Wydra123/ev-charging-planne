@@ -38,7 +38,12 @@ describe('LanguageSwitch', () => {
 
     await user.click(within(headerSwitch()).getByRole('button', { name: 'English' }));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Charging window' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'When should you charge for the cleanest energy?',
+      }),
+    ).toBeVisible();
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     expect(
       within(headerSwitch('Language')).getByRole('button', { name: 'English' }),
@@ -57,7 +62,12 @@ describe('LanguageSwitch', () => {
     );
     await user.click(within(menuSwitch).getByRole('button', { name: 'English' }));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Charging window' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'When should you charge for the cleanest energy?',
+      }),
+    ).toBeVisible();
     expect(document.documentElement).toHaveAttribute('lang', 'en');
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');
   });

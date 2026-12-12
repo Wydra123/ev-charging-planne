@@ -52,6 +52,7 @@ describe('shouldRetry', () => {
     [404, 'NOT_FOUND'],
     [409, 'SLOT_TAKEN'],
     [422, 'RESERVATION_IN_PAST'],
+    [503, 'INSUFFICIENT_DATA'],
   ] as const)('does not try again after %i %s, which would come back the same', (status, code) => {
     expect(shouldRetry(0, new ApiError(status, code, 'No.'))).toBe(false);
   });

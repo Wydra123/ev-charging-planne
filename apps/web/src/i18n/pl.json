@@ -89,6 +89,13 @@
       "partialGaps": "{{day}}: prognoza obejmuje {{available}} z {{expected}} półgodzinnych slotów — średnia z dostępnych danych."
     },
     "loading": "Wczytywanie prognozy…",
+    "footer": {
+      "source": "Dane: Carbon Intensity API (National Grid ESO), interwały 30-minutowe",
+      "zone": "Godziny w czasie UK ({{zone}})",
+      "zoneUnknown": "Godziny w czasie UK"
+    }
+  },
+  "energy": {
     "stale": "Carbon Intensity API chwilowo nie odpowiada. Pokazujemy ostatnią pobraną prognozę: z {{date}}, {{time}} czasu UK.",
     "error": {
       "title": "Nie udało się wczytać prognozy",
@@ -97,11 +104,34 @@
       "upstream": "Carbon Intensity API nie odpowiada, a nie mamy jeszcze zapisanej prognozy. Spróbuj ponownie za kilka minut.",
       "retry": "Spróbuj ponownie",
       "retrying": "Wczytywanie…"
+    }
+  },
+  "window": {
+    "eyebrow": "Najlepsze okno ładowania",
+    "title": "Kiedy ładować, żeby było najczyściej?",
+    "lead": {
+      "horizon": "Szukamy w prognozie na najbliższe 48 godzin",
+      "fetchedAt": "dane z {{time}} czasu UK"
     },
-    "footer": {
-      "source": "Dane: Carbon Intensity API (National Grid ESO), interwały 30-minutowe",
-      "zone": "Godziny w czasie UK ({{zone}})",
-      "zoneUnknown": "Godziny w czasie UK"
+    "hours": {
+      "title": "Ile godzin ładowania?",
+      "hint": "Pełne godziny, od 1 do 6",
+      "option": "{{hours}} h",
+      "note": "Okno może zaczynać się jednego dnia i kończyć następnego. Liczymy średnią z półgodzinnych slotów prognozy."
+    },
+    "result": {
+      "badge": "Najczystsze okno · {{hours}} h",
+      "zoneUk": "czas UK ({{zone}})",
+      "zoneLocal": "Twój czas ({{zone}})",
+      "start": "Start",
+      "end": "Koniec",
+      "inUk": "{{day}}, {{time}} czasu UK",
+      "cleanShare": "czystej energii"
+    },
+    "loading": "Szukamy najczystszego okna…",
+    "insufficient": {
+      "title": "Prognoza nie wystarcza na {{hours}} h ładowania",
+      "text": "Carbon Intensity API nie ma jeszcze prognozy na tyle półgodzin z rzędu. Wybierz krótsze ładowanie albo zajrzyj później."
     }
   },
   "fuels": {

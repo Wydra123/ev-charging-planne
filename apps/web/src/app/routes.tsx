@@ -15,10 +15,14 @@ import { PagePlaceholder } from './page-placeholder';
  */
 export const pageLoaders = {
   mix: () => import('@/features/energy/mix/mix-page'),
+  window: () => import('@/features/energy/window/window-page'),
   login: () => import('@/features/account/login/login-page'),
 };
 
 const MixPage = lazy(() => pageLoaders.mix().then((module) => ({ default: module.MixPage })));
+const WindowPage = lazy(() =>
+  pageLoaders.window().then((module) => ({ default: module.WindowPage })),
+);
 const LoginPage = lazy(() => pageLoaders.login().then((module) => ({ default: module.LoginPage })));
 
 /** All pages of the app. Exported apart from the router, so tests render them in memory. */
@@ -31,7 +35,7 @@ export const routes: RouteObject[] = [
         element: <MixPage />,
         handle: { footer: <DataSourceFooter /> } satisfies PageHandle,
       },
-      { path: 'window', element: <PagePlaceholder title="nav.window" /> },
+      { path: 'window', element: <WindowPage /> },
       {
         // Reservations and the account need a session (D-143); the mix and the window do not.
         element: <RequireSession />,

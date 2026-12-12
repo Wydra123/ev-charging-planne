@@ -89,6 +89,13 @@
       "partialGaps": "{{day}}: the forecast covers {{available}} of {{expected}} half-hour slots, so this is an average of the data available."
     },
     "loading": "Loading the forecast…",
+    "footer": {
+      "source": "Data: Carbon Intensity API (National Grid ESO), 30-minute intervals",
+      "zone": "Times in UK time ({{zone}})",
+      "zoneUnknown": "Times in UK time"
+    }
+  },
+  "energy": {
     "stale": "Carbon Intensity API is not responding right now. Showing the last forecast we fetched: from {{date}}, {{time}} UK time.",
     "error": {
       "title": "We couldn't load the forecast",
@@ -97,11 +104,34 @@
       "upstream": "Carbon Intensity API is not responding and we have no saved forecast yet. Try again in a few minutes.",
       "retry": "Try again",
       "retrying": "Loading…"
+    }
+  },
+  "window": {
+    "eyebrow": "Best charging window",
+    "title": "When should you charge for the cleanest energy?",
+    "lead": {
+      "horizon": "We search the forecast for the next 48 hours",
+      "fetchedAt": "data from {{time}} UK time"
     },
-    "footer": {
-      "source": "Data: Carbon Intensity API (National Grid ESO), 30-minute intervals",
-      "zone": "Times in UK time ({{zone}})",
-      "zoneUnknown": "Times in UK time"
+    "hours": {
+      "title": "How many hours of charging?",
+      "hint": "Whole hours, from 1 to 6",
+      "option": "{{hours}} h",
+      "note": "A window may start one day and end the next. We average the forecast's half-hour slots."
+    },
+    "result": {
+      "badge": "Cleanest window · {{hours}} h",
+      "zoneUk": "UK time ({{zone}})",
+      "zoneLocal": "Your time ({{zone}})",
+      "start": "Start",
+      "end": "End",
+      "inUk": "{{day}}, {{time}} UK time",
+      "cleanShare": "clean energy"
+    },
+    "loading": "Looking for the cleanest window…",
+    "insufficient": {
+      "title": "The forecast is too short for {{hours}} h of charging",
+      "text": "Carbon Intensity API has no forecast for that many half-hours in a row yet. Pick a shorter charge or come back later."
     }
   },
   "fuels": {
