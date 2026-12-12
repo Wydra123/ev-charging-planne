@@ -6,6 +6,7 @@ import { ApiError } from '@/lib/api/errors';
 
 import { bookingsQueryKey } from './use-bookings';
 import { CHARGERS_QUERY_KEY } from './use-chargers';
+import { RESERVATIONS_QUERY_KEY } from './use-reservations';
 
 /** `POST /api/reservations`; the account comes from the session cookie (D-144). */
 export function useCreateReservation() {
@@ -14,8 +15,10 @@ export function useCreateReservation() {
     mutationFn: (body: CreateReservationRequest) =>
       apiFetch('/api/reservations', { method: 'POST', body, schema: ReservationSchema }),
     onSuccess: (reservation) => {
-      // The calendar shows the new reservation as the visitor's own; the toast does not wait.
+      // The calendar shows the new reservation as the visitor's own and „Moje rezerwacje” lists
+      // it; the toast does not wait for either.
       void queryClient.invalidateQueries({ queryKey: bookingsQueryKey(reservation.charger.id) });
+      void queryClient.invalidateQueries({ queryKey: RESERVATIONS_QUERY_KEY });
     },
     onError: (error) => {
       // The only 404 here is an unknown charger: the list on screen is out of date.

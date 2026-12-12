@@ -18,6 +18,7 @@ export const pageLoaders = {
   window: () => import('@/features/energy/window/window-page'),
   login: () => import('@/features/account/login/login-page'),
   newReservation: () => import('@/features/reservations/new-reservation-page'),
+  reservations: () => import('@/features/reservations/reservations-page'),
 };
 
 const MixPage = lazy(() => pageLoaders.mix().then((module) => ({ default: module.MixPage })));
@@ -27,6 +28,9 @@ const WindowPage = lazy(() =>
 const LoginPage = lazy(() => pageLoaders.login().then((module) => ({ default: module.LoginPage })));
 const NewReservationPage = lazy(() =>
   pageLoaders.newReservation().then((module) => ({ default: module.NewReservationPage })),
+);
+const ReservationsPage = lazy(() =>
+  pageLoaders.reservations().then((module) => ({ default: module.ReservationsPage })),
 );
 
 /** All pages of the app. Exported apart from the router, so tests render them in memory. */
@@ -44,7 +48,7 @@ export const routes: RouteObject[] = [
         // Reservations and the account need a session (D-143); the mix and the window do not.
         element: <RequireSession />,
         children: [
-          { path: 'reservations', element: <PagePlaceholder title="nav.reservations" /> },
+          { path: 'reservations', element: <ReservationsPage /> },
           { path: 'reservations/new', element: <NewReservationPage /> },
           {
             path: 'account',

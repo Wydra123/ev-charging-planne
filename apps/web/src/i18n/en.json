@@ -256,6 +256,69 @@
       }
     }
   },
+  "reservations": {
+    "eyebrow": "Your bookings",
+    "title": "My reservations",
+    "lead": "Reservations of your account · times in UK time",
+    "new": "New reservation",
+    "tabs": {
+      "label": "Kind of reservations",
+      "upcoming": "Upcoming ({{count}})",
+      "past": "Past ({{count}})"
+    },
+    "table": {
+      "label": "{{tab}}: list of reservations",
+      "term": "When",
+      "charger": "Charger",
+      "hours": "Length",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "row": {
+      "time": "{{from}}–{{to}}",
+      "charger": "{{city}} · {{name}}",
+      "details": "{{code}} · {{power}} kW",
+      "hours": "{{hours}} h"
+    },
+    "status": {
+      "today": "Today",
+      "upcoming": "Active",
+      "inProgress": "In progress",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "upcoming": "No upcoming reservations",
+      "upcomingAction": "Find the cleanest window and book it",
+      "past": "No past reservations",
+      "pastText": "Finished and cancelled reservations will show up here."
+    },
+    "loading": "Loading your reservations…",
+    "error": "Your reservations could not be loaded.",
+    "retry": "Try again",
+    "note": "Only reservations that have not started yet can be cancelled.",
+    "cancel": {
+      "action": "Cancel",
+      "actionLabel": "Cancel the reservation: {{day}}, {{from}}–{{to}}, {{charger}}",
+      "title": "Cancel this reservation?",
+      "term": "{{day}}, {{from}}–{{to}} UK time",
+      "charger": "{{code}} · {{city}}, {{name}}",
+      "text": "The slot goes back to the pool and someone else will be able to book it. This cannot be undone.",
+      "back": "Go back",
+      "confirm": "Cancel reservation",
+      "confirming": "Cancelling…",
+      "done": {
+        "title": "Reservation cancelled",
+        "text": "{{charger}} · {{day}}, {{from}}–{{to}} UK time · the slot is back in the pool"
+      },
+      "problem": {
+        "started": "This reservation has already started, so it can no longer be cancelled.",
+        "gone": "This reservation no longer exists. The list has been refreshed.",
+        "connection": "We cannot reach the server. Please try again in a moment.",
+        "generic": "The reservation could not be cancelled. Please try again."
+      }
+    }
+  },
   "fuels": {
     "biomass": "Biomass",
     "coal": "Coal",

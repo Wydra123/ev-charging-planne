@@ -256,6 +256,69 @@
       }
     }
   },
+  "reservations": {
+    "eyebrow": "Twoje terminy",
+    "title": "Moje rezerwacje",
+    "lead": "Rezerwacje Twojego konta · godziny w czasie UK",
+    "new": "Nowa rezerwacja",
+    "tabs": {
+      "label": "Rodzaj rezerwacji",
+      "upcoming": "Nadchodzące ({{count}})",
+      "past": "Przeszłe ({{count}})"
+    },
+    "table": {
+      "label": "{{tab}}: lista rezerwacji",
+      "term": "Termin",
+      "charger": "Ładowarka",
+      "hours": "Czas",
+      "status": "Status",
+      "actions": "Akcje"
+    },
+    "row": {
+      "time": "{{from}}–{{to}}",
+      "charger": "{{city}} · {{name}}",
+      "details": "{{code}} · {{power}} kW",
+      "hours": "{{hours}} h"
+    },
+    "status": {
+      "today": "Dziś",
+      "upcoming": "Aktywna",
+      "inProgress": "Trwa",
+      "finished": "Zakończona",
+      "cancelled": "Anulowana"
+    },
+    "empty": {
+      "upcoming": "Brak nadchodzących rezerwacji",
+      "upcomingAction": "Znajdź najczystsze okno i zarezerwuj",
+      "past": "Brak przeszłych rezerwacji",
+      "pastText": "Tu trafią rezerwacje zakończone i anulowane."
+    },
+    "loading": "Wczytujemy rezerwacje…",
+    "error": "Nie udało się wczytać rezerwacji.",
+    "retry": "Spróbuj ponownie",
+    "note": "Anulować można tylko rezerwacje, które jeszcze się nie zaczęły.",
+    "cancel": {
+      "action": "Anuluj",
+      "actionLabel": "Anuluj rezerwację: {{day}}, {{from}}–{{to}}, {{charger}}",
+      "title": "Anulować rezerwację?",
+      "term": "{{day}}, {{from}}–{{to}} czasu UK",
+      "charger": "{{code}} · {{city}}, {{name}}",
+      "text": "Termin wróci do puli i ktoś inny będzie mógł go zarezerwować. Tej operacji nie można cofnąć.",
+      "back": "Wróć",
+      "confirm": "Anuluj rezerwację",
+      "confirming": "Anulujemy…",
+      "done": {
+        "title": "Rezerwacja anulowana",
+        "text": "{{charger}} · {{day}}, {{from}}–{{to}} czasu UK · termin wrócił do puli"
+      },
+      "problem": {
+        "started": "Ta rezerwacja już się zaczęła, więc nie można jej anulować.",
+        "gone": "Tej rezerwacji już nie ma. Lista jest odświeżona.",
+        "connection": "Nie możemy połączyć się z serwerem. Spróbuj ponownie za chwilę.",
+        "generic": "Nie udało się anulować rezerwacji. Spróbuj ponownie."
+      }
+    }
+  },
   "fuels": {
     "biomass": "Biomasa",
     "coal": "Węgiel",

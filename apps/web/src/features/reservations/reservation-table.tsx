@@ -1,0 +1,144 @@
+import type { Reservation } from '@ev/shared';
+import { useTranslation } from 'react-i18next';
+
+import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
+import { useFormat } from '@/i18n/format';
+import { cn } from '@/lib/utils';
+
+import {
+  canCancel,
+  type ReservationState,
+  reservationHours,
+  reservationState,
+} from './my-reservations';
+import { termIn } from './term-in';
+
+const STATUS_STYLES: Record<ReservationState, string> = {
+  today: 'bg-today-bg text-today-ink',
+  inProgress: 'bg-today-bg text-today-ink',
+  upcoming: 'bg-ok-bg text-ok-ink',
+  finished: 'bg-chip text-muted-foreground',
+  cancelled: 'bg-chip text-muted-foreground',
+};
+
+const CELL = 'border-b border-line px-4 py-3.5 text-left align-middle';
+
+/**
+ * The reservations of one tab as the design's table: term, charger, length, status and the cancel
+ * button. Narrower screens scroll the table in its own box (the page never scrolls sideways).
+ */
+export function ReservationTable({
+  label,
+  reservations,
+  powerOf,
+  now,
+  onCancel,
+}: {
+  /** The table's accessible name, after its tab. */
+  label: string;
+  reservations: Reservation[];
+  /** The charger's power, when the list of chargers knows it; the reservation does not carry it. */
+  powerOf: (chargerId: string) => number | undefined;
+  now: number;
+  onCancel: (reservation: Reservation) => void;
+}) {
+  const { t } = useTranslation();
+  const format = useFormat();
+
+  return (
+    <div className="overflow-x-auto">
+      <table
+        aria-label={label}
+        className="w-full min-w-190 border-separate border-spacing-0 text-[15px]"
+      >
+        <thead>
+          <tr className="text-xs font-semibold tracking-[0.05em] uppercase">
+            <th scope="col" className={cn(CELL, 'w-[26%]')}>
+              {t('reservations.table.term')}
+            </th>
+            <th scope="col" className={cn(CELL, 'w-[30%]')}>
+              {t('reservations.table.charger')}
+            </th>
+            <th scope="col" className={cn(CELL, 'w-[10%]')}>
+              {t('reservations.table.hours')}
+            </th>
+            <th scope="col" className={cn(CELL, 'w-[14%]')}>
+              {t('reservations.table.status')}
+            </th>
+            <th scope="col" className={cn(CELL, 'text-right')}>
+              {t('reservations.table.actions')}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="[&>tr:last-child>*]:border-b-0">
+          {reservations.map((reservation) => {
+            const state = reservationState(reservation, now);
+            const term = termIn(format, reservation.start, reservation.end, UK_TIME_ZONE);
+            const day = format.dateTime(reservation.start, {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'long',
+              timeZone: UK_TIME_ZONE,
+            });
+            const power = powerOf(reservation.charger.id);
+            return (
+              <tr key={reservation.id}>
+                <th scope="row" className={cn(CELL, 'font-normal')}>
+                  <span className="block font-semibold">{day}</span>
+                  <span className="block font-mono text-[13px] text-muted-foreground">
+                    {t('reservations.row.time', { from: term.from, to: term.to })}
+                  </span>
+                </th>
+                <td className={CELL}>
+                  <span className="block font-semibold">
+                    {t('reservations.row.charger', reservation.charger)}
+                  </span>
+                  <span className="block text-[13px] text-muted-foreground">
+                    {power === undefined
+                      ? reservation.charger.code
+                      : t('reservations.row.details', {
+                          code: reservation.charger.code,
+                          power: format.number(power),
+                        })}
+                  </span>
+                </td>
+                <td className={CELL}>
+                  {t('reservations.row.hours', { hours: reservationHours(reservation) })}
+                </td>
+                <td className={CELL}>
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold',
+                      STATUS_STYLES[state],
+                    )}
+                  >
+                    {(state === 'today' || state === 'inProgress') && (
+                      <span aria-hidden className="size-2 animate-glow rounded-full bg-current" />
+                    )}
+                    {t(`reservations.status.${state}`)}
+                  </span>
+                </td>
+                <td className={cn(CELL, 'text-right')}>
+                  {canCancel(reservation, now) && (
+                    <button
+                      type="button"
+                      aria-label={t('reservations.cancel.actionLabel', {
+                        ...term,
+                        day,
+                        charger: reservation.charger.code,
+                      })}
+                      onClick={() => onCancel(reservation)}
+                      className="min-h-11 rounded-md border border-err-bd px-3.5 text-sm font-semibold text-err-ink transition-colors hover:bg-err-bg"
+                    >
+                      {t('reservations.cancel.action')}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
