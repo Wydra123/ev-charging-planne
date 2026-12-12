@@ -109,7 +109,9 @@ describe('LoginPage', () => {
       await fill(user, 'Hasło', 'Zielone1!');
       await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
 
-      expect(await screen.findByRole('heading', { level: 1, name: 'Rezerwacja' })).toBeVisible();
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Zarezerwuj ładowarkę' }),
+      ).toBeVisible();
       expect(router.state.location.pathname).toBe('/reservations/new');
     });
 

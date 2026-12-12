@@ -19,6 +19,15 @@ configure({ asyncUtilTimeout: 5000 });
 // jsdom has no scrolling and prints "Not implemented" when ScrollRestoration (T5.1) calls this.
 window.scrollTo = () => {};
 
+// jsdom has no pointer capture; toasts (sonner) capture the pointer to be swiped away.
+if (!('setPointerCapture' in Element.prototype)) {
+  Object.assign(Element.prototype, {
+    setPointerCapture: () => {},
+    releasePointerCapture: () => {},
+    hasPointerCapture: () => false,
+  });
+}
+
 const unhandledRequests: string[] = [];
 
 beforeAll(() =>

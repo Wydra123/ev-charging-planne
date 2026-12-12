@@ -134,6 +134,99 @@
       "text": "Carbon Intensity API nie ma jeszcze prognozy na tyle półgodzin z rzędu. Wybierz krótsze ładowanie albo zajrzyj później."
     }
   },
+  "reservation": {
+    "eyebrow": "Rezerwacja ładowarki",
+    "title": "Zarezerwuj ładowarkę",
+    "lead": "Wybierz ładowarkę, dzień i godzinę. Rezerwujesz do 30 dni naprzód, na 1–6 pełnych godzin.",
+    "form": "Nowa rezerwacja",
+    "charger": {
+      "legend": "Ładowarka",
+      "name": "{{city}} · {{name}}",
+      "details": "{{code}} · {{power}} kW",
+      "count": "Pokazujemy {{shown}} z {{total}} ładowarek",
+      "countWithSelected": "Pokazujemy {{shown}} i wybraną z {{total}} ładowarek",
+      "countAll": "Wszystkie ładowarki: {{total}}",
+      "showAll": "Pokaż wszystkie ({{total}})",
+      "collapse": "Zwiń listę",
+      "loading": "Wczytujemy ładowarki…",
+      "error": "Nie udało się wczytać ładowarek.",
+      "retry": "Spróbuj ponownie",
+      "empty": "Nie ma jeszcze żadnej ładowarki."
+    },
+    "day": {
+      "legend": "Dzień",
+      "previous": "Poprzedni miesiąc",
+      "next": "Następny miesiąc",
+      "today": "{{day}} (dziś)",
+      "hint": "Wyszarzone dni są niedostępne (przeszłość albo ponad 30 dni)."
+    },
+    "hours": {
+      "legend": "Czas trwania",
+      "option": "{{hours}} h"
+    },
+    "start": {
+      "label": "Godzina rozpoczęcia (czas UK)",
+      "placeholder": "Wybierz godzinę",
+      "pickDay": "Najpierw wybierz dzień"
+    },
+    "summary": {
+      "missing": "Wybierz jeszcze: {{items}}",
+      "items": {
+        "charger": "ładowarkę",
+        "date": "dzień",
+        "hours": "czas trwania",
+        "start": "godzinę"
+      },
+      "ready": "{{day}} · {{from}}–{{to}}{{nextDay}} · {{hours}} h · {{charger}}",
+      "nextDay": " (+1 dzień)",
+      "charger": "{{code}} · {{city}}, {{name}}",
+      "yourTime": "Twój czas ({{zone}}): {{day}}, {{from}}–{{to}}"
+    },
+    "submit": "Zarezerwuj",
+    "submitting": "Rezerwujemy…",
+    "success": {
+      "title": "Zarezerwowano",
+      "text": "{{charger}} · {{day}}, {{from}}–{{to}} czasu UK",
+      "action": "Moje rezerwacje"
+    },
+    "errors": {
+      "charger": "Wybierz ładowarkę.",
+      "date": "Wybierz dzień.",
+      "hours": "Wybierz czas trwania.",
+      "start": "Wybierz godzinę rozpoczęcia."
+    },
+    "problem": {
+      "slotTaken": {
+        "title": "Ten termin jest już zajęty",
+        "conflict": "{{charger}} ma już rezerwację {{day}}, {{from}}–{{to}} czasu UK. Wybierz inną godzinę albo inną ładowarkę.",
+        "text": "Ktoś właśnie zarezerwował tę ładowarkę w tym czasie. Wybierz inną godzinę albo inną ładowarkę."
+      },
+      "past": {
+        "title": "Ten termin już minął",
+        "text": "Rezerwacja nie może zaczynać się w przeszłości. Wybierz późniejszą godzinę."
+      },
+      "tooFar": {
+        "title": "Ten termin jest za daleko",
+        "text": "Rezerwujesz najwyżej 30 dni naprzód. Wybierz wcześniejszy dzień."
+      },
+      "invalidTerm": {
+        "title": "Tego terminu nie da się zarezerwować",
+        "text": "Rezerwacja trwa od 1 do 6 pełnych godzin i zaczyna się o pełnej godzinie albo wpół do."
+      },
+      "chargerGone": {
+        "title": "Tej ładowarki już nie ma",
+        "text": "Lista ładowarek się zmieniła. Wybierz ładowarkę jeszcze raz."
+      },
+      "connection": {
+        "title": "Brak połączenia z serwerem",
+        "text": "Nie możemy połączyć się z serwerem. Spróbuj ponownie za chwilę."
+      },
+      "generic": {
+        "title": "Nie udało się zarezerwować",
+        "text": "Coś poszło nie tak. Spróbuj ponownie."
+      }
+    }
+  },
   "fuels": {
     "biomass": "Biomasa",
     "coal": "Węgiel",

@@ -1,6 +1,8 @@
 import { isValidElement, type ReactElement, Suspense } from 'react';
 import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 
+import { Toaster } from '@/shared/ui/toaster';
+
 import { ConnectionBanner } from '../connection/connection-banner';
 import { AppHeader } from './app-header';
 
@@ -36,6 +38,7 @@ export function AppLayout() {
         </Suspense>
       </main>
       {footer}
+      <Toaster />
       {/* A new page starts at the top; back and forward restore where the user was. */}
       <ScrollRestoration />
     </>

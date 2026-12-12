@@ -1,0 +1,22 @@
+import { type CreateReservationRequest, ReservationSchema } from '@ev/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { apiFetch } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/errors';
+
+import { CHARGERS_QUERY_KEY } from './use-chargers';
+
+/** `POST /api/reservations`; the account comes from the session cookie (D-144). */
+export function useCreateReservation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateReservationRequest) =>
+      apiFetch('/api/reservations', { method: 'POST', body, schema: ReservationSchema }),
+    onError: (error) => {
+      // The only 404 here is an unknown charger: the list on screen is out of date.
+      if (error instanceof ApiError && error.code === 'NOT_FOUND') {
+        void queryClient.invalidateQueries({ queryKey: CHARGERS_QUERY_KEY });
+      }
+    },
+  });
+}

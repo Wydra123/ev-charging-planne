@@ -3,6 +3,7 @@ import { setupServer } from 'msw/node';
 
 import { env } from '../lib/env';
 import { bestWindow } from './best-window';
+import { CHARGERS } from './chargers';
 import { MIX } from './energy-mix';
 
 /** Absolute URL of an API endpoint, as the app requests it. */
@@ -15,7 +16,8 @@ export function apiUrl(path: `/${string}`): string {
  * stay after every reset. The header asks who is signed in on every page, and a visitor without
  * a session is the usual case (`signedInAs` in accounts.ts changes it). The home page is the mix,
  * where many tests start or end up, so it gets the design's forecast; the charging window page,
- * where the header's tests run, gets the windows of the same forecast.
+ * where the header's tests run, gets the windows of the same forecast. Signing in leads to a new
+ * reservation, whose form lists the chargers.
  */
 export const server = setupServer(
   http.get(apiUrl('/api/me'), () =>
@@ -34,4 +36,5 @@ export const server = setupServer(
           { status: 400 },
         );
   }),
+  http.get(apiUrl('/api/chargers'), () => HttpResponse.json(CHARGERS)),
 );

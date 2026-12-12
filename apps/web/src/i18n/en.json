@@ -134,6 +134,99 @@
       "text": "Carbon Intensity API has no forecast for that many half-hours in a row yet. Pick a shorter charge or come back later."
     }
   },
+  "reservation": {
+    "eyebrow": "Charger reservation",
+    "title": "Book a charger",
+    "lead": "Pick a charger, a day and a time. You can book up to 30 days ahead, for 1–6 whole hours.",
+    "form": "New reservation",
+    "charger": {
+      "legend": "Charger",
+      "name": "{{city}} · {{name}}",
+      "details": "{{code}} · {{power}} kW",
+      "count": "Showing {{shown}} of {{total}} chargers",
+      "countWithSelected": "Showing {{shown}} and the selected one of {{total}} chargers",
+      "countAll": "All chargers: {{total}}",
+      "showAll": "Show all ({{total}})",
+      "collapse": "Show fewer",
+      "loading": "Loading chargers…",
+      "error": "Could not load the chargers.",
+      "retry": "Try again",
+      "empty": "There are no chargers yet."
+    },
+    "day": {
+      "legend": "Day",
+      "previous": "Previous month",
+      "next": "Next month",
+      "today": "{{day}} (today)",
+      "hint": "Greyed-out days are unavailable (in the past or more than 30 days ahead)."
+    },
+    "hours": {
+      "legend": "Duration",
+      "option": "{{hours}} h"
+    },
+    "start": {
+      "label": "Start time (UK time)",
+      "placeholder": "Choose a time",
+      "pickDay": "Choose a day first"
+    },
+    "summary": {
+      "missing": "Still to choose: {{items}}",
+      "items": {
+        "charger": "charger",
+        "date": "day",
+        "hours": "duration",
+        "start": "start time"
+      },
+      "ready": "{{day}} · {{from}}–{{to}}{{nextDay}} · {{hours}} h · {{charger}}",
+      "nextDay": " (+1 day)",
+      "charger": "{{code}} · {{city}}, {{name}}",
+      "yourTime": "Your time ({{zone}}): {{day}}, {{from}}–{{to}}"
+    },
+    "submit": "Book",
+    "submitting": "Booking…",
+    "success": {
+      "title": "Booked",
+      "text": "{{charger}} · {{day}}, {{from}}–{{to}} UK time",
+      "action": "My reservations"
+    },
+    "errors": {
+      "charger": "Choose a charger.",
+      "date": "Choose a day.",
+      "hours": "Choose a duration.",
+      "start": "Choose a start time."
+    },
+    "problem": {
+      "slotTaken": {
+        "title": "This time is already taken",
+        "conflict": "{{charger}} is already booked {{day}}, {{from}}–{{to}} UK time. Choose another time or another charger.",
+        "text": "Someone has just booked this charger for that time. Choose another time or another charger."
+      },
+      "past": {
+        "title": "This time has passed",
+        "text": "A reservation cannot start in the past. Choose a later time."
+      },
+      "tooFar": {
+        "title": "This time is too far ahead",
+        "text": "You can book at most 30 days ahead. Choose an earlier day."
+      },
+      "invalidTerm": {
+        "title": "This time cannot be booked",
+        "text": "A reservation lasts 1 to 6 whole hours and starts on the hour or at half past."
+      },
+      "chargerGone": {
+        "title": "This charger is no longer available",
+        "text": "The list of chargers has changed. Choose a charger again."
+      },
+      "connection": {
+        "title": "No connection to the server",
+        "text": "We cannot reach the server. Please try again in a moment."
+      },
+      "generic": {
+        "title": "Could not book",
+        "text": "Something went wrong. Please try again."
+      }
+    }
+  },
   "fuels": {
     "biomass": "Biomass",
     "coal": "Coal",

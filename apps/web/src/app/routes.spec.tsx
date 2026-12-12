@@ -24,7 +24,7 @@ describe('routes', () => {
 
   it.each([
     ['/reservations', 'Moje rezerwacje'],
-    ['/reservations/new', 'Rezerwacja'],
+    ['/reservations/new', pl.reservation.title],
     ['/account', 'Moje konto'],
   ])('shows the page of %s inside the app layout when signed in', async (path, title) => {
     signedInAs();

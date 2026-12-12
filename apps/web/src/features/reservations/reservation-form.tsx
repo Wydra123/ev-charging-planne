@@ -1,0 +1,290 @@
+import {
+  ChargingHoursSchema,
+  CreateReservationRequestSchema,
+  DateSchema,
+  MAX_CHARGING_HOURS,
+  MIN_CHARGING_HOURS,
+  type Reservation,
+} from '@ev/shared';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { type ReactNode, useId } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { toast } from 'sonner';
+
+import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
+import { useNow } from '@/features/energy/use-now';
+import { useFormat } from '@/i18n/format';
+import { Button } from '@/shared/ui/button';
+import { Field } from '@/shared/ui/field';
+
+import { ChargerList } from './charger-list';
+import { DayCalendar } from './day-calendar';
+import { ReservationAlert } from './reservation-alert';
+import { reservationProblem } from './reservation-problem';
+import { ReservationSummary } from './reservation-summary';
+import { bookableDays, startSlots, ukDate } from './start-slots';
+import { termIn } from './term-in';
+import { useChargers } from './use-chargers';
+import { useCreateReservation } from './use-create-reservation';
+
+/**
+ * The request of `POST /api/reservations` (shared), plus the day the start is picked from. The API
+ * takes any number of hours and answers 422 for a wrong one (D-125); the form offers 1–6 only.
+ */
+const ReservationFormSchema = CreateReservationRequestSchema.extend({
+  hours: ChargingHoursSchema,
+  date: DateSchema,
+});
+
+const HOUR_OPTIONS = Array.from(
+  { length: MAX_CHARGING_HOURS - MIN_CHARGING_HOURS + 1 },
+  (_, index) => MIN_CHARGING_HOURS + index,
+);
+
+/**
+ * „Nowa rezerwacja”: charger, day, length and start, in UK time like the chargers' own clocks;
+ * the summary adds the visitor's time when it differs (D-32). The form repeats the API's rules
+ * only for convenience (D-21): what the API refuses is explained by its code (D-31).
+ */
+export function ReservationForm() {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const navigate = useNavigate();
+  const now = useNow();
+  const chargers = useChargers();
+  const create = useCreateReservation();
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors, isSubmitted },
+  } = useForm({
+    resolver: zodResolver(ReservationFormSchema),
+    defaultValues: { chargerId: '', date: '', start: '' },
+  });
+  const [chargerId, date, hours, start] = useWatch({
+    control,
+    name: ['chargerId', 'date', 'hours', 'start'],
+  });
+
+  const bookable = bookableDays(now);
+  const slots = date ? startSlots(date, now) : [];
+  const slot = slots.find((option) => option.start === start);
+  const charger = chargers.data?.find((option) => option.id === chargerId);
+  const complete = Boolean(charger && date && hours && slot);
+  // A new pick answers the last refusal, so its message goes.
+  const forgetRefusal = () => create.reset();
+
+  const pickDate = (next: string) => {
+    // The picked time stays on the new day, if a reservation can start then.
+    const sameTime = startSlots(next, now).find(
+      (option) => option.available && option.label === slot?.label,
+    );
+    setValue('date', next, { shouldValidate: isSubmitted });
+    setValue('start', sameTime?.start ?? '', { shouldValidate: isSubmitted });
+    forgetRefusal();
+  };
+
+  const confirm = (reservation: Reservation) => {
+    toast.success(t('reservation.success.title'), {
+      description: t('reservation.success.text', {
+        charger: reservation.charger.code,
+        ...termIn(format, reservation.start, reservation.end, UK_TIME_ZONE),
+      }),
+      action: {
+        label: t('reservation.success.action'),
+        onClick: () => void navigate('/reservations'),
+      },
+    });
+    // The same term cannot be booked twice; the charger and the day stay for the next one.
+    setValue('start', '');
+  };
+
+  const onSubmit = handleSubmit((values) => {
+    if (create.isPending) {
+      return;
+    }
+    create.mutate(
+      { chargerId: values.chargerId, start: values.start, hours: values.hours },
+      {
+        onSuccess: confirm,
+        onError: (error) => {
+          if (reservationProblem(error).kind === 'chargerGone') {
+            setValue('chargerId', '');
+          }
+        },
+      },
+    );
+  });
+
+  const chargerField = register('chargerId', { onChange: forgetRefusal });
+
+  return (
+    // The availability calendar (T5.11) comes beside the form, so it keeps the design's width.
+    <form
+      noValidate
+      aria-label={t('reservation.form')}
+      onSubmit={(event) => void onSubmit(event)}
+      className="flex w-full flex-col gap-5.5 rounded-[18px] border border-line bg-surface p-6 desktop:max-w-118"
+    >
+      <Fieldset
+        legend={t('reservation.charger.legend')}
+        error={errors.chargerId && t('reservation.errors.charger')}
+      >
+        {chargers.isPending ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('reservation.charger.loading')}
+          </p>
+        ) : chargers.isError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-err-bd bg-err-bg px-4 py-3 text-sm font-semibold text-err-ink"
+          >
+            {t('reservation.charger.error')}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void chargers.refetch()}
+            >
+              {t('reservation.charger.retry')}
+            </Button>
+          </div>
+        ) : chargers.data.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('reservation.charger.empty')}</p>
+        ) : (
+          <ChargerList
+            chargers={chargers.data}
+            selectedId={chargerId}
+            field={chargerField}
+            invalid={!!errors.chargerId}
+          />
+        )}
+      </Fieldset>
+
+      <Controller
+        control={control}
+        name="date"
+        render={({ field, fieldState }) => (
+          <Fieldset
+            legend={t('reservation.day.legend')}
+            error={fieldState.error && t('reservation.errors.date')}
+          >
+            <DayCalendar
+              value={field.value}
+              today={ukDate(now)}
+              bookable={bookable}
+              onSelect={pickDate}
+              focusRef={field.ref}
+            />
+          </Fieldset>
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="hours"
+        render={({ field, fieldState }) => (
+          <Fieldset
+            legend={t('reservation.hours.legend')}
+            error={fieldState.error && t('reservation.errors.hours')}
+          >
+            <div className="grid grid-cols-6 gap-1.5">
+              {HOUR_OPTIONS.map((option) => (
+                <button
+                  key={option}
+                  ref={option === MIN_CHARGING_HOURS ? field.ref : undefined}
+                  type="button"
+                  aria-pressed={option === field.value}
+                  onClick={() => {
+                    field.onChange(option);
+                    forgetRefusal();
+                  }}
+                  className="min-h-12 min-w-0 rounded-[10px] border border-line font-display text-[15px] font-semibold transition-colors aria-pressed:border-sel-bg aria-pressed:bg-sel-bg aria-pressed:text-sel-ink"
+                >
+                  {t('reservation.hours.option', { hours: option })}
+                </button>
+              ))}
+            </div>
+          </Fieldset>
+        )}
+      />
+
+      <Field
+        label={t('reservation.start.label')}
+        error={errors.start && t('reservation.errors.start')}
+      >
+        {(fieldProps) => (
+          <select
+            {...fieldProps}
+            // Controlled: a new day's options appear after the start is set, which an
+            // uncontrolled select would not show.
+            value={start}
+            disabled={!date}
+            className="min-h-12 w-full rounded-md border border-input bg-surface px-3 text-base text-ink disabled:opacity-50 aria-invalid:border-danger"
+            {...register('start', { onChange: forgetRefusal })}
+          >
+            <option value="">
+              {date ? t('reservation.start.placeholder') : t('reservation.start.pickDay')}
+            </option>
+            {slots.map((option) => (
+              <option key={option.start} value={option.start} disabled={!option.available}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+
+      <ReservationSummary charger={charger} date={date} hours={hours} slot={slot} />
+
+      {create.isError && (
+        <ReservationAlert
+          problem={reservationProblem(create.error)}
+          chargerCode={
+            chargers.data?.find((option) => option.id === create.variables?.chargerId)?.code
+          }
+        />
+      )}
+
+      {/* aria-disabled, not disabled: pressing it while something is missing says what. */}
+      <Button
+        type="submit"
+        variant="primary"
+        size="lg"
+        aria-disabled={!complete || create.isPending}
+        className="aria-disabled:opacity-45"
+      >
+        {create.isPending ? t('reservation.submitting') : t('reservation.submit')}
+      </Button>
+    </form>
+  );
+}
+
+/** A group of the form's controls under a legend, with the group's error below the legend. */
+function Fieldset({
+  legend,
+  error,
+  children,
+}: {
+  legend: string;
+  error: string | undefined;
+  children: ReactNode;
+}) {
+  const errorId = useId();
+  return (
+    <fieldset aria-describedby={error ? errorId : undefined} className="min-w-0">
+      <legend className="mb-2.5 font-semibold">{legend}</legend>
+      {error && (
+        <p id={errorId} className="mb-2.5 text-sm font-medium text-err-ink">
+          {error}
+        </p>
+      )}
+      {children}
+    </fieldset>
+  );
+}
