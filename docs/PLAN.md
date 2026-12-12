@@ -333,6 +333,9 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Commit: `feat(web): add arrival check-in`
 
 - [ ] **T7.20** api: rola admina (nadawana w bazie, opis w `docs/DEPLOYMENT.md`), guard 403, dziennik zdarzeń (`audit_log`) i licznik ruchu API per godzina. Testy. (D-148)
+  Podział (dwa niezależne obszary):
+  - [x] **T7.20a** api: `AdminGuard` (403), tabela `audit_log`, `ActivityLog` i wpisy z logowania, rejestracji, przypomnień, nieobecności i konfliktów rezerwacji; opis nadawania roli w `docs/DEPLOYMENT.md`. Testy. (D-203)
+  - [ ] **T7.20b** api: licznik ruchu API per godzina i ostatnie żądania w pamięci. Testy.
   Commit: `feat(api): add admin role and activity log`
 
 - [ ] **T7.21** api: endpointy panelu admina — przegląd (ruch 24 h, stan usług, dziennik), rezerwacje (oznaczenie obecności, anulowanie), użytkownicy (blokada, e-mail przez `Mailer`); każda akcja w dzienniku. Testy e2e. (D-148)

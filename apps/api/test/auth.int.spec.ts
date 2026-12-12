@@ -11,7 +11,7 @@ import { SESSION_TTL_MS } from '../src/auth/auth.service';
 import { SESSION_COOKIE_SECURE } from '../src/auth/auth.tokens';
 import { hashSessionToken } from '../src/auth/session-token';
 import { FixedClock } from '../src/common/clock';
-import { sessions, users } from '../src/database/schema';
+import { auditLog, sessions, users } from '../src/database/schema';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
 import { testClockModule } from './test-clock';
 
@@ -174,6 +174,33 @@ describe('accounts and sessions (D-143)', () => {
       const left = await db.select().from(sessions);
       expect(left).toHaveLength(1);
       expect(left[0]?.expiresAt.getTime()).toBeGreaterThan(clock.now().getTime());
+    });
+  });
+
+  describe('activity log (D-203)', () => {
+    it('keeps new accounts and sign-ins, failed ones with the e-mail tried', async () => {
+      await register().expect(201);
+      await register().expect(409);
+      await login({ email: 'nobody@example.com', password: KASIA.password }).expect(401);
+      await login({ email: KASIA.email, password: 'Wrong#2026' }).expect(401);
+      await login().expect(200);
+
+      const rows = await db
+        .select({ action: auditLog.action, ok: auditLog.ok, actor: auditLog.actor })
+        .from(auditLog);
+      expect(rows).toHaveLength(5);
+      expect(rows).toEqual(
+        expect.arrayContaining([
+          { action: 'auth.register', ok: true, actor: KASIA.email },
+          { action: 'auth.register', ok: false, actor: KASIA.email },
+          { action: 'auth.login', ok: false, actor: 'nobody@example.com' },
+          { action: 'auth.login', ok: false, actor: KASIA.email },
+          { action: 'auth.login', ok: true, actor: KASIA.email },
+        ]),
+      );
+      expect(await db.selectDistinct({ source: auditLog.source }).from(auditLog)).toEqual([
+        { source: 'AUTH' },
+      ]);
     });
   });
 

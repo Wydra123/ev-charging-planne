@@ -1,6 +1,9 @@
 // Drizzle table definitions. drizzle-kit diffs this file to generate SQL migrations
 // (`pnpm --filter api db:generate`).
 import {
+  ACTIVITY_SOURCES,
+  type ActivityAction,
+  type ActivityDetails,
   COLOR_MODES,
   DEFAULT_COLOR_MODE,
   DEFAULT_REMIND_LEAD_MIN,
@@ -18,6 +21,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -179,4 +183,28 @@ export const sessions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (table) => [index('sessions_user_id_idx').on(table.userId)],
+);
+
+/**
+ * The admin's activity log (D-203): sign-ins, e-mails, job runs, database refusals and admin
+ * actions. API requests are counted apart (they would flood it); this keeps what matters later.
+ */
+export const auditLog = pgTable(
+  'audit_log',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    at: timestamp('at', { withTimezone: true }).notNull(),
+    source: text('source', { enum: ACTIVITY_SOURCES }).notNull(),
+    // No CHECK: the list of actions grows with the app, and old rows keep their names.
+    action: text('action').$type<ActivityAction>().notNull(),
+    ok: boolean('ok').notNull(),
+    /** The e-mail of who did it; `null` for the system and for visitors not signed in. */
+    actor: text('actor'),
+    details: jsonb('details').$type<ActivityDetails>().notNull().default({}),
+  },
+  (table) => [
+    check('audit_log_source_valid', sql`${table.source} ${oneOf(ACTIVITY_SOURCES)}`),
+    // The panel reads the latest entries first.
+    index('audit_log_at_idx').on(table.at.desc()),
+  ],
 );

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { LoginRequest, Me, RegisterRequest, UpdateMeRequest } from '@ev/shared';
 import { Injectable } from '@nestjs/common';
 
+import { ActivityLog } from '../activity/activity-log';
 import { Clock } from '../common/clock';
 import { PG_UNIQUE_VIOLATION, pgErrorCode } from '../database/pg-error';
 import {
@@ -49,6 +50,7 @@ export class AuthService {
     private readonly users: UsersRepository,
     private readonly sessions: SessionsRepository,
     private readonly clock: Clock,
+    private readonly activity: ActivityLog,
   ) {}
 
   /**
@@ -67,25 +69,43 @@ export class AuthService {
       });
     } catch (error) {
       if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
+        await this.activity.record({
+          source: 'AUTH',
+          action: 'auth.register',
+          ok: false,
+          actor: request.email,
+        });
         throw new EmailTakenError();
       }
       throw error;
     }
+    await this.activity.record({ source: 'AUTH', action: 'auth.register', actor: user.email });
     return { user: toMe(user), session: await this.createSession(user.id) };
   }
 
   /** @throws InvalidCredentialsError (401) for an unknown e-mail or a wrong password alike. */
   async login(request: LoginRequest): Promise<SignedIn> {
     const user = await this.users.findByEmail(request.email);
+    // Failed sign-ins go to the activity log with the e-mail tried, as the admin panel shows them.
+    const refuse = async () => {
+      await this.activity.record({
+        source: 'AUTH',
+        action: 'auth.login',
+        ok: false,
+        actor: request.email,
+      });
+      return new InvalidCredentialsError();
+    };
     if (!user) {
       this.dummyHash ??= hashPassword(randomUUID());
       await verifyPassword(request.password, await this.dummyHash);
-      throw new InvalidCredentialsError();
+      throw await refuse();
     }
     if (!(await verifyPassword(request.password, user.passwordHash))) {
-      throw new InvalidCredentialsError();
+      throw await refuse();
     }
     await this.sessions.deleteExpired(user.id, this.clock.now());
+    await this.activity.record({ source: 'AUTH', action: 'auth.login', actor: user.email });
     return { user: toMe(user), session: await this.createSession(user.id) };
   }
 
@@ -102,6 +122,7 @@ export class AuthService {
       throw new DemoAccountMissingError();
     }
     await this.sessions.deleteExpired(user.id, this.clock.now());
+    await this.activity.record({ source: 'AUTH', action: 'auth.demo', actor: user.email });
     return { user: toMe(user), session: await this.createSession(user.id, DEMO_SESSION_TTL_MS) };
   }
 

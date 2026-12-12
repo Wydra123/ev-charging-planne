@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { ActivityModule } from '../activity/activity.module';
 import { AuthCoreModule } from '../auth/auth-core.module';
 import { APP_CONFIG, type AppConfig } from '../common/config/app-config';
 import { EnergyModule } from '../energy/energy.module';
@@ -14,7 +15,7 @@ import { REMINDERS_CONFIG, type RemindersConfig } from './reminders.tokens';
 /** Reminder e-mails before reservations (D-190, D-192). */
 @Module({
   // Energy for the clean share of the reservation's time in the e-mail; auth for the settings.
-  imports: [MailModule, EnergyModule, AuthCoreModule],
+  imports: [MailModule, EnergyModule, AuthCoreModule, ActivityModule],
   controllers: [RemindersController, NotificationsController],
   providers: [
     {

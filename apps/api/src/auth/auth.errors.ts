@@ -32,6 +32,15 @@ export class UnauthenticatedError extends DomainError {
   }
 }
 
+/** A route of the admin panel for someone without the admin role (D-148). */
+export class AdminOnlyError extends DomainError {
+  readonly code = ErrorCode.FORBIDDEN;
+
+  constructor() {
+    super('Only an admin can do this.');
+  }
+}
+
 /** `POST /api/auth/demo` before the seed has created the demo account (D-146). */
 export class DemoAccountMissingError extends DomainError {
   readonly code = ErrorCode.NOT_FOUND;

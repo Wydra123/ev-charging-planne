@@ -1,4 +1,4 @@
-import { ErrorResponseSchema } from '@ev/shared';
+import { ErrorResponseSchema, reservationNumber } from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { eq } from 'drizzle-orm';
@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { configureApp } from '../src/app.setup';
 import { FixedClock } from '../src/common/clock';
-import { chargers, reservations, users } from '../src/database/schema';
+import { auditLog, chargers, reservations, users } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { CarbonIntensityClient } from '../src/energy/carbon-intensity.client';
 import { FakeMailer } from '../src/mail/fake.mailer';
@@ -102,6 +102,49 @@ describe('POST /api/internal/reminders/run', () => {
   afterAll(async () => {
     await app.close();
     await close();
+  });
+
+  it('logs each e-mail and every run, also an empty one (D-203)', async () => {
+    const id = await reserve('03:00', '02:00');
+
+    await run().expect(200);
+    await run().expect(200);
+
+    const rows = await db
+      .select({
+        source: auditLog.source,
+        action: auditLog.action,
+        ok: auditLog.ok,
+        actor: auditLog.actor,
+        details: auditLog.details,
+      })
+      .from(auditLog);
+    expect(rows).toHaveLength(3);
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        {
+          source: 'MAIL',
+          action: 'mail.reminder',
+          ok: true,
+          actor: 'alice@example.com',
+          details: { reservation: reservationNumber(id), charger: 'LDN-01' },
+        },
+        {
+          source: 'CRON',
+          action: 'cron.reminders',
+          ok: true,
+          actor: null,
+          details: { sent: 1, failed: 0 },
+        },
+        {
+          source: 'CRON',
+          action: 'cron.reminders',
+          ok: true,
+          actor: null,
+          details: { sent: 0, failed: 0 },
+        },
+      ]),
+    );
   });
 
   it('e-mails a due reminder once, with the details of the reservation', async () => {

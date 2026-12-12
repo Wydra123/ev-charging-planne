@@ -50,6 +50,13 @@
       "when": 1797109893541,
       "tag": "0006_add_no_shows",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797113431444,
+      "tag": "0007_add_audit_log",
+      "breakpoints": true
     }
   ]
 }

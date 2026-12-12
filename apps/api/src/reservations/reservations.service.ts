@@ -11,6 +11,7 @@ import {
 import { Injectable } from '@nestjs/common';
 
 import { ChargersService } from '../chargers/chargers.service';
+import { ActivityLog } from '../activity/activity-log';
 import { Clock } from '../common/clock';
 import { PG_EXCLUSION_VIOLATION, pgErrorCode } from '../database/pg-error';
 import { WINDOW_HORIZON_HOURS } from '../energy/domain/best-window';
@@ -39,6 +40,7 @@ export class ReservationsService {
     private readonly chargersService: ChargersService,
     private readonly energyService: EnergyService,
     private readonly clock: Clock,
+    private readonly activity: ActivityLog,
   ) {}
 
   /**
@@ -72,6 +74,13 @@ export class ReservationsService {
       return toReservation(row, charger);
     } catch (error) {
       if (pgErrorCode(error) === PG_EXCLUSION_VIOLATION) {
+        // The database, not the API, caught the overlap: the panel shows it as a DB event (D-203).
+        await this.activity.record({
+          source: 'DB',
+          action: 'db.slotTaken',
+          ok: false,
+          details: { charger: charger.code },
+        });
         throw new SlotTakenError(await this.repository.findActiveOverlap(charger.id, start, end));
       }
       throw error;

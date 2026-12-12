@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { configureApp } from '../src/app.setup';
 import { FixedClock } from '../src/common/clock';
-import { chargers, reservations, users } from '../src/database/schema';
+import { auditLog, chargers, reservations, users } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { FakeMailer } from '../src/mail/fake.mailer';
 import { Mailer } from '../src/mail/mailer';
@@ -180,6 +180,16 @@ describe('no-shows (D-198)', () => {
     expect(RunSchema.parse((await run().expect(200)).body)).toEqual({ marked: 2, blocked: 0 });
     expect(await blockedUntilOf(alice.id)).toBeNull();
     expect(await blockedUntilOf(demo.id)).toBeNull();
+  });
+
+  it('logs every run with what it did (D-203)', async () => {
+    await run().expect(200);
+
+    expect(
+      await db
+        .select({ source: auditLog.source, action: auditLog.action, details: auditLog.details })
+        .from(auditLog),
+    ).toEqual([{ source: 'CRON', action: 'cron.noShows', details: { marked: 0, blocked: 0 } }]);
   });
 
   it('refuses a call without the right secret (401)', async () => {

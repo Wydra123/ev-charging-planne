@@ -1,4 +1,5 @@
 export * from './accounts';
+export * from './activity';
 export * from './chargers';
 export * from './energy';
 export * from './errors';

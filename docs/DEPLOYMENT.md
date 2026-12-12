@@ -165,6 +165,23 @@ Odwiedzający mogą anulować te rezerwacje i zmienić motyw, a z czasem nadchod
 
 Seed usuwa rezerwacje konta demo, tworzy je od nowa i przywraca domyślny motyw. Jeśli ktoś inny zajął już ładowarkę w tym czasie, ta jedna rezerwacja jest pomijana: wynik to wtedy np. `Seeded the demo account with 4 reservations (1 skipped: the charger was taken).`
 
+## Konto admina
+
+Panel admina (`/admin`) widzi tylko konto z rolą `ADMIN` (D-148). Rolę nadaje się ręcznie w bazie — w aplikacji nie ma na to przycisku, więc nikt nie zostanie adminem przez rejestrację:
+
+1. Załóż zwykłe konto w aplikacji (ekran logowania → **Rejestracja**).
+2. W Neonie otwórz **SQL Editor** (baza `neondb`, gałąź produkcyjna) i wykonaj, z adresem tego konta:
+
+   ```sql
+   UPDATE users SET role = 'ADMIN' WHERE email = 'twoj.adres@example.com';
+   ```
+
+   Wynik `UPDATE 1` znaczy, że konto ma rolę. `UPDATE 0` — nie ma konta z tym adresem (adres zapisuje się małymi literami).
+
+3. Wyloguj się i zaloguj ponownie albo odśwież stronę — rola jest czytana przy każdym żądaniu, więc nie trzeba nowej sesji.
+
+Odebranie roli: to samo z `role = 'USER'`. Konto demo nie powinno być adminem — korzystają z niego wszyscy odwiedzający. Lokalnie zamiast Neona: `docker compose exec db psql -U ev ev` i to samo polecenie.
+
 ## Migracje bazy
 
 Każdy start kontenera api to `node dist/database/migrate.js && exec node dist/main.js` (`CMD` w [`apps/api/Dockerfile`](../apps/api/Dockerfile), D-142). Na darmowym planie Rendera to jedyne miejsce na migracje — nie ma tam osobnego kroku przed wdrożeniem.

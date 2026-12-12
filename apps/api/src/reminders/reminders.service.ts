@@ -1,7 +1,8 @@
-import type { Me, UpdateNotificationsRequest } from '@ev/shared';
+import { type Me, reservationNumber, type UpdateNotificationsRequest } from '@ev/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { UnauthenticatedError } from '../auth/auth.errors';
+import { ActivityLog } from '../activity/activity-log';
 import { Clock } from '../common/clock';
 import { EnergyService } from '../energy/energy.service';
 import { Mailer } from '../mail/mailer';
@@ -32,6 +33,7 @@ export class RemindersService {
     private readonly mailer: Mailer,
     private readonly clock: Clock,
     @Inject(REMINDERS_CONFIG) private readonly config: RemindersConfig,
+    private readonly activity: ActivityLog,
   ) {}
 
   /**
@@ -41,24 +43,40 @@ export class RemindersService {
   async runDue(): Promise<ReminderRun> {
     const now = this.clock.now();
     const due = await this.repository.claimDue(now, REMINDER_BATCH_SIZE);
-    if (due.length === 0) {
-      return { sent: 0, failed: 0 };
-    }
-
-    const forecast = await this.forecast();
     const run: ReminderRun = { sent: 0, failed: 0 };
-    for (const reminder of due) {
-      try {
-        await this.mailer.send({ to: reminder.email, ...this.emailOf(reminder, forecast) });
-        run.sent += 1;
-      } catch (error) {
-        run.failed += 1;
-        this.logger.error(
-          `Reminder of reservation ${reminder.reservationId} not sent: ${describe(error)}`,
-        );
-        await this.repository.release(reminder.reservationId, now);
+    if (due.length > 0) {
+      const forecast = await this.forecast();
+      for (const reminder of due) {
+        const mail = {
+          source: 'MAIL',
+          action: 'mail.reminder',
+          actor: reminder.email,
+          details: {
+            reservation: reservationNumber(reminder.reservationId),
+            charger: reminder.charger.code,
+          },
+        } as const;
+        try {
+          await this.mailer.send({ to: reminder.email, ...this.emailOf(reminder, forecast) });
+          run.sent += 1;
+          await this.activity.record(mail);
+        } catch (error) {
+          run.failed += 1;
+          this.logger.error(
+            `Reminder of reservation ${reminder.reservationId} not sent: ${describe(error)}`,
+          );
+          await this.repository.release(reminder.reservationId, now);
+          await this.activity.record({ ...mail, ok: false });
+        }
       }
     }
+    // Every run, also an empty one: the panel shows when the job last ran (D-203).
+    await this.activity.record({
+      source: 'CRON',
+      action: 'cron.reminders',
+      ok: run.failed === 0,
+      details: { sent: run.sent, failed: run.failed },
+    });
     return run;
   }
 

@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { configureApp } from '../src/app.setup';
 import { FixedClock } from '../src/common/clock';
-import { chargers, reservations, users } from '../src/database/schema';
+import { auditLog, chargers, reservations, users } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { ReservationsModule } from '../src/reservations/reservations.module';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
@@ -156,6 +156,12 @@ describe('POST /api/reservations', () => {
           conflict: { start: '2027-01-10T10:00:00.000Z', end: '2027-01-10T13:00:00.000Z' },
         },
       });
+      // The database caught the overlap: the admin's activity log shows it (D-203).
+      expect(
+        await db
+          .select({ source: auditLog.source, action: auditLog.action, details: auditLog.details })
+          .from(auditLog),
+      ).toEqual([{ source: 'DB', action: 'db.slotTaken', details: { charger: 'LDN-01' } }]);
     });
 
     it('answers 404 NOT_FOUND for an unknown charger', async () => {

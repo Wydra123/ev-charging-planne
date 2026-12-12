@@ -1,6 +1,7 @@
 import { NO_SHOW_PERIOD_DAYS } from '@ev/shared';
 import { Injectable } from '@nestjs/common';
 
+import { ActivityLog } from '../activity/activity-log';
 import { Clock } from '../common/clock';
 import { blockAfterNoShows, noShowStarts } from './domain/no-show';
 import { NoShowsRepository } from './no-shows.repository';
@@ -21,6 +22,7 @@ export class NoShowsService {
   constructor(
     private readonly repository: NoShowsRepository,
     private readonly clock: Clock,
+    private readonly activity: ActivityLog,
   ) {}
 
   /**
@@ -43,6 +45,8 @@ export class NoShowsService {
         blocked += 1;
       }
     }
-    return { marked: marked.length, blocked };
+    const run = { marked: marked.length, blocked };
+    await this.activity.record({ source: 'CRON', action: 'cron.noShows', details: { ...run } });
+    return run;
   }
 }

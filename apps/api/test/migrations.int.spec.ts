@@ -41,6 +41,7 @@ describe('runMigrations (run by the api container on start)', () => {
       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1",
     );
     expect(tables.rows.map((row) => row.table_name)).toEqual([
+      'audit_log',
       'chargers',
       'reservations',
       'sessions',
