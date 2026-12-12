@@ -1,9 +1,10 @@
-import type {
-  BestWindowResponse,
-  Booking,
-  BookingsQuery,
-  CreateReservationRequest,
-  Reservation,
+import {
+  DEFAULT_REMIND_LEAD_MIN,
+  type BestWindowResponse,
+  type Booking,
+  type BookingsQuery,
+  type CreateReservationRequest,
+  type Reservation,
 } from '@ev/shared';
 import { Injectable } from '@nestjs/common';
 
@@ -12,6 +13,7 @@ import { Clock } from '../common/clock';
 import { PG_EXCLUSION_VIOLATION, pgErrorCode } from '../database/pg-error';
 import { WINDOW_HORIZON_HOURS } from '../energy/domain/best-window';
 import { EnergyService } from '../energy/energy.service';
+import { remindAt } from './domain/remind-at';
 import { validateReservation } from './domain/validate-reservation';
 import { ReservationNotFoundError } from './reservation-not-found.error';
 import { ReservationStartedError } from './reservation-started.error';
@@ -40,6 +42,9 @@ export class ReservationsService {
       now,
     );
     const charger = await this.chargersService.get(request.chargerId);
+    // With reminders turned off in the account the reservation still keeps its reminder time:
+    // turning them on again reminds of it (D-190).
+    const lead = (await this.repository.findRemindLead(userId)) ?? DEFAULT_REMIND_LEAD_MIN;
 
     try {
       const row = await this.repository.insert({
@@ -48,6 +53,7 @@ export class ReservationsService {
         start,
         end,
         createdAt: now,
+        remindAt: remindAt(start, lead, now),
       });
       return toReservation(row, charger);
     } catch (error) {

@@ -56,7 +56,16 @@ describe('users and sessions tables (D-143, D-151)', () => {
       theme: 'classic',
       colorMode: 'system',
       isDemo: false,
+      remindLeadMin: 60,
     });
+  });
+
+  it('accepts only the reminder leads of the account, or none', async () => {
+    expect(await violatedConstraint(insertUser({ remindLeadMin: 45 }))).toBe(
+      'users_remind_lead_min_valid',
+    );
+    const [user] = await insertUser({ remindLeadMin: null });
+    expect(user?.remindLeadMin).toBeNull();
   });
 
   it('rejects a second account with the same e-mail', async () => {

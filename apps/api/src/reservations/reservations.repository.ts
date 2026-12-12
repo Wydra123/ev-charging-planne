@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, gt, lt, sql } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
-import { chargers, reservations } from '../database/schema';
+import { chargers, reservations, users } from '../database/schema';
 import type { ConflictingRange } from './slot-taken.error';
 
 export type ReservationRow = typeof reservations.$inferSelect;
@@ -20,6 +20,8 @@ export interface NewReservation {
   start: Date;
   end: Date;
   createdAt: Date;
+  /** When its reminder is due, or `null` for none (D-190). */
+  remindAt: Date | null;
 }
 
 @Injectable()
@@ -39,6 +41,7 @@ export class ReservationsRepository {
         startAt: reservation.start,
         endAt: reservation.end,
         createdAt: reservation.createdAt,
+        remindAt: reservation.remindAt,
       })
       .returning();
     // INSERT … RETURNING of one row returns exactly one row or throws.
@@ -46,6 +49,18 @@ export class ReservationsRepository {
       throw new Error('Insert returned no row');
     }
     return row;
+  }
+
+  /**
+   * How many minutes before the start the user wants reminders, or `null` when they turned them
+   * off (also for an unknown user; creating the reservation then fails on the foreign key).
+   */
+  async findRemindLead(userId: string): Promise<number | null> {
+    const [row] = await this.db
+      .select({ remindLeadMin: users.remindLeadMin })
+      .from(users)
+      .where(eq(users.id, userId));
+    return row?.remindLeadMin ?? null;
   }
 
   /**

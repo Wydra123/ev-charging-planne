@@ -302,7 +302,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   - [x] **T7.10a** `useGeolocation`, sortowanie listy w przeglądarce, odległości i „Najbliżej Ciebie”, pole lokalizacji z projektu (poza UK bez podmiany na Londyn). Commit: `feat(web): sort chargers by the visitor's location`
   - [x] **T7.10b** mapa SVG UK z pinezkami (klik = wybór), „Ty”, linia do najbliższej, przybliżanie, grupy pinezek. Commit: `feat(web): add nearest charger map`
 
-- [ ] **T7.11** db: `users.remind_lead_min` (null = wyłączone, domyślnie 60), `reservations.remind_at`, `reminder_sent_at` + indeks częściowy po `remind_at` (status ACTIVE, nie wysłane). `remind_at` liczony przy tworzeniu rezerwacji i przeliczany przy zmianie ustawień (tylko niewysłane).
+- [x] **T7.11** db: `users.remind_lead_min` (null = wyłączone, domyślnie 60), `reservations.remind_at`, `reminder_sent_at` + indeks częściowy po `remind_at` (status ACTIVE, nie wysłane). `remind_at` liczony przy tworzeniu rezerwacji i przeliczany przy zmianie ustawień (tylko niewysłane). (D-190; przeliczanie przy zmianie ustawień razem z ich endpointem w T7.14)
   Commit: `feat(db): add reminder columns`
 - [ ] **T7.12** api: interfejs `Mailer` + `ResendMailer` (HTTP API, klucz z env) + `FakeMailer`; szablon maila HTML + wersja tekstowa, czas Europe/London.
   Commit: `feat(api): add mailer`

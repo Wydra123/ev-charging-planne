@@ -50,6 +50,12 @@ export type ColorMode = z.infer<typeof ColorModeSchema>;
 export const DEFAULT_THEME: Theme = 'classic';
 export const DEFAULT_COLOR_MODE: ColorMode = 'system';
 
+/** How long before the start a reminder e-mail goes out, in minutes: the choices of the account. */
+export const REMIND_LEADS_MIN = [30, 60, 120, 1440] as const;
+export type RemindLead = (typeof REMIND_LEADS_MIN)[number];
+/** What a new account starts with: reminders on, an hour before the start. */
+export const DEFAULT_REMIND_LEAD_MIN: RemindLead = 60;
+
 /** `ADMIN` is granted by hand in the database (D-148). */
 export const USER_ROLES = ['USER', 'ADMIN'] as const;
 export const UserRoleSchema = z.enum(USER_ROLES);

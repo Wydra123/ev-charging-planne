@@ -3,7 +3,9 @@
 import {
   COLOR_MODES,
   DEFAULT_COLOR_MODE,
+  DEFAULT_REMIND_LEAD_MIN,
   DEFAULT_THEME,
+  REMIND_LEADS_MIN,
   RESERVATION_STATUSES,
   THEMES,
   USER_ROLES,
@@ -14,6 +16,7 @@ import {
   check,
   doublePrecision,
   index,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -68,6 +71,10 @@ export const reservations = pgTable(
     status: text('status', { enum: RESERVATION_STATUSES }).notNull().default('ACTIVE'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    /** When the reminder e-mail is due; `null` for a reservation without one (D-190). */
+    remindAt: timestamp('remind_at', { withTimezone: true }),
+    /** When the reminder went out; set once, so a reservation is reminded of at most once. */
+    reminderSentAt: timestamp('reminder_sent_at', { withTimezone: true }),
   },
   (table) => [
     check('reservations_end_after_start', sql`${table.endAt} > ${table.startAt}`),
@@ -77,6 +84,12 @@ export const reservations = pgTable(
       sql`(${table.status} = 'CANCELLED') = (${table.cancelledAt} IS NOT NULL)`,
     ),
     index('reservations_user_id_idx').on(table.userId),
+    // The reminder dispatch looks only for due reminders not sent yet: a small partial index.
+    index('reservations_reminder_due_idx')
+      .on(table.remindAt)
+      .where(
+        sql`${table.status} = 'ACTIVE' AND ${table.remindAt} IS NOT NULL AND ${table.reminderSentAt} IS NULL`,
+      ),
   ],
 );
 
@@ -103,6 +116,8 @@ export const users = pgTable(
     colorMode: text('color_mode', { enum: COLOR_MODES }).notNull().default(DEFAULT_COLOR_MODE),
     /** The shared demo account, whose personal data is read-only (D-146). */
     isDemo: boolean('is_demo').notNull().default(false),
+    /** Minutes before the start that reminders go out; `null` turns them off (D-190). */
+    remindLeadMin: integer('remind_lead_min').default(DEFAULT_REMIND_LEAD_MIN),
     /** `scrypt$N$r$p$salt$hash` (see `auth/password.ts`); never the password itself. */
     passwordHash: text('password_hash').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -112,6 +127,10 @@ export const users = pgTable(
     check('users_role_valid', sql`${table.role} ${oneOf(USER_ROLES)}`),
     check('users_theme_valid', sql`${table.theme} ${oneOf(THEMES)}`),
     check('users_color_mode_valid', sql`${table.colorMode} ${oneOf(COLOR_MODES)}`),
+    check(
+      'users_remind_lead_min_valid',
+      sql`${table.remindLeadMin} IN (${sql.raw(REMIND_LEADS_MIN.join(', '))})`,
+    ),
   ],
 );
 
