@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 
 import { cleanup, configure } from '@testing-library/react';
 import i18n from 'i18next';
+import { toast } from 'sonner';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
 import { initI18n, LANGUAGE_STORAGE_KEY } from '@/i18n/i18n';
@@ -44,6 +45,8 @@ afterEach(async () => {
   server.resetHandlers();
   // Testing Library cleans up automatically only with Vitest globals, which we do not enable.
   cleanup();
+  // sonner keeps its toasts in the module, so a toast of one test would show up in the next.
+  toast.dismiss();
   // A test that switched the language leaves the next one in Polish again.
   await i18n.changeLanguage('pl');
   localStorage.removeItem(LANGUAGE_STORAGE_KEY);

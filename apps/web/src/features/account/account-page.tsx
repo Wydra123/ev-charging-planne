@@ -1,0 +1,38 @@
+import { useTranslation } from 'react-i18next';
+
+import { PageHeader } from '@/shared/ui/page-header';
+
+import { AppearanceCard } from './appearance-card';
+import { PersonalDataForm } from './personal-data-form';
+import { SessionCard } from './session-card';
+import { useMe } from './use-me';
+
+/**
+ * `/account` according to the design `Konto`: personal details, the look of the app and signing
+ * out (D-146, D-147). The design's „Powiadomienia” come with the e-mail reminders (T7.14).
+ */
+export function AccountPage() {
+  const { t } = useTranslation();
+  // RequireSession renders this page only once the account is known.
+  const { data: me } = useMe();
+
+  return (
+    <section className="flex flex-col gap-7">
+      <PageHeader
+        eyebrow={t('account.eyebrow')}
+        title={t('account.title')}
+        lead={t('account.lead')}
+      />
+      {me && (
+        <div className="flex flex-wrap items-start gap-6">
+          {/* A new account (signed in again as someone else) starts a new form. */}
+          <PersonalDataForm key={me.id} me={me} />
+          <div className="flex min-w-0 flex-[2_1_380px] flex-col gap-6">
+            <AppearanceCard me={me} />
+            <SessionCard />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

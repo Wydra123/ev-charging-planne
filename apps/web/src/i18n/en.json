@@ -393,6 +393,61 @@
     }
   },
   "account": {
+    "eyebrow": "Settings",
+    "title": "My account",
+    "lead": "Contact details and how the app looks. You change the language in the menu at the top of the page.",
+    "personal": {
+      "title": "Personal details",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "E-mail",
+      "emailHint": "This is your sign-in and reminder address — it cannot be changed.",
+      "phone": "Phone number",
+      "phoneHint": "Optional — for contact about your reservations.",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "reset": "Undo changes",
+      "saved": "Changes saved",
+      "demo": "This is the shared demo account, so its details are read-only. You can change the theme and the mode.",
+      "errors": {
+        "firstName": "Enter a first name (up to 50 characters).",
+        "lastName": "The last name can have up to 50 characters.",
+        "phone": "The number can only contain digits, spaces and a + sign (7–20 characters)."
+      },
+      "problem": {
+        "demo": "The demo account's details cannot be changed.",
+        "connection": "We cannot reach the server. Please try again in a moment.",
+        "generic": "The changes could not be saved. Please try again."
+      }
+    },
+    "appearance": {
+      "title": "Personalisation",
+      "description": "Your choice is saved to your account, so it works on every device.",
+      "mode": "Mode",
+      "modes": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+      },
+      "modeHint": "“System” follows the settings of your phone or computer.",
+      "theme": "Colours",
+      "themes": {
+        "classic": {
+          "name": "Classic",
+          "description": "Graphite and lime"
+        },
+        "sakura": {
+          "name": "Sakura",
+          "description": "Heather and plum"
+        },
+        "paris": {
+          "name": "Paris",
+          "description": "Sky blue, sandstone and brick"
+        }
+      },
+      "themeHint": "Fuel and clean energy colours in the charts are the same in every theme.",
+      "error": "The look could not be saved. Please try again."
+    },
     "session": {
       "title": "Session",
       "description": "You will be signed out on this device.",

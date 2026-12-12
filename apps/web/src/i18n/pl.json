@@ -393,6 +393,61 @@
     }
   },
   "account": {
+    "eyebrow": "Ustawienia",
+    "title": "Moje konto",
+    "lead": "Dane kontaktowe i wygląd aplikacji. Język zmienisz w menu na górze strony.",
+    "personal": {
+      "title": "Dane osobowe",
+      "firstName": "Imię",
+      "lastName": "Nazwisko",
+      "email": "E-mail",
+      "emailHint": "To adres logowania i przypomnień — nie można go zmienić.",
+      "phone": "Numer telefonu",
+      "phoneHint": "Opcjonalnie — do kontaktu w sprawie rezerwacji.",
+      "save": "Zapisz zmiany",
+      "saving": "Zapisujemy…",
+      "reset": "Cofnij zmiany",
+      "saved": "Zapisano zmiany",
+      "demo": "To wspólne konto demo, więc jego dane są tylko do odczytu. Motyw i tryb możesz zmienić.",
+      "errors": {
+        "firstName": "Wpisz imię (do 50 znaków).",
+        "lastName": "Nazwisko może mieć do 50 znaków.",
+        "phone": "Numer może zawierać tylko cyfry, spacje i znak + (7–20 znaków)."
+      },
+      "problem": {
+        "demo": "Danych konta demo nie można zmieniać.",
+        "connection": "Nie możemy połączyć się z serwerem. Spróbuj ponownie za chwilę.",
+        "generic": "Nie udało się zapisać zmian. Spróbuj ponownie."
+      }
+    },
+    "appearance": {
+      "title": "Personalizacja",
+      "description": "Wybór zapisuje się na koncie, więc działa na każdym urządzeniu.",
+      "mode": "Tryb",
+      "modes": {
+        "light": "Jasny",
+        "dark": "Ciemny",
+        "system": "Systemowy"
+      },
+      "modeHint": "„Systemowy” dopasowuje się do ustawień telefonu lub komputera.",
+      "theme": "Kolory",
+      "themes": {
+        "classic": {
+          "name": "Klasyczny",
+          "description": "Grafit i limonka"
+        },
+        "sakura": {
+          "name": "Sakura",
+          "description": "Wrzos i śliwka"
+        },
+        "paris": {
+          "name": "Paryż",
+          "description": "Błękit, piaskowiec i cegła"
+        }
+      },
+      "themeHint": "Kolory paliw i czystej energii na wykresach są takie same w każdym motywie.",
+      "error": "Nie udało się zapisać wyglądu. Spróbuj ponownie."
+    },
     "session": {
       "title": "Sesja",
       "description": "Wylogujesz się na tym urządzeniu.",

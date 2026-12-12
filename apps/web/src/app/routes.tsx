@@ -2,12 +2,10 @@ import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
 
 import { RequireSession } from '@/features/account/require-session';
-import { SessionCard } from '@/features/account/session-card';
 import { DataSourceFooter } from '@/features/energy/mix/data-source-footer';
 
 import { AppLayout, type PageHandle } from './layout/app-layout';
 import { NotFoundPage } from './not-found-page';
-import { PagePlaceholder } from './page-placeholder';
 
 /**
  * Screens with code of their own (forms, charts, later maps) load it on their first visit (D-166),
@@ -19,6 +17,7 @@ export const pageLoaders = {
   login: () => import('@/features/account/login/login-page'),
   newReservation: () => import('@/features/reservations/new-reservation-page'),
   reservations: () => import('@/features/reservations/reservations-page'),
+  account: () => import('@/features/account/account-page'),
 };
 
 const MixPage = lazy(() => pageLoaders.mix().then((module) => ({ default: module.MixPage })));
@@ -31,6 +30,9 @@ const NewReservationPage = lazy(() =>
 );
 const ReservationsPage = lazy(() =>
   pageLoaders.reservations().then((module) => ({ default: module.ReservationsPage })),
+);
+const AccountPage = lazy(() =>
+  pageLoaders.account().then((module) => ({ default: module.AccountPage })),
 );
 
 /** All pages of the app. Exported apart from the router, so tests render them in memory. */
@@ -50,15 +52,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: 'reservations', element: <ReservationsPage /> },
           { path: 'reservations/new', element: <NewReservationPage /> },
-          {
-            path: 'account',
-            element: (
-              // The design's „Sesja” card; the rest of the screen comes in T5.12a.
-              <PagePlaceholder title="nav.account">
-                <SessionCard />
-              </PagePlaceholder>
-            ),
-          },
+          { path: 'account', element: <AccountPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
