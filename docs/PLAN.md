@@ -166,26 +166,53 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.16** Migracje przy starcie kontenera api (skrypt `migrate` z Drizzle uruchamiany przed `main`; przy jednej instancji wystarcza). Tylko migracje wstecznie zgodne (dodawanie, nie zmiana nazw), bo przy wdrożeniu stary i nowy kontener chwilę działają razem. W `docs/DEPLOYMENT.md` instrukcja jednorazowego seeda produkcyjnego przez terminal kontenera w Coolify. (D-51)
   Commit: `chore(api): run migrations on container start`
 
+### Konta (D-143–D-147)
+
+- [ ] **T3.17** shared: schematy kont (`RegisterRequest`, `LoginRequest`, `Me`, `UpdateMeRequest` z motywem i trybem), nowe `ErrorCode` (`UNAUTHENTICATED`, `INVALID_CREDENTIALS`, `FORBIDDEN`, `EMAIL_TAKEN`) zmapowane na HTTP i kody wyjścia CLI. Testy schematów. (D-143, D-147)
+  Commit: `feat(shared): add account schemas`
+
+- [ ] **T3.18** db: tabele `users` (e-mail unikalny bez względu na wielkość liter, imię, nazwisko, telefon, `role`, `theme`, `color_mode`, `password_hash`) i `sessions` (skrót tokenu, `expires_at`); haszowanie hasła `crypto.scrypt` jako mały moduł z testami. (D-143, D-147, D-148)
+  Commit: `feat(db): add users and sessions`
+
+- [ ] **T3.19** api: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/me`; ciasteczko sesji, guard i dekorator `@CurrentUser()`, CORS z `credentials`, wymóg `Content-Type: application/json` dla zmian. Testy e2e: rejestracja, zajęty e-mail, złe hasło (bez zdradzania, czy konto istnieje), wylogowanie, wygasła sesja → 401. (D-143)
+  Commit: `feat(api): add accounts and sessions`
+
+- [ ] **T3.20** api: rezerwacje należą do użytkownika — migracja `client_id` → `user_id`, endpointy rezerwacji wymagają sesji (401), `mine` w zajętości z sesji, usunięcie `X-Client-Id` i jego dekoratorów, Swagger z ciasteczkiem sesji. Przeróbka testów z T3.9–T3.13. (D-144)
+  Commit: `refactor(api): tie reservations to user accounts`
+
+- [ ] **T3.21** api: `PATCH /api/me` — imię, nazwisko, telefon, motyw, tryb (e-mail niezmienny). Testy. (D-143, D-147)
+  Commit: `feat(api): update account settings`
+
+- [ ] **T3.22** CLI: `ev login`, `ev logout`; token sesji w pliku konfiguracyjnym zamiast `clientId`; komendy rezerwacji bez sesji → kod 1 z podpowiedzią `ev login`. Przeróbka testów z T3.14–T3.15. (D-145)
+  Commit: `feat(cli): log in from the cli`
+
+- [ ] **T3.23** Konto demo: seed tworzy użytkownika demo i jego rezerwacje, `POST /api/auth/demo`, dane konta demo tylko do odczytu; opis w `docs/DEPLOYMENT.md`. Testy. (D-146)
+  Commit: `feat(api): add demo account`
+
 ## Etap 4 — Design
 
-- [ ] **T4.1** `[ręczne]` Projekt w Claude Design albo Figmie: tokeny (kolory paliw, kolor „czystej” i „brudnej” energii, typografia, odstępy, jasny/ciemny) + ekrany: miks, okno ładowania, nowa rezerwacja z kalendarzem, moje rezerwacje — mobile i desktop. Limit: 1 dzień. Wynik zapisz w `docs/design/` (zrzuty, link).
+- [x] **T4.1** `[ręczne]` Projekt w Claude Design albo Figmie: tokeny (kolory paliw, kolor „czystej” i „brudnej” energii, typografia, odstępy, jasny/ciemny) + ekrany: miks, okno ładowania, nowa rezerwacja z kalendarzem, moje rezerwacje — mobile i desktop. Limit: 1 dzień. Wynik zapisz w `docs/design/` (zrzuty, link).
+  Wynik: `docs/design/` (zaczyna się od README). Projekt dodał konta, „Moje konto”, 3 motywy, panel admina i potwierdzenie przybycia — plan i decyzje dopasowane w D-143–D-149.
 
-- [ ] **T4.2** Tokeny w kodzie: zmienne CSS dla motywów jasnego i ciemnego w Tailwind 4 (`@theme`), stała mapa kolorów paliw w `shared/ui`, inicjalizacja shadcn/ui.
+- [ ] **T4.2** Tokeny w kodzie według `docs/design/tokens.css`: 3 motywy (Klasyczny, Sakura, Paryż) × jasny/ciemny jako zmienne CSS w Tailwind 4 (`@theme`, przełączane atrybutami na `<html>`), czcionki (Bricolage Grotesque, Geist, Geist Mono), stała mapa kolorów paliw w `shared/ui`, inicjalizacja shadcn/ui. (D-147)
   Commit: `feat(web): add design tokens and ui primitives`
 
 ## Etap 5 — Frontend wymaganych funkcji
 
-- [ ] **T5.1** Szkielet aplikacji: React Router (`/` miks, `/window`, `/reservations`, `/reservations/new`), layout z nawigacją (na mobile menu dolne lub hamburger), strona 404.
+- [ ] **T5.1** Szkielet aplikacji: React Router (`/` miks, `/window`, `/reservations`, `/reservations/new`, `/login`, `/account`), layout z nawigacją według projektu (poniżej 960 px menu), strona 404.
   Commit: `feat(web): add app shell and routing`
 
-- [ ] **T5.2** Motyw jasny/ciemny/systemowy, zapamiętany wybór, przełącznik w nagłówku. (D-42)
-  Commit: `feat(web): add theme switching`
+- [ ] **T5.2** Stosowanie motywu: niezalogowany → Klasyczny w trybie systemowym; zalogowany → motyw i tryb z konta (`GET /api/me`), tryb systemowy śledzi `prefers-color-scheme`. Bez przełącznika w nagłówku — wybór jest w „Moje konto” (T5.12a). (D-42, D-147)
+  Commit: `feat(web): apply account theme`
 
 - [ ] **T5.3** i18n (react-i18next): `pl.json`, `en.json`, przełącznik języka, wykrywanie języka przeglądarki, formatowanie dat i liczb zależne od języka. Od teraz zero tekstów na sztywno. (D-42)
   Commit: `feat(web): add polish and english translations`
 
-- [ ] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `X-Client-Id` z `localStorage` (`crypto.randomUUID()`), `QueryClientProvider`. Testy (parsowanie, mapowanie błędu, generowanie id). (D-24, D-31)
+- [ ] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `credentials: 'include'` (ciasteczko sesji), `QueryClientProvider`. Testy (parsowanie, mapowanie błędu). (D-31, D-143)
   Commit: `feat(web): add typed api client`
+
+- [ ] **T5.4a** Sesja w web: hook `useMe` (`GET /api/me`), ekran `/login` według projektu (logowanie, rejestracja, „Wejdź na konto demo”, „przejdź dalej bez logowania”), wylogowanie, przejście do rezerwacji wymaga sesji (401 → `/login?next=…`, po zalogowaniu powrót). Testy (MSW). (D-143, D-146)
+  Commit: `feat(web): add login and session handling`
 
 - [ ] **T5.5** Brak połączenia z API: baner „Nie możemy połączyć się z serwerem” zamiast pustego ekranu, ponowienia przez TanStack Query. (D-50)
   Commit: `feat(web): handle api connection errors`
@@ -211,10 +238,13 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [ ] **T5.12** Moje rezerwacje: zakładki nadchodzące/przeszłe, anulowanie z dialogiem potwierdzenia, odświeżenie listy i kalendarza, stan pusty. Testy. (R-FE-4)
   Commit: `feat(web): list and cancel reservations`
 
-- [ ] **T5.13** Przegląd dostępności: etykiety pól, focus, obsługa klawiaturą, kontrast w obu motywach, `aria-live` dla komunikatów.
+- [ ] **T5.12a** Moje konto (`/account`): dane osobowe (e-mail tylko do odczytu), personalizacja (motyw i tryb, zapis na koncie), wylogowanie. Konto demo tylko do odczytu. Testy. (D-146, D-147)
+  Commit: `feat(web): add account settings`
+
+- [ ] **T5.13** Przegląd dostępności: etykiety pól, focus, obsługa klawiaturą, kontrast we wszystkich motywach (3 × jasny/ciemny), `aria-live` dla komunikatów.
   Commit: `fix(web): improve accessibility`
 
-- [ ] **T5.14** E2E Playwright na lokalnym stosie: miks się ładuje → znajdź okno 3 h → zarezerwuj → rezerwacja na liście i w kalendarzu → anuluj. Skrypt `test:e2e` (+ job w CI, jeśli nie spowalnia za bardzo).
+- [ ] **T5.14** E2E Playwright na lokalnym stosie: miks się ładuje → znajdź okno 3 h → zarezerwuj (przekierowanie do logowania, rejestracja nowego konta) → rezerwacja na liście i w kalendarzu → anuluj. Skrypt `test:e2e` (+ job w CI, jeśli nie spowalnia za bardzo).
   Commit: `test(e2e): add reservation happy path`
 
 ## Etap 6 — Wersja do oddania
@@ -262,6 +292,29 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Commit: `feat: reservation email reminders`
 - [ ] **T7.15** `.github/workflows/reminders.yml` (cron co 15 min → endpoint z sekretem) + opis w `docs/DEPLOYMENT.md` (Resend: klucz, domena lub tryb testowy).
   Commit: `ci: schedule reminder dispatch`
+
+- [ ] **T7.16** web: ekran „Rezerwacja potwierdzona” z animacją podłączenia (`/reservations/:id/confirmed`) po „Zarezerwuj i podłącz”; `prefers-reduced-motion` → wersja statyczna.
+  Commit: `feat(web): add reservation confirmed screen`
+
+- [ ] **T7.17** api: potwierdzenie przybycia — `POST /api/reservations/:id/check-in` (lokalizacja ≤ 150 m albo kod ładowarki), okno od −15 do +15 min względem startu, kod ładowarki jako czysta funkcja (HMAC, zmiana co 5 min). Testy domenowe z `FixedClock`. (D-149)
+  Commit: `feat(api): confirm arrival at the charger`
+
+- [ ] **T7.18** api: nieobecności — po 15 min od startu bez potwierdzenia status `NO_SHOW` (ładowarka wolna), blokada rezerwacji według reguły rozstrzygniętej przy zadaniu; uruchamiane jak przypomnienia (endpoint z sekretem + cron). Testy. (D-149)
+  Commit: `feat(api): mark no-shows`
+
+- [ ] **T7.19** web: ekran „Potwierdź przybycie” według projektu + przycisk w Moich rezerwacjach; strona „ekran ładowarki” z kodem dla dema. Testy. (D-149)
+  Commit: `feat(web): add arrival check-in`
+
+- [ ] **T7.20** api: rola admina (nadawana w bazie, opis w `docs/DEPLOYMENT.md`), guard 403, dziennik zdarzeń (`audit_log`) i licznik ruchu API per godzina. Testy. (D-148)
+  Commit: `feat(api): add admin role and activity log`
+
+- [ ] **T7.21** api: endpointy panelu admina — przegląd (ruch 24 h, stan usług, dziennik), rezerwacje (oznaczenie obecności, anulowanie), użytkownicy (blokada, e-mail przez `Mailer`); każda akcja w dzienniku. Testy e2e. (D-148)
+  Commit: `feat(api): add admin endpoints`
+
+- [ ] **T7.22** web: panel admina (`/admin`, `/admin/reservations`, `/admin/users`) według projektu; trasy tylko dla roli admin. Testy. (D-148)
+  Commit: `feat(web): add admin panel`
+
+- [ ] **T7.23** (odłożone, do decyzji) 2FA dla admina: TOTP + kody zapasowe, ekran `AdminLogin`. (D-148)
 
 ## Etap 8 — Szlif i oddanie
 

@@ -45,13 +45,13 @@ Wersja 11, a nie 12: `nestjs-zod` (walidacja + Swagger ze schematów Zod) ma pee
 
 **D-23 Anulowanie** — miękkie: `status = 'CANCELLED'` + `cancelled_at`. Tylko własna rezerwacja (cudza lub nieistniejąca → `404`, nie zdradzamy istnienia) i tylko przed jej startem (inaczej `409 RESERVATION_STARTED`).
 
-**D-24 Tożsamość: anonimowy `X-Client-Id`** (UUID v4) — FE generuje go i trzyma w `localStorage`, CLI w pliku konfiguracyjnym w katalogu domowym. Logowanie nie było wymagane; to świadome uproszczenie, łatwe do zastąpienia prawdziwym uwierzytelnianiem. Brak/niepoprawny nagłówek → `400 MISSING_CLIENT_ID`.
+**D-24 Tożsamość: anonimowy `X-Client-Id`** *(zastąpione przez D-143 i D-144: konta i sesje)* (UUID v4) — FE generuje go i trzyma w `localStorage`, CLI w pliku konfiguracyjnym w katalogu domowym. Logowanie nie było wymagane; to świadome uproszczenie, łatwe do zastąpienia prawdziwym uwierzytelnianiem. Brak/niepoprawny nagłówek → `400 MISSING_CLIENT_ID`.
 
-**D-25 Zajętość ładowarki** — `GET /api/chargers/:id/bookings` zwraca same przedziały z flagą `mine` (liczoną z `X-Client-Id`, jeśli jest), bez danych innych klientów.
+**D-25 Zajętość ładowarki** *(`mine` z sesji zamiast `X-Client-Id`, D-144)* — `GET /api/chargers/:id/bookings` zwraca same przedziały z flagą `mine` (liczoną z `X-Client-Id`, jeśli jest), bez danych innych klientów.
 
 ## API
 
-**D-30 Endpointy** (prefiks `/api`)
+**D-30 Endpointy** (prefiks `/api`) *(rezerwacje wymagają sesji zamiast `X-Client-Id`, nowe endpointy kont: D-143)*
 
 | Metoda | Ścieżka | Opis | Sukces |
 |---|---|---|---|
@@ -98,7 +98,7 @@ Przykład `GET /api/energy/best-window?hours=3`:
 
 Wartości procentowe w API zaokrąglamy do 2 miejsc dopiero przy serializacji; FE pokazuje 1 miejsce.
 
-**D-31 Błędy** — `{ "error": { "code": "SLOT_TAKEN", "message": "…", "details": { … } } }`. FE tłumaczy komunikat po `code` (i18n), `message` jest awaryjny i dla CLI. Kody (`ErrorCode` w `packages/shared`):
+**D-31 Błędy** *(nowe kody kont w D-143; `MISSING_CLIENT_ID` znika w D-144)* — `{ "error": { "code": "SLOT_TAKEN", "message": "…", "details": { … } } }`. FE tłumaczy komunikat po `code` (i18n), `message` jest awaryjny i dla CLI. Kody (`ErrorCode` w `packages/shared`):
 
 | Kod | HTTP | CLI exit |
 |---|---|---|
@@ -123,7 +123,7 @@ Wartości procentowe w API zaokrąglamy do 2 miejsc dopiero przy serializacji; F
 
 **D-41 Kalendarz** — własny widok tygodnia (dni × godziny) dla wybranej ładowarki. Pełna kontrola nad wyglądem, brak płatnych pluginów (widoki zasobów w FullCalendar są płatne). Pozycjonowanie bloków liczy czysta funkcja z testami.
 
-**D-42 i18n (PL/EN) i motyw jasny/ciemny od początku** — dodane na starcie kosztują chwilę, doklejane na końcu wymagają przeróbki wszystkich komponentów.
+**D-42 i18n (PL/EN) i motyw jasny/ciemny od początku** *(motywy i personalizacja: D-147)* — dodane na starcie kosztują chwilę, doklejane na końcu wymagają przeróbki wszystkich komponentów.
 
 ## Infrastruktura
 
@@ -408,3 +408,27 @@ Kontekst: D-51 wymaga migracji przy wdrożeniu; `drizzle-kit` jest devDependency
 Decyzja: `CMD` obrazu api to `sh -c "node dist/database/migrate.js && exec node dist/main.js"`. `migrate.js` (bez Nesta, jak `seed.js`) sprawdza `DATABASE_URL` tym samym schematem i woła `runMigrations(url, folder)` — migrator z `drizzle-orm` (zależność produkcyjna), wszystkie zaległe migracje w jednej transakcji, wykonane pomijane (`drizzle.__drizzle_migrations`), timeout połączenia 10 s (budzenie Neona). Błąd → log `Database migration failed: … (przyczyna z cause)`, kod 1, serwer nie startuje, więc Coolify zostawia stary kontener. `exec` robi z Node PID 1 (dostaje SIGTERM). SQL zostaje w jednym miejscu, `src/database/migrations` (dodany do `files` w `package.json`, więc `pnpm deploy` kopiuje go do obrazu); `migrate.js` liczy ścieżkę względem `dist/`. Testy integracyjne migrują tą samą funkcją (`global-setup.ts`), a osobny test sprawdza pustą bazę i ponowne uruchomienie. Tylko migracje wstecznie zgodne (dodawanie; zmiana nazwy/usunięcie w dwóch wdrożeniach) — reguła opisana w `docs/DEPLOYMENT.md`. Seed produkcyjny jednorazowo: Coolify → api → **Terminal** → `node dist/database/seed.js`.
 Alternatywy: „Pre-deployment command” w Coolify — działa tylko na tej platformie, lokalny `docker run` by go nie miał; migracje w `main.ts` przed `NestFactory` — miesza start serwera z migracją bazy; kopiowanie SQL do `dist` w buildzie — dodatkowy krok budowania dla tego samego efektu.
 Konsekwencje: przy więcej niż jednej instancji api migracje trzeba przenieść do osobnego kroku wdrożenia (brak blokady między równoległymi startami).
+
+### D-143 Konta: e-mail i hasło, sesja w ciasteczku (2026-12-12, po T4.1)
+Kontekst: projekt ekranów (`docs/design/`) ma logowanie, rejestrację i „Moje konto”; rezerwować może tylko zalogowany użytkownik. Zadanie tego nie wymagało — to świadome rozszerzenie (wybór użytkownika).
+Decyzja: **publiczne** zostają miks, okno ładowania, lista ładowarek i ich zajętość; **wymagają sesji** rezerwacje, „Moje rezerwacje” i konto. Logowanie e-mailem i hasłem (rejestracja: imię, e-mail, hasło min. 8 znaków). Hasło haszowane `crypto.scrypt` z Node (sól per użytkownik, porównanie `timingSafeEqual`) — bez nowych zależności. Sesja: losowy token (32 bajty) w ciasteczku `httpOnly`, `Secure`, `SameSite=Lax`, w bazie tylko jego skrót SHA-256 (tabela `sessions` z `expires_at`, 30 dni), więc wylogowanie i blokada konta działają od razu. Web (`ev.<domena>`) i api (`api.ev.<domena>`) są w tej samej witrynie, więc wystarcza CORS z `credentials: true` i dokładnym `CORS_ORIGIN`; żądania zmieniające dane muszą mieć `Content-Type: application/json` (formularz z innej strony go nie wyśle bez preflightu). Endpointy: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me`, `PATCH /api/me`. Nowe kody błędów: `UNAUTHENTICATED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403), `EMAIL_TAKEN` (409); w CLI kod wyjścia 1. FE przy wejściu w rezerwację pyta `GET /api/me`; 401 → `/login?next=…`. Bez potwierdzania e-maila i bez resetu hasła (nie ma ich w projekcie) — znane ograniczenie do README. E-mail jest adresem logowania i nie da się go zmienić (jak w „Moje konto”).
+Alternatywy: JWT — wylogowania i blokady nie da się wymusić przed wygaśnięciem tokenu; `argon2`/`bcrypt` — natywne zależności spoza Stacku, a `scrypt` jest w Node; anonimowy `X-Client-Id` (D-24) — niezgodny z projektem.
+Konsekwencje: endpointy z T3.8–T3.15 przechodzą na sesję (D-144), CLI loguje się osobno (D-145).
+
+### D-144 Rezerwacje należą do użytkownika (2026-12-12, po T4.1)
+Decyzja: kolumnę `reservations.client_id` zastępuje `user_id` (klucz obcy do `users`); `X-Client-Id`, `@ClientId()`, `@OptionalClientId()` i kod `MISSING_CLIENT_ID` znikają. Brak sesji przy rezerwacjach → `401 UNAUTHENTICATED`; „cudza = 404” (D-23) liczone po `user_id`; `mine` w zajętości (D-25) z sesji, bez sesji `false`. Migracja usuwa istniejące rezerwacje i zamienia kolumnę — to wyjątek od reguły migracji wstecznie zgodnych (D-142), dopuszczalny, bo aplikacja nie ma jeszcze wdrożenia z prawdziwymi danymi (T1.10 niewykonane). Gdyby było, migrację trzeba rozbić na dwa wdrożenia.
+
+### D-145 CLI: `ev login` i `ev logout` (2026-12-12, po T4.1)
+Decyzja: `ev login` pyta o e-mail i hasło (hasło ukryte; flagi `--email` i hasło z promptu albo `EV_PASSWORD` dla skryptów), tworzy sesję tym samym serwisem co HTTP i zapisuje token w pliku konfiguracyjnym CLI z D-140 (`{ "sessionToken": … }`, uprawnienia 0600) zamiast `clientId`. `ev logout` usuwa sesję w bazie i token z pliku. `ev reservations`, `ev reserve`, `ev cancel` bez sesji → `UNAUTHENTICATED` (kod 1) z podpowiedzią `ev login`; `ev mix`, `ev window`, `ev chargers` działają bez logowania. Rejestracja tylko w aplikacji webowej.
+
+### D-146 Konto demo (2026-12-12, po T4.1)
+Decyzja: seed tworzy (upsertem po e-mailu) użytkownika demo i kilka jego rezerwacji liczonych od chwili uruchomienia seeda; przycisk „Wejdź na konto demo” woła `POST /api/auth/demo` (sesja demo bez podawania hasła). Konto jest wspólne: odwiedzający mogą anulować te same rezerwacje, a dane konta demo (imię, telefon) są tylko do odczytu. Świeże rezerwacje przywraca ponowne uruchomienie seeda, nie automat — opis w README i `docs/DEPLOYMENT.md`.
+
+### D-147 Motywy i personalizacja tylko dla zalogowanych (2026-12-12, po T4.1)
+Decyzja (wybór użytkownika): 3 motywy z `docs/design/tokens.css` (Klasyczny, Sakura, Paryż) × tryb (jasny, ciemny, systemowy) zapisane na koncie (`users.theme`, `users.color_mode`) i zmieniane tylko w „Moje konto”. Niezalogowany widzi motyw Klasyczny w trybie systemowym, bez przełącznika. Kolory paliw i czystej energii są stałe we wszystkich motywach. Język (PL/EN) pozostaje dla wszystkich w menu na górze strony i w `localStorage` (jak w projekcie: „Język zmienisz w menu na górze strony”).
+
+### D-148 Admin bez 2FA na razie (2026-12-12, po T4.1)
+Decyzja (wybór użytkownika): rola `users.role` (`USER` | `ADMIN`); admin to zwykłe konto, któremu rolę nadaje się ręcznie w bazie (`UPDATE users SET role = 'ADMIN' WHERE email = …`, opis w `docs/DEPLOYMENT.md`). Admin loguje się zwykłym logowaniem; endpointy i trasy admina bez tej roli → `403 FORBIDDEN`. 2FA (TOTP, kody zapasowe) z ekranu `AdminLogin` jest **odłożone** — osobne zadanie na końcu etapu 7, do decyzji później. Panel admina (przegląd z ruchem API i dziennikiem, rezerwacje z nieobecnościami, użytkownicy z blokadą i e-mailem) to dodatek w etapie 7.
+
+### D-149 Potwierdzenie przybycia i nieobecności (2026-12-12, po T4.1)
+Decyzja: dodatek w etapie 7 według ekranu `Checkin`: potwierdzenie od 15 min przed startem do 15 min po nim, lokalizacją (≤ 150 m od ładowarki, `distanceKm` z T7.8, lokalizacji nie zapisujemy) albo 4-cyfrowym kodem ładowarki. Prawdziwych ładowarek nie ma, więc kod liczy api jak TOTP (HMAC z sekretu ładowarki, zmiana co 5 min) i pokazuje go adminowi oraz na stronie „ekran ładowarki” dla dema. Brak potwierdzenia do 15 min po starcie → status `NO_SHOW`, ładowarka wraca do puli (EXCLUDE dotyczy tylko `ACTIVE`). Blokada za nieobecności: projekt ma dwie wersje (`Checkin`: 3 w 30 dni → blokada na 7 dni; panel admina: 3 → ostrzeżenie e-mailem, kolejna → blokada) — **do rozstrzygnięcia przy zadaniu**.

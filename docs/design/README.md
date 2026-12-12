@@ -16,7 +16,7 @@ Kolejność czytania przy jednym ekranie: zrzut ekranu → prototyp (jak działa
 
 ## Ekrany
 
-Trasy dla ekranów z T5.1 są z `docs/PLAN.md`. Pozostałe trasy to propozycja — jeśli plan mówi inaczej, wygrywa plan.
+Trasy są zgodne z `docs/PLAN.md` (T5.1, T5.4a, T5.12a, T7.16–T7.22). Ekrany spoza wymagań zadania są dodatkami z etapu 7 planu.
 
 | Plik w `source/` | Ekran | Trasa | Zrzuty |
 |---|---|---|---|
@@ -24,15 +24,15 @@ Trasy dla ekranów z T5.1 są z `docs/PLAN.md`. Pozostałe trasy to propozycja �
 | `Okno.dc.html` | Najlepsze okno ładowania | `/window` | `02-okno-ladowania-*` |
 | `Rezerwacja.dc.html` | Nowa rezerwacja: mapa, lista ładowarek, kalendarz zajętości | `/reservations/new` | `03-nowa-rezerwacja-*` |
 | `Moje.dc.html` | Moje rezerwacje | `/reservations` | `04-moje-rezerwacje-*` |
-| `Konto.dc.html` | Moje konto: dane, tryb, motyw, powiadomienia | propozycja: `/account` | `05-moje-konto-*` |
-| `Checkin.dc.html` | Potwierdzenie przybycia | propozycja: `/reservations/:id/check-in` | `06-potwierdzenie-przybycia-*` |
-| `Ladowanie.dc.html` | Rezerwacja potwierdzona (animacja podłączenia) | propozycja: `/reservations/:id/confirmed` | `07-rezerwacja-potwierdzona-*` |
-| `Login.dc.html` | Logowanie i rejestracja | propozycja: `/login` | `08-logowanie-*` |
+| `Konto.dc.html` | Moje konto: dane, tryb, motyw, powiadomienia | `/account` | `05-moje-konto-*` |
+| `Checkin.dc.html` | Potwierdzenie przybycia | `/reservations/:id/check-in` | `06-potwierdzenie-przybycia-*` |
+| `Ladowanie.dc.html` | Rezerwacja potwierdzona (animacja podłączenia) | `/reservations/:id/confirmed` | `07-rezerwacja-potwierdzona-*` |
+| `Login.dc.html` | Logowanie i rejestracja | `/login` | `08-logowanie-*` |
 | `Email.dc.html` | E-mail z przypomnieniem o rezerwacji (szablon, nie trasa) | — | `09-email-przypomnienie-760` |
-| `AdminLogin.dc.html` | Admin: logowanie z 2FA | jak w etapie 8 planu | `10-admin-logowanie-*` |
-| `Admin.dc.html` | Admin: przegląd, ruch API, usługi, dziennik | jak w etapie 8 planu | `11-admin-przeglad-*` |
-| `AdminRezerwacje.dc.html` | Admin: rezerwacje i nieobecności | jak w etapie 8 planu | `12-admin-rezerwacje-*` |
-| `AdminUzytkownicy.dc.html` | Admin: użytkownicy | jak w etapie 8 planu | `13-admin-uzytkownicy-*` |
+| `AdminLogin.dc.html` | Admin: logowanie z 2FA — **2FA odłożone** (D-148), admin loguje się przez `/login` | — | `10-admin-logowanie-*` |
+| `Admin.dc.html` | Admin: przegląd, ruch API, usługi, dziennik | `/admin` | `11-admin-przeglad-*` |
+| `AdminRezerwacje.dc.html` | Admin: rezerwacje i nieobecności | `/admin/reservations` | `12-admin-rezerwacje-*` |
+| `AdminUzytkownicy.dc.html` | Admin: użytkownicy | `/admin/users` | `13-admin-uzytkownicy-*` |
 
 **To nie są osobne ekrany:**
 - `MainDark`, `MainSakura`, `MainParyz`, `OknoSakura`, `OknoParyz` — te same ekrany w innym motywie (zrzuty `20-*` do `24-*`).
@@ -61,7 +61,7 @@ W aplikacji wszystko pochodzi z API. W projekcie są atrapy:
 
 **Przypomnienia e-mail:** domyślnie 1 h przed startem (do wyboru 30 min / 1 h / 2 h / 24 h w „Moje konto”). Można je wyłączyć dla pojedynczej rezerwacji (dzwonek w „Moje rezerwacje”) albo przy jej tworzeniu. Wysyłka: harmonogram w samym API co 15 min wysyła należne przypomnienia przez API dostawcy poczty i zaznacza je jako wysłane (bez duplikatów). Odwołane rezerwacje nie dostają maili.
 
-**Panel admina:** tylko rola admin + 2FA (TOTP). Przegląd pokazuje ruch API, stan bazy i usług oraz dziennik zdarzeń na żywo. Z rezerwacji i kont można wysłać e-mail, anulować, poprawić obecność i zablokować konto — każda akcja trafia do dziennika.
+**Panel admina:** tylko rola admin (2FA z projektu odłożone, D-148). Przegląd pokazuje ruch API, stan bazy i usług oraz dziennik zdarzeń na żywo. Z rezerwacji i kont można wysłać e-mail, anulować, poprawić obecność i zablokować konto — każda akcja trafia do dziennika.
 
 **Potwierdzenie przybycia:** od 15 min przed startem do 15 min po starcie użytkownik potwierdza przybycie lokalizacją (≤ 150 m) albo kodem z ekranu ładowarki. Brak potwierdzenia → nieobecność, ładowarka wraca do puli.
 
