@@ -1,4 +1,4 @@
-import { reservationNumber } from '@ev/shared';
+import { CHECK_IN_WINDOW_MIN, reservationNumber } from '@ev/shared';
 
 import { UK_TIME_ZONE } from '../energy/domain/uk-day-ranges';
 import type { MailMessage } from '../mail/mailer';
@@ -40,7 +40,8 @@ const dayMonth = new Intl.DateTimeFormat(LOCALE, {
 });
 const decimal = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
-const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
 
 // The design's light palette; e-mail clients ignore CSS variables and most of <style>.
 const COLOR = {
@@ -56,6 +57,8 @@ const COLOR = {
   cleanBorder: '#B9E3D6',
   track: '#CFE9E0',
   cta: '#D4F75A',
+  warnBg: '#FFF0D2',
+  warnInk: '#7A4A00',
   logo: ['#2F5F56', '#2F9C85', '#D4F75A', '#2F9C85', '#2F5F56'],
 };
 const FONT = "Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -63,8 +66,9 @@ const DISPLAY_FONT = "'Bricolage Grotesque', Geist, -apple-system, 'Segoe UI', A
 const MONO_FONT = "'Geist Mono', ui-monospace, Menlo, Consolas, monospace";
 
 /**
- * The reminder e-mail of a reservation (design `Email`), as HTML and as plain text (D-191). Every
- * value from the database is escaped: the first name is whatever the visitor typed.
+ * The reminder e-mail of a reservation (design `Email`), as HTML and as plain text (D-191), with
+ * when to confirm arrival (D-149). Every value from the database is escaped: the first name is
+ * whatever the visitor typed.
  */
 export function reminderEmail(input: ReminderEmailInput): Omit<MailMessage, 'to'> {
   const start = time.format(input.start);
@@ -82,6 +86,12 @@ export function reminderEmail(input: ReminderEmailInput): Omit<MailMessage, 'to'
   const appUrl = input.appUrl.replace(/\/+$/, '');
   const reservationsUrl = `${appUrl}/reservations`;
   const accountUrl = `${appUrl}/account`;
+  const checkInUrl = `${appUrl}/reservations/${input.reservationId}/check-in`;
+  // Arrival is confirmed from 15 min before the start to 15 min after it (D-149).
+  const checkInFrom = time.format(input.start.getTime() - CHECK_IN_WINDOW_MIN * MINUTE_MS);
+  const checkInTo = time.format(input.start.getTime() + CHECK_IN_WINDOW_MIN * MINUTE_MS);
+  const checkInWhen = `między ${checkInFrom} a ${checkInTo}`;
+  const noShow = 'Bez potwierdzenia rezerwacja przepadnie i ładowarka wróci do puli.';
   const heading = `Cześć ${input.firstName}, Twoje ładowanie zaczyna się o ${start}`;
   const why = `Dostajesz tę wiadomość, bo w Moim koncie masz włączone przypomnienia (${leadLabel(input.leadMin)} przed startem).`;
 
@@ -98,6 +108,9 @@ export function reminderEmail(input: ReminderEmailInput): Omit<MailMessage, 'to'
     ...(share === undefined
       ? []
       : [`Czysta energia w Twoim oknie: ${share}% (prognoza Carbon Intensity API)`]),
+    '',
+    `Na miejscu potwierdź przybycie w aplikacji — ${checkInWhen}: ${checkInUrl}`,
+    noShow,
     '',
     `Zobacz rezerwację: ${reservationsUrl}`,
     `Nie dasz rady? Anuluj rezerwację, zanim się zacznie — ładowarka wróci do puli: ${reservationsUrl}`,
@@ -180,6 +193,11 @@ ${detailRow('Numer rezerwacji', `<span style="font-family:${MONO_FONT};font-weig
 </table>
 </td></tr>
 ${cleanBlock}
+<tr><td style="padding:12px 28px 0">
+<div style="padding:14px 18px;border-radius:14px;background:${COLOR.warnBg};color:${COLOR.warnInk};font-size:14px">
+Na miejscu <a href="${e(checkInUrl)}" style="color:${COLOR.warnInk};font-weight:700">potwierdź przybycie w aplikacji</a> — ${e(checkInWhen)}. ${e(noShow)}
+</div>
+</td></tr>
 <tr><td style="padding:24px 18px 0 28px">
 ${button(reservationsUrl, 'Zobacz rezerwację', true)}${button(reservationsUrl, 'Dodaj do kalendarza', false)}
 </td></tr>

@@ -55,6 +55,9 @@ describe('reminderEmail', () => {
         'Numer rezerwacji: R-7C7P',
         'Czysta energia w Twoim oknie: 58% (prognoza Carbon Intensity API)',
         '',
+        'Na miejscu potwierdź przybycie w aplikacji — między 06:45 a 07:15: https://ev.example.com/reservations/3b0f6a8e-2c1d-4e5f-9a7b-1c2d3e4f5a01/check-in',
+        'Bez potwierdzenia rezerwacja przepadnie i ładowarka wróci do puli.',
+        '',
         'Zobacz rezerwację: https://ev.example.com/reservations',
         'Nie dasz rady? Anuluj rezerwację, zanim się zacznie — ładowarka wróci do puli: https://ev.example.com/reservations',
         '',
@@ -76,6 +79,17 @@ describe('reminderEmail', () => {
     expect(html).toContain('58%');
     expect(html).toContain('href="https://ev.example.com/reservations"');
     expect(html).toContain('href="https://ev.example.com/account"');
+  });
+
+  it('says when to confirm arrival, with a link to the check-in (D-149)', () => {
+    const { html } = reminderEmail(INPUT);
+
+    expect(html).toContain(
+      'href="https://ev.example.com/reservations/3b0f6a8e-2c1d-4e5f-9a7b-1c2d3e4f5a01/check-in"',
+    );
+    expect(html).toContain(
+      'potwierdź przybycie w aplikacji</a> — między 06:45 a 07:15. Bez potwierdzenia rezerwacja przepadnie i ładowarka wróci do puli.',
+    );
   });
 
   it('leaves the clean energy out when the forecast does not cover the reservation', () => {

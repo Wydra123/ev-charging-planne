@@ -324,12 +324,12 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.18** api: nieobecności — po 15 min od startu bez potwierdzenia status `NO_SHOW` (ładowarka wolna), blokada rezerwacji według reguły rozstrzygniętej przy zadaniu; uruchamiane jak przypomnienia (endpoint z sekretem + cron). Testy. (D-149, D-198)
   Commit: `feat(api): mark no-shows`
 
-- [ ] **T7.19** web: ekran „Potwierdź przybycie” według projektu + przycisk w Moich rezerwacjach; strona „ekran ładowarki” z kodem dla dema. Testy. (D-149) Razem z tym blok „Na miejscu potwierdź przybycie w aplikacji — między … a …” w mailu przypomnienia (D-191).
+- [x] **T7.19** web: ekran „Potwierdź przybycie” według projektu + przycisk w Moich rezerwacjach; strona „ekran ładowarki” z kodem dla dema. Testy. (D-149) Razem z tym blok „Na miejscu potwierdź przybycie w aplikacji — między … a …” w mailu przypomnienia (D-191).
   Podział (ponad ~300 linii i trzy obszary):
   - [x] **T7.19a** api: `GET /api/chargers/:id/screen` — kod z ekranu ładowarki dla dema i kiedy się zmieni. Testy. (D-199)
   - [x] **T7.19b** web: ekran `/reservations/:id/check-in` (lokalizacja albo kod, stany z projektu, zasady) + link „Potwierdź przybycie” w Moich rezerwacjach. Testy. (D-200)
   - [x] **T7.19c** web: strona „ekran ładowarki” z kodem i odliczaniem do zmiany, link do niej z kroku „kod”. Testy. (D-201)
-  - [ ] **T7.19d** api: blok z oknem potwierdzenia w mailu przypomnienia (D-191). Testy.
+  - [x] **T7.19d** api: blok z oknem potwierdzenia w mailu przypomnienia (D-191, D-202). Testy.
   Commit: `feat(web): add arrival check-in`
 
 - [ ] **T7.20** api: rola admina (nadawana w bazie, opis w `docs/DEPLOYMENT.md`), guard 403, dziennik zdarzeń (`audit_log`) i licznik ruchu API per godzina. Testy. (D-148)
