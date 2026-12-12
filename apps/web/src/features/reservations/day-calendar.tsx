@@ -34,6 +34,14 @@ export function DayCalendar({
   const { t } = useTranslation();
   const format = useFormat();
   const [month, setMonth] = useState(() => monthOf(value || bookable.first));
+  // A day picked elsewhere (the availability calendar) opens its month.
+  const [shownValue, setShownValue] = useState(value);
+  if (value !== shownValue) {
+    setShownValue(value);
+    if (value) {
+      setMonth(monthOf(value));
+    }
+  }
 
   const firstMonth = monthOf(bookable.first);
   const lastMonth = monthOf(bookable.last);

@@ -139,7 +139,7 @@
   "reservation": {
     "eyebrow": "Rezerwacja ładowarki",
     "title": "Zarezerwuj ładowarkę",
-    "lead": "Wybierz ładowarkę, dzień i godzinę. Rezerwujesz do 30 dni naprzód, na 1–6 pełnych godzin.",
+    "lead": "Wybierz ładowarkę, dzień i godzinę w formularzu albo kliknij wolne pole w kalendarzu zajętości. Rezerwujesz do 30 dni naprzód, na 1–6 pełnych godzin.",
     "form": "Nowa rezerwacja",
     "prefill": {
       "unavailable": "Termin z linku jest już niedostępny: minął albo wypada ponad 30 dni naprzód. Wybierz inną godzinę."
@@ -186,6 +186,30 @@
       "nextDay": " (+1 dzień)",
       "charger": "{{code}} · {{city}}, {{name}}",
       "yourTime": "Twój czas ({{zone}}): {{day}}, {{from}}–{{to}}"
+    },
+    "calendar": {
+      "title": "Zajętość: {{charger}}",
+      "noCharger": "wybierz ładowarkę",
+      "hint": "Kliknij wolne pole, żeby wybrać dzień i godzinę · czas UK",
+      "today": "Dziś",
+      "previous": "Poprzedni tydzień",
+      "next": "Następny tydzień",
+      "pickCharger": "Wybierz ładowarkę w formularzu, żeby zobaczyć zajęte terminy.",
+      "loading": "Wczytujemy zajętość…",
+      "error": "Nie udało się wczytać zajętości.",
+      "retry": "Spróbuj ponownie",
+      "block": {
+        "mine": "Twoja",
+        "busy": "Zajęte",
+        "selected": "Wybrany",
+        "conflict": "Wybrany (zajęty)"
+      },
+      "legend": {
+        "mine": "Twoja rezerwacja",
+        "busy": "Zajęte",
+        "selected": "Wybrany termin",
+        "unavailable": "Niedostępne"
+      }
     },
     "submit": "Zarezerwuj",
     "submitting": "Rezerwujemy…",

@@ -61,4 +61,15 @@ describe('createFormat', () => {
       expect(en.day('2026-12-09', longDay)).toMatch(/^Wednesday,? 9 December$/);
     });
   });
+
+  it('writes a range of days in one go, the month and the year once', () => {
+    const options = { day: 'numeric', month: 'long', year: 'numeric' } as const;
+
+    expect(pl.dayRange('2026-12-07', '2026-12-13', options)).toBe('7–13 grudnia 2026');
+    // Intl puts thin spaces (U+2009) around the dash when it joins more than numbers.
+    expect(en.dayRange('2026-12-07', '2026-12-13', options)).toBe('7\u2009–\u200913 December 2026');
+    expect(pl.dayRange('2026-12-28', '2027-01-03', options)).toBe(
+      '28 grudnia 2026\u2009–\u20093 stycznia 2027',
+    );
+  });
 });

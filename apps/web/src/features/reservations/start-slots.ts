@@ -44,13 +44,13 @@ export function ukDate(instant: Date | number | string): string {
 }
 
 /** The UK midnight that starts the day `days` after `date`, as epoch milliseconds. */
-function ukMidnight(date: string, days = 0): number {
+export function ukMidnight(date: string, days = 0): number {
   const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
   return new TZDate(year, month - 1, day + days, UK_TIME_ZONE).getTime();
 }
 
 /** The latest start the API takes: 30 × 24 h after `now`, inclusive (D-133). */
-function latestStart(now: number): number {
+export function latestStart(now: number): number {
   return now + MAX_DAYS_AHEAD * DAY_MS;
 }
 

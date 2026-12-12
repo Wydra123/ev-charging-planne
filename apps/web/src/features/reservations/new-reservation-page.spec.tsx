@@ -1,4 +1,4 @@
-import type { ErrorCode, Reservation } from '@ev/shared';
+import type { Booking, ErrorCode, Reservation } from '@ev/shared';
 import { screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -51,6 +51,27 @@ function serveReservations(answer?: () => Response): unknown[] {
     }),
   );
   return bodies;
+}
+
+/** Answers `GET /api/chargers/:id/bookings` with what `bookings()` gives now; keeps the URLs. */
+function serveBookings(bookings: () => Booking[]): URL[] {
+  const requests: URL[] = [];
+  server.use(
+    http.get(apiUrl('/api/chargers/:id/bookings'), ({ request }) => {
+      requests.push(new URL(request.url));
+      return HttpResponse.json(bookings());
+    }),
+  );
+  return requests;
+}
+
+/** The block of the calendar that shows `time`, e.g. „15:00–17:00”. */
+function block(time: string): HTMLElement {
+  const label = screen.getByText(time);
+  if (!label.parentElement) {
+    throw new Error(`No block for ${time}`);
+  }
+  return label.parentElement;
 }
 
 async function renderForm(path = '/reservations/new') {
@@ -269,5 +290,115 @@ describe('NewReservationPage', () => {
     await user.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }));
 
     expect(await screen.findByRole('radio', { name: /Temple Meads/ })).toBeVisible();
+  });
+});
+
+describe('availability calendar', () => {
+  const thursday = (hour: string) => `czwartek, 10 grudnia, ${hour}`;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    visitorIn('Europe/London');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    restoreDeviceZone();
+  });
+
+  it('asks for a charger before it shows the booked times', async () => {
+    await renderForm();
+
+    expect(screen.getByRole('heading', { name: 'Zajętość: wybierz ładowarkę' })).toBeVisible();
+    expect(
+      screen.getByText('Wybierz ładowarkę w formularzu, żeby zobaczyć zajęte terminy.'),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: thursday('14:00') })).toBeDisabled();
+  });
+
+  it('shows the week of the picked charger, the visitor’s own reservations told apart', async () => {
+    const requests = serveBookings(() => [
+      { start: '2026-12-10T15:00:00Z', end: '2026-12-10T17:00:00Z', mine: false },
+      { start: '2026-12-11T09:00:00Z', end: '2026-12-11T11:00:00Z', mine: true },
+    ]);
+    const { user } = await renderForm();
+
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Zajętość: BRS-01 · Bristol, Temple Meads',
+      }),
+    ).toBeVisible();
+    expect(await screen.findByText('15:00–17:00')).toBeVisible();
+    expect(block('15:00–17:00')).toHaveTextContent('Zajęte');
+    expect(block('09:00–11:00')).toHaveTextContent('Twoja');
+    expect(screen.getByRole('button', { name: thursday('15:00') })).toBeDisabled();
+    expect(requests[0]?.pathname).toBe(`/api/chargers/${BRISTOL.id}/bookings`);
+    expect(Object.fromEntries(requests[0]?.searchParams ?? [])).toEqual({
+      from: '2026-12-07T00:00:00.000Z',
+      to: '2026-12-14T00:00:00.000Z',
+    });
+  });
+
+  it('moves between weeks, from this one to the one of the last bookable day', async () => {
+    const { user } = await renderForm();
+    const next = screen.getByRole('button', { name: 'Następny tydzień' });
+
+    expect(screen.getByText('7–13 grudnia 2026')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Poprzedni tydzień' })).toBeDisabled();
+    for (let week = 0; week < 4; week++) {
+      await user.click(next);
+    }
+
+    expect(screen.getByText('4–10 stycznia 2027')).toBeVisible();
+    expect(next).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Dziś' }));
+    expect(screen.getByText('7–13 grudnia 2026')).toBeVisible();
+  });
+
+  it('fills the day and the start in from a free hour and shows the picked term', async () => {
+    const { user } = await renderForm();
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+
+    await user.click(screen.getByRole('button', { name: thursday('14:00') }));
+    await user.click(screen.getByRole('button', { name: '3 h' }));
+
+    expect(screen.getByRole('button', { name: 'czwartek, 10 grudnia' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(startSelect()).toHaveDisplayValue('14:00');
+    expect(block('14:00–17:00')).toHaveTextContent('Wybrany');
+  });
+
+  it('marks a picked term that overlaps a reservation', async () => {
+    serveBookings(() => [
+      { start: '2026-12-10T15:00:00Z', end: '2026-12-10T17:00:00Z', mine: false },
+    ]);
+    const { user } = await renderForm();
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+    await screen.findByText('15:00–17:00');
+
+    await user.click(screen.getByRole('button', { name: thursday('14:00') }));
+    await user.click(screen.getByRole('button', { name: '3 h' }));
+
+    expect(block('14:00–17:00')).toHaveTextContent('Wybrany (zajęty)');
+  });
+
+  it('shows a new reservation as the visitor’s own right after booking it', async () => {
+    let bookings: Booking[] = [];
+    serveBookings(() => bookings);
+    serveReservations();
+    const { user } = await renderForm();
+
+    await fillIn(user);
+    bookings = [{ start: '2026-12-10T03:00:00Z', end: '2026-12-10T06:00:00Z', mine: true }];
+    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+
+    expect(await screen.findByText('Twoja')).toBeVisible();
+    expect(block('03:00–06:00')).toHaveTextContent('Twoja');
   });
 });

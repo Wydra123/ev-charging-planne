@@ -17,7 +17,7 @@ export function apiUrl(path: `/${string}`): string {
  * a session is the usual case (`signedInAs` in accounts.ts changes it). The home page is the mix,
  * where many tests start or end up, so it gets the design's forecast; the charging window page,
  * where the header's tests run, gets the windows of the same forecast. Signing in leads to a new
- * reservation, whose form lists the chargers.
+ * reservation, whose form lists the chargers and the picked one's week.
  */
 export const server = setupServer(
   http.get(apiUrl('/api/me'), () =>
@@ -37,4 +37,6 @@ export const server = setupServer(
         );
   }),
   http.get(apiUrl('/api/chargers'), () => HttpResponse.json(CHARGERS)),
+  // A picked charger shows its week; free unless a test says otherwise.
+  http.get(apiUrl('/api/chargers/:id/bookings'), () => HttpResponse.json([])),
 );

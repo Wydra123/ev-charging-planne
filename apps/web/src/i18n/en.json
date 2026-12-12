@@ -139,7 +139,7 @@
   "reservation": {
     "eyebrow": "Charger reservation",
     "title": "Book a charger",
-    "lead": "Pick a charger, a day and a time. You can book up to 30 days ahead, for 1–6 whole hours.",
+    "lead": "Pick a charger, a day and a time in the form or click a free slot in the availability calendar. You can book up to 30 days ahead, for 1–6 whole hours.",
     "form": "New reservation",
     "prefill": {
       "unavailable": "The time in the link is no longer available: it has passed or is more than 30 days ahead. Choose another time."
@@ -186,6 +186,30 @@
       "nextDay": " (+1 day)",
       "charger": "{{code}} · {{city}}, {{name}}",
       "yourTime": "Your time ({{zone}}): {{day}}, {{from}}–{{to}}"
+    },
+    "calendar": {
+      "title": "Availability: {{charger}}",
+      "noCharger": "choose a charger",
+      "hint": "Click a free slot to choose the day and time · UK time",
+      "today": "Today",
+      "previous": "Previous week",
+      "next": "Next week",
+      "pickCharger": "Choose a charger in the form to see the booked times.",
+      "loading": "Loading availability…",
+      "error": "Could not load the availability.",
+      "retry": "Try again",
+      "block": {
+        "mine": "Yours",
+        "busy": "Booked",
+        "selected": "Selected",
+        "conflict": "Selected (booked)"
+      },
+      "legend": {
+        "mine": "Your reservation",
+        "busy": "Booked",
+        "selected": "Selected time",
+        "unavailable": "Unavailable"
+      }
     },
     "submit": "Book",
     "submitting": "Booking…",
