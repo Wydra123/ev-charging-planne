@@ -68,6 +68,7 @@ describe('PATCH /api/me (D-146, D-147, D-150)', () => {
       theme: 'sakura',
       colorMode: 'dark',
       isDemo: false,
+      remindLeadMin: 60,
     });
     const me = await request(app.getHttpServer()).get('/api/me').set('Cookie', kasia.cookie);
     expect(MeSchema.parse(me.body)).toMatchObject({ theme: 'sakura', colorMode: 'dark' });

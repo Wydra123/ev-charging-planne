@@ -14,6 +14,7 @@ export const KASIA: Me = {
   theme: 'classic',
   colorMode: 'system',
   isDemo: true,
+  remindLeadMin: 60,
 };
 
 /** `GET /api/me` answers with this account; without it every test is a guest (msw-server). */

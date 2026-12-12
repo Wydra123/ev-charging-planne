@@ -7,6 +7,7 @@ import {
   CreateReservationRequestSchema,
   type Reservation,
   ReservationSchema,
+  UpdateReminderRequestSchema,
 } from './reservations';
 
 const request: CreateReservationRequest = {
@@ -28,11 +29,17 @@ const reservation: Reservation = {
   status: 'ACTIVE',
   createdAt: '2026-12-09T13:40:00.000Z',
   cancelledAt: null,
+  remindAt: '2026-12-10T02:00:00.000Z',
+  reminderSentAt: null,
 };
 
 describe('CreateReservationRequestSchema', () => {
-  it('accepts a request', () => {
+  it('accepts a request, with or without the reminder choice', () => {
     expect(CreateReservationRequestSchema.parse(request)).toEqual(request);
+    expect(CreateReservationRequestSchema.parse({ ...request, remind: false })).toEqual({
+      ...request,
+      remind: false,
+    });
   });
 
   // Booking rules are checked by the API with their own 422 codes, not by this schema (D-21, D-31).
@@ -46,6 +53,7 @@ describe('CreateReservationRequestSchema', () => {
     ['a start without time', { start: '2026-12-10' }],
     ['hours as a string', { hours: '3' }],
     ['missing hours', { hours: undefined }],
+    ['remind as a string', { remind: 'yes' }],
   ])('rejects %s', (_case, change) => {
     expect(CreateReservationRequestSchema.safeParse({ ...request, ...change }).success).toBe(false);
   });
@@ -68,6 +76,22 @@ describe('ReservationSchema', () => {
 
   it('rejects an unknown status', () => {
     expect(ReservationSchema.safeParse({ ...reservation, status: 'PENDING' }).success).toBe(false);
+  });
+
+  it('accepts a reservation without a reminder and one whose reminder went out', () => {
+    expect(ReservationSchema.safeParse({ ...reservation, remindAt: null }).success).toBe(true);
+    expect(
+      ReservationSchema.safeParse({ ...reservation, reminderSentAt: '2026-12-10T02:05:00.000Z' })
+        .success,
+    ).toBe(true);
+  });
+});
+
+describe('UpdateReminderRequestSchema', () => {
+  it('accepts the reminder on or off and nothing else', () => {
+    expect(UpdateReminderRequestSchema.parse({ remind: false })).toEqual({ remind: false });
+    expect(UpdateReminderRequestSchema.safeParse({}).success).toBe(false);
+    expect(UpdateReminderRequestSchema.safeParse({ remind: true, at: 'now' }).success).toBe(false);
   });
 });
 

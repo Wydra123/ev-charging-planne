@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 
+import { AuthCoreModule } from '../auth/auth-core.module';
 import { APP_CONFIG, type AppConfig } from '../common/config/app-config';
 import { EnergyModule } from '../energy/energy.module';
 import { MailModule } from '../mail/mail.module';
 import { CronSecretGuard } from './cron-secret.guard';
+import { NotificationsController } from './notifications.controller';
 import { RemindersController } from './reminders.controller';
 import { RemindersRepository } from './reminders.repository';
 import { RemindersService } from './reminders.service';
@@ -11,9 +13,9 @@ import { REMINDERS_CONFIG, type RemindersConfig } from './reminders.tokens';
 
 /** Reminder e-mails before reservations (D-190, D-192). */
 @Module({
-  // Energy for the clean share of the reservation's time in the e-mail.
-  imports: [MailModule, EnergyModule],
-  controllers: [RemindersController],
+  // Energy for the clean share of the reservation's time in the e-mail; auth for the settings.
+  imports: [MailModule, EnergyModule, AuthCoreModule],
+  controllers: [RemindersController, NotificationsController],
   providers: [
     {
       provide: REMINDERS_CONFIG,

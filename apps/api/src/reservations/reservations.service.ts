@@ -42,9 +42,8 @@ export class ReservationsService {
       now,
     );
     const charger = await this.chargersService.get(request.chargerId);
-    // With reminders turned off in the account the reservation still keeps its reminder time:
-    // turning them on again reminds of it (D-190).
-    const lead = (await this.repository.findRemindLead(userId)) ?? DEFAULT_REMIND_LEAD_MIN;
+    // Left out, the reminder is on, as the form's checkbox starts (D-193).
+    const remind = request.remind ?? true;
 
     try {
       const row = await this.repository.insert({
@@ -53,7 +52,7 @@ export class ReservationsService {
         start,
         end,
         createdAt: now,
-        remindAt: remindAt(start, lead, now),
+        remindAt: remind ? await this.reminderTime(userId, start, now) : null,
       });
       return toReservation(row, charger);
     } catch (error) {
@@ -111,6 +110,47 @@ export class ReservationsService {
   }
 
   /**
+   * Turns the reminder of a reservation of `userId` on or off (D-193). A reminder that has gone
+   * out stays as it is, and so does one that is due too soon to be sent, which then stays off.
+   *
+   * @throws ReservationNotFoundError for an unknown id or another user's reservation.
+   * @throws ReservationStartedError when the reservation has started (`start <= now`).
+   */
+  async setReminder(userId: string, id: string, remind: boolean): Promise<Reservation> {
+    const now = this.clock.now();
+    const found = await this.repository.findOwnWithCharger(id, userId);
+    if (!found) {
+      throw new ReservationNotFoundError(id);
+    }
+    const { reservation } = found;
+    if (reservation.startAt <= now) {
+      throw new ReservationStartedError(reservation.startAt);
+    }
+    if (reservation.reminderSentAt) {
+      return toReservation(reservation, found.charger);
+    }
+
+    const time = remind ? await this.reminderTime(userId, reservation.startAt, now) : null;
+    // The dispatch may have sent the reminder in the meantime; the answer then shows that.
+    await this.repository.setRemindAt(id, userId, time, now);
+    const updated = await this.repository.findOwnWithCharger(id, userId);
+    if (!updated) {
+      throw new ReservationNotFoundError(id);
+    }
+    return toReservation(updated.reservation, updated.charger);
+  }
+
+  /**
+   * When to remind of a reservation starting at `start`. With reminders turned off in the account
+   * the reservation still gets a time, by the default lead: turning them on again reminds of it
+   * (D-190).
+   */
+  private async reminderTime(userId: string, start: Date, now: Date): Promise<Date | null> {
+    const lead = (await this.repository.findRemindLead(userId)) ?? DEFAULT_REMIND_LEAD_MIN;
+    return remindAt(start, lead, now);
+  }
+
+  /**
    * Cancels a reservation of `userId` before it starts (D-23). Cancelling an already cancelled
    * reservation changes nothing and succeeds, so a repeated request is harmless.
    *
@@ -144,5 +184,7 @@ function toReservation(row: ReservationRow, charger: Reservation['charger']): Re
     status: row.status,
     createdAt: row.createdAt.toISOString(),
     cancelledAt: row.cancelledAt?.toISOString() ?? null,
+    remindAt: row.remindAt?.toISOString() ?? null,
+    reminderSentAt: row.reminderSentAt?.toISOString() ?? null,
   };
 }

@@ -31,6 +31,21 @@ describe('demoReservations (D-146)', () => {
     expect(past).toHaveLength(2);
   });
 
+  it('reminds an hour before two upcoming reservations, and shows a reminder that went out', () => {
+    expect(
+      reservations.map(({ remindAt, reminderSentAt }) => [
+        remindAt?.toISOString() ?? null,
+        reminderSentAt?.toISOString() ?? null,
+      ]),
+    ).toEqual([
+      ['2027-01-10T23:00:00.000Z', null],
+      ['2027-01-12T06:00:00.000Z', null],
+      [null, null],
+      ['2027-01-09T09:00:00.000Z', '2027-01-09T09:00:00.000Z'],
+      [null, null],
+    ]);
+  });
+
   it('cancels only one past reservation, after it was made and before it started', () => {
     const cancelled = reservations.filter((reservation) => reservation.cancelledAt);
 

@@ -7,6 +7,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -27,8 +28,10 @@ import { CHARGER_NOT_FOUND } from '../chargers/openapi-examples';
 import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
 import {
   CREATE_RESERVATION_EXAMPLE,
+  INVALID_REMINDER_BODY,
   INVALID_RESERVATION_BODY,
   INVALID_RESERVATION_ID,
+  REMINDER_OFF_EXAMPLE,
   RESERVATION_NOT_FOUND,
   RESERVATION_STARTED,
   RULE_VIOLATIONS,
@@ -38,6 +41,7 @@ import {
   CreateReservationRequestDto,
   ReservationDto,
   ReservationIdParamDto,
+  UpdateReminderRequestDto,
 } from './reservation.dto';
 import { ReservationsService } from './reservations.service';
 
@@ -84,6 +88,40 @@ export class ReservationsController {
   )
   create(@CurrentUser() user: Me, @Body() body: CreateReservationRequestDto): Promise<Reservation> {
     return this.reservationsService.create(user.id, body);
+  }
+
+  /**
+   * Turns the e-mail reminder of the caller's reservation on or off (D-193). Turned on, it is due
+   * at the account's lead before the start; one that has gone out does not change.
+   */
+  @Patch(':id/reminder')
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiBody({
+    type: UpdateReminderRequestDto,
+    examples: { off: { summary: 'No reminder', value: REMINDER_OFF_EXAMPLE } },
+  })
+  @ApiOkResponse({ type: ReservationDto.Output })
+  @ApiErrorResponse(
+    HttpStatus.BAD_REQUEST,
+    '`id` is not a UUID, or the body has a wrong shape.',
+    INVALID_REMINDER_BODY,
+  )
+  @ApiErrorResponse(
+    HttpStatus.NOT_FOUND,
+    "No reservation with this id, or it is another user's.",
+    RESERVATION_NOT_FOUND,
+  )
+  @ApiErrorResponse(
+    HttpStatus.CONFLICT,
+    'The reservation has already started.',
+    RESERVATION_STARTED,
+  )
+  setReminder(
+    @CurrentUser() user: Me,
+    @Param() params: ReservationIdParamDto,
+    @Body() body: UpdateReminderRequestDto,
+  ): Promise<Reservation> {
+    return this.reservationsService.setReminder(user.id, params.id, body.remind);
   }
 
   /** Cancels the caller's reservation before it starts; the reservation is kept (D-23). */

@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import type { RemindLead } from '@ev/shared';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { hashPassword } from '../src/auth/password';
@@ -61,7 +62,9 @@ describe('users and sessions tables (D-143, D-151)', () => {
   });
 
   it('accepts only the reminder leads of the account, or none', async () => {
-    expect(await violatedConstraint(insertUser({ remindLeadMin: 45 }))).toBe(
+    // Past the types on purpose: the database must refuse it on its own, e.g. for manual SQL.
+    const notALead = 45 as RemindLead;
+    expect(await violatedConstraint(insertUser({ remindLeadMin: notALead }))).toBe(
       'users_remind_lead_min_valid',
     );
     const [user] = await insertUser({ remindLeadMin: null });

@@ -1,5 +1,7 @@
+import type { Me, UpdateNotificationsRequest } from '@ev/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
+import { UnauthenticatedError } from '../auth/auth.errors';
 import { Clock } from '../common/clock';
 import { EnergyService } from '../energy/energy.service';
 import { Mailer } from '../mail/mailer';
@@ -58,6 +60,19 @@ export class RemindersService {
       }
     }
     return run;
+  }
+
+  /**
+   * Sets the reminder lead of `me` (D-193): `null` turns reminders off; a lead also moves the
+   * reminders of upcoming reservations that have not gone out.
+   *
+   * @throws UnauthenticatedError (401) when the account was deleted meanwhile.
+   */
+  async updateNotifications(me: Me, request: UpdateNotificationsRequest): Promise<Me> {
+    if (!(await this.repository.updateLead(me.id, request.remindLeadMin, this.clock.now()))) {
+      throw new UnauthenticatedError();
+    }
+    return { ...me, remindLeadMin: request.remindLeadMin };
   }
 
   private emailOf(reminder: DueReminder, forecast: readonly ForecastSlot[]) {

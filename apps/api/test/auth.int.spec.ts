@@ -78,6 +78,7 @@ describe('accounts and sessions (D-143)', () => {
         theme: 'classic',
         colorMode: 'system',
         isDemo: false,
+        remindLeadMin: 60,
       });
       expect(response.body).not.toHaveProperty('passwordHash');
       await me(sessionCookieOf(response)).expect(200);

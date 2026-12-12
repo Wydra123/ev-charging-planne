@@ -4,6 +4,7 @@ import {
   LoginRequestSchema,
   type Me,
   MeSchema,
+  UpdateNotificationsRequestSchema,
   PasswordSchema,
   PhoneSchema,
   RegisterRequestSchema,
@@ -155,6 +156,7 @@ describe('MeSchema', () => {
     theme: 'classic',
     colorMode: 'system',
     isDemo: false,
+    remindLeadMin: 60,
   };
 
   it('accepts the signed-in user', () => {
@@ -163,5 +165,24 @@ describe('MeSchema', () => {
 
   it('rejects an unknown theme', () => {
     expect(MeSchema.safeParse({ ...me, theme: 'neon' }).success).toBe(false);
+  });
+
+  it('accepts reminders turned off, but no lead outside the choices', () => {
+    expect(MeSchema.parse({ ...me, remindLeadMin: null }).remindLeadMin).toBeNull();
+    expect(MeSchema.safeParse({ ...me, remindLeadMin: 45 }).success).toBe(false);
+  });
+});
+
+describe('UpdateNotificationsRequestSchema', () => {
+  it.each([30, 60, 120, 1440, null])('accepts a lead of %s', (remindLeadMin) => {
+    expect(UpdateNotificationsRequestSchema.parse({ remindLeadMin })).toEqual({ remindLeadMin });
+  });
+
+  it.each([
+    ['another lead', { remindLeadMin: 45 }],
+    ['no lead', {}],
+    ['an unknown field', { remindLeadMin: 60, email: 'x@example.com' }],
+  ])('rejects %s', (_case, body) => {
+    expect(UpdateNotificationsRequestSchema.safeParse(body).success).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import type { Reservation } from '@ev/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, gt, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { chargers, reservations, users } from '../database/schema';
@@ -98,6 +98,49 @@ export class ReservationsRepository {
       )
       .returning({ id: reservations.id });
     return cancelled.length > 0;
+  }
+
+  /** A reservation of the user with its charger, or `undefined` for another user's or none. */
+  async findOwnWithCharger(
+    id: string,
+    userId: string,
+  ): Promise<ReservationWithCharger | undefined> {
+    const [row] = await this.db
+      .select({
+        reservation: reservations,
+        charger: { id: chargers.id, code: chargers.code, name: chargers.name, city: chargers.city },
+      })
+      .from(reservations)
+      .innerJoin(chargers, eq(reservations.chargerId, chargers.id))
+      .where(and(eq(reservations.id, id), eq(reservations.userId, userId)));
+    return row;
+  }
+
+  /**
+   * Sets the reminder time of the user's reservation (`null` turns it off), only while the
+   * reservation has not started and its reminder has not gone out: one conditional UPDATE, so the
+   * dispatch cannot send a reminder that is being turned off (D-193).
+   * @returns whether the reservation changed.
+   */
+  async setRemindAt(
+    id: string,
+    userId: string,
+    remindAt: Date | null,
+    now: Date,
+  ): Promise<boolean> {
+    const changed = await this.db
+      .update(reservations)
+      .set({ remindAt })
+      .where(
+        and(
+          eq(reservations.id, id),
+          eq(reservations.userId, userId),
+          isNull(reservations.reminderSentAt),
+          gt(reservations.startAt, now),
+        ),
+      )
+      .returning({ id: reservations.id });
+    return changed.length > 0;
   }
 
   /** A reservation by id, only if it belongs to the user. */

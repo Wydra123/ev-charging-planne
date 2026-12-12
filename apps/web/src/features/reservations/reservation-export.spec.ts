@@ -22,6 +22,8 @@ function reservationAt(code: string, start: string, end: string, id: string): Re
     status: 'ACTIVE',
     createdAt: '2026-12-01T10:00:00Z',
     cancelledAt: null,
+    remindAt: null,
+    reminderSentAt: null,
   };
 }
 

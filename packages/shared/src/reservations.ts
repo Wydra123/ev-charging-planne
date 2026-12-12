@@ -12,6 +12,8 @@ export const CreateReservationRequestSchema = z.object({
   chargerId: z.uuid(),
   start: InstantSchema,
   hours: z.number(),
+  /** Whether to e-mail a reminder before the start (D-193); left out, it is sent. */
+  remind: z.boolean().optional(),
 });
 export type CreateReservationRequest = z.infer<typeof CreateReservationRequestSchema>;
 
@@ -31,8 +33,16 @@ export const ReservationSchema = z.object({
   status: ReservationStatusSchema,
   createdAt: InstantSchema,
   cancelledAt: InstantSchema.nullable(),
+  /** When the reminder e-mail is due; `null` for none (D-190). */
+  remindAt: InstantSchema.nullable(),
+  /** When the reminder went out; `null` until then. */
+  reminderSentAt: InstantSchema.nullable(),
 });
 export type Reservation = z.infer<typeof ReservationSchema>;
+
+/** Body of `PATCH /api/reservations/:id/reminder`: the reminder of one reservation on or off. */
+export const UpdateReminderRequestSchema = z.strictObject({ remind: z.boolean() });
+export type UpdateReminderRequest = z.infer<typeof UpdateReminderRequestSchema>;
 
 /**
  * A busy interval of a charger, from `GET /api/chargers/:id/bookings`. It carries no data about

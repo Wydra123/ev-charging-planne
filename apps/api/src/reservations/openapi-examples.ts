@@ -1,6 +1,6 @@
 // Errors and bodies shown as examples in the OpenAPI document (ApiErrorResponse renders the errors
 // like the API does). Times are fixed, so the document does not change between builds.
-import type { CreateReservationRequest } from '@ev/shared';
+import type { CreateReservationRequest, UpdateReminderRequest } from '@ev/shared';
 
 import { EXAMPLE_CHARGER_ID } from '../chargers/openapi-examples';
 import { BestWindowQueryDto } from '../energy/best-window-query.dto';
@@ -17,6 +17,7 @@ import {
   BookingsQueryDto,
   CreateReservationRequestDto,
   ReservationIdParamDto,
+  UpdateReminderRequestDto,
 } from './reservation.dto';
 import { SlotTakenError } from './slot-taken.error';
 
@@ -35,6 +36,13 @@ export const INVALID_RESERVATION_BODY = CreateReservationRequestDto.schema.safeP
 }).error;
 
 export const INVALID_RESERVATION_ID = ReservationIdParamDto.schema.safeParse({ id: '42' }).error;
+
+export const REMINDER_OFF_EXAMPLE: UpdateReminderRequest = { remind: false };
+
+/** `remind` as text. */
+export const INVALID_REMINDER_BODY = UpdateReminderRequestDto.schema.safeParse({
+  remind: 'no',
+}).error;
 
 /** `to` equal to `from`. */
 export const INVALID_BOOKINGS_QUERY = BookingsQueryDto.schema.safeParse({

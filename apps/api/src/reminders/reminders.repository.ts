@@ -1,5 +1,6 @@
+import type { RemindLead } from '@ev/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, gt, inArray, isNotNull, isNull, lte } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { chargers, reservations, users } from '../database/schema';
@@ -89,5 +90,41 @@ export class RemindersRepository {
       .update(reservations)
       .set({ reminderSentAt: null })
       .where(and(eq(reservations.id, reservationId), eq(reservations.reminderSentAt, claimedAt)));
+  }
+
+  /**
+   * Sets the reminder lead of an account (`null` turns reminders off) and, for a lead, moves the
+   * reminders of its active reservations that have not gone out to `start − lead` (D-193). A
+   * reminder whose new time has already passed keeps its old one: the reservation is too near to
+   * be reminded of so early, and an e-mail at once would name a lead that is not true.
+   * @returns whether the account exists.
+   */
+  async updateLead(userId: string, lead: RemindLead | null, now: Date): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const updated = await tx
+        .update(users)
+        .set({ remindLeadMin: lead })
+        .where(eq(users.id, userId))
+        .returning({ id: users.id });
+      if (updated.length === 0) {
+        return false;
+      }
+      if (lead !== null) {
+        const moved = sql<Date>`${reservations.startAt} - make_interval(mins => ${lead}::int)`;
+        await tx
+          .update(reservations)
+          .set({ remindAt: moved })
+          .where(
+            and(
+              eq(reservations.userId, userId),
+              eq(reservations.status, 'ACTIVE'),
+              isNotNull(reservations.remindAt),
+              isNull(reservations.reminderSentAt),
+              sql`${moved} > ${now.toISOString()}::timestamptz`,
+            ),
+          );
+      }
+      return true;
+    });
   }
 }

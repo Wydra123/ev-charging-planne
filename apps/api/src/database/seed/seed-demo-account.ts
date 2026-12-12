@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { DEFAULT_COLOR_MODE, DEFAULT_THEME } from '@ev/shared';
+import { DEFAULT_COLOR_MODE, DEFAULT_REMIND_LEAD_MIN, DEFAULT_THEME } from '@ev/shared';
 import { eq } from 'drizzle-orm';
 
 import { DEMO_ACCOUNT } from '../../auth/demo-account';
@@ -28,6 +28,7 @@ export async function seedDemoAccount(db: Database, now: Date): Promise<DemoSeed
     ...DEMO_ACCOUNT,
     theme: DEFAULT_THEME,
     colorMode: DEFAULT_COLOR_MODE,
+    remindLeadMin: DEFAULT_REMIND_LEAD_MIN,
     isDemo: true,
     passwordHash,
   };
@@ -65,6 +66,8 @@ export async function seedDemoAccount(db: Database, now: Date): Promise<DemoSeed
         status: reservation.cancelledAt ? 'CANCELLED' : 'ACTIVE',
         createdAt: reservation.createdAt,
         cancelledAt: reservation.cancelledAt,
+        remindAt: reservation.remindAt,
+        reminderSentAt: reservation.reminderSentAt,
       });
       result.reservations += 1;
     } catch (error) {

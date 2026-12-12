@@ -169,5 +169,6 @@ function toMe(user: UserRow): Me {
     theme: user.theme,
     colorMode: user.colorMode,
     isDemo: user.isDemo,
+    remindLeadMin: user.remindLeadMin,
   };
 }

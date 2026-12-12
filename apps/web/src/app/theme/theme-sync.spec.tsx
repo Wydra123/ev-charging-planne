@@ -22,6 +22,7 @@ function account(theme: Theme, colorMode: ColorMode): Me {
     theme,
     colorMode,
     isDemo: false,
+    remindLeadMin: 60,
   };
 }
 

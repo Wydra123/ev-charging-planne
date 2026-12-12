@@ -19,6 +19,8 @@ const reservation: Reservation = {
   status: 'ACTIVE',
   createdAt: '2027-07-01T08:00:00.000Z',
   cancelledAt: null,
+  remindAt: null,
+  reminderSentAt: null,
 };
 
 describe('formatReservedConfirmation', () => {

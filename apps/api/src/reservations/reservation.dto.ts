@@ -3,6 +3,7 @@ import {
   BookingsQuerySchema,
   CreateReservationRequestSchema,
   ReservationSchema,
+  UpdateReminderRequestSchema,
 } from '@ev/shared';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
@@ -12,6 +13,9 @@ export class CreateReservationRequestDto extends createZodDto(CreateReservationR
 
 /** A reservation in responses, for the OpenAPI document. */
 export class ReservationDto extends createZodDto(ReservationSchema) {}
+
+/** Body of `PATCH /api/reservations/:id/reminder`. */
+export class UpdateReminderRequestDto extends createZodDto(UpdateReminderRequestSchema) {}
 
 /** Path of `DELETE /api/reservations/:id`: anything but a UUID is a 400, not a 404 (D-132). */
 export class ReservationIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}

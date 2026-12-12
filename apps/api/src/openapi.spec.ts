@@ -25,6 +25,8 @@ import { EnergyService } from './energy/energy.service';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
 import { setupOpenApi } from './openapi';
+import { NotificationsController } from './reminders/notifications.controller';
+import { RemindersService } from './reminders/reminders.service';
 import { ChargerBookingsController } from './reservations/charger-bookings.controller';
 import { ReservationsController } from './reservations/reservations.controller';
 import { ReservationsService } from './reservations/reservations.service';
@@ -85,6 +87,7 @@ describe('OpenAPI documentation', () => {
         ChargerBookingsController,
         AuthController,
         MeController,
+        NotificationsController,
       ],
       providers: [
         { provide: AuthService, useValue: {} },
@@ -95,6 +98,7 @@ describe('OpenAPI documentation', () => {
         { provide: EnergyService, useValue: {} },
         { provide: ChargersService, useValue: {} },
         { provide: ReservationsService, useValue: {} },
+        { provide: RemindersService, useValue: {} },
       ],
     }).compile();
     app = configureApp(moduleRef.createNestApplication<INestApplication<App>>({ logger: false }));
@@ -140,8 +144,10 @@ describe('OpenAPI documentation', () => {
       '/api/health',
       '/api/health/live',
       '/api/me',
+      '/api/me/notifications',
       '/api/reservations',
       '/api/reservations/{id}',
+      '/api/reservations/{id}/reminder',
     ]);
   });
 
@@ -195,6 +201,14 @@ describe('OpenAPI documentation', () => {
     ['/api/me', 'patch', '403', 'ErrorResponseDto_Output'],
     ['/api/auth/demo', 'post', '200', 'MeDto_Output'],
     ['/api/auth/demo', 'post', '404', 'ErrorResponseDto_Output'],
+    ['/api/me/notifications', 'patch', '200', 'MeDto_Output'],
+    ['/api/me/notifications', 'patch', '400', 'ErrorResponseDto_Output'],
+    ['/api/me/notifications', 'patch', '401', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/reminder', 'patch', '200', 'ReservationDto_Output'],
+    ['/api/reservations/{id}/reminder', 'patch', '400', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/reminder', 'patch', '401', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/reminder', 'patch', '404', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/reminder', 'patch', '409', 'ErrorResponseDto_Output'],
   ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
     expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
   });
@@ -220,6 +234,18 @@ describe('OpenAPI documentation', () => {
     expect(body?.content['application/json'].schema.$ref).toBe(
       '#/components/schemas/UpdateMeRequestDto',
     );
+  });
+
+  it.each([
+    ['/api/me/notifications', 'UpdateNotificationsRequestDto'],
+    ['/api/reservations/{id}/reminder', 'UpdateReminderRequestDto'],
+  ])('documents the body of PATCH %s and requires the session cookie', (path, schema) => {
+    const operation = document.paths[path]?.patch;
+
+    expect(operation?.requestBody?.content['application/json'].schema.$ref).toBe(
+      `#/components/schemas/${schema}`,
+    );
+    expect(operation?.security).toEqual([{ cookie: [] }]);
   });
 
   it.each([

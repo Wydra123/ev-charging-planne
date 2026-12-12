@@ -52,7 +52,8 @@ export const DEFAULT_COLOR_MODE: ColorMode = 'system';
 
 /** How long before the start a reminder e-mail goes out, in minutes: the choices of the account. */
 export const REMIND_LEADS_MIN = [30, 60, 120, 1440] as const;
-export type RemindLead = (typeof REMIND_LEADS_MIN)[number];
+export const RemindLeadSchema = z.literal(REMIND_LEADS_MIN);
+export type RemindLead = z.infer<typeof RemindLeadSchema>;
 /** What a new account starts with: reminders on, an hour before the start. */
 export const DEFAULT_REMIND_LEAD_MIN: RemindLead = 60;
 
@@ -91,6 +92,8 @@ export const MeSchema = z.object({
   colorMode: ColorModeSchema,
   /** The shared demo account: its personal data is read-only (D-146). */
   isDemo: z.boolean(),
+  /** Minutes before the start that reminder e-mails go out; `null` when turned off (D-190). */
+  remindLeadMin: RemindLeadSchema.nullable(),
 });
 export type Me = z.infer<typeof MeSchema>;
 
@@ -113,3 +116,12 @@ export const UpdateMeRequestSchema = z
     when: (payload) => payload.issues.length === 0,
   });
 export type UpdateMeRequest = z.infer<typeof UpdateMeRequestSchema>;
+
+/**
+ * Body of `PATCH /api/me/notifications`: the reminder lead, or `null` to turn reminders off. A new
+ * lead moves the reminders of upcoming reservations that have not gone out yet (D-193).
+ */
+export const UpdateNotificationsRequestSchema = z.strictObject({
+  remindLeadMin: RemindLeadSchema.nullable(),
+});
+export type UpdateNotificationsRequest = z.infer<typeof UpdateNotificationsRequestSchema>;

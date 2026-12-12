@@ -38,6 +38,8 @@ function reservationOf(body: { chargerId: string; start: string; hours: number }
     status: 'ACTIVE',
     createdAt: NOW.toISOString(),
     cancelledAt: null,
+    remindAt: null,
+    reminderSentAt: null,
   };
 }
 

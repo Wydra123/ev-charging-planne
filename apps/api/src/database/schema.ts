@@ -6,6 +6,7 @@ import {
   DEFAULT_REMIND_LEAD_MIN,
   DEFAULT_THEME,
   REMIND_LEADS_MIN,
+  type RemindLead,
   RESERVATION_STATUSES,
   THEMES,
   USER_ROLES,
@@ -117,7 +118,8 @@ export const users = pgTable(
     /** The shared demo account, whose personal data is read-only (D-146). */
     isDemo: boolean('is_demo').notNull().default(false),
     /** Minutes before the start that reminders go out; `null` turns them off (D-190). */
-    remindLeadMin: integer('remind_lead_min').default(DEFAULT_REMIND_LEAD_MIN),
+    // Typed by the CHECK below, which allows only these values.
+    remindLeadMin: integer('remind_lead_min').$type<RemindLead>().default(DEFAULT_REMIND_LEAD_MIN),
     /** `scrypt$N$r$p$salt$hash` (see `auth/password.ts`); never the password itself. */
     passwordHash: text('password_hash').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
