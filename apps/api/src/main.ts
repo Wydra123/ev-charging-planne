@@ -12,7 +12,8 @@ async function bootstrap(): Promise<void> {
   const app = configureApp(await NestFactory.create(AppModule));
   const config = app.get<AppConfig>(APP_CONFIG);
 
-  app.enableCors({ origin: config.CORS_ORIGIN });
+  // `credentials` lets the web app send the session cookie; only the listed origins may (D-143).
+  app.enableCors({ origin: config.CORS_ORIGIN, credentials: true });
   app.enableShutdownHooks();
   setupOpenApi(app);
 

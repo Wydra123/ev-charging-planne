@@ -1,0 +1,120 @@
+import { randomUUID } from 'node:crypto';
+
+import type { LoginRequest, Me, RegisterRequest } from '@ev/shared';
+import { Injectable } from '@nestjs/common';
+
+import { Clock } from '../common/clock';
+import { PG_UNIQUE_VIOLATION, pgErrorCode } from '../database/pg-error';
+import { EmailTakenError, InvalidCredentialsError, UnauthenticatedError } from './auth.errors';
+import { hashPassword, verifyPassword } from './password';
+import { createSessionToken, hashSessionToken } from './session-token';
+import { SessionsRepository } from './sessions.repository';
+import { type UserRow, UsersRepository } from './users.repository';
+
+/** A session lasts 30 days from sign-in and is not extended by use (D-152). */
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** A new session: the token goes into the cookie and nowhere else. */
+export interface NewSession {
+  token: string;
+  expiresAt: Date;
+}
+
+export interface SignedIn {
+  user: Me;
+  session: NewSession;
+}
+
+/**
+ * Accounts and sessions (D-143). Knows nothing about HTTP: the controller turns the token into a
+ * cookie, and the CLI will keep it in its config file (D-145).
+ */
+@Injectable()
+export class AuthService {
+  /**
+   * Checked against when the e-mail is unknown, so a login takes as long as with a wrong password
+   * and the response time does not reveal which e-mails have accounts (D-152).
+   */
+  private readonly dummyHash = hashPassword(randomUUID());
+
+  constructor(
+    private readonly users: UsersRepository,
+    private readonly sessions: SessionsRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  /**
+   * Creates an account and signs it in.
+   *
+   * @throws EmailTakenError (409) when the e-mail has an account, also for concurrent sign-ups.
+   */
+  async register(request: RegisterRequest): Promise<SignedIn> {
+    const passwordHash = await hashPassword(request.password);
+    let user: UserRow;
+    try {
+      user = await this.users.insert({
+        email: request.email,
+        firstName: request.firstName,
+        passwordHash,
+      });
+    } catch (error) {
+      if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
+        throw new EmailTakenError();
+      }
+      throw error;
+    }
+    return { user: toMe(user), session: await this.createSession(user.id) };
+  }
+
+  /** @throws InvalidCredentialsError (401) for an unknown e-mail or a wrong password alike. */
+  async login(request: LoginRequest): Promise<SignedIn> {
+    const user = await this.users.findByEmail(request.email);
+    if (!user) {
+      await verifyPassword(request.password, await this.dummyHash);
+      throw new InvalidCredentialsError();
+    }
+    if (!(await verifyPassword(request.password, user.passwordHash))) {
+      throw new InvalidCredentialsError();
+    }
+    await this.sessions.deleteExpired(user.id, this.clock.now());
+    return { user: toMe(user), session: await this.createSession(user.id) };
+  }
+
+  /** Ends the session of `token`; without one, or for an unknown one, there is nothing to do. */
+  async logout(token: string | undefined): Promise<void> {
+    if (token) {
+      await this.sessions.delete(hashSessionToken(token));
+    }
+  }
+
+  /** @throws UnauthenticatedError (401) without a token, or for an unknown or expired one. */
+  async authenticate(token: string | undefined): Promise<Me> {
+    const user = token && (await this.sessions.findUser(hashSessionToken(token), this.clock.now()));
+    if (!user) {
+      throw new UnauthenticatedError();
+    }
+    return toMe(user);
+  }
+
+  private async createSession(userId: string): Promise<NewSession> {
+    const token = createSessionToken();
+    const expiresAt = new Date(this.clock.now().getTime() + SESSION_TTL_MS);
+    await this.sessions.insert(userId, hashSessionToken(token), expiresAt);
+    return { token, expiresAt };
+  }
+}
+
+/** The account as the API shows it: never the password hash. */
+function toMe(user: UserRow): Me {
+  return {
+    id: user.id,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    phone: user.phone,
+    role: user.role,
+    theme: user.theme,
+    colorMode: user.colorMode,
+    isDemo: user.isDemo,
+  };
+}

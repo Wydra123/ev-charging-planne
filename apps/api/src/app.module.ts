@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AuthModule } from './auth/auth.module';
 import { ChargersModule } from './chargers/chargers.module';
 import { ClockModule } from './common/clock.module';
 import { ConfigModule } from './common/config/config.module';
@@ -15,6 +16,7 @@ import { ReservationsModule } from './reservations/reservations.module';
     DatabaseModule,
     HealthModule,
     EnergyModule,
+    AuthModule,
     ChargersModule,
     ReservationsModule,
   ],

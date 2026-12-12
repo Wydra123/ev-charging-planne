@@ -1,10 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // No "type": "module" in package.json, so NodeNext emits CommonJS, which Nest expects.
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    // Nest's dependency injection reads constructor parameter types from decorator metadata.
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "types": ["node"],

@@ -1,4 +1,10 @@
-import { ClientIdSchema, CreateReservationRequestSchema, ErrorResponseSchema } from '@ev/shared';
+import {
+  ClientIdSchema,
+  CreateReservationRequestSchema,
+  ErrorResponseSchema,
+  LoginRequestSchema,
+  RegisterRequestSchema,
+} from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -7,6 +13,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { configureApp } from './app.setup';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { SESSION_COOKIE_SECURE } from './auth/auth.tokens';
+import { MeController } from './auth/me.controller';
+import { SessionGuard } from './auth/session.guard';
 import { ChargersController } from './chargers/chargers.controller';
 import { ChargersService } from './chargers/chargers.service';
 import { EnergyController } from './energy/energy.controller';
@@ -37,6 +48,7 @@ const OperationSchema = z.object({
   requestBody: z.object({ required: z.boolean(), content: JsonContentSchema }).optional(),
   // `content` is missing for responses without a body, e.g. 204.
   responses: z.record(z.string(), z.object({ content: JsonContentSchema.optional() })),
+  security: z.array(z.record(z.string(), z.array(z.string()))).optional(),
 });
 
 /** The parts of the OpenAPI document the tests look at. */
@@ -51,7 +63,10 @@ const OpenApiDocumentSchema = z.object({
       delete: OperationSchema.optional(),
     }),
   ),
-  components: z.object({ schemas: z.record(z.string(), z.unknown()) }),
+  components: z.object({
+    schemas: z.record(z.string(), z.unknown()),
+    securitySchemes: z.record(z.string(), z.unknown()).optional(),
+  }),
 });
 
 describe('OpenAPI documentation', () => {
@@ -67,8 +82,13 @@ describe('OpenAPI documentation', () => {
         ChargersController,
         ReservationsController,
         ChargerBookingsController,
+        AuthController,
+        MeController,
       ],
       providers: [
+        { provide: AuthService, useValue: {} },
+        { provide: SESSION_COOKIE_SECURE, useValue: true },
+        SessionGuard,
         { provide: HealthService, useValue: {} },
         { provide: EnergyService, useValue: {} },
         { provide: ChargersService, useValue: {} },
@@ -104,6 +124,9 @@ describe('OpenAPI documentation', () => {
   it('documents the health, energy, chargers and reservations endpoints', () => {
     expect(document.info.title).toBe('EV Charging Planner API');
     expect(Object.keys(document.paths).sort()).toEqual([
+      '/api/auth/login',
+      '/api/auth/logout',
+      '/api/auth/register',
       '/api/chargers',
       '/api/chargers/{id}',
       '/api/chargers/{id}/bookings',
@@ -111,6 +134,7 @@ describe('OpenAPI documentation', () => {
       '/api/energy/mix',
       '/api/health',
       '/api/health/live',
+      '/api/me',
       '/api/reservations',
       '/api/reservations/{id}',
     ]);
@@ -144,6 +168,32 @@ describe('OpenAPI documentation', () => {
     expect(responseSchema('/api/reservations', status, 'post')).toBe(
       `#/components/schemas/${schema}`,
     );
+  });
+
+  it.each([
+    ['/api/auth/register', 'post', '201', 'MeDto_Output'],
+    ['/api/auth/register', 'post', '400', 'ErrorResponseDto_Output'],
+    ['/api/auth/register', 'post', '409', 'ErrorResponseDto_Output'],
+    ['/api/auth/login', 'post', '200', 'MeDto_Output'],
+    ['/api/auth/login', 'post', '401', 'ErrorResponseDto_Output'],
+    ['/api/me', 'get', '200', 'MeDto_Output'],
+    ['/api/me', 'get', '401', 'ErrorResponseDto_Output'],
+  ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
+    expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
+  });
+
+  it('describes logout as 204 without a body', () => {
+    const responses = document.paths['/api/auth/logout']?.post?.responses;
+
+    expect(Object.keys(responses ?? {})).toEqual(['204']);
+    expect(responses?.['204']?.content).toBeUndefined();
+  });
+
+  it('documents the session cookie and requires it for GET /api/me', () => {
+    expect(document.components.securitySchemes).toEqual({
+      cookie: { type: 'apiKey', in: 'cookie', name: 'ev_session' },
+    });
+    expect(document.paths['/api/me']?.get?.security).toEqual([{ cookie: [] }]);
   });
 
   it('describes GET /api/reservations as a list for the client from X-Client-Id', () => {
@@ -269,6 +319,10 @@ describe('OpenAPI documentation', () => {
       ['/api/reservations/{id}', 'delete', '400', ['MISSING_CLIENT_ID', 'VALIDATION_ERROR']],
       ['/api/reservations/{id}', 'delete', '404', ['NOT_FOUND']],
       ['/api/reservations/{id}', 'delete', '409', ['RESERVATION_STARTED']],
+      ['/api/auth/register', 'post', '400', ['VALIDATION_ERROR']],
+      ['/api/auth/register', 'post', '409', ['EMAIL_TAKEN']],
+      ['/api/auth/login', 'post', '401', ['INVALID_CREDENTIALS']],
+      ['/api/me', 'get', '401', ['UNAUTHENTICATED']],
     ] as const)('shows %s %s %s with an example per code', (path, method, status, codes) => {
       const examples = examplesOf(path, method, status);
 
@@ -314,8 +368,23 @@ describe('OpenAPI documentation', () => {
       }
     });
 
+    it.each([
+      ['/api/auth/register', RegisterRequestSchema],
+      ['/api/auth/login', LoginRequestSchema],
+    ] as const)('gives a %s body example that the API accepts', (path, schema) => {
+      const body = z
+        .object({ examples: z.record(z.string(), z.object({ value: z.unknown() })) })
+        .parse(document.paths[path]?.post?.requestBody?.content['application/json']);
+
+      expect(Object.keys(body.examples)).not.toHaveLength(0);
+      for (const example of Object.values(body.examples)) {
+        expect(schema.safeParse(example.value).success).toBe(true);
+      }
+    });
+
     it('describes every tag', () => {
       expect(document.tags.map((tag) => tag.name).sort()).toEqual([
+        'auth',
         'chargers',
         'energy',
         'health',

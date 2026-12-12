@@ -174,7 +174,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.18** db: tabele `users` (e-mail unikalny bez względu na wielkość liter, imię, nazwisko, telefon, `role`, `theme`, `color_mode`, `password_hash`) i `sessions` (skrót tokenu, `expires_at`); haszowanie hasła `crypto.scrypt` jako mały moduł z testami. (D-143, D-147, D-148)
   Commit: `feat(db): add users and sessions`
 
-- [ ] **T3.19** api: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/me`; ciasteczko sesji, guard i dekorator `@CurrentUser()`, CORS z `credentials`, wymóg `Content-Type: application/json` dla zmian. Testy e2e: rejestracja, zajęty e-mail, złe hasło (bez zdradzania, czy konto istnieje), wylogowanie, wygasła sesja → 401. (D-143)
+- [x] **T3.19** api: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/me`; ciasteczko sesji, guard i dekorator `@CurrentUser()`, CORS z `credentials`, wymóg `Content-Type: application/json` dla zmian. Testy e2e: rejestracja, zajęty e-mail, złe hasło (bez zdradzania, czy konto istnieje), wylogowanie, wygasła sesja → 401. (D-143)
   Commit: `feat(api): add accounts and sessions`
 
 - [ ] **T3.20** api: rezerwacje należą do użytkownika — migracja `client_id` → `user_id`, endpointy rezerwacji wymagają sesji (401), `mine` w zajętości z sesji, usunięcie `X-Client-Id` i jego dekoratorów, Swagger z ciasteczkiem sesji. Przeróbka testów z T3.9–T3.13. (D-144)

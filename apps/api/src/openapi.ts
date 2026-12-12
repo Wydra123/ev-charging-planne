@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 
+import { SESSION_COOKIE_NAME } from './auth/session-cookie';
 import { APP_VERSION } from './common/app-version';
 
 /**
@@ -23,6 +24,12 @@ export function setupOpenApi(app: INestApplication): void {
       'Reservations of the client identified by the `X-Client-Id` header: a UUID v4 the client ' +
         'generates once and keeps (there is no login). Times are half-open `[start, end)`.',
     )
+    .addTag(
+      'auth',
+      'Accounts and sessions. Signing in sets the `ev_session` cookie (HttpOnly); requests that ' +
+        'change data must be `application/json`.',
+    )
+    .addCookieAuth(SESSION_COOKIE_NAME)
     .addTag('health', 'Liveness and database status.')
     .build();
 
