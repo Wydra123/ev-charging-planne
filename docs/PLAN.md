@@ -328,7 +328,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Podział (ponad ~300 linii i trzy obszary):
   - [x] **T7.19a** api: `GET /api/chargers/:id/screen` — kod z ekranu ładowarki dla dema i kiedy się zmieni. Testy. (D-199)
   - [x] **T7.19b** web: ekran `/reservations/:id/check-in` (lokalizacja albo kod, stany z projektu, zasady) + link „Potwierdź przybycie” w Moich rezerwacjach. Testy. (D-200)
-  - [ ] **T7.19c** web: strona „ekran ładowarki” z kodem i odliczaniem do zmiany, link do niej z kroku „kod”. Testy.
+  - [x] **T7.19c** web: strona „ekran ładowarki” z kodem i odliczaniem do zmiany, link do niej z kroku „kod”. Testy. (D-201)
   - [ ] **T7.19d** api: blok z oknem potwierdzenia w mailu przypomnienia (D-191). Testy.
   Commit: `feat(web): add arrival check-in`
 

@@ -437,6 +437,22 @@ function Confirm({
             {t('checkIn.code.back')}
           </Button>
         </div>
+        <p className="text-xs text-muted-foreground">
+          <Trans
+            i18nKey="checkIn.code.demo"
+            values={{ code: reservation.charger.code }}
+            components={{
+              screen: (
+                <Link
+                  to={`/chargers/${reservation.charger.id}/screen`}
+                  target="_blank"
+                  rel="noopener"
+                  className="font-semibold text-ink underline"
+                />
+              ),
+            }}
+          />
+        </p>
       </form>
     );
   }

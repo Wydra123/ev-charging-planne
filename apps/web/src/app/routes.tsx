@@ -19,6 +19,7 @@ export const pageLoaders = {
   reservations: () => import('@/features/reservations/reservations-page'),
   reservationConfirmed: () => import('@/features/reservations/reservation-confirmed-page'),
   checkIn: () => import('@/features/reservations/check-in-page'),
+  chargerScreen: () => import('@/features/reservations/charger-screen-page'),
   account: () => import('@/features/account/account-page'),
 };
 
@@ -40,6 +41,9 @@ const ReservationConfirmedPage = lazy(() =>
 );
 const CheckInPage = lazy(() =>
   pageLoaders.checkIn().then((module) => ({ default: module.CheckInPage })),
+);
+const ChargerScreenPage = lazy(() =>
+  pageLoaders.chargerScreen().then((module) => ({ default: module.ChargerScreenPage })),
 );
 const AccountPage = lazy(() =>
   pageLoaders.account().then((module) => ({ default: module.AccountPage })),
@@ -73,4 +77,6 @@ export const routes: RouteObject[] = [
   // A full screen of its own in the design, without the app's header.
   // No Suspense of its own: there is no layout to keep on screen, so React waits for the page.
   { path: 'login', element: <LoginPage /> },
+  // The charger's screen for the demo (D-199): public, without the header, like the one on site.
+  { path: 'chargers/:id/screen', element: <ChargerScreenPage /> },
 ];

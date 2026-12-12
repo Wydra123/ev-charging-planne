@@ -170,6 +170,11 @@ describe('CheckInPage', () => {
     await user.click(screen.getByRole('button', { name: 'Wpisz kod z ekranu ładowarki' }));
     const field = screen.getByRole('textbox', { name: 'Kod z ładowarki' });
     expect(within(panel()).getByText('LDN-01')).toBeVisible();
+    // The demo has no real chargers: their screens open in the app (D-199).
+    expect(screen.getByRole('link', { name: 'ekran ładowarki LDN-01' })).toHaveAttribute(
+      'href',
+      `/chargers/${LONDON.id}/screen`,
+    );
     // Only digits get in, at most four of them.
     await user.type(field, '12a345');
     expect(field).toHaveValue('1234');

@@ -548,7 +548,8 @@
       "hint": "The screen of charger <strong>{{code}}</strong> shows a 4-digit code. It changes every 5 minutes, so it only works on site.",
       "label": "Code from the charger",
       "submit": "Confirm",
-      "back": "Back to the location"
+      "back": "Back to the location",
+      "demo": "Demo: the code is on <screen>the screen of charger {{code}}</screen> (opens in a new tab)."
     },
     "problem": {
       "wrongCode": "The code does not match — check the charger’s screen (the code may have just changed).",
@@ -593,6 +594,18 @@
       "closing": "Without confirmation by <strong>{{time}}</strong> the reservation will be marked as a no-show and the charger goes back to the pool for others.",
       "limit": "<strong>{{limit}} no-shows in {{period}} days</strong> block new reservations for {{block}} days. Can’t make it? Cancel early in My reservations."
     }
+  },
+  "chargerScreen": {
+    "title": "Charger screen",
+    "titleOf": "Charger screen {{code}}",
+    "label": "Charger screen · demo",
+    "loading": "Connecting to the charger…",
+    "codeLabel": "Arrival code",
+    "changesIn": "New code in {{time}}",
+    "demo": "This is what the charger’s screen would show on site. The code goes into “Confirm arrival” and changes every 5 minutes.",
+    "notFound": "There is no such charger.",
+    "error": "The charger’s screen does not respond.",
+    "retry": "Try again"
   },
   "fuels": {
     "biomass": "Biomass",

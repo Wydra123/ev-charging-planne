@@ -548,7 +548,8 @@
       "hint": "Na ekranie ładowarki <strong>{{code}}</strong> widać 4-cyfrowy kod. Zmienia się co 5 minut, więc działa tylko na miejscu.",
       "label": "Kod z ładowarki",
       "submit": "Potwierdź",
-      "back": "Wróć do lokalizacji"
+      "back": "Wróć do lokalizacji",
+      "demo": "Demo: kod pokazuje <screen>ekran ładowarki {{code}}</screen> (otworzy się w nowej karcie)."
     },
     "problem": {
       "wrongCode": "Kod się nie zgadza — sprawdź ekran ładowarki (kod mógł się właśnie zmienić).",
@@ -593,6 +594,18 @@
       "closing": "Bez potwierdzenia do <strong>{{time}}</strong> rezerwacja zostanie oznaczona jako nieobecność, a ładowarka wróci do puli dla innych.",
       "limit": "<strong>{{limit}} nieobecności w {{period}} dni</strong> blokują nowe rezerwacje na {{block}} dni. Nie dasz rady przyjechać? Anuluj wcześniej w Moich rezerwacjach."
     }
+  },
+  "chargerScreen": {
+    "title": "Ekran ładowarki",
+    "titleOf": "Ekran ładowarki {{code}}",
+    "label": "Ekran ładowarki · demo",
+    "loading": "Łączenie z ładowarką…",
+    "codeLabel": "Kod przybycia",
+    "changesIn": "Nowy kod za {{time}}",
+    "demo": "Tak wyglądałby ekran ładowarki na miejscu. Kod wpisuje się w „Potwierdź przybycie” i zmienia się co 5 minut.",
+    "notFound": "Nie ma takiej ładowarki.",
+    "error": "Ekran ładowarki nie odpowiada.",
+    "retry": "Spróbuj ponownie"
   },
   "fuels": {
     "biomass": "Biomasa",
