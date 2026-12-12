@@ -19,3 +19,12 @@ export class AdminNotBlockableError extends DomainError {
     super('An admin cannot be blocked.');
   }
 }
+
+/** The mail service did not take the admin's e-mail; nothing was sent (D-210). */
+export class EmailNotSentError extends DomainError {
+  readonly code = ErrorCode.UPSTREAM_UNAVAILABLE;
+
+  constructor() {
+    super('The e-mail was not sent. Please try again later.');
+  }
+}

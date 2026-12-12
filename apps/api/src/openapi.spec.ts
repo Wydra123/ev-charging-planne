@@ -152,6 +152,7 @@ describe('OpenAPI documentation', () => {
       '/api/admin/reservations/{id}/cancel',
       '/api/admin/users',
       '/api/admin/users/{id}/block',
+      '/api/admin/users/{id}/email',
       '/api/admin/users/{id}/unblock',
       '/api/auth/demo',
       '/api/auth/login',
@@ -263,6 +264,9 @@ describe('OpenAPI documentation', () => {
     ['/api/admin/users/{id}/block', 'post', '404', 'ErrorResponseDto_Output'],
     ['/api/admin/users/{id}/unblock', 'post', '200', 'AdminUserDto_Output'],
     ['/api/admin/users/{id}/unblock', 'post', '404', 'ErrorResponseDto_Output'],
+    ['/api/admin/users/{id}/email', 'post', '400', 'ErrorResponseDto_Output'],
+    ['/api/admin/users/{id}/email', 'post', '404', 'ErrorResponseDto_Output'],
+    ['/api/admin/users/{id}/email', 'post', '503', 'ErrorResponseDto_Output'],
   ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
     expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
   });

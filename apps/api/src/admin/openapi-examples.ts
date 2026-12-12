@@ -2,8 +2,10 @@
 import { AdminOnlyError } from '../auth/auth.errors';
 import { ReservationCancelledError } from '../reservations/domain/check-in.errors';
 import { ReservationStartedError } from '../reservations/reservation-started.error';
-import { AdminNotBlockableError, UserNotFoundError } from './admin-users.errors';
-import { ActivityQueryDto, UserIdParamDto } from './admin.dto';
+import type { AdminEmailRequest } from '@ev/shared';
+
+import { AdminNotBlockableError, EmailNotSentError, UserNotFoundError } from './admin-users.errors';
+import { ActivityQueryDto, AdminEmailRequestDto, UserIdParamDto } from './admin.dto';
 import { NotANoShowError } from './not-a-no-show.error';
 
 export const ADMIN_ONLY = new AdminOnlyError();
@@ -19,3 +21,16 @@ export const RESERVATION_STARTED = new ReservationStartedError(new Date('2026-12
 export const ADMIN_NOT_BLOCKABLE = new AdminNotBlockableError();
 export const USER_NOT_FOUND = new UserNotFoundError('0b6f6a3e-3c1d-4f7a-9a51-2f4d8c9e7b10');
 export const INVALID_USER_ID = UserIdParamDto.schema.safeParse({ id: '42' }).error;
+
+/** The design's no-show template. */
+export const ADMIN_EMAIL_EXAMPLE: AdminEmailRequest = {
+  subject: 'Nieobecność na rezerwacji ładowarki',
+  body:
+    'Dzień dobry,\n\nnie potwierdzono przybycia na Twoją rezerwację, więc ładowarka została ' +
+    'zwolniona.\n\nZespół EV Charging Planner',
+};
+export const INVALID_ADMIN_EMAIL = AdminEmailRequestDto.schema.safeParse({
+  subject: ' ',
+  body: 'Dzień dobry',
+}).error;
+export const EMAIL_NOT_SENT = new EmailNotSentError();

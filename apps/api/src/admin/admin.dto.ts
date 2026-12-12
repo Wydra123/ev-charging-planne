@@ -1,5 +1,6 @@
 import {
   ActivityListSchema,
+  AdminEmailRequestSchema,
   ActivityQuerySchema,
   AdminCancelResultSchema,
   AdminOverviewSchema,
@@ -29,3 +30,6 @@ export class AdminUserDto extends createZodDto(AdminUserSchema) {}
 
 /** Path of the account endpoints: anything but a UUID is a 400, not a 404 (D-132). */
 export class UserIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}
+
+/** Body of `POST /api/admin/users/:id/email` (D-210). */
+export class AdminEmailRequestDto extends createZodDto(AdminEmailRequestSchema) {}

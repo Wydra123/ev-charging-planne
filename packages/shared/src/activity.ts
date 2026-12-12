@@ -42,6 +42,8 @@ export const ACTIVITY_ACTIONS = [
   'admin.unblock',
   /** The e-mail about a reservation an admin cancelled. Details: `reservation`, `user`. */
   'mail.cancelled',
+  /** An e-mail an admin wrote to a user (D-210). Details: `user` (e-mail), `subject`. */
+  'mail.admin',
   /**
    * An answered API request, kept in memory only (D-204). Details: `method`, `path`, `status`,
    * `ms`.

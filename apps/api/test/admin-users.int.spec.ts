@@ -29,6 +29,7 @@ const NOW = '2026-12-10T12:30:00.000Z';
 describe('admin users (D-208)', () => {
   const { db, close } = connectTestDatabase();
   const clock = new FixedClock(NOW);
+  const mailer = new FakeMailer();
   let app: INestApplication<App>;
   let admin: SignedInUser;
   let kasia: SignedInUser;
@@ -60,7 +61,7 @@ describe('admin users (D-208)', () => {
       imports: [testDatabaseModule(db), testClockModule(clock), AdminModule, ReservationsModule],
     })
       .overrideProvider(Mailer)
-      .useValue(new FakeMailer())
+      .useValue(mailer)
       .overrideProvider(ADMIN_CONFIG)
       .useValue({ appUrl: 'https://ev.example.com' })
       .overrideProvider(CarbonIntensityClient)
@@ -72,6 +73,7 @@ describe('admin users (D-208)', () => {
 
   beforeEach(async () => {
     clock.set(NOW);
+    mailer.sent.length = 0;
     await resetDatabase(db);
     await seedChargers(db);
     const [charger] = await db
@@ -248,6 +250,56 @@ describe('admin users (D-208)', () => {
 
       const [row] = await db.select().from(users).where(eq(users.id, kasia.id));
       expect(row?.blockedAt).toBeNull();
+    });
+  });
+
+  describe('e-mail (D-210)', () => {
+    const MESSAGE = { subject: 'Awaria ładowarki', body: 'Dzień dobry,\n\nładowarka nie działa.' };
+    const email = (id: string, body: object = MESSAGE, cookie = admin.cookie) =>
+      http().post(`/api/admin/users/${id}/email`).set('Cookie', cookie).send(body);
+
+    it('sends the message to the user and logs its subject', async () => {
+      await email(kasia.id).expect(204);
+
+      expect(mailer.sent).toHaveLength(1);
+      expect(mailer.sent[0]).toMatchObject({ to: kasia.email, subject: 'Awaria ładowarki' });
+      expect(mailer.sent[0]?.text).toContain('ładowarka nie działa.');
+      const [entry] = await db.select().from(auditLog);
+      expect(entry).toMatchObject({
+        source: 'MAIL',
+        action: 'mail.admin',
+        ok: true,
+        actor: admin.email,
+        details: { user: kasia.email, subject: 'Awaria ładowarki' },
+      });
+    });
+
+    it('answers 503 when the mail service fails, and logs the failure', async () => {
+      mailer.failNext();
+
+      const response = await email(kasia.id).expect(503);
+
+      expect(ErrorResponseSchema.parse(response.body).error.code).toBe('UPSTREAM_UNAVAILABLE');
+      const [entry] = await db.select().from(auditLog);
+      expect(entry?.ok).toBe(false);
+    });
+
+    it('answers 400 for an empty subject and sends nothing', async () => {
+      await email(kasia.id, { subject: '  ', body: 'Treść' }).expect(400);
+
+      expect(mailer.sent).toHaveLength(0);
+    });
+
+    it('answers 404 NOT_FOUND for an unknown account', async () => {
+      await email('0b6f6a3e-3c1d-4f7a-9a51-2f4d8c9e7b10').expect(404);
+    });
+
+    it('answers 403 for an account that is not an admin and sends nothing', async () => {
+      const other = await insertSignedInUser(db, 'tomek@example.com');
+
+      await email(kasia.id, MESSAGE, other.cookie).expect(403);
+
+      expect(mailer.sent).toHaveLength(0);
     });
   });
 });

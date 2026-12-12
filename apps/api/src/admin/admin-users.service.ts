@@ -1,17 +1,22 @@
-import type { AdminUser, Me } from '@ev/shared';
-import { Injectable } from '@nestjs/common';
+import type { AdminEmailRequest, AdminUser, Me } from '@ev/shared';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { ActivityLog } from '../activity/activity-log';
 import { Clock } from '../common/clock';
-import { AdminNotBlockableError, UserNotFoundError } from './admin-users.errors';
+import { Mailer } from '../mail/mailer';
+import { adminEmail } from './admin-email';
+import { AdminNotBlockableError, EmailNotSentError, UserNotFoundError } from './admin-users.errors';
 import { type AdminUserRow, AdminUsersRepository } from './admin-users.repository';
 
 /** The accounts of the admin panel (D-208). */
 @Injectable()
 export class AdminUsersService {
+  private readonly logger = new Logger(AdminUsersService.name);
+
   constructor(
     private readonly repository: AdminUsersRepository,
     private readonly activity: ActivityLog,
+    private readonly mailer: Mailer,
     private readonly clock: Clock,
   ) {}
 
@@ -58,6 +63,35 @@ export class AdminUsersService {
       details: { user: user.email },
     });
     return toAdminUser(await this.find(id));
+  }
+
+  /**
+   * Sends the user an e-mail the admin wrote (D-210), logged with its subject either way.
+   *
+   * @throws UserNotFoundError when no account has this id.
+   * @throws EmailNotSentError when the mail service did not take it.
+   */
+  async email(admin: Me, id: string, message: AdminEmailRequest): Promise<void> {
+    const user = await this.find(id);
+    let sent = true;
+    try {
+      await this.mailer.send({ to: user.email, ...adminEmail(message.subject, message.body) });
+    } catch (error) {
+      sent = false;
+      this.logger.warn(
+        `Admin e-mail not sent: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    await this.activity.record({
+      source: 'MAIL',
+      action: 'mail.admin',
+      ok: sent,
+      actor: admin.email,
+      details: { user: user.email, subject: message.subject },
+    });
+    if (!sent) {
+      throw new EmailNotSentError();
+    }
   }
 
   private async find(id: string): Promise<AdminUserRow> {

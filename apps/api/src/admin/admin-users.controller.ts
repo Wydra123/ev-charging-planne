@@ -1,5 +1,6 @@
 import type { AdminUser, Me } from '@ev/shared';
 import {
+  Body,
   Controller,
   Get,
   Header,
@@ -9,18 +10,28 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiCookieAuth,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { AdminGuard } from '../auth/admin.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JSON_ONLY_NOTE, UNAUTHENTICATED } from '../auth/openapi-examples';
 import { SessionGuard } from '../auth/session.guard';
 import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
-import { AdminUserDto, UserIdParamDto } from './admin.dto';
+import { AdminEmailRequestDto, AdminUserDto, UserIdParamDto } from './admin.dto';
 import { AdminUsersService } from './admin-users.service';
 import {
+  ADMIN_EMAIL_EXAMPLE,
   ADMIN_NOT_BLOCKABLE,
   ADMIN_ONLY,
+  EMAIL_NOT_SENT,
+  INVALID_ADMIN_EMAIL,
   INVALID_USER_ID,
   USER_NOT_FOUND,
 } from './openapi-examples';
@@ -75,5 +86,33 @@ export class AdminUsersController {
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No account has this id.', USER_NOT_FOUND)
   unblock(@CurrentUser() admin: Me, @Param() params: UserIdParamDto): Promise<AdminUser> {
     return this.usersService.unblock(admin, params.id);
+  }
+
+  /** Sends the user an e-mail the admin wrote (D-210); logged with its subject. */
+  @Post(':id/email')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiBody({
+    type: AdminEmailRequestDto,
+    examples: { noShow: { summary: 'The no-show template', value: ADMIN_EMAIL_EXAMPLE } },
+  })
+  @ApiNoContentResponse({ description: 'Sent.' })
+  @ApiErrorResponse(
+    HttpStatus.BAD_REQUEST,
+    '`id` is not a UUID, or the subject or the body is empty or too long.',
+    INVALID_ADMIN_EMAIL,
+  )
+  @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No account has this id.', USER_NOT_FOUND)
+  @ApiErrorResponse(
+    HttpStatus.SERVICE_UNAVAILABLE,
+    'The mail service did not take the e-mail.',
+    EMAIL_NOT_SENT,
+  )
+  email(
+    @CurrentUser() admin: Me,
+    @Param() params: UserIdParamDto,
+    @Body() body: AdminEmailRequestDto,
+  ): Promise<void> {
+    return this.usersService.email(admin, params.id, body);
   }
 }

@@ -128,3 +128,11 @@ export const AdminUserSchema = MeSchema.pick({
   blockedAt: InstantSchema.nullable(),
 });
 export type AdminUser = z.infer<typeof AdminUserSchema>;
+
+/** Body of `POST /api/admin/users/:id/email`: a message from the admin, as plain text (D-210). */
+export const AdminEmailRequestSchema = z.strictObject({
+  subject: z.string().trim().min(1).max(150),
+  /** Paragraphs are separated by blank lines. */
+  body: z.string().trim().min(1).max(5000),
+});
+export type AdminEmailRequest = z.infer<typeof AdminEmailRequestSchema>;

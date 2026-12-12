@@ -338,14 +338,14 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   - [x] **T7.20b** api: licznik ruchu API per godzina i ostatnie żądania w pamięci. Testy. (D-204)
   Commit: `feat(api): add admin role and activity log`
 
-- [ ] **T7.21** api: endpointy panelu admina — przegląd (ruch 24 h, stan usług, dziennik), rezerwacje (oznaczenie obecności, anulowanie), użytkownicy (blokada, e-mail przez `Mailer`); każda akcja w dzienniku. Testy e2e. (D-148)
+- [x] **T7.21** api: endpointy panelu admina — przegląd (ruch 24 h, stan usług, dziennik), rezerwacje (oznaczenie obecności, anulowanie), użytkownicy (blokada, e-mail przez `Mailer`); każda akcja w dzienniku. Testy e2e. (D-148)
   Podział (trzy widoki panelu, każdy z własnymi zapytaniami i testami):
   - [x] **T7.21a** api: `GET /api/admin/overview` (ruch 24 h, baza, rezerwacje dziś, poczta, wersja, Carbon Intensity, zadania) i `GET /api/admin/activity` (dziennik z ostatnimi żądaniami, filtr źródła). Testy. (D-205)
   - [x] **T7.21b** api: rezerwacje w panelu — lista (30 dni wstecz i później, z klientem), „był(a) na miejscu” dla nieobecności (zdejmuje blokadę poniżej limitu), kto anulował; wpis w dzienniku. Testy. (D-206)
   - [x] **T7.21c** api: anulowanie rezerwacji przez admina z mailem do klienta; wpis w dzienniku. Testy. (D-207)
   - [x] **T7.21d** api: użytkownicy w panelu — lista z liczbą rezerwacji i nieobecności, ostatnią aktywnością i blokadą po nieobecnościach. Testy. (D-208)
   - [x] **T7.21e** api + web: blokada i odblokowanie konta przez admina (blokuje nowe rezerwacje, komunikat w formularzu); wpisy w dzienniku. Testy. (D-209)
-  - [ ] **T7.21f** api: e-mail od admina do użytkownika (szablony w web); wpis w dzienniku. Testy.
+  - [x] **T7.21f** api: e-mail od admina do użytkownika (szablony w web); wpis w dzienniku. Testy. (D-210)
   Commit: `feat(api): add admin endpoints`
 
 - [ ] **T7.22** web: panel admina (`/admin`, `/admin/reservations`, `/admin/users`) według projektu; trasy tylko dla roli admin. Testy. (D-148)
