@@ -38,6 +38,13 @@ export const chargers = pgTable(
     lng: doublePrecision('lng').notNull(),
     // double precision rather than numeric: pg returns numeric as a string.
     powerKw: doublePrecision('power_kw').notNull(),
+    /**
+     * Key of the code the charger's screen shows for confirming arrival (D-149, D-197). Random per
+     * charger and never sent out by the API; `gen_random_uuid` is built into Postgres.
+     */
+    codeSecret: text('code_secret')
+      .notNull()
+      .default(sql`gen_random_uuid()::text`),
   },
   (table) => [
     check('chargers_lat_range', sql`${table.lat} BETWEEN -90 AND 90`),
@@ -45,6 +52,9 @@ export const chargers = pgTable(
     check('chargers_power_kw_positive', sql`${table.powerKw} > 0`),
   ],
 );
+
+/** How a client confirmed arrival (D-149): the location near the charger or the code on its screen. */
+export const CHECK_IN_METHODS = ['LOCATION', 'CODE'] as const;
 
 /**
  * Reservations of chargers (R-BE-4, R-BE-7), `[start_at, end_at)` (D-20). Cancelling is soft (D-23).
@@ -76,6 +86,12 @@ export const reservations = pgTable(
     remindAt: timestamp('remind_at', { withTimezone: true }),
     /** When the reminder went out; set once, so a reservation is reminded of at most once. */
     reminderSentAt: timestamp('reminder_sent_at', { withTimezone: true }),
+    /** When the client confirmed being at the charger (D-149); `null` until then. */
+    checkedInAt: timestamp('checked_in_at', { withTimezone: true }),
+    /** How arrival was confirmed; kept for the admin panel, not sent to the client. */
+    checkInMethod: text('check_in_method', { enum: CHECK_IN_METHODS }),
+    /** Wrong charger codes so far; capped, so the 4-digit code cannot be guessed (D-197). */
+    checkInFailures: integer('check_in_failures').notNull().default(0),
   },
   (table) => [
     check('reservations_end_after_start', sql`${table.endAt} > ${table.startAt}`),
@@ -83,6 +99,14 @@ export const reservations = pgTable(
     check(
       'reservations_cancelled_at_matches_status',
       sql`(${table.status} = 'CANCELLED') = (${table.cancelledAt} IS NOT NULL)`,
+    ),
+    check(
+      'reservations_check_in_method_valid',
+      sql`${table.checkInMethod} ${oneOf(CHECK_IN_METHODS)}`,
+    ),
+    check(
+      'reservations_checked_in_matches_method',
+      sql`(${table.checkedInAt} IS NULL) = (${table.checkInMethod} IS NULL)`,
     ),
     index('reservations_user_id_idx').on(table.userId),
     // The reminder dispatch looks only for due reminders not sent yet: a small partial index.

@@ -318,7 +318,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.16** web: ekran „Rezerwacja potwierdzona” z animacją podłączenia (`/reservations/:id/confirmed`) po „Zarezerwuj i podłącz”; `prefers-reduced-motion` → wersja statyczna. (D-196)
   Commit: `feat(web): add reservation confirmed screen`
 
-- [ ] **T7.17** api: potwierdzenie przybycia — `POST /api/reservations/:id/check-in` (lokalizacja ≤ 150 m albo kod ładowarki), okno od −15 do +15 min względem startu, kod ładowarki jako czysta funkcja (HMAC, zmiana co 5 min). Testy domenowe z `FixedClock`. (D-149)
+- [x] **T7.17** api: potwierdzenie przybycia — `POST /api/reservations/:id/check-in` (lokalizacja ≤ 150 m albo kod ładowarki), okno od −15 do +15 min względem startu, kod ładowarki jako czysta funkcja (HMAC, zmiana co 5 min). Testy domenowe z `FixedClock`. (D-149, D-197)
   Commit: `feat(api): confirm arrival at the charger`
 
 - [ ] **T7.18** api: nieobecności — po 15 min od startu bez potwierdzenia status `NO_SHOW` (ładowarka wolna), blokada rezerwacji według reguły rozstrzygniętej przy zadaniu; uruchamiane jak przypomnienia (endpoint z sekretem + cron). Testy. (D-149)

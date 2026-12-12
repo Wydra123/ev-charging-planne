@@ -22,6 +22,7 @@ const RESERVATION: Reservation = {
   cancelledAt: null,
   remindAt: '2026-12-11T06:00:00.000Z',
   reminderSentAt: null,
+  checkedInAt: null,
 };
 
 describe('reminderTime', () => {

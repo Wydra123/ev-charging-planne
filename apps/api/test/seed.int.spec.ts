@@ -22,9 +22,11 @@ describe('seedChargers (D-51)', () => {
     expect(await seedChargers(db)).toBe(SAMPLE_CHARGERS.length);
 
     const rows = await allChargers();
-    expect(rows.map(({ id: _id, ...charger }) => charger)).toEqual(
+    expect(rows.map(({ id: _id, codeSecret: _secret, ...charger }) => charger)).toEqual(
       [...SAMPLE_CHARGERS].sort((a, b) => a.code.localeCompare(b.code)),
     );
+    // Each charger gets its own key for the check-in code from the database (D-197).
+    expect(new Set(rows.map((row) => row.codeSecret)).size).toBe(SAMPLE_CHARGERS.length);
   });
 
   it('can run again: same rows, same ids, edited values restored', async () => {

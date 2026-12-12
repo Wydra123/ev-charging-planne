@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   BookingSchema,
   BookingsQuerySchema,
-  type CreateReservationRequest,
+  CheckInRequestSchema,
   CreateReservationRequestSchema,
-  type Reservation,
   ReservationSchema,
   UpdateReminderRequestSchema,
+  type CreateReservationRequest,
+  type Reservation,
 } from './reservations';
 
 const request: CreateReservationRequest = {
@@ -31,6 +32,7 @@ const reservation: Reservation = {
   cancelledAt: null,
   remindAt: '2026-12-10T02:00:00.000Z',
   reminderSentAt: null,
+  checkedInAt: null,
 };
 
 describe('CreateReservationRequestSchema', () => {
@@ -92,6 +94,29 @@ describe('UpdateReminderRequestSchema', () => {
     expect(UpdateReminderRequestSchema.parse({ remind: false })).toEqual({ remind: false });
     expect(UpdateReminderRequestSchema.safeParse({}).success).toBe(false);
     expect(UpdateReminderRequestSchema.safeParse({ remind: true, at: 'now' }).success).toBe(false);
+  });
+});
+
+describe('CheckInRequestSchema', () => {
+  it('accepts a location or a 4-digit code', () => {
+    const location = { location: { lat: 51.5308, lng: -0.1238 } };
+    const code = { code: '0482' };
+
+    expect(CheckInRequestSchema.parse(location)).toEqual(location);
+    expect(CheckInRequestSchema.parse(code)).toEqual(code);
+  });
+
+  it.each([
+    ['a code of 3 digits', { code: '482' }],
+    ['a code with letters', { code: '48a2' }],
+    ['a code as a number', { code: 4821 }],
+    ['a latitude off the Earth', { location: { lat: 91, lng: 0 } }],
+    ['a location without longitude', { location: { lat: 51.5 } }],
+    ['both at once', { code: '4821', location: { lat: 51.5, lng: 0 } }],
+    ['neither', {}],
+    ['anything else', { qr: '4821' }],
+  ])('rejects %s', (_case, body) => {
+    expect(CheckInRequestSchema.safeParse(body).success).toBe(false);
   });
 });
 

@@ -21,6 +21,7 @@ const reservation: Reservation = {
   cancelledAt: null,
   remindAt: null,
   reminderSentAt: null,
+  checkedInAt: null,
 };
 
 describe('formatReservedConfirmation', () => {

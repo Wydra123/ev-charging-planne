@@ -33,6 +33,7 @@ const TONIGHT: Reservation = {
   cancelledAt: null,
   remindAt: '2026-12-10T02:00:00Z',
   reminderSentAt: null,
+  checkedInAt: null,
 };
 
 function serveList(reservations: Reservation[]) {

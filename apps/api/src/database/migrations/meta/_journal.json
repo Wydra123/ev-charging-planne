@@ -36,6 +36,13 @@
       "when": 1797104301820,
       "tag": "0004_add_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797109083448,
+      "tag": "0005_add_check_in",
+      "breakpoints": true
     }
   ]
 }

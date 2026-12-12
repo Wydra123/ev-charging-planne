@@ -65,9 +65,7 @@
         "chargers_code_unique": {
           "name": "chargers_code_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "code"
-          ]
+          "columns": ["code"]
         }
       },
       "policies": {},

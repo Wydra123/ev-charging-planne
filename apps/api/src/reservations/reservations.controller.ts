@@ -27,7 +27,12 @@ import { SessionGuard } from '../auth/session.guard';
 import { CHARGER_NOT_FOUND } from '../chargers/openapi-examples';
 import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
 import {
+  CHECK_IN_CODE_EXAMPLE,
+  CHECK_IN_CONFLICTS,
+  CHECK_IN_LOCATION_EXAMPLE,
+  CHECK_IN_REFUSALS,
   CREATE_RESERVATION_EXAMPLE,
+  INVALID_CHECK_IN_BODY,
   INVALID_REMINDER_BODY,
   INVALID_RESERVATION_BODY,
   INVALID_RESERVATION_ID,
@@ -36,8 +41,10 @@ import {
   RESERVATION_STARTED,
   RULE_VIOLATIONS,
   SLOT_TAKEN,
+  TOO_MANY_CODE_ATTEMPTS,
 } from './openapi-examples';
 import {
+  CheckInRequestDto,
   CreateReservationRequestDto,
   ReservationDto,
   ReservationIdParamDto,
@@ -122,6 +129,55 @@ export class ReservationsController {
     @Body() body: UpdateReminderRequestDto,
   ): Promise<Reservation> {
     return this.reservationsService.setReminder(user.id, params.id, body.remind);
+  }
+
+  /**
+   * Confirms that the caller is at the charger (D-149): from 15 minutes before the start to 15 after
+   * it, by a location within 150 m (not stored) or by the 4-digit code on the charger's screen.
+   * Confirming again changes nothing.
+   */
+  @Post(':id/check-in')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiBody({
+    type: CheckInRequestDto,
+    examples: {
+      location: { summary: 'At the charger', value: CHECK_IN_LOCATION_EXAMPLE },
+      code: { summary: "The code on the charger's screen", value: CHECK_IN_CODE_EXAMPLE },
+    },
+  })
+  @ApiOkResponse({ type: ReservationDto.Output })
+  @ApiErrorResponse(
+    HttpStatus.BAD_REQUEST,
+    '`id` is not a UUID, or the body has a wrong shape.',
+    INVALID_CHECK_IN_BODY,
+  )
+  @ApiErrorResponse(
+    HttpStatus.NOT_FOUND,
+    "No reservation with this id, or it is another user's.",
+    RESERVATION_NOT_FOUND,
+  )
+  @ApiErrorResponse(
+    HttpStatus.CONFLICT,
+    'The reservation is cancelled, or it is not 15 minutes around its start.',
+    ...CHECK_IN_CONFLICTS,
+  )
+  @ApiErrorResponse(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+    'Too far from the charger, or not its code.',
+    ...CHECK_IN_REFUSALS,
+  )
+  @ApiErrorResponse(
+    HttpStatus.TOO_MANY_REQUESTS,
+    'Five wrong codes for this reservation; the location still works.',
+    TOO_MANY_CODE_ATTEMPTS,
+  )
+  checkIn(
+    @CurrentUser() user: Me,
+    @Param() params: ReservationIdParamDto,
+    @Body() body: CheckInRequestDto,
+  ): Promise<Reservation> {
+    return this.reservationsService.checkIn(user.id, params.id, body);
   }
 
   /** Cancels the caller's reservation before it starts; the reservation is kept (D-23). */

@@ -40,6 +40,7 @@ function reservationOf(body: { chargerId: string; start: string; hours: number }
     cancelledAt: null,
     remindAt: null,
     reminderSentAt: null,
+    checkedInAt: null,
   };
 }
 

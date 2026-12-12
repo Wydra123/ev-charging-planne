@@ -3,7 +3,9 @@ import {
   type BestWindowResponse,
   type Booking,
   type BookingsQuery,
+  type CheckInRequest,
   type CreateReservationRequest,
+  MAX_CHARGER_CODE_ATTEMPTS,
   type Reservation,
 } from '@ev/shared';
 import { Injectable } from '@nestjs/common';
@@ -13,6 +15,13 @@ import { Clock } from '../common/clock';
 import { PG_EXCLUSION_VIOLATION, pgErrorCode } from '../database/pg-error';
 import { WINDOW_HORIZON_HOURS } from '../energy/domain/best-window';
 import { EnergyService } from '../energy/energy.service';
+import { isChargerCode } from './domain/charger-code';
+import { assertCheckInOpen, assertNearCharger } from './domain/check-in';
+import {
+  InvalidChargerCodeError,
+  ReservationCancelledError,
+  TooManyCodeAttemptsError,
+} from './domain/check-in.errors';
 import { remindAt } from './domain/remind-at';
 import { validateReservation } from './domain/validate-reservation';
 import { ReservationNotFoundError } from './reservation-not-found.error';
@@ -141,6 +150,53 @@ export class ReservationsService {
   }
 
   /**
+   * Confirms that the client of `userId` is at the charger of their reservation (D-149): by a
+   * location within 150 m, which is not stored, or by the code on the charger's screen. A repeated
+   * confirmation changes nothing and succeeds.
+   *
+   * @throws ReservationNotFoundError for an unknown id or another user's reservation.
+   * @throws ReservationCancelledError for a cancelled reservation.
+   * @throws CheckInNotOpenError / CheckInClosedError outside 15 minutes around the start.
+   * @throws TooFarFromChargerError for a location further than 150 m.
+   * @throws InvalidChargerCodeError for a wrong code; TooManyCodeAttemptsError after 5 of them.
+   */
+  async checkIn(userId: string, id: string, request: CheckInRequest): Promise<Reservation> {
+    const now = this.clock.now();
+    const target = await this.repository.findCheckInTarget(id, userId);
+    if (!target) {
+      throw new ReservationNotFoundError(id);
+    }
+    const { reservation, charger, place } = target;
+    if (reservation.checkedInAt) {
+      return toReservation(reservation, charger);
+    }
+    if (reservation.status === 'CANCELLED') {
+      throw new ReservationCancelledError();
+    }
+    assertCheckInOpen(reservation.startAt, now);
+
+    // The request schema lets through exactly one of the two.
+    if (request.location) {
+      assertNearCharger(request.location, place);
+    } else {
+      if (reservation.checkInFailures >= MAX_CHARGER_CODE_ATTEMPTS) {
+        throw new TooManyCodeAttemptsError();
+      }
+      if (!isChargerCode(place.codeSecret, request.code ?? '', now)) {
+        const failures = await this.repository.addCodeFailure(id);
+        throw new InvalidChargerCodeError(Math.max(0, MAX_CHARGER_CODE_ATTEMPTS - failures));
+      }
+    }
+
+    await this.repository.checkIn(id, userId, now, request.location ? 'LOCATION' : 'CODE');
+    const updated = await this.repository.findOwnWithCharger(id, userId);
+    if (!updated) {
+      throw new ReservationNotFoundError(id);
+    }
+    return toReservation(updated.reservation, updated.charger);
+  }
+
+  /**
    * When to remind of a reservation starting at `start`. With reminders turned off in the account
    * the reservation still gets a time, by the default lead: turning them on again reminds of it
    * (D-190).
@@ -186,5 +242,6 @@ function toReservation(row: ReservationRow, charger: Reservation['charger']): Re
     cancelledAt: row.cancelledAt?.toISOString() ?? null,
     remindAt: row.remindAt?.toISOString() ?? null,
     reminderSentAt: row.reminderSentAt?.toISOString() ?? null,
+    checkedInAt: row.checkedInAt?.toISOString() ?? null,
   };
 }

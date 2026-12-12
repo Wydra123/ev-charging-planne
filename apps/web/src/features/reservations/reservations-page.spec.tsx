@@ -39,6 +39,7 @@ function reservationAt(
     cancelledAt: null,
     remindAt: null,
     reminderSentAt: null,
+    checkedInAt: null,
     ...overrides,
   };
 }

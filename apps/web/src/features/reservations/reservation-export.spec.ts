@@ -24,6 +24,7 @@ function reservationAt(code: string, start: string, end: string, id: string): Re
     cancelledAt: null,
     remindAt: null,
     reminderSentAt: null,
+    checkedInAt: null,
   };
 }
 

@@ -1,6 +1,7 @@
 import {
   BookingSchema,
   BookingsQuerySchema,
+  CheckInRequestSchema,
   CreateReservationRequestSchema,
   ReservationSchema,
   UpdateReminderRequestSchema,
@@ -16,6 +17,9 @@ export class ReservationDto extends createZodDto(ReservationSchema) {}
 
 /** Body of `PATCH /api/reservations/:id/reminder`. */
 export class UpdateReminderRequestDto extends createZodDto(UpdateReminderRequestSchema) {}
+
+/** Body of `POST /api/reservations/:id/check-in`: the location or the charger's code (D-149). */
+export class CheckInRequestDto extends createZodDto(CheckInRequestSchema) {}
 
 /** Path of `DELETE /api/reservations/:id`: anything but a UUID is a 400, not a 404 (D-132). */
 export class ReservationIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}

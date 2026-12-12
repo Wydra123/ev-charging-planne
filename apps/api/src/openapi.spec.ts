@@ -1,4 +1,5 @@
 import {
+  CheckInRequestSchema,
   CreateReservationRequestSchema,
   ErrorResponseSchema,
   LoginRequestSchema,
@@ -147,6 +148,7 @@ describe('OpenAPI documentation', () => {
       '/api/me/notifications',
       '/api/reservations',
       '/api/reservations/{id}',
+      '/api/reservations/{id}/check-in',
       '/api/reservations/{id}/reminder',
     ]);
   });
@@ -209,6 +211,12 @@ describe('OpenAPI documentation', () => {
     ['/api/reservations/{id}/reminder', 'patch', '401', 'ErrorResponseDto_Output'],
     ['/api/reservations/{id}/reminder', 'patch', '404', 'ErrorResponseDto_Output'],
     ['/api/reservations/{id}/reminder', 'patch', '409', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/check-in', 'post', '200', 'ReservationDto_Output'],
+    ['/api/reservations/{id}/check-in', 'post', '400', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/check-in', 'post', '404', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/check-in', 'post', '409', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/check-in', 'post', '422', 'ErrorResponseDto_Output'],
+    ['/api/reservations/{id}/check-in', 'post', '429', 'ErrorResponseDto_Output'],
   ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
     expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
   });
@@ -439,6 +447,7 @@ describe('OpenAPI documentation', () => {
     it.each([
       ['/api/auth/register', RegisterRequestSchema],
       ['/api/auth/login', LoginRequestSchema],
+      ['/api/reservations/{id}/check-in', CheckInRequestSchema],
     ] as const)('gives a %s body example that the API accepts', (path, schema) => {
       const body = z
         .object({ examples: z.record(z.string(), z.object({ value: z.unknown() })) })

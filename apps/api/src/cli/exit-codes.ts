@@ -22,6 +22,13 @@ export const ERROR_EXIT_CODE: Record<ErrorCode, number> = {
   [ErrorCode.NOT_FOUND]: 1,
   [ErrorCode.SLOT_TAKEN]: 2,
   [ErrorCode.RESERVATION_STARTED]: 2,
+  // Arrival is confirmed only in the app (D-149); the CLI never meets these, but the map is exhaustive.
+  [ErrorCode.RESERVATION_CANCELLED]: 2,
+  [ErrorCode.CHECK_IN_NOT_OPEN]: 2,
+  [ErrorCode.CHECK_IN_CLOSED]: 2,
+  [ErrorCode.TOO_FAR_FROM_CHARGER]: 1,
+  [ErrorCode.INVALID_CHARGER_CODE]: 1,
+  [ErrorCode.TOO_MANY_ATTEMPTS]: 1,
   [ErrorCode.INSUFFICIENT_DATA]: 3,
   [ErrorCode.UPSTREAM_UNAVAILABLE]: 3,
   [ErrorCode.INTERNAL_ERROR]: 4,

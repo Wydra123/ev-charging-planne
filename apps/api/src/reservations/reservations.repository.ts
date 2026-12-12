@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
-import { chargers, reservations, users } from '../database/schema';
+import { CHECK_IN_METHODS, chargers, reservations, users } from '../database/schema';
 import type { ConflictingRange } from './slot-taken.error';
 
 export type ReservationRow = typeof reservations.$inferSelect;
@@ -12,6 +12,11 @@ export type ReservationRow = typeof reservations.$inferSelect;
 export interface ReservationWithCharger {
   reservation: ReservationRow;
   charger: Reservation['charger'];
+}
+
+/** A reservation of its owner with what confirming arrival needs of its charger (D-149). */
+export interface CheckInTarget extends ReservationWithCharger {
+  place: { lat: number; lng: number; codeSecret: string };
 }
 
 export interface NewReservation {
@@ -137,6 +142,60 @@ export class ReservationsRepository {
           eq(reservations.userId, userId),
           isNull(reservations.reminderSentAt),
           gt(reservations.startAt, now),
+        ),
+      )
+      .returning({ id: reservations.id });
+    return changed.length > 0;
+  }
+
+  /** A reservation of the user with its charger's place and code secret, for confirming arrival. */
+  async findCheckInTarget(id: string, userId: string): Promise<CheckInTarget | undefined> {
+    const [row] = await this.db
+      .select({
+        reservation: reservations,
+        charger: { id: chargers.id, code: chargers.code, name: chargers.name, city: chargers.city },
+        place: { lat: chargers.lat, lng: chargers.lng, codeSecret: chargers.codeSecret },
+      })
+      .from(reservations)
+      .innerJoin(chargers, eq(reservations.chargerId, chargers.id))
+      .where(and(eq(reservations.id, id), eq(reservations.userId, userId)));
+    return row;
+  }
+
+  /**
+   * Counts a wrong charger code against the reservation, in one UPDATE, so parallel guesses are
+   * all counted (D-197).
+   * @returns the number of wrong codes so far.
+   */
+  async addCodeFailure(id: string): Promise<number> {
+    const [row] = await this.db
+      .update(reservations)
+      .set({ checkInFailures: sql`${reservations.checkInFailures} + 1` })
+      .where(eq(reservations.id, id))
+      .returning({ failures: reservations.checkInFailures });
+    return row?.failures ?? 0;
+  }
+
+  /**
+   * Marks the user's ACTIVE reservation as arrived, unless it already is: one conditional UPDATE,
+   * so two confirmations at once keep the first time.
+   * @returns whether the reservation changed.
+   */
+  async checkIn(
+    id: string,
+    userId: string,
+    at: Date,
+    method: (typeof CHECK_IN_METHODS)[number],
+  ): Promise<boolean> {
+    const changed = await this.db
+      .update(reservations)
+      .set({ checkedInAt: at, checkInMethod: method })
+      .where(
+        and(
+          eq(reservations.id, id),
+          eq(reservations.userId, userId),
+          eq(reservations.status, 'ACTIVE'),
+          isNull(reservations.checkedInAt),
         ),
       )
       .returning({ id: reservations.id });

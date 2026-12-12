@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { configureApp } from '../src/app.setup';
 import { ChargersModule } from '../src/chargers/chargers.module';
@@ -49,6 +50,17 @@ describe('chargers endpoints', () => {
       ]);
       expect(chargers.find((charger) => charger.code === 'CDF-01')).toMatchObject(
         SAMPLE_CHARGERS.find((charger) => charger.code === 'CDF-01') ?? {},
+      );
+    });
+
+    it('never sends the key of a charger’s check-in code (D-197)', async () => {
+      await seedChargers(db);
+
+      const response = await request(server()).get('/api/chargers').expect(200);
+
+      const [first] = z.array(z.record(z.string(), z.unknown())).parse(response.body);
+      expect(Object.keys(first ?? {}).sort()).toEqual(
+        ['address', 'city', 'code', 'id', 'lat', 'lng', 'name', 'powerKw'].sort(),
       );
     });
 

@@ -37,8 +37,39 @@ export const ReservationSchema = z.object({
   remindAt: InstantSchema.nullable(),
   /** When the reminder went out; `null` until then. */
   reminderSentAt: InstantSchema.nullable(),
+  /** When the client confirmed being at the charger (D-149); `null` until then. */
+  checkedInAt: InstantSchema.nullable(),
 });
 export type Reservation = z.infer<typeof ReservationSchema>;
+
+/** Arrival can be confirmed from this many minutes before the start to as many after it (D-149). */
+export const CHECK_IN_WINDOW_MIN = 15;
+
+/** How far from the charger a location still confirms arrival, in metres (D-149). */
+export const CHECK_IN_MAX_DISTANCE_M = 150;
+
+/** Wrong charger codes allowed per reservation; then only the location confirms (D-197). */
+export const MAX_CHARGER_CODE_ATTEMPTS = 5;
+
+/**
+ * Body of `POST /api/reservations/:id/check-in`: either the client's location, which is not stored,
+ * or the 4-digit code on the charger's screen (D-149). One object rather than a union, so the API
+ * can document and validate it as one DTO.
+ */
+export const CheckInRequestSchema = z
+  .strictObject({
+    location: z
+      .strictObject({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) })
+      .optional(),
+    code: z
+      .string()
+      .regex(/^\d{4}$/, 'The code has 4 digits.')
+      .optional(),
+  })
+  .refine((body) => (body.location === undefined) !== (body.code === undefined), {
+    message: 'Give either the location or the code.',
+  });
+export type CheckInRequest = z.infer<typeof CheckInRequestSchema>;
 
 /** Body of `PATCH /api/reservations/:id/reminder`: the reminder of one reservation on or off. */
 export const UpdateReminderRequestSchema = z.strictObject({ remind: z.boolean() });
