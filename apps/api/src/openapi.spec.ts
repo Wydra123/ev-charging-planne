@@ -3,6 +3,7 @@ import {
   ErrorResponseSchema,
   LoginRequestSchema,
   RegisterRequestSchema,
+  UpdateMeRequestSchema,
 } from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -59,6 +60,7 @@ const OpenApiDocumentSchema = z.object({
     z.object({
       get: OperationSchema.optional(),
       post: OperationSchema.optional(),
+      patch: OperationSchema.optional(),
       delete: OperationSchema.optional(),
     }),
   ),
@@ -111,7 +113,7 @@ describe('OpenAPI documentation', () => {
   const responseSchema = (
     path: string,
     status: string,
-    method: 'get' | 'post' | 'delete' = 'get',
+    method: 'get' | 'post' | 'patch' | 'delete' = 'get',
   ) => document.paths[path]?.[method]?.responses[status]?.content?.['application/json'].schema.$ref;
 
   it('serves Swagger UI at /api/docs', async () => {
@@ -178,6 +180,9 @@ describe('OpenAPI documentation', () => {
     ['/api/auth/login', 'post', '401', 'ErrorResponseDto_Output'],
     ['/api/me', 'get', '200', 'MeDto_Output'],
     ['/api/me', 'get', '401', 'ErrorResponseDto_Output'],
+    ['/api/me', 'patch', '200', 'MeDto_Output'],
+    ['/api/me', 'patch', '400', 'ErrorResponseDto_Output'],
+    ['/api/me', 'patch', '401', 'ErrorResponseDto_Output'],
   ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
     expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
   });
@@ -189,11 +194,20 @@ describe('OpenAPI documentation', () => {
     expect(responses?.['204']?.content).toBeUndefined();
   });
 
-  it('documents the session cookie and requires it for GET /api/me', () => {
+  it('documents the session cookie and requires it for GET and PATCH /api/me', () => {
     expect(document.components.securitySchemes).toEqual({
       cookie: { type: 'apiKey', in: 'cookie', name: 'ev_session' },
     });
     expect(document.paths['/api/me']?.get?.security).toEqual([{ cookie: [] }]);
+    expect(document.paths['/api/me']?.patch?.security).toEqual([{ cookie: [] }]);
+  });
+
+  it('documents the body of PATCH /api/me', () => {
+    const body = document.paths['/api/me']?.patch?.requestBody;
+
+    expect(body?.content['application/json'].schema.$ref).toBe(
+      '#/components/schemas/UpdateMeRequestDto',
+    );
   });
 
   it.each([
@@ -297,7 +311,11 @@ describe('OpenAPI documentation', () => {
 
   describe('examples', () => {
     /** Examples of one response, by name. */
-    const examplesOf = (path: string, method: 'get' | 'post' | 'delete', status: string) =>
+    const examplesOf = (
+      path: string,
+      method: 'get' | 'post' | 'patch' | 'delete',
+      status: string,
+    ) =>
       document.paths[path]?.[method]?.responses[status]?.content?.['application/json'].examples ??
       {};
 
@@ -330,6 +348,8 @@ describe('OpenAPI documentation', () => {
       ['/api/auth/register', 'post', '409', ['EMAIL_TAKEN']],
       ['/api/auth/login', 'post', '401', ['INVALID_CREDENTIALS']],
       ['/api/me', 'get', '401', ['UNAUTHENTICATED']],
+      ['/api/me', 'patch', '400', ['VALIDATION_ERROR']],
+      ['/api/me', 'patch', '401', ['UNAUTHENTICATED']],
     ] as const)('shows %s %s %s with an example per code', (path, method, status, codes) => {
       const examples = examplesOf(path, method, status);
 
@@ -372,6 +392,17 @@ describe('OpenAPI documentation', () => {
       expect(Object.keys(body.examples)).not.toHaveLength(0);
       for (const example of Object.values(body.examples)) {
         expect(schema.safeParse(example.value).success).toBe(true);
+      }
+    });
+
+    it('gives PATCH /api/me body examples that the API accepts', () => {
+      const body = z
+        .object({ examples: z.record(z.string(), z.object({ value: z.unknown() })) })
+        .parse(document.paths['/api/me']?.patch?.requestBody?.content['application/json']);
+
+      expect(Object.keys(body.examples)).not.toHaveLength(0);
+      for (const example of Object.values(body.examples)) {
+        expect(UpdateMeRequestSchema.safeParse(example.value).success).toBe(true);
       }
     });
 

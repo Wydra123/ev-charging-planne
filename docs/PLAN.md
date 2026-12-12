@@ -188,7 +188,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.20c** Usunięcie martwego kodu `X-Client-Id` (od T3.20b nic go nie używa, a Swagger opisuje już sesję): dekoratory `@ClientId`, `@OptionalClientId`, `ApiClientIdHeader` i ich testy, przykład `MISSING_CLIENT_ID` w `openapi-examples`, `client-id.ts` w shared, kod `MISSING_CLIENT_ID`, `ClientIdStore` i `clientId` w pliku CLI. (D-144, D-154)
   Commit: `refactor: remove anonymous client id`
 
-- [ ] **T3.21** api: `PATCH /api/me` — imię, nazwisko, telefon, motyw, tryb (e-mail niezmienny). Testy. (D-143, D-147)
+- [x] **T3.21** api: `PATCH /api/me` — imię, nazwisko, telefon, motyw, tryb (e-mail niezmienny). Testy. (D-143, D-147)
   Commit: `feat(api): update account settings`
 
 - [ ] **T3.23** Konto demo: seed tworzy użytkownika demo i jego rezerwacje, `POST /api/auth/demo`, dane konta demo tylko do odczytu; opis w `docs/DEPLOYMENT.md`. Testy. (D-146)

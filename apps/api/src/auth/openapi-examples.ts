@@ -1,9 +1,9 @@
 // Bodies and errors shown as examples in the OpenAPI document (ApiErrorResponse renders the
 // errors like the API does).
-import type { LoginRequest, RegisterRequest } from '@ev/shared';
+import type { LoginRequest, RegisterRequest, UpdateMeRequest } from '@ev/shared';
 
 import { EmailTakenError, InvalidCredentialsError, UnauthenticatedError } from './auth.errors';
-import { RegisterRequestDto } from './auth.dto';
+import { RegisterRequestDto, UpdateMeRequestDto } from './auth.dto';
 
 export const REGISTER_EXAMPLE: RegisterRequest = {
   firstName: 'Kasia',
@@ -20,6 +20,21 @@ export const LOGIN_EXAMPLE: LoginRequest = {
 export const WEAK_PASSWORD = RegisterRequestDto.schema.safeParse({
   ...REGISTER_EXAMPLE,
   password: 'chargeme',
+}).error;
+
+/** The "Personal data" form of the account page, saved with one button. */
+export const PERSONAL_DATA_EXAMPLE: UpdateMeRequest = {
+  firstName: 'Kasia',
+  lastName: 'Dąbrowska',
+  phone: '+44 7700 900123',
+};
+
+/** A choice under "Personalisation", saved as soon as it is made. */
+export const APPEARANCE_EXAMPLE: UpdateMeRequest = { theme: 'sakura', colorMode: 'dark' };
+
+/** The e-mail is the login and cannot be changed (D-143), so the field is unknown here. */
+export const EMAIL_CHANGE = UpdateMeRequestDto.schema.safeParse({
+  email: 'kasia.new@example.com',
 }).error;
 
 export const EMAIL_TAKEN = new EmailTakenError();

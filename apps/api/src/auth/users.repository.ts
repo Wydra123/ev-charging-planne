@@ -6,6 +6,10 @@ import { users } from '../database/schema';
 
 export type UserRow = typeof users.$inferSelect;
 export type NewUser = Pick<typeof users.$inferInsert, 'email' | 'firstName' | 'passwordHash'>;
+/** What a user may change in their account (D-147); never the e-mail, role or password. */
+export type UserChanges = Partial<
+  Pick<typeof users.$inferInsert, 'firstName' | 'lastName' | 'phone' | 'theme' | 'colorMode'>
+>;
 
 /** Database access for accounts. */
 @Injectable()
@@ -19,6 +23,12 @@ export class UsersRepository {
     if (!row) {
       throw new Error('INSERT … RETURNING returned no row.');
     }
+    return row;
+  }
+
+  /** Changes the given fields of an account; `undefined` when there is no such account. */
+  async update(id: string, changes: UserChanges): Promise<UserRow | undefined> {
+    const [row] = await this.db.update(users).set(changes).where(eq(users.id, id)).returning();
     return row;
   }
 

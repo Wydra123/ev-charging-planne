@@ -101,5 +101,9 @@ export const UpdateMeRequestSchema = z
     colorMode: ColorModeSchema,
   })
   .partial()
-  .refine((update) => Object.keys(update).length > 0, { message: 'nothing to update' });
+  .refine((update) => Object.keys(update).length > 0, {
+    message: 'nothing to update',
+    // Only when the fields are otherwise fine: `{ email }` is an unknown field, not an empty update.
+    when: (payload) => payload.issues.length === 0,
+  });
 export type UpdateMeRequest = z.infer<typeof UpdateMeRequestSchema>;

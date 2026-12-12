@@ -121,7 +121,15 @@ describe('UpdateMeRequestSchema', () => {
   });
 
   it('rejects an empty update', () => {
-    expect(UpdateMeRequestSchema.safeParse({}).success).toBe(false);
+    expect(UpdateMeRequestSchema.safeParse({}).error?.issues).toMatchObject([
+      { message: 'nothing to update' },
+    ]);
+  });
+
+  it('reports only the unknown field when the e-mail is all that is sent', () => {
+    expect(UpdateMeRequestSchema.safeParse({ email: 'new@example.com' }).error?.issues).toEqual([
+      expect.objectContaining({ code: 'unrecognized_keys', keys: ['email'] }),
+    ]);
   });
 
   // The e-mail is the login and cannot be changed (D-143); silently ignoring it would hide that.

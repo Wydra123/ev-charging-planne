@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { LoginRequest, Me, RegisterRequest } from '@ev/shared';
+import type { LoginRequest, Me, RegisterRequest, UpdateMeRequest } from '@ev/shared';
 import { Injectable } from '@nestjs/common';
 
 import { Clock } from '../common/clock';
@@ -87,6 +87,20 @@ export class AuthService {
     if (token) {
       await this.sessions.delete(hashSessionToken(token));
     }
+  }
+
+  /**
+   * Changes the account settings of `userId` (D-147); fields left out stay as they are.
+   *
+   * @throws UnauthenticatedError (401) when the account was deleted meanwhile, taking its
+   *   sessions with it.
+   */
+  async updateMe(userId: string, changes: UpdateMeRequest): Promise<Me> {
+    const user = await this.users.update(userId, changes);
+    if (!user) {
+      throw new UnauthenticatedError();
+    }
+    return toMe(user);
   }
 
   /** @throws UnauthenticatedError (401) without a token, or for an unknown or expired one. */
