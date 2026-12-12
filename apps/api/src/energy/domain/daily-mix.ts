@@ -1,6 +1,6 @@
 import { CLEAN_FUELS, FUELS, type DayMix, type Fuel } from '@ev/shared';
 
-import type { GenerationSlot } from './generation-slot';
+import { type GenerationSlot, slotCleanShare } from './generation-slot';
 import type { UkDay } from './uk-day-ranges';
 
 export interface DailyMixResult {
@@ -16,10 +16,11 @@ export interface DailyMixResult {
  * A slot belongs to the day whose `[start, end)` contains its `from`. Each fuel's share is the
  * arithmetic mean over the slots the day actually has, and `cleanShare` is the sum of the clean
  * fuels' means, not normalized to 100. A day without slots gets empty `fuels` and `cleanShare: null`.
+ * `slots` lists the clean share of each half-hour the day has, in the order of the input (D-169).
  * The cleanest day is chosen among days with data, incomplete ones included; on a tie the earlier
  * day wins. Values are not rounded here (rounding happens when serializing, D-30).
  *
- * @param slots slots after `normalizeSlots` (no duplicates); slots outside every day are ignored.
+ * @param slots slots after `normalizeSlots` (sorted, no duplicates); slots outside every day are ignored.
  * @param days days from `ukDayRanges`.
  */
 export function dailyMix(slots: readonly GenerationSlot[], days: readonly UkDay[]): DailyMixResult {
@@ -42,7 +43,7 @@ function mixForDay(slots: readonly GenerationSlot[], day: UkDay): DayMix {
   };
 
   if (slotsAvailable === 0) {
-    return { date: day.date, fuels: {}, cleanShare: null, ...coverage };
+    return { date: day.date, fuels: {}, cleanShare: null, ...coverage, slots: [] };
   }
 
   const average = (fuel: Fuel) =>
@@ -53,6 +54,10 @@ function mixForDay(slots: readonly GenerationSlot[], day: UkDay): DayMix {
     fuels: Object.fromEntries(FUELS.map((fuel) => [fuel, average(fuel)])),
     cleanShare: CLEAN_FUELS.reduce((sum, fuel) => sum + average(fuel), 0),
     ...coverage,
+    slots: daySlots.map((slot) => ({
+      from: slot.from.toISOString(),
+      cleanShare: slotCleanShare(slot),
+    })),
   };
 }
 

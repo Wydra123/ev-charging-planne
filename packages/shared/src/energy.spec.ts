@@ -10,6 +10,7 @@ import {
 } from './energy';
 
 // Day from the D-30 example (fixture of 2026-12-09); the other days only need a valid shape.
+// Only its first half-hours: the schema does not compare the list's length with `slotsAvailable`.
 const fullDay: DayMix = {
   date: '2026-12-09',
   fuels: {
@@ -27,6 +28,10 @@ const fullDay: DayMix = {
   slotsAvailable: 48,
   slotsExpected: 48,
   isComplete: true,
+  slots: [
+    { from: '2026-12-09T00:00:00Z', cleanShare: 74.3 },
+    { from: '2026-12-09T00:30:00Z', cleanShare: 74.9 },
+  ],
 };
 
 const emptyDay: DayMix = {
@@ -36,6 +41,7 @@ const emptyDay: DayMix = {
   slotsAvailable: 0,
   slotsExpected: 48,
   isComplete: false,
+  slots: [],
 };
 
 const mixResponse = {
@@ -82,6 +88,31 @@ describe('EnergyMixResponseSchema', () => {
 
   it('rejects instants with an offset instead of Z', () => {
     const withOffset = { ...mixResponse, generatedAt: '2026-12-09T14:40:00+01:00' };
+
+    expect(EnergyMixResponseSchema.safeParse(withOffset).success).toBe(false);
+  });
+
+  it('requires the half-hours of each day', () => {
+    const { slots: _slots, ...withoutSlots } = fullDay;
+    const [, ...otherDays] = mixResponse.days;
+
+    const result = EnergyMixResponseSchema.safeParse({
+      ...mixResponse,
+      days: [withoutSlots, ...otherDays],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a half-hour whose start has an offset instead of Z', () => {
+    const [, ...otherDays] = mixResponse.days;
+    const withOffset = {
+      ...mixResponse,
+      days: [
+        { ...fullDay, slots: [{ from: '2026-12-09T01:00:00+01:00', cleanShare: 74.3 }] },
+        ...otherDays,
+      ],
+    };
 
     expect(EnergyMixResponseSchema.safeParse(withOffset).success).toBe(false);
   });

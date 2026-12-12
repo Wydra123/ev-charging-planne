@@ -23,6 +23,8 @@ const day = (date: string, wind: number, slotsAvailable = 48): DayMix => ({
   slotsAvailable,
   slotsExpected: 48,
   isComplete: slotsAvailable === 48,
+  // The table shows no single half-hours.
+  slots: [],
 });
 
 const mix: EnergyMixResponse = {
@@ -88,6 +90,7 @@ describe('formatMix', () => {
       slotsAvailable: 0,
       slotsExpected: 48,
       isComplete: false,
+      slots: [],
     };
     const table = rows(
       formatMix({ ...mix, days: [day('2026-12-09', 40), day('2026-12-10', 50), empty] }, plain),

@@ -57,6 +57,51 @@ describe('dailyMix', () => {
       expect(day?.fuels.gas).toBeCloseTo(expected.gas, 1);
     });
 
+    // Clean shares of single half-hours, summed from the fixture by hand (also the curves of the design).
+    it.each([
+      {
+        date: '2026-12-09',
+        first: [74.3, 74.9, 75.8],
+        cleanestAt: '2026-12-09T04:30:00.000Z',
+        max: 79.9,
+      },
+      {
+        date: '2026-12-10',
+        first: [64.7, 67.2, 68.4],
+        cleanestAt: '2026-12-10T04:30:00.000Z',
+        max: 80.9,
+      },
+      {
+        date: '2026-12-11',
+        first: [65.4, 65.5, 65.4],
+        cleanestAt: '2026-12-11T05:30:00.000Z',
+        max: 67.5,
+      },
+    ])('lists the half-hours of $date, the cleanest at $cleanestAt', (expected) => {
+      const slots = result.days.find((d) => d.date === expected.date)?.slots ?? [];
+      const cleanest = slots.reduce((best, slot) =>
+        slot.cleanShare > best.cleanShare ? slot : best,
+      );
+
+      // Unrounded sums of floats, compared to one decimal like the fixture.
+      expect(slots.slice(0, 3).map((slot) => Math.round(slot.cleanShare * 10) / 10)).toEqual(
+        expected.first,
+      );
+      expect(cleanest.from).toBe(expected.cleanestAt);
+      expect(cleanest.cleanShare).toBeCloseTo(expected.max, 1);
+    });
+
+    it('lists one half-hour per slot of the day, in time order', () => {
+      const [today, , dayAfter] = result.days;
+
+      expect(today?.slots).toHaveLength(48);
+      expect(today?.slots[0]?.from).toBe('2026-12-09T00:00:00.000Z');
+      expect(today?.slots.at(-1)?.from).toBe('2026-12-09T23:30:00.000Z');
+      // The forecast of the day after ends at 15:00.
+      expect(dayAfter?.slots).toHaveLength(30);
+      expect(dayAfter?.slots.at(-1)?.from).toBe('2026-12-11T14:30:00.000Z');
+    });
+
     it('returns the days in order and picks 2026-12-10 as the cleanest', () => {
       expect(result.days.map((day) => day.date)).toEqual([
         '2026-12-09',
@@ -100,6 +145,19 @@ describe('dailyMix', () => {
     );
 
     expect(days[0]?.cleanShare).toBe(50);
+    expect(days[0]?.slots).toEqual([{ from: '2026-12-09T12:00:00.000Z', cleanShare: 50 }]);
+  });
+
+  it('leaves out the half-hours without data instead of filling them', () => {
+    const { days } = dailyMix(
+      [slot('2026-12-09T03:00:00Z', { wind: 60 }), slot('2026-12-09T04:00:00Z', { wind: 70 })],
+      DAYS,
+    );
+
+    expect(days[0]?.slots).toEqual([
+      { from: '2026-12-09T03:00:00.000Z', cleanShare: 60 },
+      { from: '2026-12-09T04:00:00.000Z', cleanShare: 70 },
+    ]);
   });
 
   it('reports a day without slots as empty, with a null clean share', () => {
@@ -112,6 +170,7 @@ describe('dailyMix', () => {
       slotsAvailable: 0,
       slotsExpected: 48,
       isComplete: false,
+      slots: [],
     });
   });
 

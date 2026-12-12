@@ -168,5 +168,6 @@ function roundDayMix(day: DayMix): DayMix {
       Object.entries(day.fuels).map(([fuel, share]) => [fuel, roundPercent(share)]),
     ),
     cleanShare: day.cleanShare === null ? null : roundPercent(day.cleanShare),
+    slots: day.slots.map((slot) => ({ ...slot, cleanShare: roundPercent(slot.cleanShare) })),
   };
 }

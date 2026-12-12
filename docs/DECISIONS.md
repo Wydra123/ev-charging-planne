@@ -80,11 +80,17 @@ Przykład `GET /api/energy/mix` (wartości z fixture z 2026-12-09):
       "cleanShare": 59.39,
       "slotsAvailable": 48,
       "slotsExpected": 48,
-      "isComplete": true
+      "isComplete": true,
+      "slots": [
+        { "from": "2026-12-09T00:00:00.000Z", "cleanShare": 74.3 },
+        { "from": "2026-12-09T00:30:00.000Z", "cleanShare": 74.9 }
+      ]
     }
   ]
 }
 ```
+
+`slots` skrócone do dwóch: pełna lista ma `slotsAvailable` półgodzin (D-169).
 
 Przykład `GET /api/energy/best-window?hours=3`:
 
@@ -573,3 +579,12 @@ Decyzja:
 - Pliki Coolify (`apps/web/Dockerfile`, `apps/web/nginx.conf`) zostają bez zmian, a ich instrukcja — w `docs/DEPLOYMENT-COOLIFY.md`.
 Alternatywy: przeglądarka woła Rendera bezpośrednio z ciasteczkiem `SameSite=None; Secure` — ciasteczko z innej witryny blokują Safari i tryb incognito Chrome, a ochrona przed CSRF zależałaby już tylko od CORS; własna domena dla obu (`ev.x` i `api.ev.x`) — ta sama witryna bez proxy, ale wymaga kupionej domeny; api jako funkcje Vercela — inna architektura niż obraz Docker i wspólne z CLI moduły Nest.
 Konsekwencje: darmowy Render usypia api po 15 min bez ruchu (pierwsze żądanie ok. minuty, proxy Vercela czeka do 120 s); opcjonalny monitor co 5 min na `/api/health/live` trzyma je obudzone (750 h w miesiącu wystarcza na jedną usługę). Podglądy Vercela nie działają z api (inna witryna i origin spoza `CORS_ORIGIN`). Vercel wdraża bez czekania na CI, a Render po nim, więc przez kilka minut nowy frontend rozmawia ze starym api. Inny adres usługi na Renderze wymaga zmiany `vercel.json`.
+### D-169 Udział czystej energii w każdej półgodzinie dnia w `GET /api/energy/mix` (2026-12-12, T5.6a)
+Kontekst: wykres „W ciągu dnia” z projektu `Main` (T5.6b) pokazuje udział czystej energii w każdym półgodzinnym slocie dnia, a odpowiedź miksu miała tylko średnie dni. Zadanie T5.6a zostawiło kształt do decyzji i przewidywało podział na api i web przy > 300 liniach.
+Decyzja:
+- Każdy dzień (`DayMix`) ma pole `slots: { from, cleanShare }[]` (schemat `HalfHourShareSchema` w shared). `from` to początek półgodziny (instant UTC, koniec zawsze 30 min później), `cleanShare` to suma pięciu czystych źródeł w tym slocie, zaokrąglona do 2 miejsc jak reszta odpowiedzi (D-30). Lista jest rosnąca i zawiera tylko sloty z danymi, więc ma `slotsAvailable` elementów; brakującej półgodziny nie ma na liście (bez `null`). Dzień bez danych ma `slots: []`. Pole jest wymagane.
+- Liczy je `dailyMix` z tych samych slotów dnia co średnie, więc słupki i średnia zawsze opisują te same dane. Suma czystych źródeł jednego slotu to funkcja `slotCleanShare` (`generation-slot.ts`), której używa też `cleanShareSeries` z CLI — reguła R-DATA-3 dla slotu jest w jednym miejscu.
+- Podział: T5.6a to api i shared (z dopasowaniem danych testowych CLI i web; fixture web dostał krzywe z projektu, zgodne z fixture'em api), T5.6b — wykres w web.
+- CLI (`ev mix`) nie pokazuje półgodzin; tabela się nie zmienia.
+Alternatywy: tablica `(number | null)[]` o długości `slotsExpected`, indeks = numer półgodziny od północy UK — mniej bajtów i bez liczenia pozycji w web, ale indeks zamiast czasu: w dniach zmiany czasu (46 i 50 slotów) godzina słupka wymaga tej samej wiedzy o strefie, a API wszędzie indziej podaje instanty; obiekty z `to` — zawsze `from` + 30 min, więc tylko dłuższa odpowiedź; osobny endpoint z półgodzinami — drugie zapytanie z ekranu miksu o te same dane; `cleanShareSeries` (horyzont okna, 48 h od teraz) — nie pokrywa przeszłych godzin dzisiaj ani końca pojutrza.
+Konsekwencje: odpowiedź miksu rośnie z ok. 1 KB do ok. 8 KB (do 144 półgodzin). Web liczy pozycję słupka z `from` i granic dnia w `Europe/London` (warstwa prezentacji); brakujące półgodziny (kreskowanie) to te, których nie ma na liście. Te same dane mogą zasilić chip „Teraz X%” (T5.8a).

@@ -65,6 +65,12 @@ describe('EnergyService', () => {
         wind: 40.35,
       });
       expect(mix.days[2]).toMatchObject({ slotsAvailable: 30, isComplete: false });
+      // Unrounded, the first two are 77.80000000000001 and 77.69999999999999.
+      expect(mix.days[0]?.slots.slice(7, 10)).toEqual([
+        { from: '2026-12-09T03:30:00.000Z', cleanShare: 77.8 },
+        { from: '2026-12-09T04:00:00.000Z', cleanShare: 77.7 },
+        { from: '2026-12-09T04:30:00.000Z', cleanShare: 79.9 },
+      ]);
     });
 
     it('returns the best window in the API shape', async () => {

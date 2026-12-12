@@ -1,7 +1,5 @@
-import { CLEAN_FUELS } from '@ev/shared';
-
 import { isInWindowHorizon } from './best-window';
-import type { GenerationSlot } from './generation-slot';
+import { type GenerationSlot, slotCleanShare } from './generation-slot';
 
 export interface CleanShareSlot {
   from: Date;
@@ -22,6 +20,6 @@ export function cleanShareSeries(slots: readonly GenerationSlot[], now: Date): C
     .map((slot) => ({
       from: slot.from,
       to: slot.to,
-      cleanShare: CLEAN_FUELS.reduce((sum, fuel) => sum + slot.fuels[fuel], 0),
+      cleanShare: slotCleanShare(slot),
     }));
 }

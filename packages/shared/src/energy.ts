@@ -27,6 +27,15 @@ export const CLEAN_FUELS = [
   'solar',
 ] as const satisfies readonly Fuel[];
 
+/** Clean share of one half-hour of the forecast (D-169). */
+export const HalfHourShareSchema = z.object({
+  /** Start of the half-hour; it ends 30 minutes later. */
+  from: InstantSchema,
+  /** Sum of the clean fuels' shares in this half-hour. */
+  cleanShare: PercentSchema,
+});
+export type HalfHourShare = z.infer<typeof HalfHourShareSchema>;
+
 export const DayMixSchema = z.object({
   date: DateSchema,
   /** Average share per fuel; empty when the day has no data at all (D-13). */
@@ -36,6 +45,11 @@ export const DayMixSchema = z.object({
   slotsAvailable: z.number().int().nonnegative(),
   slotsExpected: z.number().int().positive(),
   isComplete: z.boolean(),
+  /**
+   * The half-hours the day has data for, in time order (`slotsAvailable` of them); a half-hour
+   * without a forecast is left out (D-169).
+   */
+  slots: z.array(HalfHourShareSchema),
 });
 export type DayMix = z.infer<typeof DayMixSchema>;
 

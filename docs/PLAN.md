@@ -229,7 +229,10 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T5.6** Widok miksu: 3 karty dni (donut, % czystej energii, odznaki „najczystszy” i „niepełne dane x/y”), stany ładowania / błędu / `stale`. Testy: oznaczenie najczystszego dnia, odznaka niepełnych danych. (R-FE-1, D-13, D-40)
   Commit: `feat(web): show three-day energy mix`
 
-- [ ] **T5.6a** Wykres „W ciągu dnia” w karcie dnia (projekt `Main`): 48 słupków udziału czystej energii co 30 min w kolorach skali `heat-lo`–`heat-hi`, najczystszy slot („Najczyściej ok. 04:30 · 79,9%”), znacznik „teraz” na dziś, kreskowanie godzin bez prognozy. `GET /api/energy/mix` podaje tylko średnie dni, więc najpierw rozszerzenie odpowiedzi o udział czystej energii każdego slotu (schemat w shared, api, testy) — kształt do decyzji przy zadaniu; przy > 300 liniach podział na api i web. Te same dane mogą zasilić chip „Teraz X%” z T5.8a. (D-165)
+- [x] **T5.6a** Udział czystej energii w każdej półgodzinie dnia w `GET /api/energy/mix`: pole `slots: { from, cleanShare }[]` w `DayMix` (schemat w shared), liczone w `dailyMix` z tych samych slotów co średnie, zaokrąglone jak reszta odpowiedzi. Testy z wyrocznią z fixture (2026-12-09: najczyściej 04:30, 79,9%; pojutrze 30 półgodzin do 14:30). Zadanie podzielone, bo z wykresem przekraczało ~300 linii. (D-165, D-169)
+  Commit: `feat(api): add half-hour clean shares to energy mix`
+
+- [ ] **T5.6b** Wykres „W ciągu dnia” w karcie dnia (projekt `Main`) na danych z T5.6a: słupek na każdą półgodzinę dnia (`slotsExpected`, zwykle 48) w kolorach skali `heat-lo`–`heat-hi`, najczystszy slot („Najczyściej ok. 04:30 · 79,9%”), znacznik „teraz” na dziś, kreskowanie półgodzin bez prognozy, oś 00:00–24:00 w czasie UK. Pozycje i kolory słupków jako czysta funkcja z testami. Te same dane mogą zasilić chip „Teraz X%” z T5.8a. (D-165, D-169)
   Commit: `feat(web): show intraday clean share`
 
 - [ ] **T5.7** Wykres porównawczy dni (np. słupki skumulowane paliw lub czysta vs reszta) pod kartami.

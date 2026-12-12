@@ -19,6 +19,7 @@ const NO_DATA = (date: string): DayMix => ({
   slotsAvailable: 0,
   slotsExpected: 48,
   isComplete: false,
+  slots: [],
 });
 
 function serveMix(mix: Partial<EnergyMixResponse>): void {
