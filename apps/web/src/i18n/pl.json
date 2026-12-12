@@ -22,13 +22,75 @@
     "lead": "Adres mógł się zmienić albo zawiera literówkę.",
     "back": "Wróć do miksu energii"
   },
-  "health": {
-    "checking": "Sprawdzanie połączenia…",
-    "api": "API",
-    "db": "DB",
-    "ok": "ok",
-    "unavailable": "niedostępne",
-    "error": "błąd"
+  "mix": {
+    "eyebrow": "Miks energetyczny · Wielka Brytania",
+    "title": "Jak zielony będzie prąd przez najbliższe 3 dni?",
+    "lead": {
+      "source": "Prognoza Carbon Intensity API",
+      "fetchedAt": "dane z {{time}} czasu UK",
+      "cleanFuels": "czysta energia to biomasa, atom, woda, wiatr i słońce"
+    },
+    "days": {
+      "today": "Dziś",
+      "tomorrow": "Jutro",
+      "dayAfter": "Pojutrze"
+    },
+    "cleanest": {
+      "label": "Najczystszy dzień",
+      "day": "{{day}}, {{weekday}} {{date}}",
+      "share": "{{share}} energii z czystych źródeł",
+      "show": "Pokaż ten dzień",
+      "findWindow": "Znajdź okno ładowania",
+      "incomplete": "Prognoza na ten dzień obejmuje {{available}} z {{expected}} półgodzinnych slotów, więc to średnia z części dnia i wynik może się jeszcze zmienić."
+    },
+    "picker": {
+      "section": "Miks wybranego dnia",
+      "label": "Wybierz dzień",
+      "previous": "Poprzedni dzień",
+      "next": "Następny dzień",
+      "cleanest": "najczystszy dzień"
+    },
+    "day": {
+      "heading": "{{day}} · {{date}}",
+      "cleanShare": "czystej energii (średnia dnia)",
+      "noData": "brak danych",
+      "noDataNote": "Carbon Intensity API nie ma jeszcze prognozy na ten dzień.",
+      "chart": "Wykres kołowy: {{clean}} czystej energii, wiatr {{wind}}",
+      "chartEmpty": "Wykres kołowy: brak danych",
+      "turbineHint": "Turbina kręci się tym szybciej, im większy udział wiatru",
+      "cleanestBadge": "Najczystszy z 3 dni",
+      "incompleteBadge": "Niepełne dane",
+      "slotsFull": "{{available}} z {{expected}} slotów · pełny dzień",
+      "slotsPartial": "{{available}} z {{expected}} slotów · niepełny dzień",
+      "clean": "Czyste źródła",
+      "other": "Pozostałe"
+    },
+    "loading": "Wczytywanie prognozy…",
+    "stale": "Carbon Intensity API chwilowo nie odpowiada. Pokazujemy ostatnią pobraną prognozę: z {{date}}, {{time}} czasu UK.",
+    "error": {
+      "title": "Nie udało się wczytać prognozy",
+      "generic": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
+      "upstreamTitle": "Prognoza jest chwilowo niedostępna",
+      "upstream": "Carbon Intensity API nie odpowiada, a nie mamy jeszcze zapisanej prognozy. Spróbuj ponownie za kilka minut.",
+      "retry": "Spróbuj ponownie",
+      "retrying": "Wczytywanie…"
+    },
+    "footer": {
+      "source": "Dane: Carbon Intensity API (National Grid ESO), interwały 30-minutowe",
+      "zone": "Godziny w czasie UK ({{zone}})",
+      "zoneUnknown": "Godziny w czasie UK"
+    }
+  },
+  "fuels": {
+    "biomass": "Biomasa",
+    "coal": "Węgiel",
+    "imports": "Import",
+    "gas": "Gaz",
+    "nuclear": "Atom",
+    "other": "Inne",
+    "hydro": "Woda",
+    "solar": "Słońce",
+    "wind": "Wiatr"
   },
   "connection": {
     "title": "Nie możemy połączyć się z serwerem",

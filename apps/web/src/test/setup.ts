@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import i18n from 'i18next';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
@@ -10,6 +10,10 @@ import { server } from './msw-server';
 
 // Tests read the Polish texts, whatever language the machine running them is in.
 initI18n('pl');
+
+// findBy… and waitFor give up after 1 s by default: too little for the first page of a file while
+// other files render in parallel. A broken page still fails, only a little later.
+configure({ asyncUtilTimeout: 3000 });
 
 // jsdom has no scrolling and prints "Not implemented" when ScrollRestoration (T5.1) calls this.
 window.scrollTo = () => {};

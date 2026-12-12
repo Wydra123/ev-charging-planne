@@ -138,9 +138,7 @@ Opcjonalnie trzeci monitor typu „keyword” na `https://api.ev.example.com/api
 
 ## 7. Checkpoint
 
-Otwórz `https://ev.example.com` (najlepiej w oknie incognito i na telefonie). Strona ma pokazać:
-
-> **API: ok · DB: ok**
+Otwórz `https://ev.example.com` (najlepiej w oknie incognito i na telefonie). Strona ma pokazać miks energii: kartę **„Najczystszy dzień”** i trzy dni (**Dziś, Jutro, Pojutrze**) z procentem czystej energii. To znaczy, że web łączy się z api (CORS i `VITE_API_URL` są dobre), a api pobiera prognozę z Carbon Intensity API. Bazę sprawdza `https://api.ev.example.com/api/health` (krok 6 sekcji api): `"db": "ok"`.
 
 ## Konto demo
 
@@ -175,10 +173,11 @@ Każdy start kontenera api to `node dist/database/migrate.js && exec node dist/m
 
 | Objaw | Przyczyna i rozwiązanie |
 |---|---|
-| „API: niedostępne”, w konsoli przeglądarki `blocked by CORS policy` | `CORS_ORIGIN` w api nie jest **dokładnie** adresem frontendu (protokół `https`, brak `/` na końcu). Popraw i zrób **Restart** api. |
+| Baner „Nie możemy połączyć się z serwerem”, w konsoli przeglądarki `blocked by CORS policy` | `CORS_ORIGIN` w api nie jest **dokładnie** adresem frontendu (protokół `https`, brak `/` na końcu). Popraw i zrób **Restart** api. |
 | Biała strona, w konsoli `VITE_API_URL must be the API origin…` albo żądania idą na zły adres | Zły `VITE_API_URL` w web (np. z `/api` na końcu). Popraw i zrób **Redeploy** (zmienna jest wpisywana w build). |
 | Build web: `Build argument VITE_API_URL is required` | `VITE_API_URL` nie jest oznaczona jako zmienna buildu. |
-| „DB: błąd” | Zły `DATABASE_URL` albo brak `sslmode=require`. Szczegóły w logach api: `Database check failed: …`. |
+| Zamiast miksu „Prognoza jest chwilowo niedostępna” | Api nie może pobrać danych z Carbon Intensity API (`503 UPSTREAM_UNAVAILABLE`, D-16), np. serwis ma awarię albo serwer nie ma wyjścia do internetu. Sprawdź `https://api.ev.example.com/api/energy/mix` i logi api; przy awarii po stronie Carbon Intensity wystarczy poczekać. |
+| `/api/health` zwraca `"db": "error"` | Zły `DATABASE_URL` albo brak `sslmode=require`. Szczegóły w logach api: `Database check failed: …`. |
 | Api nie startuje, w logach `Invalid environment configuration` | Brakuje zmiennej albo ma zły format — komunikat wymienia, której. |
 | Api nie startuje, w logach `Database migration failed: …` | Przyczyna jest w nawiasie: np. `password authentication failed` → zły `DATABASE_URL`; błąd SQL → popraw migrację w nowym commicie. Stary kontener działa dalej, baza jest bez zmian. |
 | Strona działa, ale lista ładowarek jest pusta | Nie był uruchomiony seed (krok 7 w sekcji api). |
@@ -206,7 +205,7 @@ docker run --rm -p 3100:3000 \
 
 docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=http://localhost:3100 -t ev-web .
 docker run --rm -p 8100:8080 ev-web
-# http://localhost:8100 → „API: ok · DB: ok”
+# http://localhost:8100 → miks energii: karta „Najczystszy dzień” i trzy dni
 ```
 
 Jeśli repo leży w folderze OneDrive, `docker build` może przerwać się błędem `invalid file request` (pliki „tylko w chmurze”). Wtedy zbuduj z kopii: `git clone . ../ev-build && cd ../ev-build`.

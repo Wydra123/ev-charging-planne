@@ -1,4 +1,3 @@
-import type { HealthResponse } from '@ev/shared';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,19 +5,19 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ME_QUERY_KEY, useMe } from '@/features/account/use-me';
-import { useHealth } from '@/features/health/use-health';
+import { ENERGY_MIX_QUERY_KEY, useEnergyMix } from '@/features/energy/use-energy-mix';
+import { MIX } from '@/test/energy-mix';
 
 import { apiUrl, server } from '../../test/msw-server';
 import { renderAppAt } from '../../test/render';
 import { createQueryClient } from '../query-client';
 import { ConnectionBanner } from './connection-banner';
 
-const HEALTHY: HealthResponse = { status: 'ok', db: 'ok', version: '1.0.0' };
 const TITLE = 'Nie możemy połączyć się z serwerem';
 
 /** Stand-ins for screens: each keeps one query on screen. */
-function HealthScreen() {
-  useHealth();
+function MixScreen() {
+  useEnergyMix();
   return null;
 }
 function AccountScreen() {
@@ -27,16 +26,16 @@ function AccountScreen() {
 }
 
 function Page({
-  show = 'health',
+  show = 'mix',
   banner = true,
 }: {
-  show?: 'health' | 'account' | 'none';
+  show?: 'mix' | 'account' | 'none';
   banner?: boolean;
 }) {
   return (
     <>
       {banner && <ConnectionBanner />}
-      {show === 'health' && <HealthScreen />}
+      {show === 'mix' && <MixScreen />}
       {show === 'account' && <AccountScreen />}
     </>
   );
@@ -55,7 +54,7 @@ function renderPage(
 }
 
 function apiIsDown(): void {
-  server.use(http.get(apiUrl('/api/health'), () => HttpResponse.error()));
+  server.use(http.get(apiUrl('/api/energy/mix'), () => HttpResponse.error()));
 }
 
 afterEach(() => {
@@ -75,7 +74,7 @@ describe('ConnectionBanner', () => {
   it('shows the banner when the proxy answers with its own 502 page', async () => {
     server.use(
       http.get(
-        apiUrl('/api/health'),
+        apiUrl('/api/energy/mix'),
         () =>
           new HttpResponse('<html><body>Bad Gateway</body></html>', {
             status: 502,
@@ -90,11 +89,13 @@ describe('ConnectionBanner', () => {
   });
 
   it('stays hidden while the API answers', async () => {
-    server.use(http.get(apiUrl('/api/health'), () => HttpResponse.json(HEALTHY)));
+    server.use(http.get(apiUrl('/api/energy/mix'), () => HttpResponse.json(MIX)));
 
     const { queryClient } = renderPage();
 
-    await waitFor(() => expect(queryClient.getQueryState(['health'])?.status).toBe('success'));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(ENERGY_MIX_QUERY_KEY)?.status).toBe('success'),
+    );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -116,7 +117,7 @@ describe('ConnectionBanner', () => {
 
   it("leaves the API's own 503 to the screen", async () => {
     server.use(
-      http.get(apiUrl('/api/health'), () =>
+      http.get(apiUrl('/api/energy/mix'), () =>
         HttpResponse.json(
           { error: { code: 'UPSTREAM_UNAVAILABLE', message: 'Grid data is unavailable.' } },
           { status: 503 },
@@ -126,14 +127,16 @@ describe('ConnectionBanner', () => {
 
     const { queryClient } = renderPage();
 
-    await waitFor(() => expect(queryClient.getQueryState(['health'])?.status).toBe('error'));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(ENERGY_MIX_QUERY_KEY)?.status).toBe('error'),
+    );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('shows the banner after the first failed try, while the app keeps retrying', async () => {
     let requests = 0;
     server.use(
-      http.get(apiUrl('/api/health'), () => {
+      http.get(apiUrl('/api/energy/mix'), () => {
         requests += 1;
         return HttpResponse.error();
       }),
@@ -156,9 +159,9 @@ describe('ConnectionBanner', () => {
     const retry = await screen.findByRole('button', { name: 'Spróbuj ponownie' });
     const answer = Promise.withResolvers<void>();
     server.use(
-      http.get(apiUrl('/api/health'), async () => {
+      http.get(apiUrl('/api/energy/mix'), async () => {
         await answer.promise;
-        return HttpResponse.json(HEALTHY);
+        return HttpResponse.json(MIX);
       }),
     );
 
@@ -175,9 +178,9 @@ describe('ConnectionBanner', () => {
   it('shows the banner while the browser is offline and hides it when it is back', async () => {
     let requests = 0;
     server.use(
-      http.get(apiUrl('/api/health'), () => {
+      http.get(apiUrl('/api/energy/mix'), () => {
         requests += 1;
-        return HttpResponse.json(HEALTHY);
+        return HttpResponse.json(MIX);
       }),
     );
     onlineManager.setOnline(false);
@@ -207,7 +210,9 @@ describe('ConnectionBanner', () => {
   it('shows a failure from before the banner was on screen, e.g. back from /login', async () => {
     apiIsDown();
     const { rerender, queryClient } = renderPage(<Page banner={false} />);
-    await waitFor(() => expect(queryClient.getQueryState(['health'])?.status).toBe('error'));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(ENERGY_MIX_QUERY_KEY)?.status).toBe('error'),
+    );
 
     rerender(<Page />);
 

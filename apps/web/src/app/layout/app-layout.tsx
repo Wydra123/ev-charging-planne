@@ -1,10 +1,30 @@
-import { Outlet, ScrollRestoration } from 'react-router';
+import { isValidElement, type ReactElement } from 'react';
+import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 
 import { ConnectionBanner } from '../connection/connection-banner';
 import { AppHeader } from './app-header';
 
+/** What a route may put in its `handle` for the layout. */
+export interface PageHandle {
+  /** A footer under the page, full width like the header; in the design only the mix has one. */
+  footer?: ReactElement;
+}
+
+function footerOf(handle: unknown): ReactElement | undefined {
+  return typeof handle === 'object' &&
+    handle !== null &&
+    'footer' in handle &&
+    isValidElement(handle.footer)
+    ? handle.footer
+    : undefined;
+}
+
 /** Every page but /login, which has a full screen of its own in the design. */
 export function AppLayout() {
+  const footer = useMatches()
+    .map((match) => footerOf(match.handle))
+    .find(Boolean);
+
   return (
     <>
       <AppHeader />
@@ -12,6 +32,7 @@ export function AppLayout() {
         <ConnectionBanner className="mb-8" />
         <Outlet />
       </main>
+      {footer}
       {/* A new page starts at the top; back and forward restore where the user was. */}
       <ScrollRestoration />
     </>

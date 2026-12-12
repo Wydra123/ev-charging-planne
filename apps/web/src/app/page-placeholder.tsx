@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PageHeader } from '@/shared/ui/page-header';
 
-/** Stands in for a screen until its task replaces it (T5.6, T5.8, T5.9, T5.12, T5.12a). */
+/** Stands in for a screen until its task replaces it (T5.8, T5.9, T5.12, T5.12a). */
 export function PagePlaceholder({ title, children }: { title: ParseKeys; children?: ReactNode }) {
   const { t } = useTranslation();
   return (

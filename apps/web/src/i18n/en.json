@@ -22,13 +22,75 @@
     "lead": "The address may have changed or contain a typo.",
     "back": "Back to the energy mix"
   },
-  "health": {
-    "checking": "Checking the connection…",
-    "api": "API",
-    "db": "DB",
-    "ok": "ok",
-    "unavailable": "unavailable",
-    "error": "error"
+  "mix": {
+    "eyebrow": "Energy mix · Great Britain",
+    "title": "How green will electricity be over the next 3 days?",
+    "lead": {
+      "source": "Carbon Intensity API forecast",
+      "fetchedAt": "data from {{time}} UK time",
+      "cleanFuels": "clean energy means biomass, nuclear, hydro, wind and solar"
+    },
+    "days": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "dayAfter": "Day after tomorrow"
+    },
+    "cleanest": {
+      "label": "Cleanest day",
+      "day": "{{day}}, {{weekday}} {{date}}",
+      "share": "{{share}} of energy from clean sources",
+      "show": "Show this day",
+      "findWindow": "Find a charging window",
+      "incomplete": "The forecast for this day covers {{available}} of {{expected}} half-hour slots, so this is an average of part of the day and may still change."
+    },
+    "picker": {
+      "section": "Mix of the chosen day",
+      "label": "Choose a day",
+      "previous": "Previous day",
+      "next": "Next day",
+      "cleanest": "cleanest day"
+    },
+    "day": {
+      "heading": "{{day}} · {{date}}",
+      "cleanShare": "clean energy (daily average)",
+      "noData": "no data",
+      "noDataNote": "Carbon Intensity API has no forecast for this day yet.",
+      "chart": "Donut chart: {{clean}} clean energy, wind {{wind}}",
+      "chartEmpty": "Donut chart: no data",
+      "turbineHint": "The more wind in the mix, the faster the turbine turns",
+      "cleanestBadge": "Cleanest of the 3 days",
+      "incompleteBadge": "Incomplete data",
+      "slotsFull": "{{available}} of {{expected}} slots · full day",
+      "slotsPartial": "{{available}} of {{expected}} slots · partial day",
+      "clean": "Clean sources",
+      "other": "Other"
+    },
+    "loading": "Loading the forecast…",
+    "stale": "Carbon Intensity API is not responding right now. Showing the last forecast we fetched: from {{date}}, {{time}} UK time.",
+    "error": {
+      "title": "We couldn't load the forecast",
+      "generic": "Something went wrong. Try again in a moment.",
+      "upstreamTitle": "The forecast is unavailable right now",
+      "upstream": "Carbon Intensity API is not responding and we have no saved forecast yet. Try again in a few minutes.",
+      "retry": "Try again",
+      "retrying": "Loading…"
+    },
+    "footer": {
+      "source": "Data: Carbon Intensity API (National Grid ESO), 30-minute intervals",
+      "zone": "Times in UK time ({{zone}})",
+      "zoneUnknown": "Times in UK time"
+    }
+  },
+  "fuels": {
+    "biomass": "Biomass",
+    "coal": "Coal",
+    "imports": "Imports",
+    "gas": "Gas",
+    "nuclear": "Nuclear",
+    "other": "Other",
+    "hydro": "Hydro",
+    "solar": "Solar",
+    "wind": "Wind"
   },
   "connection": {
     "title": "We can’t connect to the server",

@@ -1,10 +1,8 @@
 import { screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import pl from '@/i18n/pl.json';
 import { signedInAs } from '@/test/accounts';
-import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
 import { MAIN_NAV } from './layout/nav-items';
@@ -14,17 +12,8 @@ function mainNav(): HTMLElement {
 }
 
 describe('routes', () => {
-  beforeEach(() => {
-    // The mix page still shows the API health line (until T5.6).
-    server.use(
-      http.get(apiUrl('/api/health'), () =>
-        HttpResponse.json({ status: 'ok', db: 'ok', version: '1.0.0' }),
-      ),
-    );
-  });
-
   it.each([
-    ['/', 'Miks energii'],
+    ['/', pl.mix.title],
     ['/window', 'Okno ładowania'],
   ])('shows the page of %s inside the app layout, to a guest too', async (path, title) => {
     renderAppAt(path);
@@ -71,7 +60,7 @@ describe('routes', () => {
     await user.click(screen.getByRole('link', { name: 'Wróć do miksu energii' }));
 
     expect(router.state.location.pathname).toBe('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Miks energii' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: pl.mix.title })).toBeVisible();
   });
 
   it.each([

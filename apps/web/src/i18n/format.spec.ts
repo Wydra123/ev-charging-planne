@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createFormat } from './format';
 
@@ -47,5 +47,18 @@ describe('createFormat', () => {
 
     expect(pl.dateTime(WINTER, day)).toBe('środa, 9 grudnia');
     expect(en.dateTime(WINTER, day)).toMatch(/^Wednesday,? 9 December$/);
+  });
+
+  describe('a calendar day from the API', () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('stays that day for a visitor west of Greenwich', () => {
+      // In New York, midnight UTC of 9 December is still the evening of the 8th.
+      vi.stubEnv('TZ', 'America/New_York');
+      const longDay = { weekday: 'long', day: 'numeric', month: 'long' } as const;
+
+      expect(pl.day('2026-12-09', longDay)).toBe('środa, 9 grudnia');
+      expect(en.day('2026-12-09', longDay)).toMatch(/^Wednesday,? 9 December$/);
+    });
   });
 });

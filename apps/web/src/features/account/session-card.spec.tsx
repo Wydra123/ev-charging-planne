@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import pl from '@/i18n/pl.json';
 import { KASIA } from '@/test/accounts';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
@@ -20,10 +21,6 @@ describe('SessionCard', () => {
               { status: 401 },
             ),
       ),
-      // The mix page still shows the API health line (until T5.6).
-      http.get(apiUrl('/api/health'), () =>
-        HttpResponse.json({ status: 'ok', db: 'ok', version: '1.0.0' }),
-      ),
     );
   });
 
@@ -40,7 +37,7 @@ describe('SessionCard', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Wyloguj się' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Miks energii' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: pl.mix.title })).toBeVisible();
     expect(router.state.location.pathname).toBe('/');
     expect(await screen.findByRole('link', { name: 'Zaloguj się' })).toBeVisible();
     // The API's guard against forms of other sites wants JSON even without a body (D-152).

@@ -3,9 +3,10 @@ import type { RouteObject } from 'react-router';
 import { LoginPage } from '@/features/account/login/login-page';
 import { RequireSession } from '@/features/account/require-session';
 import { SessionCard } from '@/features/account/session-card';
-import { HealthStatus } from '@/features/health/health-status';
+import { DataSourceFooter } from '@/features/energy/mix/data-source-footer';
+import { MixPage } from '@/features/energy/mix/mix-page';
 
-import { AppLayout } from './layout/app-layout';
+import { AppLayout, type PageHandle } from './layout/app-layout';
 import { NotFoundPage } from './not-found-page';
 import { PagePlaceholder } from './page-placeholder';
 
@@ -16,12 +17,8 @@ export const routes: RouteObject[] = [
     children: [
       {
         index: true,
-        element: (
-          // The health line stays until T5.6: docs/DEPLOYMENT.md checks a deployment with it.
-          <PagePlaceholder title="nav.mix">
-            <HealthStatus />
-          </PagePlaceholder>
-        ),
+        element: <MixPage />,
+        handle: { footer: <DataSourceFooter /> } satisfies PageHandle,
       },
       { path: 'window', element: <PagePlaceholder title="nav.window" /> },
       {

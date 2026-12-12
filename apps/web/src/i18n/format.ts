@@ -28,6 +28,15 @@ export function createFormat(language: Language) {
     dateTime(instant: Date | string, options: Intl.DateTimeFormatOptions): string {
       return new Intl.DateTimeFormat(locale, options).format(new Date(instant));
     },
+    /**
+     * A calendar day as the API sends it (`2026-12-09`, a day in the UK), the same in every time
+     * zone: written at midnight UTC and read back in UTC, so it never slips to a neighbour day.
+     */
+    day(date: string, options: Omit<Intl.DateTimeFormatOptions, 'timeZone'>): string {
+      return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(
+        new Date(`${date}T00:00:00Z`),
+      );
+    },
   };
 }
 

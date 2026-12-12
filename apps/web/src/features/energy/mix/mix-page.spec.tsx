@@ -1,0 +1,332 @@
+import type { DayMix, EnergyMixResponse } from '@ev/shared';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { delay, http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+
+import { MIX } from '@/test/energy-mix';
+import { apiUrl, server } from '@/test/msw-server';
+import { renderAppAt } from '@/test/render';
+
+import { ENERGY_MIX_QUERY_KEY } from '../use-energy-mix';
+
+const [TODAY, TOMORROW, DAY_AFTER] = MIX.days as [DayMix, DayMix, DayMix];
+
+const NO_DATA = (date: string): DayMix => ({
+  date,
+  fuels: {},
+  cleanShare: null,
+  slotsAvailable: 0,
+  slotsExpected: 48,
+  isComplete: false,
+});
+
+function serveMix(mix: Partial<EnergyMixResponse>): void {
+  server.use(http.get(apiUrl('/api/energy/mix'), () => HttpResponse.json({ ...MIX, ...mix })));
+}
+
+function serveError(status: number, code: string): void {
+  server.use(
+    http.get(apiUrl('/api/energy/mix'), () =>
+      HttpResponse.json({ error: { code, message: 'Failed.' } }, { status }),
+    ),
+  );
+}
+
+async function renderMix() {
+  const view = renderAppAt('/');
+  await screen.findByRole('tablist', { name: 'Wybierz dzień' });
+  return view;
+}
+
+function dayTab(name: 'Dziś' | 'Jutro' | 'Pojutrze'): HTMLElement {
+  return screen.getByRole('tab', { name: new RegExp(`^${name}`) });
+}
+
+/** The panel of the chosen day; the others are hidden from screen readers and the keyboard. */
+function shownPanel(): HTMLElement {
+  return screen.getByRole('tabpanel');
+}
+
+function cleanestBanner(): HTMLElement {
+  return screen.getByRole('region', { name: 'Najczystszy dzień' });
+}
+
+describe('MixPage', () => {
+  it('shows today first among the three days, each with its clean share', async () => {
+    await renderMix();
+
+    expect(dayTab('Dziś')).toHaveAttribute('aria-selected', 'true');
+    expect(dayTab('Dziś')).toHaveTextContent('środa, 9 grudnia59,4%');
+    expect(dayTab('Jutro')).toHaveTextContent('czwartek, 10 grudnia66,7%');
+    expect(dayTab('Pojutrze')).toHaveTextContent('piątek, 11 grudnia56,3%');
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+    expect(within(shownPanel()).getByRole('heading', { level: 2 })).toHaveTextContent(
+      'Dziś · śr., 9.12',
+    );
+    expect(within(shownPanel()).getByText('59,4%', { selector: 'p' })).toBeVisible();
+  });
+
+  it('draws the day as a donut and lists its fuels, clean ones apart', async () => {
+    await renderMix();
+    const panel = shownPanel();
+
+    expect(
+      within(panel).getByRole('img', {
+        name: 'Wykres kołowy: 59,4% czystej energii, wiatr 40,4%',
+      }),
+    ).toBeVisible();
+    const [clean, other] = within(panel).getAllByRole('list');
+    expect(
+      within(panel).getByRole('heading', { name: 'Czyste źródła' }).parentElement,
+    ).toHaveTextContent('59,4%');
+    expect(
+      within(panel).getByRole('heading', { name: 'Pozostałe' }).parentElement,
+    ).toHaveTextContent('40,6%');
+    expect(
+      within(clean as HTMLElement)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Wiatr40,4%', 'Atom11,4%', 'Biomasa6,6%', 'Woda0,3%', 'Słońce0,8%']);
+    expect(
+      within(other as HTMLElement)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Gaz38,2%', 'Import2,0%', 'Inne0,4%', 'Węgiel0,0%']);
+  });
+
+  describe('the cleanest day', () => {
+    it('is marked in its tab only', async () => {
+      await renderMix();
+
+      expect(within(dayTab('Jutro')).getByRole('img', { name: 'najczystszy dzień' })).toBeVisible();
+      expect(within(dayTab('Dziś')).queryByRole('img')).not.toBeInTheDocument();
+      expect(within(dayTab('Pojutrze')).queryByRole('img')).not.toBeInTheDocument();
+    });
+
+    it('is named in the banner, which shows it on request', async () => {
+      const { user } = await renderMix();
+
+      expect(cleanestBanner()).toHaveTextContent(
+        'Jutro, czwartek 10 grudnia — 66,7% energii z czystych źródeł',
+      );
+      expect(within(shownPanel()).queryByText('Najczystszy z 3 dni')).not.toBeInTheDocument();
+
+      await user.click(within(cleanestBanner()).getByRole('button', { name: 'Pokaż ten dzień' }));
+
+      expect(dayTab('Jutro')).toHaveAttribute('aria-selected', 'true');
+      expect(within(shownPanel()).getByText('Najczystszy z 3 dni')).toBeVisible();
+    });
+
+    it('comes with a warning when part of its forecast is missing', async () => {
+      serveMix({ cleanestDate: DAY_AFTER.date });
+
+      await renderMix();
+
+      expect(cleanestBanner()).toHaveTextContent('Pojutrze, piątek 11 grudnia — 56,3%');
+      expect(cleanestBanner()).toHaveTextContent(
+        'Prognoza na ten dzień obejmuje 30 z 48 półgodzinnych slotów',
+      );
+    });
+
+    it('comes without a warning when its forecast is complete', async () => {
+      await renderMix();
+
+      expect(cleanestBanner()).not.toHaveTextContent('półgodzinnych slotów');
+    });
+
+    it('is not announced when no day has data', async () => {
+      serveMix({
+        cleanestDate: null,
+        days: [NO_DATA(TODAY.date), NO_DATA(TOMORROW.date), NO_DATA(DAY_AFTER.date)],
+      });
+
+      await renderMix();
+
+      expect(screen.queryByRole('region', { name: 'Najczystszy dzień' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('the incomplete-data badge', () => {
+    it('shows on a day the forecast covers in part, with the slots it has', async () => {
+      const { user } = await renderMix();
+
+      await user.click(dayTab('Pojutrze'));
+
+      expect(within(shownPanel()).getByText('Niepełne dane')).toBeVisible();
+      expect(within(shownPanel()).getByText('30 z 48 slotów · niepełny dzień')).toBeVisible();
+    });
+
+    it('does not show on a full day', async () => {
+      await renderMix();
+
+      expect(within(shownPanel()).queryByText('Niepełne dane')).not.toBeInTheDocument();
+      expect(within(shownPanel()).getByText('48 z 48 slotów · pełny dzień')).toBeVisible();
+    });
+  });
+
+  it('shows a day without data with a dash instead of a share', async () => {
+    serveMix({ days: [TODAY, TOMORROW, NO_DATA(DAY_AFTER.date)] });
+    const { user } = await renderMix();
+
+    expect(dayTab('Pojutrze')).toHaveTextContent('piątek, 11 grudnia—');
+    await user.click(dayTab('Pojutrze'));
+
+    const panel = shownPanel();
+    expect(within(panel).getByRole('img', { name: 'Wykres kołowy: brak danych' })).toBeVisible();
+    expect(within(panel).getByText('brak danych')).toBeVisible();
+    expect(
+      within(panel).getByText('Carbon Intensity API nie ma jeszcze prognozy na ten dzień.'),
+    ).toBeVisible();
+    expect(within(panel).queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('moves between days with the arrows, which stop at both ends', async () => {
+    const { user } = await renderMix();
+    const previous = screen.getByRole('button', { name: 'Poprzedni dzień' });
+    const next = screen.getByRole('button', { name: 'Następny dzień' });
+
+    expect(previous).toHaveAttribute('aria-disabled', 'true');
+    await user.click(next);
+    await user.click(next);
+
+    expect(dayTab('Pojutrze')).toHaveAttribute('aria-selected', 'true');
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    await user.click(next);
+    expect(dayTab('Pojutrze')).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(previous);
+    expect(dayTab('Jutro')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('switches the day with a swipe, but not with a small slip of the finger', async () => {
+    await renderMix();
+    // The track around the panels takes the swipe, as in the design.
+    const track = shownPanel().parentElement?.parentElement as HTMLElement;
+
+    fireEvent.pointerDown(track, { clientX: 300 });
+    fireEvent.pointerUp(track, { clientX: 270 });
+    expect(dayTab('Dziś')).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.pointerDown(track, { clientX: 300 });
+    fireEvent.pointerUp(track, { clientX: 200 });
+    expect(dayTab('Jutro')).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.pointerDown(track, { clientX: 200 });
+    fireEvent.pointerUp(track, { clientX: 300 });
+    expect(dayTab('Dziś')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('stays on the first day when swiped back past it', async () => {
+    await renderMix();
+    const track = shownPanel().parentElement?.parentElement as HTMLElement;
+
+    fireEvent.pointerDown(track, { clientX: 200 });
+    fireEvent.pointerUp(track, { clientX: 300 });
+
+    expect(dayTab('Dziś')).toHaveAttribute('aria-selected', 'true');
+    expect(shownPanel()).toBeVisible();
+  });
+
+  it('says when the data was fetched, in UK time', async () => {
+    await renderMix();
+
+    expect(screen.getByText(/dane z 13:40 czasu UK/)).toBeVisible();
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      'Dane: Carbon Intensity API (National Grid ESO), interwały 30-minutoweGodziny w czasie UK (GMT)',
+    );
+  });
+
+  it('tells that the forecast is old when the API serves it from its cache', async () => {
+    serveMix({ stale: true });
+
+    await renderMix();
+
+    expect(
+      screen.getByText(
+        'Carbon Intensity API chwilowo nie odpowiada. Pokazujemy ostatnią pobraną prognozę: z 9 grudnia, 13:40 czasu UK.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('says nothing about the age of a fresh forecast', async () => {
+    await renderMix();
+
+    expect(screen.queryByText(/chwilowo nie odpowiada/)).not.toBeInTheDocument();
+  });
+
+  it('links to the charging window', async () => {
+    const { user, router } = await renderMix();
+
+    await user.click(screen.getByRole('link', { name: 'Znajdź okno ładowania' }));
+
+    expect(router.state.location.pathname).toBe('/window');
+  });
+
+  it('keeps the forecast on screen when a later refresh fails', async () => {
+    const { queryClient } = await renderMix();
+    serveError(500, 'INTERNAL_ERROR');
+
+    await act(() => queryClient.refetchQueries({ queryKey: ENERGY_MIX_QUERY_KEY }));
+
+    expect(queryClient.getQueryState(ENERGY_MIX_QUERY_KEY)?.status).toBe('error');
+    expect(screen.getByRole('tablist', { name: 'Wybierz dzień' })).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows that the forecast is loading', async () => {
+    server.use(
+      http.get(apiUrl('/api/energy/mix'), async () => {
+        await delay('infinite');
+        return HttpResponse.json(MIX);
+      }),
+    );
+
+    renderAppAt('/');
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Wczytywanie prognozy…');
+  });
+
+  it('explains an outage of Carbon Intensity API and loads the forecast on a new try', async () => {
+    serveError(503, 'UPSTREAM_UNAVAILABLE');
+    const { user } = renderAppAt('/');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Prognoza jest chwilowo niedostępnaCarbon Intensity API nie odpowiada',
+    );
+    serveMix({});
+    await user.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }));
+
+    expect(await screen.findByRole('tablist', { name: 'Wybierz dzień' })).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows a general error for an unexpected failure', async () => {
+    serveError(500, 'INTERNAL_ERROR');
+
+    renderAppAt('/');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się wczytać prognozy');
+  });
+
+  it('leaves a lost connection to the connection banner', async () => {
+    server.use(http.get(apiUrl('/api/energy/mix'), () => HttpResponse.error()));
+
+    renderAppAt('/');
+
+    expect(await screen.findByText('Nie możemy połączyć się z serwerem')).toBeVisible();
+    expect(screen.queryByText('Nie udało się wczytać prognozy')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+  });
+
+  it('speaks English when the interface does', async () => {
+    await i18n.changeLanguage('en');
+
+    renderAppAt('/');
+
+    expect(await screen.findByRole('region', { name: 'Cleanest day' })).toHaveTextContent(
+      'Tomorrow, Thursday 10 December — 66.7% of energy from clean sources',
+    );
+    expect(screen.getByRole('tab', { name: /^Today/ })).toHaveTextContent('Wednesday 9 December');
+  });
+});
