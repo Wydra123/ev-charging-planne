@@ -48,6 +48,8 @@ export class EnergyService {
   private cache: CacheEntry | null = null;
   // Shared by calls that arrive while a fetch is running (the web app loads mix and window together).
   private pending: { key: string; promise: Promise<Generation> } | null = null;
+  // When the latest fetch failed, until one succeeds again; for the admin panel (D-205).
+  private failedAt: Date | null = null;
 
   constructor(
     private readonly client: CarbonIntensityClient,
@@ -109,6 +111,14 @@ export class EnergyService {
     };
   }
 
+  /**
+   * The latest data fetched from the Carbon Intensity API since the process started, and when the
+   * latest try failed if none has worked since (D-205).
+   */
+  upstreamStatus(): { fetchedAt: Date | null; failedAt: Date | null } {
+    return { fetchedAt: this.cache?.fetchedAt ?? null, failedAt: this.failedAt };
+  }
+
   private loadGeneration(days: readonly UkDay[]): Promise<Generation> {
     const range = spanOf(days);
     const key = `${range.start.toISOString()}/${range.end.toISOString()}`;
@@ -139,8 +149,10 @@ export class EnergyService {
       const raw = await this.client.fetchGeneration(range.start, range.end);
       const entry = { key, slots: normalizeSlots(raw, range), fetchedAt: this.clock.now() };
       this.cache = entry;
+      this.failedAt = null;
       return { slots: entry.slots, fetchedAt: entry.fetchedAt, stale: false };
     } catch (error) {
+      this.failedAt = this.clock.now();
       // Only data for the same range is a valid fallback: yesterday's days would be the wrong days.
       if (fallback && error instanceof UpstreamUnavailableError) {
         this.logger.warn(`Serving stale energy data from ${fallback.fetchedAt.toISOString()}`);

@@ -11,6 +11,9 @@ export interface MailMessage {
  * an environment without a key only logs, and tests use {@link FakeMailer}.
  */
 export abstract class Mailer {
+  /** Whether messages really leave; the admin panel says when they are only logged (D-205). */
+  readonly delivers: boolean = true;
+
   /** @throws MailDeliveryError when the message was not accepted for delivery. */
   abstract send(message: MailMessage): Promise<void>;
 }

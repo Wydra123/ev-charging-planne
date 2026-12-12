@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { ChargersModule } from './chargers/chargers.module';
 import { ClockModule } from './common/clock.module';
@@ -25,6 +26,7 @@ import { TrafficModule } from './traffic/traffic.module';
     RemindersModule,
     NoShowsModule,
     TrafficModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,79 @@
+import { z } from 'zod';
+
+import { ActivityDetailsSchema, ActivityEntrySchema, ActivitySourceSchema } from './activity';
+import { InstantSchema } from './primitives';
+
+/** E-mails a day on Resend's free plan, shown against the e-mails sent today (D-205). */
+export const MAIL_DAILY_LIMIT = 100;
+
+const Count = z.number().int().nonnegative();
+
+/** One UTC hour of API traffic (D-204). */
+export const TrafficHourSchema = z.object({
+  hour: InstantSchema,
+  requests: Count,
+  clientErrors: Count,
+  serverErrors: Count,
+});
+export type TrafficHour = z.infer<typeof TrafficHourSchema>;
+
+/** The latest run of a job, from the activity log; `null` before the first one. */
+export const JobRunSchema = z
+  .object({ at: InstantSchema, ok: z.boolean(), details: ActivityDetailsSchema })
+  .nullable();
+export type JobRun = z.infer<typeof JobRunSchema>;
+
+/** `GET /api/admin/overview`: the admin panel's overview (design `Admin`, D-205). */
+export const AdminOverviewSchema = z.object({
+  generatedAt: InstantSchema,
+  traffic: z.object({
+    /** The last 24 UTC hours, oldest first and the current one last; quiet hours are zeros. */
+    hours: z.array(TrafficHourSchema),
+    requests: Count,
+    clientErrors: Count,
+    serverErrors: Count,
+    /** Average response time over the 24 hours, ms; `null` without requests. */
+    averageMs: z.number().nonnegative().nullable(),
+  }),
+  database: z.object({
+    ok: z.boolean(),
+    /** `null` when the database did not answer. */
+    pingMs: z.number().nonnegative().nullable(),
+    sizeBytes: Count.nullable(),
+    connections: Count.nullable(),
+    /** Migrations applied. */
+    migrations: Count.nullable(),
+  }),
+  /** Reservations starting today (UK day), cancelled ones left out. */
+  reservationsToday: z.object({ total: Count, ongoing: Count, noShows: Count }),
+  mail: z.object({
+    /** `false` without `RESEND_API_KEY`: e-mails are only logged. */
+    delivers: z.boolean(),
+    /** Since UTC midnight, as Resend counts its limit. */
+    sentToday: Count,
+    failedToday: Count,
+    dailyLimit: Count,
+  }),
+  api: z.object({ version: z.string(), startedAt: InstantSchema }),
+  /** The latest fetch from the Carbon Intensity API since the API started. */
+  carbonIntensity: z.object({
+    fetchedAt: InstantSchema.nullable(),
+    failedAt: InstantSchema.nullable(),
+  }),
+  jobs: z.object({ reminders: JobRunSchema, noShows: JobRunSchema }),
+});
+export type AdminOverview = z.infer<typeof AdminOverviewSchema>;
+
+/** Most entries one `GET /api/admin/activity` returns. */
+export const MAX_ACTIVITY_ENTRIES = 100;
+
+/** Query of `GET /api/admin/activity`: one source or all, and how many of the latest entries. */
+export const ActivityQuerySchema = z.object({
+  source: ActivitySourceSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(MAX_ACTIVITY_ENTRIES).default(50),
+});
+export type ActivityQuery = z.infer<typeof ActivityQuerySchema>;
+
+/** `GET /api/admin/activity`: the latest entries, newest first. */
+export const ActivityListSchema = z.object({ entries: z.array(ActivityEntrySchema) });
+export type ActivityList = z.infer<typeof ActivityListSchema>;

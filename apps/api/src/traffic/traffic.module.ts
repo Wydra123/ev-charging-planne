@@ -7,7 +7,7 @@ import { TrafficRepository } from './traffic.repository';
 /** Counts the API's requests for the admin panel (D-204), on every route of the app. */
 @Module({
   providers: [TrafficRepository, TrafficRecorder],
-  exports: [TrafficRecorder],
+  exports: [TrafficRecorder, TrafficRepository],
 })
 export class TrafficModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

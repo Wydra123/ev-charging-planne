@@ -7,6 +7,7 @@ import { Mailer, type MailMessage } from './mailer';
  * only logs that a message would go out. The address is left out of the log, as personal data.
  */
 export class LogMailer extends Mailer {
+  override readonly delivers = false;
   private readonly logger = new Logger(LogMailer.name);
 
   send(message: MailMessage): Promise<void> {

@@ -26,6 +26,11 @@ export const ACTIVITY_ACTIONS = [
   'cron.noShows',
   /** The database refused an overlapping reservation (EXCLUDE). Details: `charger` (code). */
   'db.slotTaken',
+  /**
+   * An answered API request, kept in memory only (D-204). Details: `method`, `path`, `status`,
+   * `ms`.
+   */
+  'api.request',
 ] as const;
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
 

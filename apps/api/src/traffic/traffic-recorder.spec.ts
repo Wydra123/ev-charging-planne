@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { type ApiRequest, hourStart, RECENT_REQUESTS, TrafficRecorder } from './traffic-recorder';
+import type { ApiRequest } from './domain/api-request';
+import { RECENT_REQUESTS, TrafficRecorder } from './traffic-recorder';
 import type { HourTraffic, TrafficRepository } from './traffic.repository';
 
 function request(at: string, status = 200, durationMs = 10): ApiRequest {
@@ -21,14 +22,6 @@ function recorderWith(add: (hours: HourTraffic[]) => Promise<void> = () => Promi
     recorder: new TrafficRecorder(repository as unknown as TrafficRepository),
   };
 }
-
-describe('hourStart', () => {
-  it('is the start of the UTC hour', () => {
-    expect(hourStart(new Date('2027-01-10T08:59:59.999Z'))).toEqual(
-      new Date('2027-01-10T08:00:00.000Z'),
-    );
-  });
-});
 
 describe('TrafficRecorder', () => {
   it('adds up requests, client and server errors and times per hour', async () => {

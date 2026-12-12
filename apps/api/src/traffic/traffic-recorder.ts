@@ -1,18 +1,7 @@
 import { Injectable, Logger, type OnApplicationShutdown, type OnModuleInit } from '@nestjs/common';
 
+import { type ApiRequest, hourStart } from './domain/api-request';
 import { type HourTraffic, TrafficRepository } from './traffic.repository';
-
-/** One answered request, as the activity log of the admin panel shows it (D-204). */
-export interface ApiRequest {
-  at: Date;
-  method: string;
-  /** Without the query string, which may hold a location (`near=…`, D-187). */
-  path: string;
-  status: number;
-  durationMs: number;
-  /** The e-mail of the signed-in user, `null` for a visitor. */
-  actor: string | null;
-}
 
 /** How many of the latest requests are kept for the panel. */
 export const RECENT_REQUESTS = 200;
@@ -20,14 +9,7 @@ export const RECENT_REQUESTS = 200;
 /** How often the counts go to the database. */
 export const FLUSH_INTERVAL_MS = 60_000;
 
-const HOUR_MS = 60 * 60 * 1000;
-
 type Counts = Omit<HourTraffic, 'hour'>;
-
-/** The start of the UTC hour of `at`. */
-export function hourStart(at: Date): Date {
-  return new Date(Math.floor(at.getTime() / HOUR_MS) * HOUR_MS);
-}
 
 /**
  * Counts API requests per hour and keeps the latest ones (D-204). Counting is in memory and goes

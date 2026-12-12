@@ -13,7 +13,10 @@ import type { App } from 'supertest/types';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+import { AdminController } from './admin/admin.controller';
+import { AdminService } from './admin/admin.service';
 import { configureApp } from './app.setup';
+import { AdminGuard } from './auth/admin.guard';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { SESSION_COOKIE_SECURE } from './auth/auth.tokens';
@@ -89,6 +92,7 @@ describe('OpenAPI documentation', () => {
         AuthController,
         MeController,
         NotificationsController,
+        AdminController,
       ],
       providers: [
         { provide: AuthService, useValue: {} },
@@ -100,6 +104,8 @@ describe('OpenAPI documentation', () => {
         { provide: ChargersService, useValue: {} },
         { provide: ReservationsService, useValue: {} },
         { provide: RemindersService, useValue: {} },
+        AdminGuard,
+        { provide: AdminService, useValue: {} },
       ],
     }).compile();
     app = configureApp(moduleRef.createNestApplication<INestApplication<App>>({ logger: false }));
@@ -131,6 +137,8 @@ describe('OpenAPI documentation', () => {
   it('documents the health, energy, chargers and reservations endpoints', () => {
     expect(document.info.title).toBe('EV Charging Planner API');
     expect(Object.keys(document.paths).sort()).toEqual([
+      '/api/admin/activity',
+      '/api/admin/overview',
       '/api/auth/demo',
       '/api/auth/login',
       '/api/auth/logout',
@@ -221,6 +229,12 @@ describe('OpenAPI documentation', () => {
     ['/api/reservations/{id}/check-in', 'post', '409', 'ErrorResponseDto_Output'],
     ['/api/reservations/{id}/check-in', 'post', '422', 'ErrorResponseDto_Output'],
     ['/api/reservations/{id}/check-in', 'post', '429', 'ErrorResponseDto_Output'],
+    ['/api/admin/overview', 'get', '200', 'AdminOverviewDto_Output'],
+    ['/api/admin/overview', 'get', '401', 'ErrorResponseDto_Output'],
+    ['/api/admin/overview', 'get', '403', 'ErrorResponseDto_Output'],
+    ['/api/admin/activity', 'get', '200', 'ActivityListDto_Output'],
+    ['/api/admin/activity', 'get', '400', 'ErrorResponseDto_Output'],
+    ['/api/admin/activity', 'get', '403', 'ErrorResponseDto_Output'],
   ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
     expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
   });
