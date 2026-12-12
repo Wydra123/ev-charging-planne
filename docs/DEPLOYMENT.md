@@ -1,7 +1,7 @@
 # Wdrożenie
 
 ```
-przeglądarka ──► https://ev-charging-planner.vercel.app        (Vercel)
+przeglądarka ──► https://<projekt>.vercel.app                  (Vercel)
                    ├─ /api/*  ──proxy──► https://ev-charging-planne.onrender.com  (Render: obraz Docker z api)
                    │                         └──► Neon (PostgreSQL 17)
                    └─ reszta  ──► statyczny build Vite (apps/web)
@@ -13,7 +13,7 @@ przeglądarka ──► https://ev-charging-planner.vercel.app        (Vercel)
 | Backend | Render, web service z Dockera (plan darmowy, Frankfurt) | [`render.yaml`](../render.yaml), [`apps/api/Dockerfile`](../apps/api/Dockerfile) |
 | Baza | Neon (PostgreSQL 17, Frankfurt) | — |
 
-**Dlaczego Vercel przekazuje `/api/*` do Rendera.** Sesja to ciasteczko `ev_session` z `SameSite=Lax` (D-152). Gdyby przeglądarka wołała `*.onrender.com` bezpośrednio ze strony na `*.vercel.app`, byłyby to dwie różne witryny i przeglądarka nie dołączyłaby ciasteczka — logowanie by nie działało. Dzięki proxy przeglądarka rozmawia tylko z adresem Vercela, a ciasteczko należy do tej samej witryny co strona. Dlatego `VITE_API_URL` to adres **frontendu** na Vercelu, a adres Rendera jest wpisany w `rewrites` w `vercel.json`.
+**Dlaczego Vercel przekazuje `/api/*` do Rendera.** Sesja to ciasteczko `ev_session` z `SameSite=Lax` (D-152). Gdyby przeglądarka wołała `*.onrender.com` bezpośrednio ze strony na `*.vercel.app`, byłyby to dwie różne witryny i przeglądarka nie dołączyłaby ciasteczka — logowanie by nie działało. Dzięki proxy przeglądarka rozmawia tylko z adresem Vercela, a ciasteczko należy do tej samej witryny co strona. Dlatego frontend woła `/api` zawsze na adresie, z którego został otwarty (D-181) — działa tak samo pod domeną produkcyjną, aliasem gałęzi i adresem pojedynczego wdrożenia — a adres Rendera jest wpisany tylko w `rewrites` w `vercel.json`. Web na Vercelu nie ma żadnej zmiennej z adresem api.
 
 Decyzje: D-50 (architektura), D-168 (Render + Vercel), D-110 i D-130 (health), D-142 (migracje przy starcie). Odłożony wariant z własnym serwerem: [`DEPLOYMENT-COOLIFY.md`](DEPLOYMENT-COOLIFY.md).
 
@@ -21,19 +21,18 @@ Decyzje: D-50 (architektura), D-168 (Render + Vercel), D-110 i D-130 (health), D
 
 | Zmienna | Gdzie | Kiedy | Wartość / przykład | Uwagi |
 |---|---|---|---|---|
-| `VITE_API_URL` | Vercel (web) | **build** | `https://ev-charging-planner.vercel.app` | adres **produkcyjny frontendu** (nie Rendera!), bez `/api` i bez `/` na końcu; wpisywany w bundle, więc po zmianie trzeba zrobić **Redeploy** |
 | `DATABASE_URL` | Render (api) | runtime | `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require` | z Neon, połączenie **bez** poolingu (host bez `-pooler`), **z** `sslmode=require`; sekret |
-| `CORS_ORIGIN` | Render (api) | runtime | `https://ev-charging-planner.vercel.app` | adres frontendu, bez `/` na końcu; kilka — po przecinku |
+| `CORS_ORIGIN` | Render (api) | runtime | `https://<projekt>.vercel.app` | adres frontendu, bez `/` na końcu; kilka — po przecinku. Przeglądarka i tak woła api przez proxy na swoim adresie, więc CORS zostaje tylko dla innych konfiguracji |
 | `NODE_ENV` | Render (api) | runtime | `production` | ustawia `render.yaml` (i `Dockerfile`); włącza m.in. `Secure` w ciasteczku |
 | `PORT` | Render (api) | runtime | `3000` | ustawia `render.yaml`; Render kieruje ruch na ten port |
 
-Sekrety wpisujemy tylko w panelach Render i Vercel, nigdy do repo. Api nie ma żadnych zmiennych potrzebnych przy buildzie, a web żadnych w runtime.
+Sekrety wpisujemy tylko w panelach Render i Vercel, nigdy do repo. Api nie ma żadnych zmiennych potrzebnych przy buildzie, a web na Vercelu nie ma żadnych. Jeśli w projekcie Vercela została stara `VITE_API_URL`, aplikacja już jej nie czyta — można ją usunąć.
 
 ## Przed startem
 
 - Kod jest wypchnięty na GitHub, a ostatni przebieg **Actions → CI** jest zielony.
 - Konta w [Neon](https://neon.tech), [Render](https://render.com) i [Vercel](https://vercel.com) (najprościej logowanie przez GitHub).
-- Ustal nazwę projektu na Vercelu, np. `ev-charging-planner` — od niej zależy adres `https://ev-charging-planner.vercel.app`, potrzebny już w kroku 2. Dalej ten adres to `<web>`.
+- Ustal nazwę projektu na Vercelu — od niej zależy adres `https://<projekt>.vercel.app`, potrzebny już w kroku 2 (sprawdź w kroku 3.7, czy Vercel nie nadał innego: nazwa bywa zajęta). Dalej ten adres to `<web>`.
 
 ## 1. Neon — baza danych
 
@@ -46,7 +45,7 @@ Sekrety wpisujemy tylko w panelach Render i Vercel, nigdy do repo. Api nie ma ż
 1. **New → Blueprint** → połącz GitHub i wybierz to repozytorium, gałąź `main`. Render znajdzie [`render.yaml`](../render.yaml) i pokaże usługę `ev-charging-api` (Docker, plan Free, Frankfurt).
 2. Render poprosi o zmienne oznaczone w pliku jako sekrety:
    - `DATABASE_URL` — z kroku 1,
-   - `CORS_ORIGIN` — `<web>`, np. `https://ev-charging-planner.vercel.app`.
+   - `CORS_ORIGIN` — `<web>`, np. `https://<projekt>.vercel.app`.
 3. **Apply**. Pierwszy build trwa kilka minut. Potem kontener najpierw wykonuje migracje bazy — w **Logs** pierwsza linia aplikacji to `Database migrations are up to date.` — a dopiero potem startuje serwer (patrz [Migracje bazy](#migracje-bazy)).
 4. Sprawdź adres usługi (na górze jej strony). W tym projekcie to `https://ev-charging-planne.onrender.com` — adres `ev-charging-api.onrender.com` należy do obcej usługi. **Jeśli Render nadał inny**, popraw `destination` pierwszego wpisu `rewrites` w [`apps/web/vercel.json`](../apps/web/vercel.json) i wypchnij zmianę. Inaczej Vercel wysyła zapytania api, także logowanie, pod cudzy adres.
 5. Otwórz `https://ev-charging-planne.onrender.com/api/health`:
@@ -66,10 +65,10 @@ Co jest już ustawione w `render.yaml`:
 1. **Add New → Project** → zaimportuj to repozytorium.
 2. **Project Name**: nazwa ustalona na początku (np. `ev-charging-planner`).
 3. **Root Directory**: `apps/web`. Framework (Vite) wykryje się sam; komendy instalacji i builda Vercel bierze z [`vercel.json`](../apps/web/vercel.json) (pnpm z lockfile, tylko web i `packages/shared`) — nie zmieniaj ich w panelu.
-4. **Environment Variables**: `VITE_API_URL` = `<web>`, np. `https://ev-charging-planner.vercel.app`.
+4. **Environment Variables**: żadnych — frontend woła `/api` na swoim adresie, a `vercel.json` przekazuje to do Rendera.
 5. **Deploy**.
 6. **Settings → General**: **Node.js Version** ustaw **26.x** (jak w `.nvmrc`), jeśli jest inna. Przy **Root Directory** zostaw włączone „Include files outside the root directory in the Build Step” — build potrzebuje `packages/shared` i lockfile z katalogu głównego.
-7. **Settings → Domains**: sprawdź, czy domena produkcyjna to dokładnie `<web>`. Jeśli Vercel nadał inną, wpisz ją w `VITE_API_URL` (Vercel → **Redeploy**) i w `CORS_ORIGIN` (Render → **Environment**; zapis wdraża api ponownie).
+7. **Settings → Domains**: sprawdź, jaką domenę produkcyjną nadał Vercel — to `<web>`. Wpisz ją w `CORS_ORIGIN` (Render → **Environment**; zapis wdraża api ponownie). Nazwa projektu może być zajęta przez kogoś innego (wtedy Vercel dopisze coś do domeny), więc nie zakładaj adresu z góry.
 
 Kolejne wdrożenia frontendu dzieją się same po pushu na `main`. Vercel **nie czeka** na wynik CI (Render czeka), więc przez kilka minut nowy frontend może rozmawiać ze starym api — zmiany w API muszą być wstecznie zgodne.
 
@@ -118,7 +117,7 @@ Otwórz `<web>` (najlepiej w oknie incognito i na telefonie):
 
 ## Podglądy (preview deployments)
 
-Vercel buduje podgląd dla każdej gałęzi i pull requesta, ale `VITE_API_URL` wskazuje adres produkcyjny, a ten nie przyjmuje żądań z adresów podglądów (CORS, ciasteczko innej witryny). Podgląd pokaże więc interfejs z banerem „Nie możemy połączyć się z serwerem”. Całość z api sprawdzamy lokalnie albo na produkcji.
+Vercel buduje podgląd dla każdej gałęzi i pull requesta. Podgląd woła `/api` na swoim adresie, a `vercel.json` przekazuje to do **produkcyjnego** api na Renderze (D-181) — podgląd działa, ale na prawdziwych danych: rezerwacje zrobione w podglądzie są w produkcyjnej bazie, a zmiany api z gałęzi nie są w nim widoczne (api wdraża się tylko z `main`).
 
 ## Konto demo
 
@@ -143,9 +142,8 @@ Każdy start kontenera api to `node dist/database/migrate.js && exec node dist/m
 | Objaw | Przyczyna i rozwiązanie |
 |---|---|
 | Baner „Nie możemy połączyć się z serwerem”, a `<web>/api/health` zwraca 404 albo `ROUTER_EXTERNAL_TARGET_ERROR` | Adres Rendera w `rewrites` w `vercel.json` nie zgadza się z adresem usługi (krok 2.4) albo api nie działa — sprawdź **Logs** w Renderze. |
-| Baner jak wyżej, w konsoli przeglądarki `blocked by CORS policy` | `VITE_API_URL` wskazuje Rendera zamiast `<web>` albo `CORS_ORIGIN` nie jest **dokładnie** adresem frontendu (`https`, bez `/` na końcu). |
-| Biała strona, w konsoli `VITE_API_URL must be the API origin…` | Brak lub zły `VITE_API_URL` na Vercelu. Popraw i zrób **Redeploy** (zmienna jest wpisywana w build). |
-| Logowanie się udaje, ale po odświeżeniu znowu jest ekran logowania | Przeglądarka nie wysyła ciasteczka, bo frontend woła api bezpośrednio, a nie przez proxy. `VITE_API_URL` musi być adresem `<web>`. |
+| Biała strona, w konsoli `VITE_API_ORIGIN must be the API origin…` | Na Vercelu ustawiono `VITE_API_ORIGIN` — usuń ją i zrób **Redeploy**. Na Vercelu frontend nie potrzebuje adresu api. |
+| Logowanie się udaje, ale zaraz (albo po odświeżeniu) znowu jest ekran logowania | Przeglądarka nie zapisała ciasteczka, bo frontend woła api pod innym adresem niż strona (inna witryna, `SameSite=Lax`), a nie przez proxy. Tak było, gdy `VITE_API_URL` wskazywała Rendera; od D-181 frontend jej nie czyta. Na Vercelu nie ustawiaj `VITE_API_ORIGIN`. W DevTools → **Network** odpowiedź logowania ma wtedy przy `Set-Cookie` ostrzeżenie o `SameSite`. |
 | Pierwsze otwarcie trwa ok. minuty | Render budził uśpioną usługę — normalne na darmowym planie (patrz [Darmowe plany](#darmowe-plany-usypianie-i-limity)). |
 | Zamiast miksu „Prognoza jest chwilowo niedostępna” | Api nie może pobrać danych z Carbon Intensity API (`503 UPSTREAM_UNAVAILABLE`, D-16). Sprawdź `<web>/api/energy/mix` i logi api; przy awarii po stronie Carbon Intensity wystarczy poczekać. |
 | `/api/health` zwraca `"db": "error"` | Zły `DATABASE_URL`, brak `sslmode=require` albo wyczerpany limit obliczeń Neona. Szczegóły w logach api: `Database check failed: …`. |
@@ -175,6 +173,6 @@ docker run --rm -p 3100:3000 \
 #                     docker ps   → kolumna STATUS pokazuje „(healthy)”
 ```
 
-Frontend z tym api: tymczasowo ustaw w `apps/web/.env.local` `VITE_API_URL=http://localhost:3100` i uruchom `pnpm --filter @ev/web dev` (logowanie działa, bo `localhost:5173` i `localhost:3100` to ta sama witryna).
+Frontend z tym api: tymczasowo ustaw w `apps/web/.env.local` `VITE_API_ORIGIN=http://localhost:3100` i uruchom `pnpm --filter @ev/web dev` (logowanie działa, bo `localhost:5173` i `localhost:3100` to ta sama witryna). Bez tej zmiennej serwer Vite przekazuje `/api` do `http://localhost:3000`, czyli do api z `pnpm dev`.
 
 Jeśli repo leży w folderze OneDrive, a część plików jest „tylko w chmurze”, `docker build` może przerwać się błędem `invalid file request`. Wtedy zbuduj z kopii: `git clone . ../ev-build && cd ../ev-build`.

@@ -29,6 +29,22 @@ describe('apiFetch', () => {
     );
   });
 
+  it('calls the API on the page’s own origin, where Vercel and Vite pass /api on (D-181)', async () => {
+    server.use(http.get(apiUrl('/api/health'), () => HttpResponse.json(HEALTH)));
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    try {
+      await apiFetch('/api/health', { schema: HealthResponseSchema });
+
+      expect(fetchSpy).toHaveBeenCalledWith(
+        new URL('http://ev.test/api/health'),
+        expect.anything(),
+      );
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
   it('sends the session cookie with every request', async () => {
     server.use(http.get(apiUrl('/api/health'), () => HttpResponse.json(HEALTH)));
     // MSW rebuilds the request in Node and drops `credentials`, so look at what fetch was given.

@@ -1,14 +1,14 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 
-import { env } from '../lib/env';
+import { apiOrigin } from '../lib/env';
 import { bestWindow } from './best-window';
 import { CHARGERS } from './chargers';
 import { MIX } from './energy-mix';
 
 /** Absolute URL of an API endpoint, as the app requests it. */
 export function apiUrl(path: `/${string}`): string {
-  return new URL(path, env.VITE_API_URL).toString();
+  return new URL(path, apiOrigin()).toString();
 }
 
 /**

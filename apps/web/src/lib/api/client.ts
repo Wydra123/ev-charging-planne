@@ -1,7 +1,7 @@
 import { ErrorResponseSchema } from '@ev/shared';
 import type { z } from 'zod';
 
-import { env } from '@/lib/env';
+import { apiOrigin } from '@/lib/env';
 
 import { ApiError, NetworkError } from './errors';
 
@@ -30,7 +30,7 @@ export async function apiFetch<T>(
   { method = 'GET', body, signal, schema }: RequestOptions & { schema?: z.ZodType<T> } = {},
 ): Promise<T | undefined> {
   const request = `${method} ${path}`;
-  const response = await send(request, new URL(path, env.VITE_API_URL), {
+  const response = await send(request, new URL(path, apiOrigin()), {
     method,
     signal,
     // The session is an httpOnly cookie of the API's origin; `include` sends it cross-origin.

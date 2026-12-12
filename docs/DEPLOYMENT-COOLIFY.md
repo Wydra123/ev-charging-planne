@@ -20,13 +20,13 @@ Oba kontenery działają na jednym VPS z Coolify; HTTPS i routing domen robi pro
 | Baza | Neon (PostgreSQL 17, Frankfurt) | — |
 
 Oba obrazy buduje się z **katalogu głównego repo** (potrzebują lockfile i `packages/shared`).
-Decyzje: D-50 (architektura), D-110 i D-130 (health), D-111 (`VITE_API_URL`), D-131 (obrazy i Coolify).
+Decyzje: D-50 (architektura), D-110 i D-130 (health), D-111 (`VITE_API_ORIGIN`), D-131 (obrazy i Coolify).
 
 ## Zmienne środowiskowe
 
 | Zmienna | Aplikacja | Kiedy | Przykład | Uwagi |
 |---|---|---|---|---|
-| `VITE_API_URL` | web | **build** | `https://api.ev.example.com` | adres api **bez** `/api` i bez `/` na końcu; wpisywany w bundle, więc po zmianie trzeba zbudować obraz od nowa |
+| `VITE_API_ORIGIN` | web | **build** | `https://api.ev.example.com` | adres api **bez** `/api` i bez `/` na końcu; wpisywany w bundle, więc po zmianie trzeba zbudować obraz od nowa |
 | `DATABASE_URL` | api | runtime | `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require` | z Neon, **z** `sslmode=require`; sekret |
 | `CORS_ORIGIN` | api | runtime | `https://ev.example.com` | adres frontendu, bez `/` na końcu; kilka — po przecinku |
 | `NODE_ENV` | api | runtime | `production` | ustawia już `Dockerfile` |
@@ -122,7 +122,7 @@ Neon usypia bazę po kilku minutach bezczynności; pierwsze zapytanie po przerwi
 1. **+ New → Private Repository (with GitHub App)** → to samo repozytorium, gałąź `main`.
 2. **Build Pack: Dockerfile**. **Base Directory** `/`, **Dockerfile Location** `/apps/web/Dockerfile`.
 3. **Domains**: `https://ev.example.com`. **Ports Exposes**: `8080` (nginx działa bez roota, więc nie na 80). **Ports Mappings**: puste.
-4. **Environment Variables**: `VITE_API_URL` = `https://api.ev.example.com` jako **Build Variable** / „Available at Buildtime” (w runtime nie jest potrzebna). Bez niej build kończy się błędem `Build argument VITE_API_URL is required`.
+4. **Environment Variables**: `VITE_API_ORIGIN` = `https://api.ev.example.com` jako **Build Variable** / „Available at Buildtime” (w runtime nie jest potrzebna). Bez niej build kończy się błędem `Build argument VITE_API_ORIGIN is required`.
 5. **Health Checks**: włącz, ścieżka `/`, port `8080`.
 6. **Deploy**.
 
@@ -143,7 +143,7 @@ Opcjonalnie trzeci monitor typu „keyword” na `https://api.ev.example.com/api
 
 ## 7. Checkpoint
 
-Otwórz `https://ev.example.com` (najlepiej w oknie incognito i na telefonie). Strona ma pokazać miks energii: kartę **„Najczystszy dzień”** i trzy dni (**Dziś, Jutro, Pojutrze**) z procentem czystej energii. To znaczy, że web łączy się z api (CORS i `VITE_API_URL` są dobre), a api pobiera prognozę z Carbon Intensity API. Bazę sprawdza `https://api.ev.example.com/api/health` (krok 6 sekcji api): `"db": "ok"`.
+Otwórz `https://ev.example.com` (najlepiej w oknie incognito i na telefonie). Strona ma pokazać miks energii: kartę **„Najczystszy dzień”** i trzy dni (**Dziś, Jutro, Pojutrze**) z procentem czystej energii. To znaczy, że web łączy się z api (CORS i `VITE_API_ORIGIN` są dobre), a api pobiera prognozę z Carbon Intensity API. Bazę sprawdza `https://api.ev.example.com/api/health` (krok 6 sekcji api): `"db": "ok"`.
 
 ## Konto demo
 
@@ -179,8 +179,8 @@ Każdy start kontenera api to `node dist/database/migrate.js && exec node dist/m
 | Objaw | Przyczyna i rozwiązanie |
 |---|---|
 | Baner „Nie możemy połączyć się z serwerem”, w konsoli przeglądarki `blocked by CORS policy` | `CORS_ORIGIN` w api nie jest **dokładnie** adresem frontendu (protokół `https`, brak `/` na końcu). Popraw i zrób **Restart** api. |
-| Biała strona, w konsoli `VITE_API_URL must be the API origin…` albo żądania idą na zły adres | Zły `VITE_API_URL` w web (np. z `/api` na końcu). Popraw i zrób **Redeploy** (zmienna jest wpisywana w build). |
-| Build web: `Build argument VITE_API_URL is required` | `VITE_API_URL` nie jest oznaczona jako zmienna buildu. |
+| Biała strona, w konsoli `VITE_API_ORIGIN must be the API origin…` albo żądania idą na zły adres | Zły `VITE_API_ORIGIN` w web (np. z `/api` na końcu). Popraw i zrób **Redeploy** (zmienna jest wpisywana w build). |
+| Build web: `Build argument VITE_API_ORIGIN is required` | `VITE_API_ORIGIN` nie jest oznaczona jako zmienna buildu. |
 | Zamiast miksu „Prognoza jest chwilowo niedostępna” | Api nie może pobrać danych z Carbon Intensity API (`503 UPSTREAM_UNAVAILABLE`, D-16), np. serwis ma awarię albo serwer nie ma wyjścia do internetu. Sprawdź `https://api.ev.example.com/api/energy/mix` i logi api; przy awarii po stronie Carbon Intensity wystarczy poczekać. |
 | `/api/health` zwraca `"db": "error"` | Zły `DATABASE_URL` albo brak `sslmode=require`. Szczegóły w logach api: `Database check failed: …`. |
 | Api nie startuje, w logach `Invalid environment configuration` | Brakuje zmiennej albo ma zły format — komunikat wymienia, której. |
@@ -208,7 +208,7 @@ docker run --rm -p 3100:3000 \
 #                     docker ps   → kolumna STATUS pokazuje „(healthy)”
 #                     docker exec <id-kontenera> node dist/database/seed.js
 
-docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=http://localhost:3100 -t ev-web .
+docker build -f apps/web/Dockerfile --build-arg VITE_API_ORIGIN=http://localhost:3100 -t ev-web .
 docker run --rm -p 8100:8080 ev-web
 # http://localhost:8100 → miks energii: karta „Najczystszy dzień” i trzy dni
 ```
