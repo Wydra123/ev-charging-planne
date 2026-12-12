@@ -213,7 +213,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T5.3** i18n (react-i18next): `pl.json`, `en.json`, przełącznik języka, wykrywanie języka przeglądarki, formatowanie dat i liczb zależne od języka. Od teraz zero tekstów na sztywno. (D-42)
   Commit: `feat(web): add polish and english translations`
 
-- [ ] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `credentials: 'include'` (ciasteczko sesji), `QueryClientProvider`; przenieść na niego `useHealth` i `useMe` (T5.2). Testy (parsowanie, mapowanie błędu). (D-31, D-143)
+- [x] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `credentials: 'include'` (ciasteczko sesji), `QueryClientProvider`; przenieść na niego `useHealth` i `useMe` (T5.2). Testy (parsowanie, mapowanie błędu). (D-31, D-143)
   Commit: `feat(web): add typed api client`
 
 - [ ] **T5.4a** Sesja w web: na hooku `useMe` z T5.2 (`GET /api/me`), ekran `/login` według projektu (logowanie, rejestracja, „Wejdź na konto demo”, „przejdź dalej bez logowania”), wylogowanie, przejście do rezerwacji wymaga sesji (401 → `/login?next=…`, po zalogowaniu powrót). Testy (MSW). (D-143, D-146)
