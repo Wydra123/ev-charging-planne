@@ -114,3 +114,4 @@ pnpm --filter api db:seed
 pnpm ev <komenda>                # CLI, np. pnpm ev window --hours 3
 pnpm --filter web test:e2e
 ```
+- **Wygląd UI:** według `docs/design/` (zacznij od README). Dane w projekcie ekranów są przykładowe — w aplikacji zawsze z API. Nie kopiuj stylów inline 1:1: przekładaj je na tokeny Tailwind i komponenty shadcn.

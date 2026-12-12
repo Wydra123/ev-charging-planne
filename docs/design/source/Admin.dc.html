@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Panel admina — EV Charging Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+@keyframes ping{from{transform:scale(.7);opacity:.9}to{transform:scale(2.4);opacity:0}}
+@keyframes slideIn{from{transform:translateY(-10px);opacity:0}}
+@keyframes rowIn{from{background:rgba(212,247,90,.45)}}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.adm{display:flex;min-height:100vh}
+.side{flex:0 0 240px;align-self:stretch}
+.sideNav{display:flex;flex-direction:column;gap:4px}
+.navBtn:hover{background:#252A31!important}
+.chipBtn:hover{border-color:#15171C!important}
+.ghost:hover{background:#EEEDE7!important}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5B5E66;font-weight:600;padding:10px 12px;border-bottom:1px solid #E2DFD6;white-space:nowrap;background:#FAFAF7}
+table.t td{padding:12px 12px;border-bottom:1px solid #E2DFD6;vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2456E6;outline-offset:2px}
+@media (max-width: 960px){.adm{flex-direction:column}.side{flex:0 0 auto}.sideIn{position:static!important;min-height:0!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:10px!important}.sideNav{flex-direction:row!important;flex-wrap:wrap}.sideFoot{display:none!important}.admMain{padding:20px 16px 40px!important}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="adm" style="background: #F5F4EF; color: #15171C; font-family: Geist, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+  <aside class="side" style="background: #15171C; color: #EDEFF2">
+    <div class="sideIn" style="position: sticky; top: 0; min-height: 100vh; box-sizing: border-box; padding: 20px 14px; display: flex; flex-direction: column; gap: 20px">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 0 6px; text-decoration: none">
+      <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" style="flex: 0 0 34px; display: block"><rect width="36" height="36" rx="10" fill="#0E1013"></rect><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".14"></rect><rect x="4.2" y="19" width="3.6" height="8" rx="1.8" fill="#2F5F56"></rect><rect x="10.2" y="15" width="3.6" height="12" rx="1.8" fill="#2F9C85"></rect><rect x="16.2" y="9" width="3.6" height="18" rx="1.8" fill="#D4F75A"></rect><rect x="22.2" y="14" width="3.6" height="13" rx="1.8" fill="#2F9C85"></rect><rect x="28.2" y="18" width="3.6" height="9" rx="1.8" fill="#2F5F56"></rect></svg>
+      <span>
+        <span style="display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 15px; line-height: 1.2">EV Charging Planner</span>
+        <span style="display: block; font-size: 12px; color: #A2A7B0">Panel admina</span>
+      </span>
+    </a>
+    <nav class="sideNav" aria-label="Panel admina">
+      <button type="button" class="navBtn" onClick="{{goOverview}}" aria-current="{{navOv.cur}}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 0; background: {{navOv.bg}}; color: {{navOv.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer; text-align: left">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"></path></svg>Przegląd i aktywność
+      </button>
+      <button type="button" class="navBtn" onClick="{{goRes}}" aria-current="{{navRes.cur}}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 0; background: {{navRes.bg}}; color: {{navRes.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer; text-align: left">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Rezerwacje
+        <span title="Nieobecności" style="margin-left: auto; padding: 0 8px; border-radius: 999px; background: #FFB4AB; color: #3A1A18; font-size: 12px; font-weight: 700">{{noShowCount}}</span>
+      </button>
+      <button type="button" class="navBtn" onClick="{{goUsers}}" aria-current="{{navUs.cur}}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 0; background: {{navUs.bg}}; color: {{navUs.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer; text-align: left">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"></path></svg>Użytkownicy
+      </button>
+    </nav>
+    <div class="sideFoot" style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <div style="padding: 12px; border-radius: 12px; background: #1F2329; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-weight: 600; font-size: 14px">Anna Kowalczyk</span>
+        <span style="font-size: 12px; color: #A2A7B0; overflow-wrap: anywhere">anna.admin@example.com</span>
+        <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(212,247,90,.16); color: #D4F75A; font-size: 12px; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"></path><path d="m9 12 2 2 4-4"></path></svg>Admin · 2FA aktywne</span>
+      </div>
+      <a href="Main.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: #EDEFF2; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Wróć do aplikacji</a>
+      <a href="AdminLogin.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: #FFB4AB; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"></path></svg>Wyloguj</a>
+    </div>
+    </div>
+  </aside>
+
+  <main class="admMain" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 28px 32px 56px; display: flex; flex-direction: column; gap: 22px">
+    <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+      <div>
+        <p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #5B5E66">Panel admina</p>
+        <h1 style="text-wrap: balance; margin: 2px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 34px; line-height: 1.1; letter-spacing: -0.01em; font-weight: 600">{{title}}</h1>
+        <p style="margin: 4px 0 0; color: #5B5E66">{{subtitle}}</p>
+      </div>
+      <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2DFD6; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">
+        <span style="position: relative; width: 8px; height: 8px"><span style="position: absolute; inset: 0; border-radius: 50%; background: {{liveDot}}"></span><span style="position: absolute; inset: 0; border-radius: 50%; background: {{liveDot}}; animation: {{liveAnim}}"></span></span>
+        śr 9.12 · {{clock}} UTC
+      </span>
+    </header>
+
+    <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+      <p role="status" style="animation: slideIn .35s ease-out; margin: 0; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #E3F4EE; color: #0B5C4C; font-weight: 600">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>{{toast}}
+      </p>
+    </sc-if>
+    <sc-if value="{{vOverview}}" hint-placeholder-val="{{true}}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+        <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+          <div style="box-sizing: border-box; padding: 16px 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2DFD6; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 13px; font-weight: 600; color: #5B5E66">{{k.label}}</span>
+            <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums">{{k.value}}</span>
+            <span style="font-size: 13px; color: {{k.subInk}}">{{k.sub}}</span>
+            <span aria-hidden="true" style="margin-top: 6px; height: 6px; border-radius: 999px; background: #EEEDE7; overflow: hidden; opacity: {{k.barOp}}"><span style="display: block; width: {{k.bar}}%; height: 100%; border-radius: 999px; background: {{k.barBg}}"></span></span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch">
+        <section aria-labelledby="traffic-h" style="flex: 2 1 520px; min-width: 0; box-sizing: border-box; padding: 18px 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2DFD6; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+            <h2 id="traffic-h" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 19px; font-weight: 600">Ruch API — ostatnie 24 h</h2>
+            <span style="display: flex; gap: 14px; font-size: 12px; color: #5B5E66"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #2F9C85"></span>Zapytania</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C93428"></span>Błędy 4xx/5xx (×20)</span></span>
+          </div>
+          <div role="img" aria-label="Wykres słupkowy zapytań do API na godzinę; szczyt 1320 zapytań o 18:00, najwięcej błędów (9) o 00:00." style="display: flex; align-items: flex-end; gap: 4px; flex: 1 1 auto; height: auto; min-height: 240px; padding-top: 6px; border-bottom: 1px solid #E2DFD6">
+            <sc-for list="{{bars}}" as="b" hint-placeholder-count="24">
+              <span title="{{b.tip}}" style="flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px">
+                <span style="display: block; height: {{b.err}}%; min-height: {{b.errMin}}px; border-radius: 3px 3px 0 0; background: #C93428"></span>
+                <span style="display: block; height: {{b.ok}}%; border-radius: 3px 3px 0 0; background: {{b.okBg}}"></span>
+              </span>
+            </sc-for>
+          </div>
+          <div aria-hidden="true" style="display: flex; justify-content: space-between; font-family: 'Geist Mono', monospace; font-size: 11px; color: #5B5E66"><span>14:00</span><span>20:00</span><span>02:00</span><span>08:00</span><span>13:00</span></div>
+        </section>
+
+        <section aria-labelledby="svc-h" style="flex: 1 1 300px; min-width: 0; box-sizing: border-box; padding: 18px 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2DFD6; display: flex; flex-direction: column; gap: 4px">
+          <h2 id="svc-h" style="margin: 0 0 6px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 19px; font-weight: 600">Usługi</h2>
+          <sc-for list="{{services}}" as="s" hint-placeholder-count="6">
+            <div style="display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid #EEEDE7">
+              <span style="flex: 0 0 10px; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: {{s.dot}}"></span>
+              <span style="flex: 1 1 auto; min-width: 0">
+                <span style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px"><span style="font-weight: 600; font-size: 14px">{{s.name}}</span><span style="font-size: 12px; font-weight: 700; color: {{s.stateInk}}">{{s.state}}</span></span>
+                <span style="display: block; font-size: 13px; color: #5B5E66">{{s.detail}}</span>
+              </span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+
+      <section aria-labelledby="log-h" style="box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2DFD6; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px">
+          <h2 id="log-h" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 19px; font-weight: 600">Dziennik aktywności — API i baza danych</h2>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+            <sc-for list="{{logFilters}}" as="f" hint-placeholder-count="6">
+              <button type="button" class="chipBtn" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{f.bd}}; background: {{f.bg}}; color: {{f.ink}}; font: 600 13px Geist, sans-serif; cursor: pointer">{{f.label}}</button>
+            </sc-for>
+            <button type="button" onClick="{{toggleLive}}" aria-pressed="{{liveStr}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #E2DFD6; background: transparent; color: #15171C; font: 600 13px Geist, sans-serif; cursor: pointer">{{liveLabel}}</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto">
+          <table class="t">
+            <thead><tr><th scope="col" style="width: 96px">Czas</th><th scope="col" style="width: 84px">Źródło</th><th scope="col">Zdarzenie</th><th scope="col" style="width: 120px">Wynik</th><th scope="col" style="width: 120px">Kto</th></tr></thead>
+            <tbody>
+              <sc-for list="{{logRows}}" as="l" hint-placeholder-count="10">
+                <tr style="animation: {{l.anim}}">
+                  <td style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #5B5E66; white-space: nowrap">{{l.time}}</td>
+                  <td><span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: {{l.srcBg}}; color: {{l.srcInk}}; font: 600 12px 'Geist Mono', monospace">{{l.src}}</span></td>
+                  <td style="font-family: 'Geist Mono', monospace; font-size: 13px; overflow-wrap: anywhere">{{l.msg}}</td>
+                  <td style="white-space: nowrap"><span style="font: 600 13px 'Geist Mono', monospace; color: {{l.resInk}}">{{l.res}}</span></td>
+                  <td style="font-size: 13px; color: #5B5E66; white-space: nowrap">{{l.who}}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </sc-if>
+    <sc-if value="{{vRes}}" hint-placeholder-val="{{false}}">
+      <section aria-label="Lista rezerwacji" style="box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2DFD6; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 16px 20px; border-bottom: 1px solid #E2DFD6">
+          <label style="flex: 1 1 260px; min-width: 0; position: relative; display: block">
+            <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; color: #5B5E66"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></span>
+            <input type="search" value="{{resQuery}}" onChange="{{onResQuery}}" placeholder="Szukaj: kod, osoba, e-mail" aria-label="Szukaj rezerwacji" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px 0 40px; border-radius: 10px; border: 1px solid #D5D1C7; background: #FFFFFF; color: #15171C; font: 400 15px Geist, sans-serif">
+          </label>
+          <select value="{{resCharger}}" onChange="{{onResCharger}}" aria-label="Ładowarka" style="min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid #D5D1C7; background: #FFFFFF; color: #15171C; font: 500 15px Geist, sans-serif">
+            <option value="">Wszystkie ładowarki</option>
+            <option value="LDN-01">LDN-01 · Londyn</option>
+            <option value="MAN-02">MAN-02 · Manchester</option>
+            <option value="EDI-03">EDI-03 · Edynburg</option>
+            <option value="BRS-04">BRS-04 · Bristol</option>
+          </select>
+        </div>
+        <div role="group" aria-label="Filtr statusu" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px; border-bottom: 1px solid #E2DFD6">
+          <sc-for list="{{resTabs}}" as="f" hint-placeholder-count="5">
+            <button type="button" class="chipBtn" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{f.bd}}; background: {{f.bg}}; color: {{f.ink}}; font: 600 13px Geist, sans-serif; cursor: pointer">{{f.label}}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{resEmpty}}" hint-placeholder-val="{{false}}">
+          <p style="margin: 0; padding: 40px 20px; text-align: center; color: #5B5E66">Brak rezerwacji dla tych filtrów.</p>
+        </sc-if>
+        <sc-if value="{{resHas}}" hint-placeholder-val="{{true}}">
+          <div style="overflow-x: auto">
+            <table class="t">
+              <thead><tr><th scope="col">Rezerwacja</th><th scope="col">Użytkownik</th><th scope="col">Ładowarka</th><th scope="col">Termin (UK)</th><th scope="col">Obecność</th><th scope="col">Status</th><th scope="col" style="text-align: right">Akcje</th></tr></thead>
+              <tbody>
+                <sc-for list="{{resRows}}" as="r" hint-placeholder-count="8">
+                  <tr>
+                    <td style="font: 500 13px 'Geist Mono', monospace; white-space: nowrap">{{r.code}}</td>
+                    <td><span style="display: block; font-weight: 600; white-space: nowrap">{{r.name}}</span><span style="display: block; font-size: 13px; color: #5B5E66">{{r.email}}</span></td>
+                    <td style="white-space: nowrap"><span style="display: block; font-weight: 600">{{r.ch}}</span><span style="display: block; font-size: 13px; color: #5B5E66">{{r.city}}</span></td>
+                    <td style="white-space: nowrap"><span style="display: block; font-weight: 600">{{r.date}}</span><span style="display: block; font: 500 13px 'Geist Mono', monospace; color: #5B5E66">{{r.time}}</span></td>
+                    <td><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{r.prInk}}; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{r.prDot}}"></span>{{r.pr}}</span><span style="display: block; font-size: 12px; color: #5B5E66; white-space: nowrap">{{r.prDetail}}</span></td>
+                    <td><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; background: {{r.stBg}}; color: {{r.stInk}}; font-size: 13px; font-weight: 600; white-space: nowrap">{{r.st}}</span></td>
+                    <td style="text-align: right; white-space: nowrap">
+                      <span style="display: inline-flex; gap: 6px">
+                        <button type="button" class="ghost" onClick="{{r.mail}}" aria-label="Wyślij e-mail do: {{r.name}}" title="Wyślij e-mail" style="width: 38px; height: 38px; border-radius: 10px; border: 1px solid #E2DFD6; background: transparent; color: #15171C; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></button>
+                        <sc-if value="{{r.canPresent}}" hint-placeholder-val="{{false}}">
+                          <button type="button" class="ghost" onClick="{{r.present}}" style="min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid #B9E3D6; background: transparent; color: #0B5C4C; font: 600 13px Geist, sans-serif; cursor: pointer">Był(a) na miejscu</button>
+                        </sc-if>
+                        <sc-if value="{{r.canCancel}}" hint-placeholder-val="{{true}}">
+                          <button type="button" class="ghost" onClick="{{r.cancel}}" style="min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid #F2B8B1; background: transparent; color: #8F1D14; font: 600 13px Geist, sans-serif; cursor: pointer">Anuluj</button>
+                        </sc-if>
+                      </span>
+                    </td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+      </section>
+      <p style="margin: 0; font-size: 13px; color: #5B5E66">Nieobecność: brak potwierdzenia przybycia do 15 min po starcie — system oznacza ją automatycznie i zwalnia ładowarkę. Admin może to poprawić („Był(a) na miejscu”). Każda akcja trafia do dziennika.</p>
+    </sc-if>
+    <sc-if value="{{vUsers}}" hint-placeholder-val="{{false}}">
+      <section aria-label="Konta użytkowników" style="box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2DFD6; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 16px 20px; border-bottom: 1px solid #E2DFD6">
+          <label style="flex: 1 1 260px; min-width: 0; position: relative; display: block">
+            <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; color: #5B5E66"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></span>
+            <input type="search" value="{{userQuery}}" onChange="{{onUserQuery}}" placeholder="Szukaj: imię, e-mail" aria-label="Szukaj użytkownika" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px 0 40px; border-radius: 10px; border: 1px solid #D5D1C7; background: #FFFFFF; color: #15171C; font: 400 15px Geist, sans-serif">
+          </label>
+          <div role="group" aria-label="Filtr kont" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{userTabs}}" as="f" hint-placeholder-count="4">
+              <button type="button" class="chipBtn" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{f.bd}}; background: {{f.bg}}; color: {{f.ink}}; font: 600 13px Geist, sans-serif; cursor: pointer">{{f.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{usersEmpty}}" hint-placeholder-val="{{false}}">
+          <p style="margin: 0; padding: 40px 20px; text-align: center; color: #5B5E66">Brak kont dla tych filtrów.</p>
+        </sc-if>
+        <sc-if value="{{usersHas}}" hint-placeholder-val="{{true}}">
+          <div style="overflow-x: auto">
+            <table class="t">
+              <thead><tr><th scope="col">Użytkownik</th><th scope="col">Rola</th><th scope="col">2FA</th><th scope="col">Rezerwacje</th><th scope="col">Nieobecności</th><th scope="col">Ostatnio</th><th scope="col">Status</th><th scope="col" style="text-align: right">Akcje</th></tr></thead>
+              <tbody>
+                <sc-for list="{{userRows}}" as="u" hint-placeholder-count="6">
+                  <tr>
+                    <td>
+                      <span style="display: flex; align-items: center; gap: 10px">
+                        <span aria-hidden="true" style="flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background: {{u.avBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 700 13px 'Bricolage Grotesque', sans-serif">{{u.ini}}</span>
+                        <span style="min-width: 0"><span style="display: block; font-weight: 600; white-space: nowrap">{{u.name}}</span><span style="display: block; font-size: 13px; color: #5B5E66">{{u.email}}</span></span>
+                      </span>
+                    </td>
+                    <td><span style="display: inline-block; padding: 2px 9px; border-radius: 999px; background: {{u.roleBg}}; color: {{u.roleInk}}; font-size: 12px; font-weight: 700">{{u.role}}</span></td>
+                    <td style="font-size: 13px; font-weight: 600; color: {{u.tfaInk}}; white-space: nowrap">{{u.tfa}}</td>
+                    <td style="font-variant-numeric: tabular-nums">{{u.res}}</td>
+                    <td style="white-space: nowrap"><span style="font-variant-numeric: tabular-nums; font-weight: 600">{{u.ns}}</span><sc-if value="{{u.warn}}" hint-placeholder-val="{{false}}"><span style="margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #FDECEA; color: #8F1D14; font-size: 12px; font-weight: 700">Uwaga</span></sc-if></td>
+                    <td style="font-size: 13px; color: #5B5E66; white-space: nowrap">{{u.last}}</td>
+                    <td><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; background: {{u.stBg}}; color: {{u.stInk}}; font-size: 13px; font-weight: 600; white-space: nowrap">{{u.st}}</span></td>
+                    <td style="text-align: right; white-space: nowrap">
+                      <span style="display: inline-flex; gap: 6px">
+                        <button type="button" class="ghost" onClick="{{u.mail}}" aria-label="Wyślij e-mail do: {{u.name}}" title="Wyślij e-mail" style="width: 38px; height: 38px; border-radius: 10px; border: 1px solid #E2DFD6; background: transparent; color: #15171C; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></button>
+                        <sc-if value="{{u.canBlock}}" hint-placeholder-val="{{true}}">
+                          <button type="button" class="ghost" onClick="{{u.block}}" style="min-height: 38px; min-width: 96px; padding: 0 10px; border-radius: 10px; border: 1px solid {{u.blockBd}}; background: transparent; color: {{u.blockInk}}; font: 600 13px Geist, sans-serif; cursor: pointer">{{u.blockLabel}}</button>
+                        </sc-if>
+                        <sc-if value="{{u.isMe}}" hint-placeholder-val="{{false}}">
+                          <span style="display: inline-flex; align-items: center; min-height: 38px; min-width: 96px; justify-content: center; font-size: 13px; color: #5B5E66">To Ty</span>
+                        </sc-if>
+                      </span>
+                    </td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+      </section>
+      <p style="margin: 0; font-size: 13px; color: #5B5E66">Zasada (propozycja): 3 nieobecności w 30 dni → ostrzeżenie e-mailem, kolejna → blokada rezerwacji na 7 dni. Konto admina wymaga 2FA i nie da się go zablokować z panelu.</p>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{dlgOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: fixed; inset: 0; z-index: 80; background: rgba(14,16,19,.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div role="dialog" aria-modal="true" aria-labelledby="mail-h" style="animation: pop .25s ease-out; width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 24px; border-radius: 18px; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.25)">
+        <h2 id="mail-h" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 600">Wyślij e-mail</h2>
+        <p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5F4EF; font-size: 14px; overflow-wrap: anywhere">Do: <strong>{{mailName}}</strong> &lt;{{mailEmail}}&gt;</p>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Szablon
+          <select value="{{mailTpl}}" onChange="{{onMailTpl}}" style="min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid #D5D1C7; background: #FFFFFF; color: #15171C; font: 500 15px Geist, sans-serif">
+            <option value="custom">Własna wiadomość</option>
+            <option value="noshow">Nieobecność na rezerwacji</option>
+            <option value="outage">Awaria ładowarki</option>
+          </select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Temat
+          <input type="text" value="{{mailSubject}}" onChange="{{onMailSubject}}" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #D5D1C7; background: #FFFFFF; color: #15171C; font: 400 15px Geist, sans-serif">
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Treść
+          <textarea value="{{mailBody}}" onChange="{{onMailBody}}" rows="7" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid #D5D1C7; background: #FFFFFF; color: #15171C; font: 400 15px/1.5 Geist, sans-serif; resize: vertical"></textarea>
+        </label>
+        <p style="margin: 0; font-size: 13px; color: #5B5E66">Nadawca: przypomnienia@evplanner.example. Wysyłka trafi do dziennika aktywności.</p>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{closeMail}}" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #E2DFD6; background: transparent; color: #15171C; font: 600 15px Geist, sans-serif; cursor: pointer">Anuluj</button>
+          <button type="button" onClick="{{sendMail}}" aria-disabled="{{mailDisabled}}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #15171C; color: #FFFFFF; opacity: {{mailOp}}; font: 700 15px Geist, sans-serif; display: inline-flex; align-items: center; gap: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>Wyślij</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["Przegląd","Rezerwacje","Użytkownicy"],"default":"Przegląd"},"$preview":{"width":1440,"height":1500}}'>
+const USERS = [
+  { id: 'u1', name: 'Kasia Dąbrowska', email: 'kasia.demo@example.com', role: 'user', tfa: false, res: 9, ns: 0, last: 'dziś 13:38', av: '#7A5AF0' },
+  { id: 'u2', name: 'Tomek Wiśniewski', email: 'tomek.w@example.com', role: 'user', tfa: false, res: 6, ns: 3, last: 'wczoraj 21:04', av: '#C26A1B' },
+  { id: 'u3', name: 'Ola Zielińska', email: 'ola.z@example.com', role: 'user', tfa: true, res: 14, ns: 1, last: 'dziś 09:12', av: '#2F9C85' },
+  { id: 'u4', name: 'Piotr Nowak', email: 'piotr.n@example.com', role: 'user', tfa: false, res: 2, ns: 2, last: 'sob 5.12', av: '#2456E6', blocked: true },
+  { id: 'u5', name: 'Anna Kowalczyk', email: 'anna.admin@example.com', role: 'admin', tfa: true, res: 0, ns: 0, last: 'dziś 13:39', av: '#15171C', me: true },
+  { id: 'u6', name: 'Marek Lis', email: 'marek.l@example.com', role: 'user', tfa: false, res: 4, ns: 0, last: 'wt 8.12', av: '#8F1D14' }
+];
+const CITY = { 'LDN-01': 'Londyn', 'MAN-02': 'Manchester', 'EDI-03': 'Edynburg', 'BRS-04': 'Bristol' };
+// st: active | live | done | noshow | cancelled
+const RES = [
+  { code: 'R-7Q4K', u: 'u1', ch: 'LDN-01', date: 'śr 9.12', time: '19:00–21:00', today: true, st: 'active', pr: 'check-in od 18:45' },
+  { code: 'R-3HD8', u: 'u6', ch: 'BRS-04', date: 'śr 9.12', time: '12:30–14:30', today: true, st: 'live', pr: '12:41 · kod z ładowarki' },
+  { code: 'R-5K2P', u: 'u2', ch: 'LDN-01', date: 'śr 9.12', time: '10:00–12:00', today: true, st: 'noshow', pr: 'brak check-in do 10:15' },
+  { code: 'R-91AF', u: 'u3', ch: 'MAN-02', date: 'śr 9.12', time: '08:00–10:00', today: true, st: 'done', pr: '07:56 · lokalizacja' },
+  { code: 'R-2MX4', u: 'u2', ch: 'EDI-03', date: 'czw 10.12', time: '12:00–15:00', st: 'active', pr: 'check-in od 11:45' },
+  { code: 'R-8TR1', u: 'u3', ch: 'LDN-01', date: 'pt 11.12', time: '07:00–09:00', st: 'active', pr: 'check-in od 06:45' },
+  { code: 'R-4NQ9', u: 'u2', ch: 'BRS-04', date: 'wt 8.12', time: '09:00–10:00', st: 'cancelled', pr: 'anulowana przez użytkownika' },
+  { code: 'R-0PZC', u: 'u4', ch: 'MAN-02', date: 'pon 7.12', time: '18:00–20:00', st: 'noshow', pr: 'brak check-in do 18:15' },
+  { code: 'R-6LW3', u: 'u2', ch: 'MAN-02', date: 'pt 4.12', time: '17:00–18:00', st: 'noshow', pr: 'brak check-in do 17:15' }
+];
+const ST = {
+  active: ['Nadchodząca', '#E3F4EE', '#0B5C4C'], live: ['Trwa', '#D4F75A', '#15171C'], done: ['Zakończona', '#EEEDE7', '#5B5E66'],
+  noshow: ['Nieobecność', '#FDECEA', '#8F1D14'], cancelled: ['Anulowana', '#EEEDE7', '#5B5E66']
+};
+const PR = {
+  active: ['Czeka', '#5B5E66', '#CFCBC2'], live: ['Potwierdzona', '#0B5C4C', '#2F9C85'], done: ['Potwierdzona', '#0B5C4C', '#2F9C85'],
+  noshow: ['Nie przyszedł/-ła', '#8F1D14', '#C93428'], cancelled: ['—', '#5B5E66', 'transparent']
+};
+const SRC = { API: ['#E8EEFC', '#1F44B8'], DB: ['#EFE9FF', '#5B3FD6'], AUTH: ['#FFF3DC', '#8A5A00'], MAIL: ['#E3F4EE', '#0B5C4C'], CRON: ['#EEEDE7', '#3A3D44'], ADMIN: ['#FDECEA', '#8F1D14'] };
+const LOG0 = [
+  ['13:41:06', 'API', 'POST /api/reservations', '201 · 48 ms', 'kasia.demo'],
+  ['13:41:06', 'DB', 'INSERT reservations (EXCLUDE ok)', '6 ms', 'api'],
+  ['13:40:58', 'API', 'GET /api/energy/mix', '200 · 9 ms', 'cache'],
+  ['13:40:31', 'API', 'POST /api/reservations', '409 SLOT_TAKEN · 31 ms', 'tomek.w'],
+  ['13:40:31', 'DB', 'INSERT reservations → 23P01 (konflikt)', '5 ms', 'api'],
+  ['13:39:10', 'AUTH', 'Logowanie admina · hasło + 2FA', 'OK', 'anna.admin'],
+  ['13:37:44', 'API', 'GET /api/chargers/LDN-01/bookings', '200 · 14 ms', 'kasia.demo'],
+  ['13:30:02', 'CRON', 'Przypomnienia: 3 należne', '3 wysłane · 0 błędów', 'harmonogram'],
+  ['13:30:02', 'MAIL', 'Przypomnienie → kasia.demo · LDN-01 19:00', 'Resend 200', 'system'],
+  ['13:30:00', 'API', 'GET /api/energy/generation (Carbon Intensity)', '200 · 412 ms', 'cache odśw.'],
+  ['13:12:44', 'AUTH', 'Logowanie · błędne hasło (3/5)', '401', 'piotr.n'],
+  ['12:58:20', 'DB', 'Migracja 0012_reminders', 'zastosowana', 'deploy']
+];
+const POOL = [
+  ['API', 'GET /api/energy/mix', '200 · 8 ms', 'gość'],
+  ['API', 'GET /api/me', '200 · 11 ms', 'ola.z'],
+  ['DB', 'SELECT reservations WHERE client_id = …', '3 ms', 'api'],
+  ['API', 'GET /api/energy/best-window?hours=3', '200 · 22 ms', 'gość'],
+  ['API', 'GET /api/chargers', '200 · 7 ms', 'marek.l'],
+  ['DB', 'SELECT bookings (tydzień)', '4 ms', 'api'],
+  ['API', 'POST /api/auth/login', '200 · 96 ms', 'ola.z']
+];
+const BARS = [[210, 1], [160, 0], [120, 0], [95, 0], [90, 0], [110, 0], [240, 2], [520, 3], [880, 5], [1020, 4], [940, 9], [860, 3], [990, 2], [1100, 6], [1050, 3], [970, 2], [1010, 3], [1180, 4], [1320, 5], [1240, 3], [980, 2], [760, 1], [520, 1], [330, 0]];
+const TPL = {
+  custom: ['', ''],
+  noshow: ['Nieobecność na rezerwacji ładowarki', 'Dzień dobry,\n\nnie potwierdzono przybycia na Twoją rezerwację, więc ładowarka została zwolniona. Jeśli nie możesz przyjechać, anuluj rezerwację wcześniej — zwolnisz miejsce innym.\n\nPo 3 nieobecnościach w 30 dni rezerwacje zostaną na 7 dni zablokowane.\n\nZespół EV Charging Planner'],
+  outage: ['Awaria ładowarki — zmiana rezerwacji', 'Dzień dobry,\n\nładowarka z Twojej rezerwacji jest chwilowo niedostępna. Wybierz inny termin albo inną ładowarkę — Twoja rezerwacja nie zostanie policzona jako nieobecność.\n\nPrzepraszamy za kłopot,\nZespół EV Charging Planner']
+};
+const VIEWS = { 'Przegląd': 'ov', 'Rezerwacje': 'res', 'Użytkownicy': 'users' };
+const pad = (n) => String(n).padStart(2, '0');
+const BASE = 13 * 3600 + 41 * 60 + 7;
+const clockOf = (s) => pad(Math.floor(s / 3600) % 24) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const st = this.state || {};
+      if (st.live === false) return;
+      const tick = (st.tick ?? 0) + 1;
+      const p = POOL[(tick - 1) % POOL.length];
+      const entry = [clockOf(BASE + tick * 4), p[0], p[1], p[2], p[3], 'new'];
+      this.setState({ tick, log: [entry, ...(st.log ?? LOG0)].slice(0, 30) });
+    }, 4000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const st = this.state || {};
+    const set = (p) => this.setState(p);
+    const view = st.view ?? VIEWS[this.props.view] ?? 'ov';
+    const tick = st.tick ?? 0;
+    const now = clockOf(BASE + tick * 4);
+    const log = st.log ?? LOG0;
+    const addLog = (src, msg, res, who) => [[now, src, msg, res, who, 'new'], ...log].slice(0, 30);
+    const resOv = st.resOv || {};
+    const userOv = st.userOv || {};
+    const fixedNs = (uid) => RES.filter((r) => r.u === uid && r.st === 'noshow' && resOv[r.code] && resOv[r.code].st === 'done').length;
+    const users = USERS.map((u) => ({ ...u, ns: u.ns - fixedNs(u.id), blocked: u.id in userOv ? userOv[u.id] : Boolean(u.blocked) }));
+    const userBy = (id) => users.find((u) => u.id === id);
+    const res = RES.map((r) => ({ ...r, ...(resOv[r.code] || {}) }));
+    const live = st.live !== false;
+    const nav = (k) => ({ cur: view === k ? 'page' : 'false', bg: view === k ? '#2A2F37' : 'transparent', ink: view === k ? '#FFFFFF' : '#C9CDD3' });
+    const chip = (on) => ({ bg: on ? '#15171C' : 'transparent', ink: on ? '#FFFFFF' : '#15171C', bd: on ? '#15171C' : '#D5D1C7', pressed: on ? 'true' : 'false' });
+    const openMail = (uid, tpl) => {
+      const t = TPL[tpl || 'custom'];
+      set({ mail: { uid, tpl: tpl || 'custom', subject: t[0], body: t[1] } });
+    };
+
+    // overview
+    const maxB = Math.max(...BARS.map((b) => b[0]));
+    const bars = BARS.map(([n, e], i) => ({
+      ok: (n / maxB * 100).toFixed(1), err: (e * 20 / maxB * 100).toFixed(1), errMin: e ? 2 : 0,
+      okBg: i === BARS.length - 1 ? '#D4F75A' : '#2F9C85', tip: pad((14 + i) % 24) + ':00 — ' + n + ' zapytań, ' + e + ' błędów'
+    }));
+    const lf = st.logF ?? 'all';
+    const logFilters = [['all', 'Wszystko'], ['API', 'API'], ['DB', 'Baza'], ['AUTH', 'Auth'], ['MAIL', 'Poczta'], ['ADMIN', 'Admin']]
+      .map(([k, label]) => ({ label, ...chip(k === lf), pick: () => set({ logF: k }) }));
+    const logRows = log.filter((l) => lf === 'all' || l[1] === lf || (lf === 'MAIL' && l[1] === 'CRON')).slice(0, 12).map((l) => {
+      const code = parseInt(l[3], 10);
+      let resInk = '#3A3D44';
+      if (code >= 500) resInk = '#C93428'; else if (code >= 400) resInk = '#B26A00'; else if (code >= 200) resInk = '#0B7A64';
+      return { time: l[0], src: l[1], srcBg: SRC[l[1]][0], srcInk: SRC[l[1]][1], msg: l[2], res: l[3], resInk, who: l[4], anim: l[5] === 'new' ? 'rowIn 1.2s ease-out' : 'none' };
+    });
+    const noShowCount = res.filter((r) => r.st === 'noshow').length;
+    const kpis = [
+      { label: 'Zapytania API · 24 h', value: '18 432', sub: '99,6% bez błędów · p95 142 ms', subInk: '#0B7A64', bar: 99.6, barBg: '#2F9C85', barOp: 1 },
+      { label: 'Baza danych (Neon)', value: '6 ms', sub: 'ping · 14 połączeń · 23 MB', subInk: '#5B5E66', bar: 0, barBg: '#2F9C85', barOp: 0 },
+      { label: 'Rezerwacje dziś', value: String(res.filter((r) => r.today).length), sub: res.filter((r) => r.st === 'live').length + ' trwa teraz · ' + res.filter((r) => r.today && r.st === 'noshow').length + ' nieobecność', subInk: '#5B5E66', bar: 0, barBg: '#2F9C85', barOp: 0 },
+      { label: 'E-maile dziś', value: (37 + (st.sent ?? 0)) + ' / 100', sub: 'dzienny limit darmowego planu Resend', subInk: '#8A5A00', bar: 37 + (st.sent ?? 0), barBg: '#E0A82E', barOp: 1 }
+    ];
+    const services = [
+      ['Serwer (VPS + Coolify)', 'działa', '#0B7A64', 'CPU 6% · RAM 2,1 z 12 GB · dysk 38%', '#2F9C85'],
+      ['API (kontener Docker)', 'działa', '#0B7A64', 'v1.4.0 · wdrożone wczoraj 18:40 z main', '#2F9C85'],
+      ['Baza danych (Neon Postgres)', 'działa', '#0B7A64', 'ping 6 ms · ostatnia migracja 0012', '#2F9C85'],
+      ['Carbon Intensity API', 'działa', '#0B7A64', 'ostatnie pobranie 13:30 · cache 30 min', '#2F9C85'],
+      ['Przypomnienia (harmonogram)', 'działa', '#0B7A64', 'ostatnie uruchomienie 13:30 · następne ~13:45', '#2F9C85'],
+      ['Poczta (Resend)', 'uwaga', '#8A5A00', (37 + (st.sent ?? 0)) + '/100 dziennego limitu', '#E0A82E']
+    ].map(([name, state, stateInk, detail, dot]) => ({ name, state, stateInk, detail, dot }));
+
+    // reservations
+    const rq = (st.rq ?? '').trim().toLowerCase();
+    const rc = st.rc ?? '';
+    const rt = st.rt ?? 'all';
+    const tabsDef = [['all', 'Wszystkie', () => true], ['today', 'Dziś', (r) => r.today], ['up', 'Nadchodzące', (r) => r.st === 'active'], ['noshow', 'Nieobecności', (r) => r.st === 'noshow'], ['cancelled', 'Anulowane', (r) => r.st === 'cancelled']];
+    const base = res.filter((r) => {
+      const u = userBy(r.u);
+      return (!rc || r.ch === rc) && (!rq || (r.code + ' ' + u.name + ' ' + u.email).toLowerCase().includes(rq));
+    });
+    const resTabs = tabsDef.map(([k, label, fn]) => ({ label: label + ' (' + base.filter(fn).length + ')', ...chip(k === rt), pick: () => set({ rt: k }) }));
+    const fnNow = tabsDef.find((x) => x[0] === rt)[2];
+    const resRows = base.filter(fnNow).map((r) => {
+      const u = userBy(r.u);
+      const s = ST[r.st];
+      const p = PR[r.st];
+      return {
+        code: r.code, name: u.name, email: u.email, ch: r.ch, city: CITY[r.ch], date: r.date, time: r.time,
+        st: s[0], stBg: s[1], stInk: s[2], pr: p[0], prInk: p[1], prDot: p[2], prDetail: r.pr,
+        canCancel: r.st === 'active', canPresent: r.st === 'noshow',
+        mail: () => openMail(r.u, r.st === 'noshow' ? 'noshow' : 'custom'),
+        cancel: () => set({ resOv: { ...resOv, [r.code]: { st: 'cancelled', pr: 'anulowana przez admina' } }, toast: 'Anulowano ' + r.code + ' (' + u.name + '). Użytkownik dostanie e-mail.', log: addLog('ADMIN', 'Anulowanie ' + r.code + ' · ' + r.ch + ' ' + r.date + ' ' + r.time, 'OK', 'anna.admin') }),
+        present: () => set({ resOv: { ...resOv, [r.code]: { st: 'done', pr: 'oznaczona przez admina' } }, toast: r.code + ': oznaczono obecność. Nieobecność nie liczy się do limitu.', log: addLog('ADMIN', 'Korekta obecności ' + r.code + ' → obecny', 'OK', 'anna.admin') })
+      };
+    });
+
+    // users
+    const uq = (st.uq ?? '').trim().toLowerCase();
+    const ut = st.ut ?? 'all';
+    const uTabsDef = [['all', 'Wszyscy', () => true], ['admin', 'Admini', (u) => u.role === 'admin'], ['ns', 'Z nieobecnościami', (u) => u.ns >= 2], ['blocked', 'Zablokowani', (u) => u.blocked]];
+    const ubase = users.filter((u) => !uq || (u.name + ' ' + u.email).toLowerCase().includes(uq));
+    const userTabs = uTabsDef.map(([k, label, fn]) => ({ label: label + ' (' + ubase.filter(fn).length + ')', ...chip(k === ut), pick: () => set({ ut: k }) }));
+    const ufn = uTabsDef.find((x) => x[0] === ut)[2];
+    const userRows = ubase.filter(ufn).map((u) => ({
+      name: u.name, email: u.email, ini: u.name.split(' ').map((w) => w[0]).join(''), avBg: u.av,
+      role: u.role === 'admin' ? 'Admin' : 'Użytkownik', roleBg: u.role === 'admin' ? '#15171C' : '#EEEDE7', roleInk: u.role === 'admin' ? '#D4F75A' : '#3A3D44',
+      tfa: u.tfa ? '✓ tak' : '—', tfaInk: u.tfa ? '#0B7A64' : '#5B5E66',
+      res: u.res, ns: u.res ? u.ns + ' z ' + u.res + ' · ' + Math.round(u.ns / u.res * 100) + '%' : '—', warn: u.ns >= 2,
+      last: u.last, st: u.blocked ? 'Zablokowane' : 'Aktywne', stBg: u.blocked ? '#FDECEA' : '#E3F4EE', stInk: u.blocked ? '#8F1D14' : '#0B5C4C',
+      canBlock: !u.me && u.role !== 'admin', isMe: Boolean(u.me),
+      blockLabel: u.blocked ? 'Odblokuj' : 'Zablokuj', blockBd: u.blocked ? '#B9E3D6' : '#F2B8B1', blockInk: u.blocked ? '#0B5C4C' : '#8F1D14',
+      block: () => set({ userOv: { ...userOv, [u.id]: !u.blocked }, toast: (u.blocked ? 'Odblokowano konto: ' : 'Zablokowano konto: ') + u.name + '.', log: addLog('ADMIN', (u.blocked ? 'Odblokowanie' : 'Blokada') + ' konta ' + u.email, 'OK', 'anna.admin') }),
+      mail: () => openMail(u.id, u.ns >= 2 ? 'noshow' : 'custom')
+    }));
+
+    // mail dialog
+    const mail = st.mail ?? null;
+    const mu = mail ? userBy(mail.uid) : null;
+    const canSend = Boolean(mail && mail.subject.trim() && mail.body.trim());
+    const titles = {
+      ov: ['Przegląd i aktywność', 'Stan API, bazy danych i usług zewnętrznych, na żywo.'],
+      res: ['Rezerwacje', 'Wszystkie rezerwacje, obecność i nieobecności. Czas UK.'],
+      users: ['Użytkownicy', 'Konta, role, 2FA i historia nieobecności.']
+    };
+    return {
+      title: titles[view][0], subtitle: titles[view][1], clock: now,
+      liveDot: live ? '#2F9C85' : '#CFCBC2', liveAnim: live ? 'ping 1.6s ease-out infinite' : 'none',
+      navOv: nav('ov'), navRes: nav('res'), navUs: nav('users'),
+      goOverview: () => set({ view: 'ov' }), goRes: () => set({ view: 'res' }), goUsers: () => set({ view: 'users' }),
+      vOverview: view === 'ov', vRes: view === 'res', vUsers: view === 'users',
+      hasToast: Boolean(st.toast), toast: st.toast || '', noShowCount,
+      kpis, bars, services, logFilters, logRows,
+      liveStr: live ? 'true' : 'false', liveLabel: live ? '❚❚ Wstrzymaj' : '▶ Na żywo', toggleLive: () => set({ live: !live }),
+      resQuery: st.rq ?? '', onResQuery: (e) => set({ rq: e.target.value }), resCharger: rc, onResCharger: (e) => set({ rc: e.target.value }),
+      resTabs, resRows, resHas: resRows.length > 0, resEmpty: resRows.length === 0,
+      userQuery: st.uq ?? '', onUserQuery: (e) => set({ uq: e.target.value }), userTabs, userRows, usersHas: userRows.length > 0, usersEmpty: userRows.length === 0,
+      dlgOpen: Boolean(mail), mailName: mu ? mu.name : '', mailEmail: mu ? mu.email : '',
+      mailTpl: mail ? mail.tpl : 'custom', mailSubject: mail ? mail.subject : '', mailBody: mail ? mail.body : '',
+      onMailTpl: (e) => { const t = TPL[e.target.value]; set({ mail: { ...mail, tpl: e.target.value, subject: t[0], body: t[1] } }); },
+      onMailSubject: (e) => set({ mail: { ...mail, subject: e.target.value } }),
+      onMailBody: (e) => set({ mail: { ...mail, body: e.target.value } }),
+      closeMail: () => set({ mail: null }),
+      mailDisabled: canSend ? 'false' : 'true', mailOp: canSend ? 1 : 0.4,
+      sendMail: () => {
+        if (!canSend) return;
+        set({ mail: null, sent: (st.sent ?? 0) + 1, toast: 'Wysłano e-mail do: ' + mu.name + ' („' + mail.subject + '”).', log: addLog('MAIL', 'Admin → ' + mu.email + ': „' + mail.subject + '”', 'Resend 200', 'anna.admin') });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

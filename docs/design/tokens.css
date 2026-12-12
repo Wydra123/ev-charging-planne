@@ -1,0 +1,387 @@
+/*
+  EV Charging Planner — tokeny z projektu ekranów (Claude Design, stan na 12.12.2026).
+  Motyw: atrybut data-palette na <html> ("classic" domyślnie, "sakura", "paris").
+  Tryb ciemny: klasa .dark na <html> (konwencja shadcn).
+  Wartości wzięte z obiektów LIGHT, DARK i PALETTES w plikach source/*.dc.html.
+  Drobne różnice między plikami (np. warnBg) ujednolicone do wartości z ekranu Miks.
+*/
+
+:root {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --focus-ring: #2456E6;
+
+  /* Kolory paliw — takie same we wszystkich motywach */
+  --fuel-wind: #2456E6; /* Wiatr */
+  --fuel-nuclear: #7A5AF0; /* Atom */
+  --fuel-biomass: #138A72; /* Biomasa */
+  --fuel-hydro: #4BB3E6; /* Woda */
+  --fuel-solar: #F2C14E; /* Słońce */
+  --fuel-gas: #E0702F; /* Gaz */
+  --fuel-imports: #B3A89B; /* Import */
+  --fuel-other: #D9D2C7; /* Inne */
+  --fuel-coal: #5A4A3E; /* Węgiel */
+}
+
+/* Klasyczny · jasny (domyślny) */
+:root, :root[data-palette="classic"] {
+  --bg: #F5F4EF;
+  --header-bg: rgba(245,244,239,.88);
+  --surface: #FFFFFF;
+  --ink: #15171C;
+  --muted: #5B5E66;
+  --line: #E2DFD6;
+  --chip: #EEEDE7;
+  --clean: #0B7A64;
+  --fossil: #B4541E;
+  --warn-bg: #FFF0D2;
+  --warn-ink: #7A4A00;
+  --hatch: rgba(21,23,28,.10);
+  --sel-bg: #15171C;
+  --sel-ink: #F5F4EF;
+  --heat-lo: rgb(207 233 225);
+  --heat-hi: rgb(11 122 100);
+  --sea: #E9E7E0;
+  --land: #FFFFFF;
+  --land2: #F6F5F1;
+  --coast: #D5D1C7;
+  --field: #D5D1C7;
+  --busy: #CFCBC2;
+  --busy-ink: #2B2D33;
+  --grid: rgba(21,23,28,.06);
+  --today-col: rgba(212,247,90,.16);
+  --veil: rgba(245,244,239,.82);
+  --err-bg: #FDECEA;
+  --err-ink: #8F1D14;
+  --err-bd: #F2B8B1;
+  --ok-bg: #E3F4EE;
+  --ok-ink: #0B5C4C;
+  --danger: #B3261E;
+  --today-bg: #D4F75A;
+  --today-ink: #15171C;
+  --accent: #7A5AF0;
+  --accent-text: #5B3FD6;
+  --accent-soft: rgba(122,90,240,.12);
+  --avatar: #7A5AF0;
+  --cta: #D4F75A;
+  --cta-ink: #15171C;
+  --cta-tint: rgba(212,247,90,.22);
+  --cta-band: rgba(212,247,90,.5);
+  --hero: #15171C;
+  --hero-ink: #F5F4EF;
+  --hero-accent: #D4F75A;
+  --mark-ink: #D4F75A;
+}
+
+/* Klasyczny · ciemny */
+:root.dark, :root[data-palette="classic"].dark {
+  --bg: #0E1013;
+  --header-bg: rgba(14,16,19,.86);
+  --surface: #171A1F;
+  --ink: #EDEFF2;
+  --muted: #A2A7B0;
+  --line: #2A2E36;
+  --chip: #252A31;
+  --clean: #3FD3B0;
+  --fossil: #F0A06A;
+  --warn-bg: #3A2E14;
+  --warn-ink: #F4C46A;
+  --hatch: rgba(237,239,242,.12);
+  --sel-bg: #EDEFF2;
+  --sel-ink: #0E1013;
+  --heat-lo: rgb(31 58 53);
+  --heat-hi: rgb(63 211 176);
+  --sea: #101318;
+  --land: #2A2F37;
+  --land2: #1D2127;
+  --coast: #3A3F48;
+  --field: #3A3F48;
+  --busy: #3A3F48;
+  --busy-ink: #EDEFF2;
+  --grid: rgba(237,239,242,.06);
+  --today-col: rgba(212,247,90,.07);
+  --veil: rgba(23,26,31,.86);
+  --err-bg: #3A1A18;
+  --err-ink: #FFB4AB;
+  --err-bd: #6E2C26;
+  --ok-bg: #12302A;
+  --ok-ink: #7FE6CB;
+  --danger: #C9342B;
+  --today-bg: #D4F75A;
+  --today-ink: #15171C;
+  --accent: #9C83FF;
+  --accent-text: #B7A6FF;
+  --accent-soft: rgba(122,90,240,.12);
+  --avatar: #7A5AF0;
+  --cta: #D4F75A;
+  --cta-ink: #15171C;
+  --cta-tint: rgba(212,247,90,.22);
+  --cta-band: rgba(212,247,90,.5);
+  --hero: #15171C;
+  --hero-ink: #F5F4EF;
+  --hero-accent: #D4F75A;
+  --mark-ink: #0E1013;
+}
+
+/* Sakura · jasny */
+:root[data-palette="sakura"] {
+  --bg: #F7EFF3;
+  --header-bg: rgba(247,239,243,.88);
+  --surface: #FFFFFF;
+  --ink: #16131F;
+  --muted: #6A5864;
+  --line: #EBDCE3;
+  --chip: #F3E4EB;
+  --clean: #0B7A64;
+  --fossil: #B4541E;
+  --warn-bg: #FFF0D2;
+  --warn-ink: #7A4A00;
+  --hatch: rgba(22,19,31,.10);
+  --sel-bg: #16131F;
+  --sel-ink: #F7EFF3;
+  --heat-lo: rgb(207 233 225);
+  --heat-hi: rgb(11 122 100);
+  --sea: #EFE2E8;
+  --land: #FFFFFF;
+  --land2: #FBF6F8;
+  --coast: #C1A0AC;
+  --field: #C1A0AC;
+  --busy: #DCC8D1;
+  --busy-ink: #2A2230;
+  --grid: rgba(22,19,31,.06);
+  --today-col: rgba(193,160,172,.16);
+  --veil: rgba(247,239,243,.82);
+  --err-bg: #FDECEA;
+  --err-ink: #8F1D14;
+  --err-bd: #F2B8B1;
+  --ok-bg: #E3F4EE;
+  --ok-ink: #0B5C4C;
+  --danger: #B3261E;
+  --today-bg: #C1A0AC;
+  --today-ink: #16131F;
+  --accent: #4A3F4B;
+  --accent-text: #4A3F4B;
+  --accent-soft: rgba(74,63,75,.10);
+  --avatar: #806C79;
+  --cta: #C1A0AC;
+  --cta-ink: #16131F;
+  --cta-tint: rgba(193,160,172,.24);
+  --cta-band: rgba(193,160,172,.55);
+  --hero: #16131F;
+  --hero-ink: #F7EFF3;
+  --hero-accent: #F0D9E4;
+  --mark-ink: #F0D9E4;
+}
+
+/* Sakura · ciemny */
+:root[data-palette="sakura"].dark {
+  --bg: #16131F;
+  --header-bg: rgba(22,19,31,.86);
+  --surface: #211B29;
+  --ink: #F0D9E4;
+  --muted: #C1A0AC;
+  --line: #382E3E;
+  --chip: #30283A;
+  --clean: #3FD3B0;
+  --fossil: #F0A06A;
+  --warn-bg: #3A2E14;
+  --warn-ink: #F4C46A;
+  --hatch: rgba(240,217,228,.10);
+  --sel-bg: #F0D9E4;
+  --sel-ink: #16131F;
+  --heat-lo: rgb(31 58 53);
+  --heat-hi: rgb(63 211 176);
+  --sea: #110E18;
+  --land: #30283A;
+  --land2: #261F2E;
+  --coast: #4A3F4B;
+  --field: #4A3F4B;
+  --busy: #4A3F4B;
+  --busy-ink: #F0D9E4;
+  --grid: rgba(240,217,228,.06);
+  --today-col: rgba(193,160,172,.10);
+  --veil: rgba(33,27,41,.86);
+  --err-bg: #3A1A18;
+  --err-ink: #FFB4AB;
+  --err-bd: #6E2C26;
+  --ok-bg: #12302A;
+  --ok-ink: #7FE6CB;
+  --danger: #C9342B;
+  --today-bg: #F0D9E4;
+  --today-ink: #16131F;
+  --accent: #C1A0AC;
+  --accent-text: #F0D9E4;
+  --accent-soft: rgba(193,160,172,.16);
+  --avatar: #806C79;
+  --cta: #F0D9E4;
+  --cta-ink: #16131F;
+  --cta-tint: rgba(240,217,228,.12);
+  --cta-band: rgba(240,217,228,.45);
+  --hero: #4A3F4B;
+  --hero-ink: #FFFFFF;
+  --hero-accent: #F0D9E4;
+  --mark-ink: #16131F;
+}
+
+/* Paryż · jasny */
+:root[data-palette="paris"] {
+  --bg: #EEF2F5;
+  --header-bg: rgba(238,242,245,.88);
+  --surface: #FFFFFF;
+  --ink: #2A221C;
+  --muted: #605246;
+  --line: #D8E0E6;
+  --chip: #E2E9EE;
+  --clean: #0B7A64;
+  --fossil: #B4541E;
+  --warn-bg: #FFF0D2;
+  --warn-ink: #7A4A00;
+  --hatch: rgba(42,34,28,.10);
+  --sel-bg: #2A221C;
+  --sel-ink: #EEF2F5;
+  --heat-lo: rgb(207 233 225);
+  --heat-hi: rgb(11 122 100);
+  --sea: #DCE6ED;
+  --land: #FFFFFF;
+  --land2: #F5F2EE;
+  --coast: #A1947F;
+  --field: #849AAD;
+  --busy: #D2C9BC;
+  --busy-ink: #2A221C;
+  --grid: rgba(42,34,28,.06);
+  --today-col: rgba(177,199,212,.26);
+  --veil: rgba(238,242,245,.82);
+  --err-bg: #FDECEA;
+  --err-ink: #8F1D14;
+  --err-bd: #F2B8B1;
+  --ok-bg: #E3F4EE;
+  --ok-ink: #0B5C4C;
+  --danger: #B3261E;
+  --today-bg: #B1C7D4;
+  --today-ink: #2A221C;
+  --accent: #5E1C23;
+  --accent-text: #5E1C23;
+  --accent-soft: rgba(94,28,35,.08);
+  --avatar: #5E1C23;
+  --cta: #B1C7D4;
+  --cta-ink: #2A221C;
+  --cta-tint: rgba(177,199,212,.30);
+  --cta-band: rgba(177,199,212,.6);
+  --hero: #605246;
+  --hero-ink: #F6F2EC;
+  --hero-accent: #B1C7D4;
+  --mark-ink: #B1C7D4;
+}
+
+/* Paryż · ciemny */
+:root[data-palette="paris"].dark {
+  --bg: #1B1714;
+  --header-bg: rgba(27,23,20,.86);
+  --surface: #26201C;
+  --ink: #EEF2F5;
+  --muted: #A1947F;
+  --line: #3A322B;
+  --chip: #342C26;
+  --clean: #3FD3B0;
+  --fossil: #F0A06A;
+  --warn-bg: #3A2E14;
+  --warn-ink: #F4C46A;
+  --hatch: rgba(238,242,245,.10);
+  --sel-bg: #B1C7D4;
+  --sel-ink: #1B1714;
+  --heat-lo: rgb(31 58 53);
+  --heat-hi: rgb(63 211 176);
+  --sea: #141110;
+  --land: #342C26;
+  --land2: #2A2420;
+  --coast: #605246;
+  --field: #605246;
+  --busy: #605246;
+  --busy-ink: #EEF2F5;
+  --grid: rgba(238,242,245,.06);
+  --today-col: rgba(177,199,212,.08);
+  --veil: rgba(38,32,28,.86);
+  --err-bg: #3A1A18;
+  --err-ink: #FFB4AB;
+  --err-bd: #6E2C26;
+  --ok-bg: #12302A;
+  --ok-ink: #7FE6CB;
+  --danger: #C9342B;
+  --today-bg: #B1C7D4;
+  --today-ink: #1B1714;
+  --accent: #849AAD;
+  --accent-text: #B1C7D4;
+  --accent-soft: rgba(177,199,212,.14);
+  --avatar: #5E1C23;
+  --cta: #B1C7D4;
+  --cta-ink: #1B1714;
+  --cta-tint: rgba(177,199,212,.10);
+  --cta-band: rgba(177,199,212,.45);
+  --hero: #605246;
+  --hero-ink: #F6F2EC;
+  --hero-accent: #B1C7D4;
+  --mark-ink: #1B1714;
+}
+
+/* Tailwind 4: udostępnia tokeny jako klasy, np. bg-surface, text-muted, bg-cta, font-display */
+@theme inline {
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-bg: var(--bg);
+  --color-header-bg: var(--header-bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-chip: var(--chip);
+  --color-clean: var(--clean);
+  --color-fossil: var(--fossil);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-hatch: var(--hatch);
+  --color-sel-bg: var(--sel-bg);
+  --color-sel-ink: var(--sel-ink);
+  --color-heat-lo: var(--heat-lo);
+  --color-heat-hi: var(--heat-hi);
+  --color-sea: var(--sea);
+  --color-land: var(--land);
+  --color-land2: var(--land2);
+  --color-coast: var(--coast);
+  --color-field: var(--field);
+  --color-busy: var(--busy);
+  --color-busy-ink: var(--busy-ink);
+  --color-grid: var(--grid);
+  --color-today-col: var(--today-col);
+  --color-veil: var(--veil);
+  --color-err-bg: var(--err-bg);
+  --color-err-ink: var(--err-ink);
+  --color-err-bd: var(--err-bd);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-ink: var(--ok-ink);
+  --color-danger: var(--danger);
+  --color-today-bg: var(--today-bg);
+  --color-today-ink: var(--today-ink);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-avatar: var(--avatar);
+  --color-cta: var(--cta);
+  --color-cta-ink: var(--cta-ink);
+  --color-cta-tint: var(--cta-tint);
+  --color-cta-band: var(--cta-band);
+  --color-hero: var(--hero);
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-accent: var(--hero-accent);
+  --color-mark-ink: var(--mark-ink);
+  --color-fuel-wind: var(--fuel-wind);
+  --color-fuel-nuclear: var(--fuel-nuclear);
+  --color-fuel-biomass: var(--fuel-biomass);
+  --color-fuel-hydro: var(--fuel-hydro);
+  --color-fuel-solar: var(--fuel-solar);
+  --color-fuel-gas: var(--fuel-gas);
+  --color-fuel-imports: var(--fuel-imports);
+  --color-fuel-other: var(--fuel-other);
+  --color-fuel-coal: var(--fuel-coal);
+}

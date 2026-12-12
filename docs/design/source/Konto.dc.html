@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Moje konto — EV Charging Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes slideIn{from{transform:translateY(-12px);opacity:0}}
+@media (max-width: 420px){.remIcon{display:none!important}}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2456E6;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.navInline,.seg,.iconBtn{display:flex}
+.menuBtn{display:none}
+@media (max-width: 960px){.navInline,.seg,.iconBtn{display:none}.menuBtn{display:flex}}
+@media (max-width: 560px){.themeName{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.themeRow{justify-content:center}.palSub{display:none}}
+</style>
+</helmet>
+<div style="background: {{t.bg}}; color: {{t.ink}}; font-family: Geist, system-ui, sans-serif; font-size: 16px; line-height: 1.5; transition: background .3s, color .3s">
+  <header style="position: sticky; top: 0; z-index: 50; background: {{t.headerBg}}; backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid {{t.line}}; box-shadow: {{headerShadow}}; transition: box-shadow .25s">
+    <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; min-height: 68px; padding: 12px 32px; display: flex; align-items: center; gap: 16px 24px">
+      <a href="Main.dc.html" aria-label="EV Charging Planner — strona główna" style="display: flex; align-items: center; gap: 10px; text-decoration: none; flex: 0 0 auto">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="display: block"><rect width="36" height="36" rx="10" fill="#15171C"></rect><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".12"></rect><rect x="4.2" y="19" width="3.6" height="8" rx="1.8" fill="#2F5F56"></rect><rect x="10.2" y="15" width="3.6" height="12" rx="1.8" fill="#2F9C85"></rect><rect x="16.2" y="9" width="3.6" height="18" rx="1.8" fill="#D4F75A"></rect><rect x="22.2" y="14" width="3.6" height="13" rx="1.8" fill="#2F9C85"></rect><rect x="28.2" y="18" width="3.6" height="9" rx="1.8" fill="#2F5F56"></rect></svg>
+      </a>
+      <nav class="navInline" aria-label="Główna nawigacja" style="flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="Main.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Miks energii</a>
+        <a href="Okno.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Okno ładowania</a>
+        <a href="Rezerwacja.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Rezerwacja</a>
+        <a href="Moje.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Moje rezerwacje</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 10px; margin-left: auto">
+        <div class="seg" role="group" aria-label="Język" style="border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+          <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">PL</button>
+          <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">EN</button>
+        </div>
+        <a href="Konto.dc.html" aria-current="page" aria-label="Moje konto" title="Moje konto" style="flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; background: {{t.avatar}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 700 14px Geist, sans-serif; text-decoration: none; box-shadow: 0 0 0 3px {{t.bg}}, 0 0 0 5px {{t.avatar}}; ">KD</a>
+        <button class="menuBtn" type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuOpenStr}}" aria-controls="app-menu" aria-label="Menu" style="flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 999px; border: 1px solid {{t.line}}; background: {{menuBtnBg}}; color: {{t.ink}}; align-items: center; cursor: pointer">
+          <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></sc-if>
+          <sc-if value="{{menuClosed}}" hint-placeholder-val="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+      <div id="app-menu" style="position: absolute; left: 0; right: 0; top: 100%; background: {{t.surface}}; color: {{t.ink}}; border-bottom: 1px solid {{t.line}}; box-shadow: 0 16px 32px rgba(0,0,0,.14)">
+        <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+          <nav aria-label="Menu" style="display: flex; flex-direction: column; gap: 4px">
+            <a href="Main.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg>Miks energii</a>
+            <a href="Okno.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>Okno ładowania</a>
+            <a href="Rezerwacja.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Rezerwacja</a>
+            <a href="Moje.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Moje rezerwacje</a>
+            <a href="Konto.dc.html" aria-current="page" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: {{t.chip}}; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Moje konto</a>
+          </nav>
+          <div style="display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid {{t.line}}">
+            <span style="font-size: 14px; font-weight: 600; width: 52px">Język</span>
+            <div role="group" aria-label="Język" style="display: flex; border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+              <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">Polski</button>
+              <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">English</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </header>
+  <main style="max-width: 1200px; margin: 0 auto; padding: 44px 32px 64px; display: flex; flex-direction: column; gap: 24px">
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">Ustawienia</p>
+      <h1 style="text-wrap: balance; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 46px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600">Moje konto</h1>
+      <p style="margin: 0; color: {{t.muted}}">Dane kontaktowe i wygląd aplikacji. Język zmienisz w menu na górze strony.</p>
+    </section>
+
+    <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+      <p role="status" style="animation: slideIn .4s ease-out; margin: 0; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: {{t.okBg}}; color: {{t.okInk}}; font-weight: 600">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>
+        Zapisano zmiany
+      </p>
+    </sc-if>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <form aria-labelledby="personal-title" style="flex: 3 1 520px; min-width: 0; box-sizing: border-box; padding: 28px; border-radius: 20px; background: {{t.surface}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span aria-hidden="true" style="flex: 0 0 64px; width: 64px; height: 64px; border-radius: 999px; background: {{t.avatar}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 700 22px 'Bricolage Grotesque', sans-serif">{{initials}}</span>
+          <div style="min-width: 0">
+            <p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600; overflow-wrap: anywhere">{{fullName}}</p>
+            <p style="margin: 0; font-size: 14px; color: {{t.muted}}; overflow-wrap: anywhere">{{savedEmail}}</p>
+          </div>
+        </div>
+        <h2 id="personal-title" style="margin: 4px 0 0; padding-top: 18px; border-top: 1px solid {{t.line}}; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600">Dane osobowe</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <label style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Imię
+            <input type="text" autocomplete="given-name" value="{{form.first}}" onChange="{{onFirst}}" style="width: 100%; box-sizing: border-box; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid {{t.field}}; background: {{t.surface}}; color: {{t.ink}}; font: 400 16px Geist, sans-serif">
+          </label>
+          <label style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Nazwisko
+            <input type="text" autocomplete="family-name" value="{{form.last}}" onChange="{{onLast}}" style="width: 100%; box-sizing: border-box; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid {{t.field}}; background: {{t.surface}}; color: {{t.ink}}; font: 400 16px Geist, sans-serif">
+          </label>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="acc-email" style="font-weight: 600; font-size: 14px">E-mail</label>
+          <div style="position: relative">
+            <input id="acc-email" type="email" value="{{savedEmail}}" readonly="" aria-readonly="true" aria-describedby="email-hint" style="width: 100%; box-sizing: border-box; min-width: 0; min-height: 48px; padding: 0 44px 0 14px; border-radius: 10px; border: 1px solid {{t.line}}; background: {{t.chip}}; color: {{t.muted}}; font: 400 16px Geist, sans-serif; text-overflow: ellipsis; cursor: default">
+            <span style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; color: {{t.muted}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 18px"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+          </div>
+          <span id="email-hint" style="font-size: 13px; color: {{t.muted}}">To adres logowania i przypomnień — nie można go zmienić.</span>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Numer telefonu
+          <input type="tel" autocomplete="tel" value="{{form.phone}}" onChange="{{onPhone}}" aria-invalid="{{phoneInvalid}}" aria-describedby="phone-hint" style="width: 100%; box-sizing: border-box; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid {{phoneBd}}; background: {{t.surface}}; color: {{t.ink}}; font: 400 16px Geist, sans-serif">
+          <span id="phone-hint" style="font-weight: 500; font-size: 13px; color: {{phoneHintInk}}">{{phoneHint}}</span>
+        </label>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px">
+          <button type="button" onClick="{{save}}" aria-disabled="{{saveDisabled}}" style="min-height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: {{t.ink}}; color: {{t.bg}}; opacity: {{saveOp}}; font: 700 15px Geist, sans-serif; cursor: pointer; transition: opacity .2s">Zapisz zmiany</button>
+          <button type="button" onClick="{{reset}}" style="min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; opacity: {{resetOp}}; font: 600 15px Geist, sans-serif; cursor: pointer">Cofnij zmiany</button>
+        </div>
+      </form>
+
+      <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <div style="box-sizing: border-box; padding: 28px; border-radius: 20px; background: {{t.surface}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 16px">
+          <div>
+            <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600">Personalizacja</h2>
+            <p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">Wybór zapisuje się na koncie, więc działa na każdym urządzeniu.</p>
+          </div>
+          <fieldset style="border: 0; margin: 0; padding: 0">
+            <legend style="padding: 0; margin-bottom: 10px; font-weight: 600">Tryb</legend>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{themes}}" as="o" hint-placeholder-count="3">
+                <label style="display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 14px; border: {{o.bw}} solid {{o.bd}}; cursor: pointer; transition: border-color .2s">
+                  <span aria-hidden="true" style="position: relative; display: block; height: 72px; border-radius: 9px; background: {{o.preview}}; overflow: hidden; border: 1px solid {{t.line}}">
+                    <span style="position: absolute; left: 10px; top: 10px; width: 46%; height: 8px; border-radius: 999px; background: {{o.bar}}"></span>
+                    <span style="position: absolute; left: 10px; top: 24px; width: 30%; height: 8px; border-radius: 999px; background: {{o.bar}}; opacity: .6"></span>
+                    <span style="position: absolute; right: 10px; bottom: 10px; width: 18px; height: 18px; border-radius: 50%; background: {{o.dot}}"></span>
+                  </span>
+                  <span class="themeRow" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">
+                    <input type="radio" name="theme" checked="{{o.checked}}" onChange="{{o.pick}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.accent}}"><span class="themeName">{{o.label}}</span>
+                  </span>
+                </label>
+              </sc-for>
+            </div>
+          </fieldset>
+          <p style="margin: 0; font-size: 13px; color: {{t.muted}}">„Systemowy” dopasowuje się do ustawień telefonu lub komputera.</p>
+          <fieldset style="border: 0; margin: 0; padding: 0">
+            <legend style="padding: 0; margin-bottom: 10px; font-weight: 600">Kolory</legend>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{palettes}}" as="o" hint-placeholder-count="3">
+                <label style="display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 14px; border: {{o.bw}} solid {{o.bd}}; cursor: pointer; transition: border-color .2s">
+                  <span aria-hidden="true" style="display: flex; height: 72px; border-radius: 9px; overflow: hidden; border: 1px solid {{t.line}}">
+                    <sc-for list="{{o.sw}}" as="c" hint-placeholder-count="5">
+                      <span style="flex: 1 1 0; min-width: 0; background: {{c.c}}"></span>
+                    </sc-for>
+                  </span>
+                  <span class="themeRow" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">
+                    <input type="radio" name="palette" checked="{{o.checked}}" onChange="{{o.pick}}" aria-label="{{o.aria}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.accent}}"><span class="themeName">{{o.label}}</span>
+                  </span>
+                  <span class="palSub" style="font-size: 13px; line-height: 1.35; color: {{t.muted}}">{{o.sub}}</span>
+                </label>
+              </sc-for>
+            </div>
+          </fieldset>
+          <p style="margin: 0; font-size: 13px; color: {{t.muted}}">Kolory paliw i czystej energii na wykresach są takie same w każdym motywie.</p>
+        </div>
+
+        <div style="box-sizing: border-box; padding: 28px; border-radius: 20px; background: {{t.surface}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 16px">
+          <div>
+            <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600">Powiadomienia</h2>
+            <p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">Przypomnimy Ci e-mailem o zbliżającej się rezerwacji.</p>
+          </div>
+          <button type="button" role="switch" aria-checked="{{remOnStr}}" onClick="{{toggleRem}}" style="width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 14px; border-radius: 14px; border: 1px solid {{remBd}}; background: transparent; color: {{t.ink}}; text-align: left; font: inherit; cursor: pointer; transition: border-color .2s">
+            <span class="remIcon" style="flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; background: {{remIconBg}}; color: {{remIconInk}}; display: flex; align-items: center; justify-content: center; transition: background .2s"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0">
+              <span style="display: block; font-weight: 600">Przypomnienia e-mail</span>
+              <span style="display: block; font-size: 13px; color: {{t.muted}}; overflow-wrap: anywhere">{{remSub}}</span>
+            </span>
+            <span aria-hidden="true" style="flex: 0 0 48px; position: relative; width: 48px; height: 28px; border-radius: 999px; background: {{swBg}}; transition: background .2s">
+              <span style="position: absolute; top: 3px; left: {{swX}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .2s"></span>
+            </span>
+          </button>
+          <sc-if value="{{remOn}}" hint-placeholder-val="{{true}}">
+            <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0">
+              <legend style="padding: 0; margin-bottom: 8px; font-weight: 600">Kiedy przypomnieć</legend>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px">
+                <sc-for list="{{leads}}" as="l" hint-placeholder-count="4">
+                  <button type="button" onClick="{{l.pick}}" aria-pressed="{{l.pressed}}" style="min-height: 44px; min-width: 0; padding: 0 6px; border-radius: 10px; border: 1px solid {{l.bd}}; background: {{l.bg}}; color: {{l.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer; transition: background .2s, color .2s">{{l.label}}</button>
+                </sc-for>
+              </div>
+            </fieldset>
+            <p style="margin: 0; font-size: 13px; color: {{t.muted}}">Zmiana dotyczy też nadchodzących rezerwacji, dla których przypomnienie jeszcze nie wyszło. Odwołane rezerwacje nie dostają przypomnień.</p>
+          </sc-if>
+        </div>
+
+        <div style="box-sizing: border-box; padding: 24px 28px; border-radius: 20px; background: {{t.surface}}; border: 1px solid {{t.line}}; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+          <div>
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">Sesja</h2>
+            <p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">Wylogujesz się na tym urządzeniu.</p>
+          </div>
+          <a href="Login.dc.html" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.errBd}}; color: {{t.errInk}}; font-weight: 600">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"></path></svg>
+            Wyloguj się
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Jasny","Ciemny","Systemowy"],"default":"Jasny"},"motyw":{"editor":"enum","options":["Klasyczny","Sakura","Paryż"],"default":"Klasyczny"},"$preview":{"width":1440,"height":1440}}'>
+const LIGHT = { accent: '#7A5AF0', bg: '#F5F4EF', headerBg: 'rgba(245,244,239,.88)', surface: '#FFFFFF', ink: '#15171C', muted: '#5B5E66', line: '#E2DFD6', chip: '#EEEDE7', field: '#D5D1C7', okBg: '#E3F4EE', okInk: '#0B5C4C', errInk: '#8F1D14', errBd: '#F2B8B1' };
+const DARK = { accent: '#9C83FF', bg: '#0E1013', headerBg: 'rgba(14,16,19,.86)', surface: '#171A1F', ink: '#EDEFF2', muted: '#A2A7B0', line: '#2A2E36', chip: '#252A31', field: '#3A3F48', okBg: '#12302A', okInk: '#7FE6CB', errInk: '#FFB4AB', errBd: '#6E2C26' };
+const PALETTES = {
+  classic: { light: {"accent": "#7A5AF0", "accentText": "#5B3FD6", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#D4F75A"}, dark: {"accent": "#9C83FF", "accentText": "#B7A6FF", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#0E1013"} },
+  sakura: { light: {"bg": "#F7EFF3", "headerBg": "rgba(247,239,243,.88)", "surface": "#FFFFFF", "ink": "#16131F", "muted": "#6A5864", "line": "#EBDCE3", "chip": "#F3E4EB", "field": "#C1A0AC", "sea": "#EFE2E8", "land": "#FFFFFF", "land2": "#FBF6F8", "coast": "#C1A0AC", "busy": "#DCC8D1", "busyInk": "#2A2230", "hatch": "rgba(22,19,31,.10)", "grid": "rgba(22,19,31,.06)", "todayCol": "rgba(193,160,172,.16)", "veil": "rgba(247,239,243,.82)", "selBg": "#16131F", "selInk": "#F7EFF3", "todayBg": "#C1A0AC", "todayInk": "#16131F", "accent": "#4A3F4B", "accentText": "#4A3F4B", "accentSoft": "rgba(74,63,75,.10)", "avatar": "#806C79", "cta": "#C1A0AC", "ctaInk": "#16131F", "ctaTint": "rgba(193,160,172,.24)", "ctaBand": "rgba(193,160,172,.55)", "hero": "#16131F", "heroInk": "#F7EFF3", "heroAccent": "#F0D9E4", "markInk": "#F0D9E4"}, dark: {"bg": "#16131F", "headerBg": "rgba(22,19,31,.86)", "surface": "#211B29", "ink": "#F0D9E4", "muted": "#C1A0AC", "line": "#382E3E", "chip": "#30283A", "field": "#4A3F4B", "sea": "#110E18", "land": "#30283A", "land2": "#261F2E", "coast": "#4A3F4B", "busy": "#4A3F4B", "busyInk": "#F0D9E4", "hatch": "rgba(240,217,228,.10)", "grid": "rgba(240,217,228,.06)", "todayCol": "rgba(193,160,172,.10)", "veil": "rgba(33,27,41,.86)", "selBg": "#F0D9E4", "selInk": "#16131F", "todayBg": "#F0D9E4", "todayInk": "#16131F", "accent": "#C1A0AC", "accentText": "#F0D9E4", "accentSoft": "rgba(193,160,172,.16)", "avatar": "#806C79", "cta": "#F0D9E4", "ctaInk": "#16131F", "ctaTint": "rgba(240,217,228,.12)", "ctaBand": "rgba(240,217,228,.45)", "hero": "#4A3F4B", "heroInk": "#FFFFFF", "heroAccent": "#F0D9E4", "markInk": "#16131F"} },
+  paris: { light: {"bg": "#EEF2F5", "headerBg": "rgba(238,242,245,.88)", "surface": "#FFFFFF", "ink": "#2A221C", "muted": "#605246", "line": "#D8E0E6", "chip": "#E2E9EE", "field": "#849AAD", "sea": "#DCE6ED", "land": "#FFFFFF", "land2": "#F5F2EE", "coast": "#A1947F", "busy": "#D2C9BC", "busyInk": "#2A221C", "hatch": "rgba(42,34,28,.10)", "grid": "rgba(42,34,28,.06)", "todayCol": "rgba(177,199,212,.26)", "veil": "rgba(238,242,245,.82)", "selBg": "#2A221C", "selInk": "#EEF2F5", "todayBg": "#B1C7D4", "todayInk": "#2A221C", "accent": "#5E1C23", "accentText": "#5E1C23", "accentSoft": "rgba(94,28,35,.08)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#2A221C", "ctaTint": "rgba(177,199,212,.30)", "ctaBand": "rgba(177,199,212,.6)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#B1C7D4"}, dark: {"bg": "#1B1714", "headerBg": "rgba(27,23,20,.86)", "surface": "#26201C", "ink": "#EEF2F5", "muted": "#A1947F", "line": "#3A322B", "chip": "#342C26", "field": "#605246", "sea": "#141110", "land": "#342C26", "land2": "#2A2420", "coast": "#605246", "busy": "#605246", "busyInk": "#EEF2F5", "hatch": "rgba(238,242,245,.10)", "grid": "rgba(238,242,245,.06)", "todayCol": "rgba(177,199,212,.08)", "veil": "rgba(38,32,28,.86)", "selBg": "#B1C7D4", "selInk": "#1B1714", "todayBg": "#B1C7D4", "todayInk": "#1B1714", "accent": "#849AAD", "accentText": "#B1C7D4", "accentSoft": "rgba(177,199,212,.14)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#1B1714", "ctaTint": "rgba(177,199,212,.10)", "ctaBand": "rgba(177,199,212,.45)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#1B1714"} }
+};
+const PAL_KEYS = { 'Klasyczny': 'classic', 'Sakura': 'sakura', 'Paryż': 'paris' };
+const SAVED = { first: 'Kasia', last: 'Dąbrowska', email: 'kasia.demo@example.com', phone: '+44 7700 900123' };
+const THEMES = [
+  { key: 'light', label: 'Jasny' },
+  { key: 'dark', label: 'Ciemny' },
+  { key: 'system', label: 'Systemowy' }
+];
+const PAL_LIST = [
+  { key: 'classic', label: 'Klasyczny', sub: 'Grafit i limonka', sw: ['#15171C', '#F5F4EF', '#D4F75A', '#7A5AF0', '#2F9C85'] },
+  { key: 'sakura', label: 'Sakura', sub: 'Wrzos i śliwka', sw: ['#16131F', '#F0D9E4', '#C1A0AC', '#4A3F4B', '#806C79'] },
+  { key: 'paris', label: 'Paryż', sub: 'Błękit, piaskowiec i cegła', sw: ['#B1C7D4', '#849AAD', '#A1947F', '#605246', '#5E1C23'] }
+];
+const LEADS = [[30, '30 min'], [60, '1 h'], [120, '2 h'], [1440, '24 h']];
+const THEME_KEYS = { 'Jasny': 'light', 'Ciemny': 'dark', 'Systemowy': 'system' };
+
+class Component extends DCLogic {
+  bindScroll() {
+    this.onScroll = () => {
+      const s = window.scrollY > 4;
+      if (s !== Boolean((this.state || {}).scrolled)) this.setState({ scrolled: s });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+  }
+  unbindScroll() { window.removeEventListener('scroll', this.onScroll); }
+  headerVals(t, dark) {
+    const st = this.state || {};
+    const lang = st.lang ?? 'pl';
+    const menu = Boolean(st.menu);
+    const seg = (on) => ({ bg: on ? t.chip : 'transparent', ink: on ? t.ink : t.muted });
+    const sPl = seg(lang === 'pl');
+    const sEn = seg(lang === 'en');
+    const sLi = seg(!dark);
+    const sDk = seg(dark);
+    return {
+      dark, light: !dark, menuOpen: menu, menuClosed: !menu, menuOpenStr: menu ? 'true' : 'false',
+      menuBtnBg: menu ? t.chip : 'transparent',
+      headerShadow: st.scrolled ? '0 8px 24px rgba(0,0,0,.10)' : 'none',
+      plOn: lang === 'pl' ? 'true' : 'false', enOn: lang === 'en' ? 'true' : 'false',
+      plBg: sPl.bg, plInk: sPl.ink, enBg: sEn.bg, enInk: sEn.ink,
+      lightOn: dark ? 'false' : 'true', darkOn: dark ? 'true' : 'false',
+      lightBg: sLi.bg, lightInk: sLi.ink, darkBg: sDk.bg, darkInk: sDk.ink,
+      setPl: () => this.setState({ lang: 'pl' }), setEn: () => this.setState({ lang: 'en' }),
+      setLight: () => this.setState({ dark: false }), setDarkMode: () => this.setState({ dark: true }),
+      toggleDark: () => this.setState({ dark: !dark }),
+      toggleMenu: () => this.setState({ menu: !menu })
+    };
+  }
+  notifVals(t, saved) {
+    const st = this.state || {};
+    const on = st.remOn ?? true;
+    const lead = st.lead ?? 60;
+    const L = LEADS.find((x) => x[0] === lead) || LEADS[1];
+    return {
+      remOn: on, remOnStr: on ? 'true' : 'false', remBd: on ? t.accent : t.line,
+      remIconBg: on ? t.accent : t.chip, remIconInk: on ? '#FFFFFF' : t.muted,
+      remSub: on ? L[1] + ' przed startem' : 'Wyłączone — nie wyślemy przypomnień',
+      swBg: on ? t.accent : t.field, swX: on ? 23 : 3,
+      toggleRem: () => this.setState({ remOn: !on }),
+      leads: LEADS.map(([m, label]) => ({
+        label, pressed: m === lead ? 'true' : 'false', bg: m === lead ? t.ink : 'transparent', ink: m === lead ? t.bg : t.ink,
+        bd: m === lead ? t.ink : t.line, pick: () => this.setState({ lead: m })
+      })),
+    };
+  }
+  componentDidMount() { this.bindScroll(); }
+  componentWillUnmount() { this.unbindScroll(); }
+  renderVals() {
+    const st = this.state || {};
+    const theme = st.theme ?? THEME_KEYS[this.props.theme] ?? 'light';
+    const sysDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const dark = theme === 'dark' || (theme === 'system' && sysDark);
+    const palKey = (this.state || {}).pal ?? PAL_KEYS[this.props.motyw] ?? 'classic';
+    const t = { ...(dark ? DARK : LIGHT), ...(PALETTES[palKey] || PALETTES.classic)[dark ? 'dark' : 'light'] };
+    const saved = st.saved ?? SAVED;
+    const form = st.form ?? saved;
+    const set = (k) => (e) => this.setState({ form: { ...form, [k]: e.target.value }, toast: false });
+    const phoneOk = form.phone.trim() === '' || /^\+?[0-9 ()-]{7,20}$/.test(form.phone.trim());
+    const dirty = JSON.stringify(form) !== JSON.stringify(saved);
+    const canSave = dirty && phoneOk;
+    const initials = ((form.first[0] || '') + (form.last[0] || '')).toUpperCase() || '?';
+    return {
+      ...this.headerVals(t, dark),
+      t, form, initials,
+      fullName: (saved.first + ' ' + saved.last).trim(), savedEmail: saved.email,
+      phoneInvalid: phoneOk ? 'false' : 'true', phoneBd: phoneOk ? t.field : t.errInk,
+      phoneHint: phoneOk ? 'Opcjonalnie — do kontaktu w sprawie rezerwacji.' : 'Numer może zawierać tylko cyfry, spacje i znak +.',
+      phoneHintInk: phoneOk ? t.muted : t.errInk,
+      saveDisabled: canSave ? 'false' : 'true', saveOp: canSave ? 1 : 0.4, resetOp: dirty ? 1 : 0.5,
+      toast: Boolean(st.toast),
+      onFirst: set('first'), onLast: set('last'), onPhone: set('phone'),
+      save: () => { if (canSave) this.setState({ saved: form, form, toast: true }); },
+      reset: () => this.setState({ form: saved, toast: false }),
+      ...this.notifVals(t, saved),
+      themes: THEMES.map((o) => {
+        const pl = PALETTES[palKey] || PALETTES.classic;
+        const L = { ...LIGHT, ...pl.light };
+        const D = { ...DARK, ...pl.dark };
+        const look = { light: [L.bg, L.ink, L.cta], dark: [D.bg, D.ink, D.cta], system: ['linear-gradient(135deg, ' + L.bg + ' 0 50%, ' + D.bg + ' 50% 100%)', L.accent, L.cta] }[o.key];
+        return {
+          ...o, preview: look[0], bar: look[1], dot: look[2],
+          checked: o.key === theme, bd: o.key === theme ? t.accent : t.line, bw: o.key === theme ? '2px' : '1px',
+          pick: () => this.setState({ theme: o.key })
+        };
+      }),
+      palettes: PAL_LIST.map((o) => ({
+        ...o, sw: o.sw.map((c) => ({ c })), aria: o.label + ' — ' + o.sub,
+        checked: o.key === palKey, bd: o.key === palKey ? t.accent : t.line, bw: o.key === palKey ? '2px' : '1px',
+        pick: () => this.setState({ pal: o.key })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Rezerwacja potwierdzona — EV Charging Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+@keyframes breathe{50%{opacity:.12}}
+.blades{transform-box:fill-box;transform-origin:center;animation:spin 2.6s linear infinite}
+.flow{stroke-dasharray:4 12;animation:flow 1s linear infinite}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.2s ease-out infinite}
+.breathe{animation:breathe 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.navInline,.seg,.iconBtn{display:flex}
+.menuBtn{display:none}
+@media (max-width: 960px){.navInline,.seg,.iconBtn{display:none}.menuBtn{display:flex}}
+</style>
+</helmet>
+<div style="background: {{t.bg}}; color: {{t.ink}}; font-family: Geist, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <header style="position: sticky; top: 0; z-index: 50; background: {{t.headerBg}}; backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid {{t.line}}; box-shadow: {{headerShadow}}; transition: box-shadow .25s">
+    <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; min-height: 68px; padding: 12px 32px; display: flex; align-items: center; gap: 16px 24px">
+      <a href="Main.dc.html" aria-label="EV Charging Planner — strona główna" style="display: flex; align-items: center; gap: 10px; text-decoration: none; flex: 0 0 auto">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="display: block"><rect width="36" height="36" rx="10" fill="#15171C"></rect><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".12"></rect><rect x="4.2" y="19" width="3.6" height="8" rx="1.8" fill="#2F5F56"></rect><rect x="10.2" y="15" width="3.6" height="12" rx="1.8" fill="#2F9C85"></rect><rect x="16.2" y="9" width="3.6" height="18" rx="1.8" fill="#D4F75A"></rect><rect x="22.2" y="14" width="3.6" height="13" rx="1.8" fill="#2F9C85"></rect><rect x="28.2" y="18" width="3.6" height="9" rx="1.8" fill="#2F5F56"></rect></svg>
+      </a>
+      <nav class="navInline" aria-label="Główna nawigacja" style="flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="Main.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Miks energii</a>
+        <a href="Okno.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Okno ładowania</a>
+        <a href="Rezerwacja.dc.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; background: {{t.ink}}; color: {{t.bg}}">Rezerwacja</a>
+        <a href="Moje.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Moje rezerwacje</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 10px; margin-left: auto">
+        <div class="seg" role="group" aria-label="Język" style="border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+          <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">PL</button>
+          <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">EN</button>
+        </div>
+        <a href="Konto.dc.html" aria-label="Moje konto" title="Moje konto" style="flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; background: {{t.avatar}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 700 14px Geist, sans-serif; text-decoration: none; ">KD</a>
+        <button class="menuBtn" type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuOpenStr}}" aria-controls="app-menu" aria-label="Menu" style="flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 999px; border: 1px solid {{t.line}}; background: {{menuBtnBg}}; color: {{t.ink}}; align-items: center; cursor: pointer">
+          <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></sc-if>
+          <sc-if value="{{menuClosed}}" hint-placeholder-val="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+      <div id="app-menu" style="position: absolute; left: 0; right: 0; top: 100%; background: {{t.surface}}; color: {{t.ink}}; border-bottom: 1px solid {{t.line}}; box-shadow: 0 16px 32px rgba(0,0,0,.14)">
+        <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+          <nav aria-label="Menu" style="display: flex; flex-direction: column; gap: 4px">
+            <a href="Main.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg>Miks energii</a>
+            <a href="Okno.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>Okno ładowania</a>
+            <a href="Rezerwacja.dc.html" aria-current="page" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: {{t.chip}}; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Rezerwacja</a>
+            <a href="Moje.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Moje rezerwacje</a>
+            <a href="Konto.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Moje konto</a>
+          </nav>
+          <div style="display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid {{t.line}}">
+            <span style="font-size: 14px; font-weight: 600; width: 52px">Język</span>
+            <div role="group" aria-label="Język" style="display: flex; border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+              <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">Polski</button>
+              <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">English</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 44px 32px 64px">
+    <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+      <div style="flex: 2 1 640px; min-width: 0; box-sizing: border-box; padding: 24px; border-radius: 20px; background: {{t.hero}}; color: {{t.heroInk}}; display: flex; flex-direction: column; justify-content: space-between; gap: 16px">
+        <p aria-live="polite" style="margin: 0; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px; background: #252A31; font-weight: 600; font-size: 14px">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: {{dot}}; transition: background .4s"></span>{{status}}
+        </p>
+
+        <svg viewBox="0 0 900 340" role="img" aria-label="Animacja: auto podłącza się do ładowarki LDN-01 i zaczyna pobierać czystą energię" style="width: 100%; height: auto">
+          <circle cx="840" cy="56" r="22" fill="#F2C14E"></circle>
+          <circle cx="840" cy="56" r="22" fill="none" stroke="#F2C14E" stroke-width="2" class="ring" style="animation-duration: 3s"></circle>
+          <rect x="0" y="290" width="900" height="4" rx="2" fill="#2A2E36"></rect>
+          <g transform="translate(62 96)">
+            <line x1="0" y1="0" x2="0" y2="194" stroke="#A2A7B0" stroke-width="5" stroke-linecap="round"></line>
+            <g class="blades">
+              <circle r="56" fill="none"></circle>
+              <path d="M0 0 L-5 -50 Q0 -57 5 -50 Z" fill="#EDEFF2"></path>
+              <path d="M0 0 L-5 -50 Q0 -57 5 -50 Z" fill="#EDEFF2" transform="rotate(120)"></path>
+              <path d="M0 0 L-5 -50 Q0 -57 5 -50 Z" fill="#EDEFF2" transform="rotate(240)"></path>
+            </g>
+            <circle r="7" fill="{{t.heroAccent}}"></circle>
+          </g>
+          <path d="M62 288 Q 96 300 130 272" fill="none" stroke="{{t.heroAccent}}" stroke-width="3" stroke-linecap="round" class="flow"></path>
+
+          <rect x="130" y="130" width="60" height="160" rx="14" fill="#252A31" stroke="#3A3F48" stroke-width="2"></rect>
+          <rect x="142" y="148" width="36" height="26" rx="5" style="fill: {{screen}}; transition: fill .5s"></rect>
+          <text x="160" y="200" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#A2A7B0">LDN-01</text>
+
+          <path d="M190 214 C 260 330, 440 330, 532 236" fill="none" stroke="#3A3F48" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M190 214 C 260 330, 440 330, 532 236" pathLength="100" fill="none" stroke="#EDEFF2" stroke-width="6" stroke-linecap="round" style="stroke-dasharray: 100; stroke-dashoffset: {{cable}}; transition: stroke-dashoffset .9s ease-in-out"></path>
+          <rect x="518" y="226" width="16" height="20" rx="4" fill="#EDEFF2" style="opacity: {{plug}}; transition: opacity .3s .7s"></rect>
+
+          <g style="opacity: {{flowOn}}; transition: opacity .4s">
+            <circle r="5" fill="{{t.heroAccent}}"><animateMotion dur="1.5s" repeatCount="indefinite" begin="0.0s" path="M190 214 C 260 330, 440 330, 532 236"></animateMotion></circle>
+            <circle r="5" fill="#2456E6"><animateMotion dur="1.5s" repeatCount="indefinite" begin="0.3s" path="M190 214 C 260 330, 440 330, 532 236"></animateMotion></circle>
+            <circle r="5" fill="#7A5AF0"><animateMotion dur="1.5s" repeatCount="indefinite" begin="0.6s" path="M190 214 C 260 330, 440 330, 532 236"></animateMotion></circle>
+            <circle r="5" fill="#138A72"><animateMotion dur="1.5s" repeatCount="indefinite" begin="0.9s" path="M190 214 C 260 330, 440 330, 532 236"></animateMotion></circle>
+            <circle r="5" fill="#4BB3E6"><animateMotion dur="1.5s" repeatCount="indefinite" begin="1.2s" path="M190 214 C 260 330, 440 330, 532 236"></animateMotion></circle>
+          </g>
+
+          <ellipse cx="680" cy="292" rx="176" ry="12" fill="{{t.heroAccent}}" class="breathe" style="opacity: {{glow}}; transition: opacity .6s"></ellipse>
+          <polygon points="836,226 900,206 900,262" fill="#FFF6C9" style="opacity: {{beam}}; transition: opacity .6s"></polygon>
+          <g transform="translate(520 150) scale(2)">
+            <path d="M0 48 Q0 36 12 34 L34 30 Q48 12 70 10 L104 10 Q122 10 134 28 L150 32 Q160 34 160 46 L160 54 Q160 58 156 58 L4 58 Q0 58 0 54 Z" style="fill: {{carFill}}; transition: fill .7s ease"></path>
+            <path d="M44 30 Q55 17 70 17 L98 17 Q110 17 120 30 Z" fill="#0E1013"></path>
+            <path d="M82 17 L82 30" stroke="{{carLine}}" stroke-width="1.5"></path>
+            <rect x="150" y="38" width="8" height="6" rx="2" style="fill: {{headlight}}; transition: fill .4s"></rect>
+            <circle cx="36" cy="58" r="12" fill="#0E1013" stroke="#EDEFF2" stroke-width="3"></circle>
+            <circle cx="126" cy="58" r="12" fill="#0E1013" stroke="#EDEFF2" stroke-width="3"></circle>
+          </g>
+          <circle cx="534" cy="236" r="10" fill="#FFF6C9" class="ring" style="opacity: {{spark}}; transition: opacity .2s"></circle>
+
+          <g transform="translate(632 92)">
+            <text x="51" y="-12" text-anchor="middle" font-family="Geist, sans-serif" font-size="13" font-weight="600" fill="#C4C8CF">{{batLabel}}</text>
+            <rect width="96" height="36" rx="9" fill="none" stroke="#EDEFF2" stroke-width="2"></rect>
+            <rect x="96" y="11" width="6" height="14" rx="2" fill="#EDEFF2"></rect>
+            <rect x="6" y="6" width="84" height="24" rx="5" fill="{{t.heroAccent}}" style="transform-box: fill-box; transform-origin: left center; transform: scaleX({{bat}}); transition: transform 1.6s ease-out"></rect>
+          </g>
+        </svg>
+
+        <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+            <li style="display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+              <span style="height: 4px; border-radius: 999px; background: {{s.bar}}; transition: background .5s"></span>
+              <span style="font-weight: 600; color: {{s.ink}}; transition: color .5s">{{s.label}}</span>
+            </li>
+          </sc-for>
+        </ol>
+      </div>
+
+      <div style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: 28px; border-radius: 20px; background: {{t.surface}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 18px">
+        <span style="align-self: flex-start; background: {{t.cta}}; color: {{t.ctaInk}}; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; letter-spacing: .02em; opacity: {{badge}}; transform: translateY({{badgeY}}px); transition: opacity .5s, transform .5s">REZERWACJA POTWIERDZONA</span>
+        <div>
+          <h1 style="text-wrap: balance; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 38px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">Ładowarka czeka na Ciebie</h1>
+          <p style="margin: 8px 0 0; color: {{t.muted}}">Start za <strong style="color: {{t.ink}}">13 h 20 min</strong></p>
+        </div>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <div><dt style="font-size: 13px; color: {{t.muted}}">Ładowarka</dt><dd style="margin: 0; font-weight: 600">LDN-01 · Londyn, King's Cross · 50 kW</dd></div>
+          <div><dt style="font-size: 13px; color: {{t.muted}}">Termin (czas UK)</dt><dd style="margin: 0; font-weight: 600">czw 10.12, 03:00–06:00 · 3 h</dd></div>
+          <div><dt style="font-size: 13px; color: {{t.muted}}">Czysta energia w oknie</dt><dd style="margin: 0; font-weight: 700; color: {{t.clean}}">79,2% <span style="font-weight: 500; color: {{t.muted}}">(+28,5 pp vs od razu)</span></dd></div>
+          <div><dt style="font-size: 13px; color: {{t.muted}}">Numer rezerwacji</dt><dd style="margin: 0; font-family: 'Geist Mono', monospace">R-2041</dd></div>
+        </dl>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto">
+          <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; border: 0; background: {{t.ink}}; color: {{t.bg}}; font: 700 15px Geist, sans-serif; cursor: pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+            Dodaj do kalendarza (.ics)
+          </button>
+          <a href="Moje.dc.html" style="text-decoration: none; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; border: 1px solid {{t.line}}; font-weight: 600">Moje rezerwacje</a>
+          
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stage":{"editor":"enum","options":["auto","szare auto","podłączanie","połączono","ładowanie"],"default":"auto"},"motyw":{"editor":"enum","options":["Klasyczny","Sakura","Paryż"],"default":"Klasyczny"},"$preview":{"width":1440,"height":820}}'>
+const LIGHT = { bg: '#F5F4EF', headerBg: 'rgba(245,244,239,.88)', surface: '#FFFFFF', ink: '#15171C', muted: '#5B5E66', line: '#E2DFD6', chip: '#EEEDE7', clean: '#0B7A64' };
+const DARK = { bg: '#0E1013', headerBg: 'rgba(14,16,19,.86)', surface: '#171A1F', ink: '#EDEFF2', muted: '#A2A7B0', line: '#2A2E36', chip: '#252A31', clean: '#3FD3B0' };
+const PALETTES = {
+  classic: { light: {"accent": "#7A5AF0", "accentText": "#5B3FD6", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#D4F75A"}, dark: {"accent": "#9C83FF", "accentText": "#B7A6FF", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#0E1013"} },
+  sakura: { light: {"bg": "#F7EFF3", "headerBg": "rgba(247,239,243,.88)", "surface": "#FFFFFF", "ink": "#16131F", "muted": "#6A5864", "line": "#EBDCE3", "chip": "#F3E4EB", "field": "#C1A0AC", "sea": "#EFE2E8", "land": "#FFFFFF", "land2": "#FBF6F8", "coast": "#C1A0AC", "busy": "#DCC8D1", "busyInk": "#2A2230", "hatch": "rgba(22,19,31,.10)", "grid": "rgba(22,19,31,.06)", "todayCol": "rgba(193,160,172,.16)", "veil": "rgba(247,239,243,.82)", "selBg": "#16131F", "selInk": "#F7EFF3", "todayBg": "#C1A0AC", "todayInk": "#16131F", "accent": "#4A3F4B", "accentText": "#4A3F4B", "accentSoft": "rgba(74,63,75,.10)", "avatar": "#806C79", "cta": "#C1A0AC", "ctaInk": "#16131F", "ctaTint": "rgba(193,160,172,.24)", "ctaBand": "rgba(193,160,172,.55)", "hero": "#16131F", "heroInk": "#F7EFF3", "heroAccent": "#F0D9E4", "markInk": "#F0D9E4"}, dark: {"bg": "#16131F", "headerBg": "rgba(22,19,31,.86)", "surface": "#211B29", "ink": "#F0D9E4", "muted": "#C1A0AC", "line": "#382E3E", "chip": "#30283A", "field": "#4A3F4B", "sea": "#110E18", "land": "#30283A", "land2": "#261F2E", "coast": "#4A3F4B", "busy": "#4A3F4B", "busyInk": "#F0D9E4", "hatch": "rgba(240,217,228,.10)", "grid": "rgba(240,217,228,.06)", "todayCol": "rgba(193,160,172,.10)", "veil": "rgba(33,27,41,.86)", "selBg": "#F0D9E4", "selInk": "#16131F", "todayBg": "#F0D9E4", "todayInk": "#16131F", "accent": "#C1A0AC", "accentText": "#F0D9E4", "accentSoft": "rgba(193,160,172,.16)", "avatar": "#806C79", "cta": "#F0D9E4", "ctaInk": "#16131F", "ctaTint": "rgba(240,217,228,.12)", "ctaBand": "rgba(240,217,228,.45)", "hero": "#4A3F4B", "heroInk": "#FFFFFF", "heroAccent": "#F0D9E4", "markInk": "#16131F"} },
+  paris: { light: {"bg": "#EEF2F5", "headerBg": "rgba(238,242,245,.88)", "surface": "#FFFFFF", "ink": "#2A221C", "muted": "#605246", "line": "#D8E0E6", "chip": "#E2E9EE", "field": "#849AAD", "sea": "#DCE6ED", "land": "#FFFFFF", "land2": "#F5F2EE", "coast": "#A1947F", "busy": "#D2C9BC", "busyInk": "#2A221C", "hatch": "rgba(42,34,28,.10)", "grid": "rgba(42,34,28,.06)", "todayCol": "rgba(177,199,212,.26)", "veil": "rgba(238,242,245,.82)", "selBg": "#2A221C", "selInk": "#EEF2F5", "todayBg": "#B1C7D4", "todayInk": "#2A221C", "accent": "#5E1C23", "accentText": "#5E1C23", "accentSoft": "rgba(94,28,35,.08)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#2A221C", "ctaTint": "rgba(177,199,212,.30)", "ctaBand": "rgba(177,199,212,.6)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#B1C7D4"}, dark: {"bg": "#1B1714", "headerBg": "rgba(27,23,20,.86)", "surface": "#26201C", "ink": "#EEF2F5", "muted": "#A1947F", "line": "#3A322B", "chip": "#342C26", "field": "#605246", "sea": "#141110", "land": "#342C26", "land2": "#2A2420", "coast": "#605246", "busy": "#605246", "busyInk": "#EEF2F5", "hatch": "rgba(238,242,245,.10)", "grid": "rgba(238,242,245,.06)", "todayCol": "rgba(177,199,212,.08)", "veil": "rgba(38,32,28,.86)", "selBg": "#B1C7D4", "selInk": "#1B1714", "todayBg": "#B1C7D4", "todayInk": "#1B1714", "accent": "#849AAD", "accentText": "#B1C7D4", "accentSoft": "rgba(177,199,212,.14)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#1B1714", "ctaTint": "rgba(177,199,212,.10)", "ctaBand": "rgba(177,199,212,.45)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#1B1714"} }
+};
+const PAL_KEYS = { 'Klasyczny': 'classic', 'Sakura': 'sakura', 'Paryż': 'paris' };
+const STAGES = { 'szare auto': 0, 'podłączanie': 1, 'połączono': 2, 'ładowanie': 3 };
+const STATUS = ['Łączenie z ładowarką LDN-01…', 'Podłączanie kabla…', 'Połączono', 'Połączono · energia popłynie o 03:00'];
+
+class Component extends DCLogic {
+  bindScroll() {
+    this.onScroll = () => {
+      const s = window.scrollY > 4;
+      if (s !== Boolean((this.state || {}).scrolled)) this.setState({ scrolled: s });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+  }
+  unbindScroll() { window.removeEventListener('scroll', this.onScroll); }
+  headerVals(t, dark) {
+    const st = this.state || {};
+    const lang = st.lang ?? 'pl';
+    const menu = Boolean(st.menu);
+    const seg = (on) => ({ bg: on ? t.chip : 'transparent', ink: on ? t.ink : t.muted });
+    const sPl = seg(lang === 'pl');
+    const sEn = seg(lang === 'en');
+    const sLi = seg(!dark);
+    const sDk = seg(dark);
+    return {
+      dark, light: !dark, menuOpen: menu, menuClosed: !menu, menuOpenStr: menu ? 'true' : 'false',
+      menuBtnBg: menu ? t.chip : 'transparent',
+      headerShadow: st.scrolled ? '0 8px 24px rgba(0,0,0,.10)' : 'none',
+      plOn: lang === 'pl' ? 'true' : 'false', enOn: lang === 'en' ? 'true' : 'false',
+      plBg: sPl.bg, plInk: sPl.ink, enBg: sEn.bg, enInk: sEn.ink,
+      lightOn: dark ? 'false' : 'true', darkOn: dark ? 'true' : 'false',
+      lightBg: sLi.bg, lightInk: sLi.ink, darkBg: sDk.bg, darkInk: sDk.ink,
+      setPl: () => this.setState({ lang: 'pl' }), setEn: () => this.setState({ lang: 'en' }),
+      setLight: () => this.setState({ dark: false }), setDarkMode: () => this.setState({ dark: true }),
+      toggleDark: () => this.setState({ dark: !dark }),
+      toggleMenu: () => this.setState({ menu: !menu })
+    };
+  }
+  componentDidMount() {
+    this.bindScroll(); this.play(); }
+  componentWillUnmount() { this.unbindScroll(); (this.timers || []).forEach(clearTimeout); }
+  play() {
+    (this.timers || []).forEach(clearTimeout);
+    this.setState({ phase: 0 });
+    this.timers = [800, 1800, 2500].map((ms, i) => setTimeout(() => this.setState({ phase: i + 1 }), ms));
+  }
+  renderVals() {
+    const forced = STAGES[this.props.stage];
+    const st = this.state || {};
+    const dark = st.dark ?? false;
+    const palKey = (this.state || {}).pal ?? PAL_KEYS[this.props.motyw] ?? 'classic';
+    const t = { ...(dark ? DARK : LIGHT), ...(PALETTES[palKey] || PALETTES.classic)[dark ? 'dark' : 'light'] };
+    const p = forced ?? st.phase ?? 0;
+    const on = p >= 2;
+    const steps = ['Rezerwacja', 'Podłączenie', 'Ładowanie 03:00–06:00'].map((label, i) => {
+      const done = (i === 0) || (i === 1 && p >= 2) || (i === 2 && p >= 3);
+      return { label, bar: done ? t.heroAccent : '#3A3F48', ink: done ? t.heroInk : '#A2A7B0' };
+    });
+    return {
+      ...this.headerVals(t, dark),
+      t,
+      status: STATUS[p],
+      dot: on ? t.heroAccent : '#F2C14E',
+      cable: p >= 1 ? 0 : 100,
+      plug: p >= 1 ? 1 : 0,
+      spark: p === 2 ? 1 : 0,
+      flowOn: p >= 3 ? 1 : 0,
+      carFill: on ? t.heroAccent : '#4A4E56',
+      carLine: on ? '#15171C' : '#3A3F48',
+      headlight: on ? '#FFF6C9' : '#2A2E36',
+      beam: on ? 0.22 : 0,
+      glow: on ? 0.3 : 0,
+      screen: on ? t.heroAccent : '#3A3F48',
+      bat: p >= 3 ? 1 : (on ? 0.25 : 0),
+      batLabel: p >= 3 ? 'Gotowe do ładowania' : (on ? 'Połączono' : 'Oczekiwanie…'),
+      badge: on ? 1 : 0,
+      badgeY: on ? 0 : 8,
+      steps,
+      replay: () => this.play()
+    };
+  }
+}
+</script>
+</body>
+</html>

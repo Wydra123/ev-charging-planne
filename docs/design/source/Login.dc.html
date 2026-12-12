@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Logowanie — EV Charging Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes ring{0%{transform:scale(.8);opacity:.6}100%{transform:scale(1.5);opacity:0}}
+.blades{transform-box:fill-box;transform-origin:center;animation:spin linear infinite}
+.flow{stroke-dasharray:4 12;animation:flow 1s linear infinite}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2456E6;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 900px; font-family: Geist, system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: #15171C; background: #F5F4EF">
+  <section aria-label="O aplikacji" style="flex: 1 1 560px; min-width: 0; box-sizing: border-box; padding: 40px 48px 48px; background: #15171C; color: #F5F4EF; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="display: block"><rect width="36" height="36" rx="10" fill="#15171C"></rect><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".12"></rect><rect x="4.2" y="19" width="3.6" height="8" rx="1.8" fill="#2F5F56"></rect><rect x="10.2" y="15" width="3.6" height="12" rx="1.8" fill="#2F9C85"></rect><rect x="16.2" y="9" width="3.6" height="18" rx="1.8" fill="#D4F75A"></rect><rect x="22.2" y="14" width="3.6" height="13" rx="1.8" fill="#2F9C85"></rect><rect x="28.2" y="18" width="3.6" height="9" rx="1.8" fill="#2F5F56"></rect></svg>
+      <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 18px">EV Charging Planner</span>
+    </a>
+
+    <svg viewBox="0 0 560 330" role="img" aria-label="Wiatraki i słońce zasilają ładowarkę, do której podłączone jest auto" style="width: 100%; height: auto; max-height: 420px">
+      <circle cx="470" cy="70" r="44" fill="none" stroke="#F2C14E" stroke-width="2" class="ring"></circle>
+      <circle cx="470" cy="70" r="28" fill="#F2C14E"></circle>
+      <path d="M0 262 Q 90 214 180 248 T 360 244 T 560 236 L560 330 L0 330 Z" fill="#1E2229"></path>
+      <g transform="translate(80 120)">
+        <line x1="0" y1="0" x2="0" y2="128" stroke="#A2A7B0" stroke-width="4" stroke-linecap="round"></line>
+        <g class="blades" style="animation-duration: 3.2s">
+          <circle r="54" fill="none"></circle>
+          <path d="M0 0 L-4 -48 Q0 -54 4 -48 Z" fill="#EDEFF2"></path>
+          <path d="M0 0 L-4 -48 Q0 -54 4 -48 Z" fill="#EDEFF2" transform="rotate(120)"></path>
+          <path d="M0 0 L-4 -48 Q0 -54 4 -48 Z" fill="#EDEFF2" transform="rotate(240)"></path>
+        </g>
+        <circle r="6" fill="#D4F75A"></circle>
+      </g>
+      <g transform="translate(176 150)">
+        <line x1="0" y1="0" x2="0" y2="96" stroke="#A2A7B0" stroke-width="3.5" stroke-linecap="round"></line>
+        <g class="blades" style="animation-duration: 2.4s">
+          <circle r="42" fill="none"></circle>
+          <path d="M0 0 L-3 -38 Q0 -42 3 -38 Z" fill="#EDEFF2"></path>
+          <path d="M0 0 L-3 -38 Q0 -42 3 -38 Z" fill="#EDEFF2" transform="rotate(120)"></path>
+          <path d="M0 0 L-3 -38 Q0 -42 3 -38 Z" fill="#EDEFF2" transform="rotate(240)"></path>
+        </g>
+        <circle r="5" fill="#D4F75A"></circle>
+      </g>
+      <g transform="translate(262 136)">
+        <line x1="0" y1="0" x2="0" y2="108" stroke="#A2A7B0" stroke-width="3.5" stroke-linecap="round"></line>
+        <g class="blades" style="animation-duration: 4s">
+          <circle r="46" fill="none"></circle>
+          <path d="M0 0 L-3.5 -42 Q0 -47 3.5 -42 Z" fill="#EDEFF2"></path>
+          <path d="M0 0 L-3.5 -42 Q0 -47 3.5 -42 Z" fill="#EDEFF2" transform="rotate(120)"></path>
+          <path d="M0 0 L-3.5 -42 Q0 -47 3.5 -42 Z" fill="#EDEFF2" transform="rotate(240)"></path>
+        </g>
+        <circle r="5" fill="#D4F75A"></circle>
+      </g>
+      <path d="M80 250 Q 180 276 262 246 T 396 262" fill="none" stroke="#D4F75A" stroke-width="3" stroke-linecap="round" class="flow"></path>
+      <rect x="380" y="262" width="180" height="4" rx="2" fill="#2A2E36"></rect>
+      <rect x="390" y="190" width="30" height="72" rx="8" fill="#252A31" stroke="#3A3F48" stroke-width="2"></rect>
+      <rect x="397" y="200" width="16" height="11" rx="3" fill="#D4F75A" class="pulse"></rect>
+      <path d="M420 226 C 434 246, 430 246, 444 236" fill="none" stroke="#EDEFF2" stroke-width="3" stroke-linecap="round"></path>
+      <g transform="translate(436 214) scale(.72)">
+        <path d="M0 48 Q0 36 12 34 L34 30 Q48 12 70 10 L104 10 Q122 10 134 28 L150 32 Q160 34 160 46 L160 54 Q160 58 156 58 L4 58 Q0 58 0 54 Z" fill="#D4F75A"></path>
+        <path d="M44 30 Q55 17 70 17 L98 17 Q110 17 120 30 Z" fill="#0E1013"></path>
+        <rect x="150" y="38" width="8" height="6" rx="2" fill="#FFF6C9"></rect>
+        <circle cx="36" cy="58" r="12" fill="#0E1013" stroke="#EDEFF2" stroke-width="3"></circle>
+        <circle cx="126" cy="58" r="12" fill="#0E1013" stroke="#EDEFF2" stroke-width="3"></circle>
+      </g>
+      <g transform="translate(476 178)">
+        <rect width="44" height="20" rx="5" fill="none" stroke="#EDEFF2" stroke-width="2"></rect>
+        <rect x="44" y="6" width="4" height="8" rx="1.5" fill="#EDEFF2"></rect>
+        <rect x="4" y="4" width="30" height="12" rx="2.5" fill="#D4F75A" class="pulse"></rect>
+      </g>
+    </svg>
+
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <h1 style="text-wrap: balance; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 44px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600">Ładuj wtedy, gdy wieje i świeci.</h1>
+      <p style="margin: 0; max-width: 520px; color: #C4C8CF">Prognoza miksu energetycznego UK, najczystsze okna ładowania i rezerwacje ładowarek w jednym miejscu.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #252A31; font-size: 14px"><span class="pulse" style="width: 8px; height: 8px; border-radius: 50%; background: #D4F75A"></span>Teraz 53,8% czystej energii</span>
+        <span style="display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: #252A31; font-size: 14px">Najczystsze okno: czw 03:00–06:00</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Logowanie" style="flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: 40px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px">
+    <div style="width: 100%; max-width: 420px; display: flex; justify-content: flex-end">
+      <div role="group" aria-label="Język" style="display: flex; border: 1px solid #E2DFD6; border-radius: 999px; padding: 3px">
+        <button style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: #EEEDE7; color: #15171C">PL</button>
+        <button style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 500 13px Geist, sans-serif; background: transparent; color: #5B5E66">EN</button>
+      </div>
+    </div>
+
+    <div style="width: 100%; max-width: 420px; box-sizing: border-box; padding: 32px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E2DFD6; display: flex; flex-direction: column; gap: 18px">
+      <div>
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.01em">{{heading}}</h2>
+        <p style="margin: 4px 0 0; color: #5B5E66; font-size: 15px">Konto jest potrzebne do rezerwowania ładowarek i podglądu własnych rezerwacji.</p>
+      </div>
+
+      <div role="tablist" aria-label="Logowanie lub rejestracja" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: #EEEDE7">
+        <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2">
+          <button role="tab" aria-selected="{{tb.sel}}" onClick="{{tb.pick}}" style="min-height: 40px; border: 0; border-radius: 9px; background: {{tb.bg}}; color: {{tb.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer; box-shadow: {{tb.shadow}}">{{tb.label}}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{showError}}" hint-placeholder-val="{{false}}">
+        <p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #FDECEA; color: #8F1D14; border: 1px solid #F2B8B1; font-size: 14px; font-weight: 600">Nieprawidłowy e-mail lub hasło. Spróbuj jeszcze raz.</p>
+      </sc-if>
+
+      <sc-if value="{{isRegister}}" hint-placeholder-val="{{false}}">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Imię
+          <input type="text" autocomplete="given-name" placeholder="np. Ola" style="width: 100%; box-sizing: border-box; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid #D5D1C7; font: 400 16px Geist, sans-serif; color: #15171C; background: #FFFFFF">
+        </label>
+      </sc-if>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">E-mail
+        <input type="email" autocomplete="email" placeholder="ty@przyklad.pl" style="width: 100%; box-sizing: border-box; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid #D5D1C7; font: 400 16px Geist, sans-serif; color: #15171C; background: #FFFFFF">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Hasło
+        <span style="position: relative; display: block">
+          <input type="{{pwType}}" autocomplete="{{pwAuto}}" placeholder="{{pwHint}}" style="width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 84px 0 14px; border-radius: 10px; border: 1px solid #D5D1C7; font: 400 16px Geist, sans-serif; color: #15171C; background: #FFFFFF">
+          <button type="button" onClick="{{togglePw}}" aria-pressed="{{pwShown}}" style="position: absolute; right: 4px; top: 4px; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #EEEDE7; color: #15171C; font: 600 13px Geist, sans-serif; cursor: pointer">{{pwToggleLabel}}</button>
+        </span>
+      </label>
+
+      <a href="Rezerwacja.dc.html" style="text-decoration: none; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; background: #15171C; color: #F5F4EF; font-weight: 700">{{submitLabel}}</a>
+
+      <div aria-hidden="true" style="display: flex; align-items: center; gap: 12px; color: #5B5E66; font-size: 13px">
+        <span style="flex: 1 1 auto; height: 1px; background: #E2DFD6"></span>albo<span style="flex: 1 1 auto; height: 1px; background: #E2DFD6"></span>
+      </div>
+
+      <a href="Rezerwacja.dc.html" style="text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 12px; background: #D4F75A; color: #15171C; font-weight: 700">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>
+        Wejdź na konto demo
+      </a>
+      <p style="margin: -6px 0 0; font-size: 13px; color: #5B5E66; text-align: center">Konto demo ma przykładowe rezerwacje, które możesz swobodnie anulować.</p>
+    </div>
+
+    <a href="Main.dc.html" style="max-width: 420px; font-size: 14px; color: #5B5E66; text-align: center">Miks energii i okno ładowania działają bez logowania — przejdź dalej</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"register":{"editor":"boolean","default":false},"showError":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const mode = st.mode ?? (this.props.register ? 'register' : 'login');
+    const shown = Boolean(st.pw);
+    const isRegister = mode === 'register';
+    const tabs = [
+      { key: 'login', label: 'Logowanie' },
+      { key: 'register', label: 'Rejestracja' }
+    ].map((x) => {
+      const on = x.key === mode;
+      return {
+        ...x, sel: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', ink: on ? '#15171C' : '#5B5E66',
+        shadow: on ? '0 1px 3px rgba(0,0,0,.12)' : 'none', pick: () => this.setState({ mode: x.key })
+      };
+    });
+    return {
+      tabs, isRegister,
+      heading: isRegister ? 'Załóż konto' : 'Zaloguj się',
+      submitLabel: isRegister ? 'Załóż konto' : 'Zaloguj się',
+      showError: !isRegister && Boolean(this.props.showError),
+      pwType: shown ? 'text' : 'password',
+      pwShown: shown ? 'true' : 'false',
+      pwToggleLabel: shown ? 'Ukryj' : 'Pokaż',
+      pwAuto: isRegister ? 'new-password' : 'current-password',
+      pwHint: isRegister ? 'min. 8 znaków' : '••••••••',
+      togglePw: () => this.setState({ pw: !shown })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Logowanie admina · 2FA — EV Charging Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2456E6;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 40px 16px; display: flex; align-items: center; justify-content: center; background: #15171C; color: #15171C; font-family: Geist, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+  <main style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 10px; color: #EDEFF2">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="display: block"><rect width="36" height="36" rx="10" fill="#0E1013"></rect><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".14"></rect><rect x="4.2" y="19" width="3.6" height="8" rx="1.8" fill="#2F5F56"></rect><rect x="10.2" y="15" width="3.6" height="12" rx="1.8" fill="#2F9C85"></rect><rect x="16.2" y="9" width="3.6" height="18" rx="1.8" fill="#D4F75A"></rect><rect x="22.2" y="14" width="3.6" height="13" rx="1.8" fill="#2F9C85"></rect><rect x="28.2" y="18" width="3.6" height="9" rx="1.8" fill="#2F5F56"></rect></svg>
+      <span><span style="display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600">EV Charging Planner</span><span style="display: block; font-size: 12px; color: #A2A7B0">Panel admina</span></span>
+    </div>
+
+    <section style="box-sizing: border-box; padding: 28px; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px; animation: {{cardAnim}}">
+      <ol aria-label="Etapy logowania" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600">
+        <li style="display: flex; align-items: center; gap: 6px; color: #0B5C4C"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #E3F4EE; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span>Hasło</li>
+        <li aria-hidden="true" style="flex: 1 1 auto; height: 2px; background: #E2DFD6"></li>
+        <li aria-current="step" style="display: flex; align-items: center; gap: 6px; color: #15171C"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: {{stepBg}}; color: {{stepInk}}; display: flex; align-items: center; justify-content: center; font-size: 12px">2</span>Kod 2FA</li>
+      </ol>
+
+      <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+        <div role="status" style="animation: pop .3s ease-out; display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+          <span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 50%; background: #D4F75A; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15171C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span>
+          <h1 style="text-wrap: balance; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 600">Zweryfikowano</h1>
+          <p style="margin: 0; color: #5B5E66">Sesja admina jest ważna 30 minut bez aktywności. Każda akcja trafia do dziennika.</p>
+          <a href="Admin.dc.html" style="text-decoration: none; display: flex; align-items: center; justify-content: center; align-self: stretch; min-height: 50px; border-radius: 12px; background: #15171C; color: #FFFFFF; font-weight: 700">Przejdź do panelu</a>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h1 style="text-wrap: balance; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; line-height: 1.2; font-weight: 600">{{heading}}</h1>
+          <p style="margin: 0; color: #5B5E66">{{lead}}</p>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">{{fieldLabel}}
+          <input type="text" value="{{code}}" onChange="{{onCode}}" inputmode="{{inputMode}}" autocomplete="one-time-code" maxlength="{{maxLen}}" placeholder="{{ph}}" aria-invalid="{{invalid}}" aria-describedby="code-msg" disabled="{{locked}}" style="width: 100%; box-sizing: border-box; min-height: 60px; padding: 0 16px; border-radius: 12px; border: 2px solid {{codeBd}}; background: #FFFFFF; color: #15171C; font: 600 28px 'Geist Mono', monospace; letter-spacing: {{spacing}}; text-align: center; animation: {{shake}}">
+        </label>
+        <p id="code-msg" aria-live="polite" style="margin: -6px 0 0; min-height: 20px; font-size: 13px; font-weight: 600; color: {{msgInk}}">{{msg}}</p>
+        <button type="button" onClick="{{verify}}" aria-disabled="{{verifyDisabled}}" style="min-height: 50px; border-radius: 12px; border: 0; background: #15171C; color: #FFFFFF; opacity: {{verifyOp}}; font: 700 16px Geist, sans-serif; cursor: pointer">Zweryfikuj i wejdź</button>
+        <button type="button" onClick="{{switchMode}}" style="align-self: flex-start; min-height: 40px; padding: 0; border: 0; background: transparent; color: #15171C; font: 600 14px Geist, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{switchLabel}}</button>
+      </sc-if>
+    </section>
+
+    <p style="margin: 0; font-size: 13px; color: #A2A7B0">Panel jest dostępny tylko dla kont z rolą admin — inne konta dostaną 403 nawet z poprawnym kodem. Po 5 błędnych próbach logowanie blokuje się na 15 minut.</p>
+    <p style="margin: 0; font-size: 12px; color: #7C818B">Prototyp: działa kod <span style="font-family: 'Geist Mono', monospace">123456</span> albo kod zapasowy <span style="font-family: 'Geist Mono', monospace">7F3K-9QPA</span>.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const PLURAL = (n) => (n === 1 ? 'próba' : (n >= 2 && n <= 4 ? 'próby' : 'prób'));
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const set = (p) => this.setState(p);
+    const backup = Boolean(st.backup);
+    const code = st.code ?? '';
+    const left = st.left ?? 5;
+    const locked = left <= 0;
+    const done = Boolean(st.done);
+    const need = backup ? 9 : 6;
+    const ready = code.length === need && !locked;
+    const err = st.err ?? '';
+    const verify = () => {
+      if (!ready) return;
+      const ok = backup ? code.toUpperCase() === '7F3K-9QPA' : code === '123456';
+      if (ok) { set({ done: true, err: '' }); return; }
+      const l = left - 1;
+      set({ left: l, err: l <= 0 ? 'Za dużo prób. Spróbuj ponownie za 15 minut.' : 'Nieprawidłowy kod. ' + (l === 1 ? 'Została' : 'Zostały') + ' ' + l + ' ' + PLURAL(l) + '.', code: '', bump: (st.bump ?? 0) + 1 });
+    };
+    return {
+      done, notDone: !done, cardAnim: 'none',
+      stepBg: done ? '#E3F4EE' : '#15171C', stepInk: done ? '#0B5C4C' : '#FFFFFF',
+      heading: backup ? 'Kod zapasowy' : 'Weryfikacja dwuetapowa',
+      lead: backup
+        ? 'Wpisz jeden z kodów zapasowych zapisanych przy włączaniu 2FA. Każdy działa tylko raz.'
+        : 'Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej (np. Google Authenticator, 1Password) dla anna.admin@example.com.',
+      fieldLabel: backup ? 'Kod zapasowy' : 'Kod z aplikacji',
+      inputMode: backup ? 'text' : 'numeric', maxLen: String(need), ph: backup ? 'XXXX-XXXX' : '••••••', spacing: backup ? '.08em' : '.4em',
+      code, locked,
+      onCode: (e) => {
+        let v = e.target.value;
+        v = backup ? v.toUpperCase().replace(/[^0-9A-Z-]/g, '').slice(0, 9) : v.replace(/\D/g, '').slice(0, 6);
+        set({ code: v, err: locked ? st.err : '' });
+      },
+      invalid: err ? 'true' : 'false', codeBd: err ? '#C93428' : (ready ? '#15171C' : '#D5D1C7'),
+      shake: err && !locked ? 'shake .45s ease-in-out' : 'none',
+      msg: err || (backup ? '' : 'Kod zmienia się co 30 sekund.'), msgInk: err ? '#8F1D14' : '#5B5E66',
+      verify, verifyDisabled: ready ? 'false' : 'true', verifyOp: ready ? 1 : 0.4,
+      switchMode: () => set({ backup: !backup, code: '', err: locked ? st.err : '' }),
+      switchLabel: backup ? 'Wróć do kodu z aplikacji' : 'Nie mam dostępu do aplikacji — użyj kodu zapasowego'
+    };
+  }
+}
+</script>
+</body>
+</html>

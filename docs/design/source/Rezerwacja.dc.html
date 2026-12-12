@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Nowa rezerwacja — EV Charging Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@keyframes ping{from{transform:scale(.7);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.pinBtn:hover:not([aria-pressed="true"]){box-shadow:0 0 0 3px #7A5AF0!important}
+.slotBtn:hover:not(:disabled){background:rgba(212,247,90,.28)!important}
+.dayBtn:hover:not(:disabled){outline:2px solid #7A5AF0;outline-offset:-2px}
+@media (max-width: 560px){.mapBox{height:240px!important}.spLbl{display:none!important}.edgeTag{display:none!important}.rzForm{padding:16px!important}}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2456E6;outline-offset:2px}
+.weekView{display:flex}
+.dayView{display:none}
+@media (max-width: 760px){.weekView{display:none}.dayView{display:flex}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.navInline,.seg,.iconBtn{display:flex}
+.menuBtn{display:none}
+@media (max-width: 960px){.navInline,.seg,.iconBtn{display:none}.menuBtn{display:flex}}
+</style>
+</helmet>
+<div style="background: {{t.bg}}; color: {{t.ink}}; font-family: Geist, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <header style="position: sticky; top: 0; z-index: 50; background: {{t.headerBg}}; backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid {{t.line}}; box-shadow: {{headerShadow}}; transition: box-shadow .25s">
+    <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; min-height: 68px; padding: 12px 32px; display: flex; align-items: center; gap: 16px 24px">
+      <a href="Main.dc.html" aria-label="EV Charging Planner — strona główna" style="display: flex; align-items: center; gap: 10px; text-decoration: none; flex: 0 0 auto">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="display: block"><rect width="36" height="36" rx="10" fill="#15171C"></rect><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".12"></rect><rect x="4.2" y="19" width="3.6" height="8" rx="1.8" fill="#2F5F56"></rect><rect x="10.2" y="15" width="3.6" height="12" rx="1.8" fill="#2F9C85"></rect><rect x="16.2" y="9" width="3.6" height="18" rx="1.8" fill="#D4F75A"></rect><rect x="22.2" y="14" width="3.6" height="13" rx="1.8" fill="#2F9C85"></rect><rect x="28.2" y="18" width="3.6" height="9" rx="1.8" fill="#2F5F56"></rect></svg>
+      </a>
+      <nav class="navInline" aria-label="Główna nawigacja" style="flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="Main.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Miks energii</a>
+        <a href="Okno.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Okno ładowania</a>
+        <a href="Rezerwacja.dc.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; background: {{t.ink}}; color: {{t.bg}}">Rezerwacja</a>
+        <a href="Moje.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Moje rezerwacje</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 10px; margin-left: auto">
+        <div class="seg" role="group" aria-label="Język" style="border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+          <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">PL</button>
+          <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">EN</button>
+        </div>
+        <a href="Konto.dc.html" aria-label="Moje konto" title="Moje konto" style="flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; background: {{t.avatar}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 700 14px Geist, sans-serif; text-decoration: none; ">KD</a>
+        <button class="menuBtn" type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuOpenStr}}" aria-controls="app-menu" aria-label="Menu" style="flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 999px; border: 1px solid {{t.line}}; background: {{menuBtnBg}}; color: {{t.ink}}; align-items: center; cursor: pointer">
+          <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></sc-if>
+          <sc-if value="{{menuClosed}}" hint-placeholder-val="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></sc-if>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+      <div id="app-menu" style="position: absolute; left: 0; right: 0; top: 100%; background: {{t.surface}}; color: {{t.ink}}; border-bottom: 1px solid {{t.line}}; box-shadow: 0 16px 32px rgba(0,0,0,.14)">
+        <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+          <nav aria-label="Menu" style="display: flex; flex-direction: column; gap: 4px">
+            <a href="Main.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Miks energii</a>
+            <a href="Okno.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Okno ładowania</a>
+            <a href="Rezerwacja.dc.html" aria-current="page" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: {{t.chip}}; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Rezerwacja</a>
+            <a href="Moje.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Moje rezerwacje</a>
+            <a href="Konto.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Moje konto</a>
+          </nav>
+          <div style="display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid {{t.line}}">
+            <span style="font-size: 14px; font-weight: 600; width: 52px">Język</span>
+            <div role="group" aria-label="Język" style="display: flex; border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+              <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">Polski</button>
+              <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">English</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </header>
+  <main style="max-width: 1200px; margin: 0 auto; padding: 44px 32px 64px; display: flex; flex-direction: column; gap: 28px">
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">Rezerwacja ładowarki</p>
+      <h1 style="text-wrap: balance; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 46px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600">Zarezerwuj ładowarkę</h1>
+      <p style="margin: 0; max-width: 820px; color: {{t.muted}}">Wybierz ładowarkę, dzień i godzinę w formularzu albo kliknij wolne pole w kalendarzu zajętości. Rezerwujesz do 30 dni naprzód, na 1–6 pełnych godzin.</p>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <form class="rzForm" aria-label="Nowa rezerwacja" style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; padding: 24px; border-radius: 18px; background: {{t.surface}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 22px">
+        <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0">
+          <legend style="padding: 0; margin-bottom: 10px; font-weight: 600">Ładowarka</legend>
+          <div style="box-sizing: border-box; margin-bottom: 10px; border-radius: 14px; border: 1px solid {{t.line}}; background: {{t.sea}}; overflow: hidden">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 10px 0 14px">
+              <p aria-live="polite" style="margin: 0; min-width: 0; flex: 1 1 160px; font-size: 13px; line-height: 1.35; color: {{locInk}}">{{locText}}</p>
+              <button type="button" onClick="{{toggleLoc}}" disabled="{{locBusy}}" style="flex: 0 0 auto; min-height: 40px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid {{locBtnBd}}; background: {{locBtnBg}}; color: {{locBtnInk}}; font: 600 14px Geist, sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>{{locBtn}}</button>
+            </div>
+            <div class="mapStage" onPointerDown="{{mapDown}}" onPointerMove="{{mapMove}}" onPointerUp="{{mapUp}}" style="position: relative; margin-top: 4px; overflow: hidden; touch-action: {{mapTouch}}; cursor: {{mapCursor}}; user-select: none">
+              <div class="mapBox" style="position: relative; height: 300px; aspect-ratio: 647 / 1000; margin: 0 auto">
+                <div aria-hidden="true" style="position: absolute; inset: 0; transform-origin: 0 0; transform: translate({{mtx}}%, {{mty}}%) scale({{mz}}); transition: {{mTrans}}">
+                <svg viewBox="0 0 647 1000" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible">
+                  <path d="M19 441L8 448L7 451L4 463L3 466L-0 472L-3 478L-7 481L-13 483L-16 485L-20 484L-25 484L-27 486L-26 490L-21 493L-16 496L-19 501L-36 508L-41 512L-43 515L-41 519L-28 533L-24 542L-12 545L-7 550L-3 551L6 551L10 553L13 549L20 542L23 539L22 535L20 532L24 526L30 520L38 524L41 529L42 533L43 536L47 542L49 544L55 545L56 557L57 560L64 560L71 559L76 558L80 556L85 556L88 560L89 565L85 566L79 565L77 568L77 573L79 580L82 584L85 595L87 607L90 614L91 623L91 627L91 635L90 638L91 645L95 660L97 668L98 687L95 693L91 700L89 707L87 716L86 729L77 744L73 748L69 751L78 761L71 766L63 768L53 765L48 765L43 769L39 770L36 761L33 770L28 773L19 772L4 775L-2 777L-4 781L-6 786L-8 789L-11 790L-23 794L-30 803L-37 807L-43 808L-48 804L-50 801L-61 800L-56 804L-56 810L-57 816L-61 819L-65 820L-73 826L-82 827L-88 833L-120 842L-126 840L-131 839L-136 840L-149 845L-156 844L-147 831L-136 824L-139 822L-160 826L-167 830L-175 831L-171 825L-162 817L-157 813L-153 812L-150 807L-140 802L-172 813L-181 811L-183 808L-189 810L-192 802L-182 791L-176 786L-170 783L-163 779L-161 775L-164 773L-183 774L-193 773L-192 770L-190 766L-181 759L-176 757L-171 758L-166 760L-163 762L-152 761L-156 756L-157 747L-160 744L-156 740L-151 737L-142 728L-139 727L-122 725L-104 720L-85 714L-95 710L-99 705L-107 715L-112 719L-126 721L-131 720L-137 717L-141 720L-151 725L-161 726L-149 717L-134 703L-131 698L-126 690L-128 687L-131 684L-120 668L-116 665L-109 664L-104 661L-100 661L-95 655L-102 652L-109 651L-131 652L-137 650L-140 643L-147 641L-152 643L-155 643L-158 640L-153 635L-160 633L-167 634L-173 633L-173 629L-170 625L-174 622L-175 617L-171 615L-167 616L-158 613L-148 611L-157 608L-161 605L-161 601L-160 597L-150 591L-139 589L-140 584L-139 580L-150 579L-161 582L-160 573L-157 566L-157 561L-157 556L-162 558L-163 550L-165 545L-173 549L-173 542L-170 537L-166 535L-162 536L-155 536L-148 532L-138 531L-121 532L-110 543L-107 541L-102 534L-83 537L-73 540L-70 539L-71 532L-75 527L-70 520L-65 516L-61 514L-52 511L-49 508L-46 500L-42 493L-64 497L-84 489L-81 483L-77 479L-69 477L-68 474L-65 471L-59 464L-61 456L-60 449L-55 445L-54 439L-52 435L-43 433L-34 429L-31 429L-20 428L-17 430L-18 423L-11 422L-7 428L-5 432L-4 437L-6 442L-9 445L-6 449L-11 455L-6 452L1 446L1 441L-0 435L-2 429L-1 423L3 419L13 417L9 410L13 409L17 410L23 416L29 420L36 424L29 431L22 436L19 441Z" fill="{{t.land2}}" stroke="{{t.coast}}" stroke-width="{{coastW}}" stroke-linejoin="round"></path>
+                  <path d="M322 829L317 833L301 838L295 842L283 853L263 851L249 838L241 832L237 831L234 833L226 835L218 835L222 828L227 825L215 822L211 820L208 816L198 815L193 816L186 822L173 828L158 820L155 816L155 809L153 803L149 801L155 794L161 789L175 783L196 772L208 767L219 758L223 753L227 745L230 736L235 729L230 727L228 722L229 716L231 711L229 705L226 698L226 693L227 688L218 688L210 690L202 694L194 699L188 700L188 696L191 691L198 683L206 677L209 672L211 667L216 662L226 654L246 645L249 644L257 645L265 644L271 641L278 640L294 650L289 635L296 631L306 645L309 646L317 644L314 642L310 642L306 640L302 635L296 621L296 613L300 605L305 597L301 595L298 592L297 584L298 577L307 571L309 561L310 551L309 546L300 547L296 549L293 552L289 552L279 540L273 532L262 513L261 502L269 478L282 462L298 457L295 456L271 456L263 458L256 464L252 466L248 467L244 470L240 474L236 477L228 476L224 477L222 475L220 470L216 469L213 471L206 476L199 480L190 476L179 469L177 472L174 478L173 487L165 479L158 468L155 461L155 453L159 450L163 453L169 434L181 410L185 402L188 393L188 387L185 382L174 370L174 360L175 349L178 342L194 341L189 338L177 328L177 324L180 315L176 320L172 330L169 333L161 335L159 340L154 342L152 347L150 342L150 334L152 326L155 320L167 306L161 310L148 323L141 332L139 334L139 340L142 354L141 361L130 406L127 411L124 413L118 413L115 409L115 405L117 400L121 378L123 373L126 367L133 357L128 359L125 356L126 327L130 318L131 304L134 292L138 283L141 272L145 267L146 260L150 251L154 243L129 266L123 270L115 269L109 266L104 261L102 251L96 251L91 249L98 242L108 240L118 231L109 225L118 218L127 200L129 184L125 177L123 172L114 166L112 159L113 155L116 152L121 149L128 146L121 143L119 139L117 134L117 130L120 117L122 111L126 104L143 104L145 101L156 104L155 101L140 83L139 80L143 71L143 67L143 62L144 59L149 57L163 57L166 56L165 51L161 45L161 40L162 36L162 27L162 23L166 17L168 15L172 14L180 16L182 19L186 24L198 18L201 17L204 24L221 18L243 16L256 12L270 11L283 6L296 8L296 14L293 24L293 34L293 37L291 41L286 48L273 59L248 82L234 94L232 100L231 108L240 109L243 112L241 116L228 129L224 142L234 141L242 139L258 131L273 125L280 125L294 130L298 130L304 128L310 128L350 129L362 126L369 130L376 138L382 152L378 161L371 170L365 181L364 187L363 194L361 200L349 230L338 246L333 257L327 266L321 272L315 276L297 280L292 283L286 288L279 290L287 290L294 287L308 286L323 296L322 303L316 310L301 311L288 324L282 328L276 330L268 330L254 326L247 323L253 329L259 332L297 340L311 331L327 331L357 345L366 357L378 373L385 379L390 385L393 393L399 421L405 448L414 478L418 486L423 492L450 505L455 509L466 521L475 535L485 545L494 553L490 557L486 564L489 573L493 582L501 596L508 611L505 608L499 607L495 607L488 602L482 596L469 599L462 598L456 598L468 601L481 601L509 626L518 641L524 661L520 670L514 675L508 682L503 689L519 700L522 699L526 698L529 694L535 685L537 682L547 681L555 682L563 684L571 683L585 687L592 690L611 706L614 714L616 725L617 737L613 748L610 758L608 770L606 775L604 779L594 789L588 793L585 791L582 794L585 799L585 805L579 809L573 811L564 809L550 817L560 822L562 826L559 834L553 838L547 839L540 840L534 842L528 846L535 843L540 845L543 852L546 854L559 857L568 857L584 855L592 855L595 856L595 862L593 876L591 879L570 890L565 898L564 903L552 902L546 907L535 911L528 914L520 919L514 920L487 915L470 915L448 920L442 919L433 915L425 912L414 910L406 906L411 914L399 922L393 923L388 923L376 925L365 924L366 930L369 934L364 937L343 933L340 934L338 937L330 936L323 930L315 926L307 924L300 925L273 934L268 943L265 955L261 966L255 975L247 976L240 970L227 964L222 959L219 961L214 963L208 963L200 964L185 970L179 973L166 983L163 986L159 996L152 998L145 991L138 989L130 991L125 995L123 992L123 986L129 980L144 974L157 961L164 953L166 948L170 945L174 944L176 939L194 919L196 914L197 906L198 898L214 892L221 875L244 871L259 871L275 874L283 875L291 873L297 869L308 852L314 845L321 838L327 830L338 816L331 821L322 829ZM220 643L223 645L230 644L228 649L220 654L215 659L209 664L205 659L202 659L197 649L196 636L203 632L212 632L220 643ZM289 -12L285 -10L282 -10L276 -18L273 -23L274 -27L282 -26L285 -20L285 -16L289 -13ZM305 -5L302 -7L298 -16L304 -17L307 -16L306 -13L305 -5ZM59 264L56 264L62 254L66 253L65 258L59 264ZM160 399L151 399L148 398L145 395L141 379L142 373L144 371L150 367L154 370L156 373L160 384L160 394L160 399ZM115 293L88 299L79 299L78 295L88 291L91 275L79 267L80 262L88 257L91 256L98 261L104 270L111 271L116 275L115 293ZM91 342L94 357L96 367L96 370L94 375L83 381L80 381L82 373L80 366L81 361L78 361L70 369L69 361L69 357L70 354L72 351L75 349L79 351L86 345L91 342ZM102 356L97 357L95 352L95 347L97 343L106 337L102 335L104 328L113 321L118 320L113 333L102 356ZM87 43L78 65L75 66L72 71L63 77L71 77L73 79L73 84L61 96L54 100L47 111L43 111L39 117L36 120L32 119L28 112L36 106L37 102L43 98L33 92L29 88L34 83L31 80L27 77L27 72L28 66L30 63L33 60L37 62L41 66L46 64L52 65L47 53L51 48L64 41L80 27L84 25L87 34L87 43ZM81 217L77 219L74 217L71 211L78 207L82 209L83 215ZM90 151L90 156L89 163L91 170L91 174L94 176L108 181L120 180L122 182L122 185L120 189L114 195L106 205L103 207L99 207L98 188L89 191L82 190L78 188L76 184L71 173L55 168L51 162L49 158L53 152L57 154L61 151L59 145L75 139L76 131L80 130L83 133L89 141L90 151ZM20 129L27 136L21 147L12 147L-1 139L-0 135L4 132L7 133L12 131L15 132L20 129ZM17 199L10 199L8 197L6 190L5 185L6 176L6 166L14 166L17 198ZM5 217L-0 219L-3 216L-1 212L3 211L6 213L5 217ZM85 556L80 556L76 558L73 559L64 560L57 560L56 557L57 548L49 544L47 542L43 536L42 533L41 529L38 524L33 520L24 526L20 532L22 535L23 539L20 542L13 549L10 553L6 551L-3 551L-7 550L-12 545L-24 542L-26 534L-41 519L-43 515L-41 512L-36 508L-19 501L-17 499L-21 493L-26 490L-27 486L-25 484L-20 484L-16 485L-13 483L-7 481L-3 478L-0 472L3 466L4 463L7 451L8 448L19 441L21 445L27 446L31 442L37 430L41 430L45 430L53 429L68 424L75 423L84 426L91 426L98 435L101 448L109 461L119 473L119 480L116 483L108 488L108 493L113 491L117 490L128 491L131 496L134 503L135 509L134 516L132 514L129 508L126 505L122 504L124 512L123 523L130 524L126 535L119 538L112 540L110 544L108 549L104 556L99 561L92 560L85 556ZM429 928L423 932L422 936L417 938L413 939L399 930L396 930L399 926L408 923L413 919L424 923L429 928Z" fill="{{t.land}}" stroke="{{t.coast}}" stroke-width="{{coastW}}" stroke-linejoin="round"></path>
+                  <line x1="{{lineX1}}" y1="{{lineY1}}" x2="{{lineX}}" y2="{{lineY}}" stroke="#2456E6" stroke-width="{{lineW}}" stroke-dasharray="{{lineDash}}" stroke-linecap="round" opacity="{{lineOp}}" style="transition: opacity .3s"></line>
+                  </svg>
+                </div>
+                <sc-for list="{{legs}}" as="g" hint-placeholder-count="0">
+                  <span aria-hidden="true" style="position: absolute; left: {{g.x}}%; top: {{g.y}}%; width: {{g.len}}%; height: 2px; border-radius: 1px; background: {{t.ink}}; opacity: .45; transform-origin: 0 50%; transform: rotate({{g.ang}}deg); pointer-events: none"></span>
+                </sc-for>
+                <sc-for list="{{clusters}}" as="k" hint-placeholder-count="1">
+                  <span aria-hidden="true" style="position: absolute; left: {{k.x}}%; top: {{k.y}}%; transform: translate(26px, -50%); padding: 1px 7px; border-radius: 6px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none">{{k.lbl}}</span>
+                  <button type="button" class="pinBtn" onClick="{{k.pick}}" aria-label="{{k.aria}}" style="position: absolute; left: {{k.x}}%; top: {{k.y}}%; transform: translate(-50%, -50%); width: 42px; height: 42px; box-sizing: border-box; padding: 0; border-radius: 50%; border: 3px solid {{t.surface}}; background: {{k.bg}}; color: {{k.ink}}; box-shadow: {{k.ring}}; font: 700 16px 'Bricolage Grotesque', sans-serif; display: flex; align-items: center; justify-content: center; cursor: pointer">{{k.n}}</button>
+                </sc-for>
+                <sc-for list="{{pins}}" as="p" hint-placeholder-count="4">
+                  <span class="{{p.lblCls}}" aria-hidden="true" style="position: absolute; left: {{p.x}}%; top: {{p.y}}%; transition: left .35s ease, top .35s ease; display: {{p.lblDisp}}; transform: translate({{p.tx}}, {{p.ty}}); padding: 1px 7px; border-radius: 6px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 12px; font-weight: {{p.fw}}; white-space: nowrap; pointer-events: none">{{p.lbl}}</span>
+                  <button type="button" class="pinBtn" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" aria-label="{{p.aria}}" style="position: absolute; left: {{p.x}}%; top: {{p.y}}%; transform: translate(-50%, -50%); width: 32px; height: 32px; box-sizing: border-box; padding: 0; border-radius: 50%; border: 2px solid {{p.bd}}; background: {{p.bg}}; color: {{p.ink}}; box-shadow: {{p.ring}}; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s, box-shadow .3s, left .35s ease, top .35s ease"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg></button>
+                </sc-for>
+                <div aria-hidden="true" style="position: absolute; left: {{ux}}%; top: {{uy}}%; width: 16px; height: 16px; transform: translate(-50%, -50%); opacity: {{userOp}}; transition: opacity .3s, left .35s ease, top .35s ease; pointer-events: none">
+                  <span style="position: absolute; inset: 0; border-radius: 50%; background: rgba(36,86,230,.35); animation: ping 1.8s ease-out infinite"></span>
+                  <span style="position: absolute; inset: 0; border-radius: 50%; background: #2456E6; border: 3px solid #FFFFFF; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0,0,0,.3)"></span>
+                  <span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); padding: 1px 7px; border-radius: 6px; background: #2456E6; color: #FFFFFF; font-size: 12px; font-weight: 700; white-space: nowrap">Ty</span>
+                </div>
+              </div>
+              <sc-if value="{{edgeShow}}" hint-placeholder-val="{{false}}">
+                <span class="edgeTag" aria-hidden="true" style="position: absolute; left: {{edgeL}}; right: {{edgeR}}; top: {{edgeTop}}%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #2456E6; color: #FFFFFF; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.2); pointer-events: none">{{edgeText}}</span>
+              </sc-if>
+              <div role="group" aria-label="Powiększenie mapy" style="position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px">
+                <button type="button" onClick="{{zoomIn}}" disabled="{{zinOff}}" aria-label="Przybliż mapę" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: pointer; opacity: {{zinOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+                <button type="button" onClick="{{zoomOut}}" disabled="{{zoutOff}}" aria-label="Oddal mapę" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: pointer; opacity: {{zoutOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+                <button type="button" onClick="{{zoomFit}}" disabled="{{zoutOff}}" aria-label="Pokaż całą Wielką Brytanię" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: pointer; opacity: {{zoutOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+              </div>
+              <span aria-live="polite" style="position: absolute; left: 10px; top: 10px; padding: 2px 8px; border-radius: 999px; background: {{t.surface}}; border: 1px solid {{t.line}}; font-size: 12px; font-weight: 600; pointer-events: none">{{zoomLabel}}</span>
+            </div>
+            <p style="margin: 0; padding: 8px 14px 0; font-size: 12px; color: {{t.muted}}">{{mapHint}}</p>
+            <p style="margin: 0; padding: 6px 14px 10px; font-size: 12px; color: {{t.muted}}">Lokalizacja zostaje w przeglądarce — używamy jej tylko do posortowania ładowarek.</p>
+          </div>
+          <div id="charger-list" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{chargers}}" as="c" hint-placeholder-count="3">
+              <label style="flex: 1 1 100%; min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 12px; border: {{c.bw}} solid {{c.bd}}; cursor: pointer">
+                <input type="radio" name="charger" checked="{{c.checked}}" onChange="{{c.pick}}" style="flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: {{t.ink}}">
+                <span style="flex: 1 1 auto; min-width: 0">
+                  <span style="display: block; font-weight: 600">{{c.city}} · {{c.name}}</span>
+                  <span style="display: block; font-size: 13px; color: {{t.muted}}">{{c.code}} · {{c.kw}} kW</span>
+                </span>
+                <sc-if value="{{c.showKm}}" hint-placeholder-val="{{false}}">
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+                    <span style="padding: 1px 8px; border-radius: 999px; background: {{t.chip}}; font: 600 12px 'Geist Mono', monospace; white-space: nowrap">{{c.km}}</span>
+                    <sc-if value="{{c.nearest}}" hint-placeholder-val="{{false}}"><span style="padding: 1px 8px; border-radius: 999px; background: #2456E6; color: #FFFFFF; font-size: 12px; font-weight: 700; white-space: nowrap">Najbliżej Ciebie</span></sc-if>
+                  </span>
+                </sc-if>
+              </label>
+            </sc-for>
+          </div>
+          <sc-if value="{{chMore}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 10px">
+              <span aria-live="polite" style="font-size: 13px; color: {{t.muted}}">{{chCount}}</span>
+              <button type="button" onClick="{{chToggle}}" aria-expanded="{{chExpanded}}" aria-controls="charger-list" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer">
+                {{chToggleLabel}}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{chChevron}}deg); transition: transform .2s"><path d="m6 9 6 6 6-6"></path></svg>
+              </button>
+            </div>
+          </sc-if>
+        </fieldset>
+
+        <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0">
+          <legend style="padding: 0; margin-bottom: 10px; font-weight: 600">Dzień</legend>
+          <div style="box-sizing: border-box; padding: 12px; border-radius: 14px; border: 1px solid {{t.line}}">
+            <div role="group" aria-label="Widok kalendarza" style="display: flex; gap: 4px; padding: 4px; margin-bottom: 10px; border-radius: 12px; background: {{t.chip}}">
+              <sc-for list="{{calViews}}" as="v" hint-placeholder-count="2">
+                <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="flex: 1 1 0; min-height: 40px; border-radius: 9px; border: 0; background: {{v.bg}}; color: {{v.ink}}; box-shadow: {{v.shadow}}; font: 600 14px Geist, sans-serif; cursor: pointer; transition: background .2s, color .2s">{{v.label}}</button>
+              </sc-for>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px">
+              <button type="button" onClick="{{calPrev}}" disabled="{{calPrevOff}}" aria-label="{{calPrevLabel}}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; opacity: {{calPrevOp}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+              <span aria-live="polite" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 17px">{{calTitle}}</span>
+              <button type="button" onClick="{{calNext}}" disabled="{{calNextOff}}" aria-label="{{calNextLabel}}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; opacity: {{calNextOp}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+            </div>
+            <sc-if value="{{calMonth}}" hint-placeholder-val="{{true}}">
+              <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: {{t.muted}}; text-align: center">
+                <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+                <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+                  <sc-if value="{{c.blank}}" hint-placeholder-val="{{false}}"><span></span></sc-if>
+                  <sc-if value="{{c.day}}" hint-placeholder-val="{{true}}">
+                    <button type="button" class="dayBtn" onClick="{{c.pick}}" disabled="{{c.disabled}}" aria-pressed="{{c.pressed}}" aria-label="{{c.label}}" style="height: 44px; min-width: 0; padding: 0; border-radius: 10px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.ink}}; opacity: {{c.op}}; font: 600 14px Geist, sans-serif; cursor: {{c.cursor}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+                      <span>{{c.num}}</span>
+                      <span style="width: 5px; height: 5px; border-radius: 50%; background: {{c.dot}}"></span>
+                    </button>
+                  </sc-if>
+                </sc-for>
+              </div>
+              <p style="margin: 8px 0 0; font-size: 12px; color: {{t.muted}}">Wyszarzone dni są niedostępne (przeszłość albo ponad 30 dni). Kropka: wybrana ładowarka ma tego dnia rezerwacje.</p>
+            </sc-if>
+            <sc-if value="{{calWeek}}" hint-placeholder-val="{{false}}">
+              <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+                <sc-for list="{{wcells}}" as="w" hint-placeholder-count="7">
+                  <button type="button" class="dayBtn" onClick="{{w.pick}}" disabled="{{w.disabled}}" aria-pressed="{{w.pressed}}" aria-label="{{w.label}}" style="min-width: 0; padding: 8px 0 10px; border-radius: 12px; border: 1px solid {{w.bd}}; background: {{w.bg}}; color: {{w.ink}}; opacity: {{w.op}}; cursor: {{w.cursor}}; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: Geist, sans-serif; transition: background .2s, color .2s">
+                    <span style="font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .75">{{w.dow}}</span>
+                    <span style="font: 600 18px 'Bricolage Grotesque', sans-serif; line-height: 1.1">{{w.num}}</span>
+                    <span aria-hidden="true" style="position: relative; width: 10px; height: 56px; margin-top: 2px; border-radius: 5px; background: {{w.track}}; overflow: hidden">
+                      <sc-for list="{{w.bars}}" as="b" hint-placeholder-count="1">
+                        <span style="position: absolute; left: 0; right: 0; top: {{b.top}}%; height: {{b.h}}%; background: {{b.bg}}; opacity: {{b.op}}"></span>
+                      </sc-for>
+                    </span>
+                  </button>
+                </sc-for>
+              </div>
+              <p style="margin: 8px 0 0; font-size: 12px; color: {{t.muted}}">{{weekHint}}</p>
+            </sc-if>
+          </div>
+        </fieldset>
+
+        <div class="dayView" style="flex-direction: column; gap: 14px; box-sizing: border-box; padding: 16px; border-radius: 14px; border: 1px solid {{t.line}}">
+          <div>
+            <h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 600">Wolne godziny</h3>
+            <p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">{{dvSub}}</p>
+          </div>
+          <sc-if value="{{dvPrompt}}" hint-placeholder-val="{{true}}">
+            <p style="margin: 0; padding: 14px; border-radius: 12px; background: {{t.chip}}; font-weight: 600; text-align: center">{{dvPromptText}}</p>
+          </sc-if>
+          <sc-if value="{{dvShow}}" hint-placeholder-val="{{false}}">
+            <div>
+              <div role="img" aria-label="{{dvAria}}" style="position: relative; height: 40px; border-radius: 10px; background: {{t.chip}}; overflow: hidden">
+                <sc-if value="{{dvHasHatch}}" hint-placeholder-val="{{false}}">
+                  <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{dvHatchW}}%; background: repeating-linear-gradient(135deg, transparent 0 4px, {{t.hatch}} 4px 6px)"></div>
+                </sc-if>
+                <sc-for list="{{dvBlocks}}" as="b" hint-placeholder-count="2">
+                  <div style="position: absolute; top: 0; bottom: 0; left: {{b.left}}%; width: {{b.width}}%; box-sizing: border-box; background: {{b.bg}}; border: {{b.bd}}; border-radius: 6px; transition: left .25s, width .25s"></div>
+                </sc-for>
+              </div>
+              <div aria-hidden="true" style="display: flex; justify-content: space-between; margin-top: 4px; font-family: 'Geist Mono', monospace; font-size: 10px; color: {{t.muted}}"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: {{t.muted}}">
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{t.clean}}"></span>Twoja</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{t.busy}}"></span>Zajęte</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 2px dashed {{t.ink}}; box-sizing: border-box"></span>Wybrane</span>
+            </div>
+          </sc-if>
+        </div>
+        <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0">
+          <legend style="padding: 0; margin-bottom: 6px; font-weight: 600">Czas trwania</legend>
+          <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{durations}}" as="h" hint-placeholder-count="6">
+              <button type="button" onClick="{{h.pick}}" aria-pressed="{{h.pressed}}" style="min-height: 48px; min-width: 0; padding: 0; border-radius: 10px; border: 1px solid {{h.bd}}; background: {{h.bg}}; color: {{h.ink}}; font: 600 15px 'Bricolage Grotesque', sans-serif; cursor: pointer">{{h.n}} h</button>
+            </sc-for>
+          </div>
+        </fieldset>
+
+        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Godzina rozpoczęcia
+          <select value="{{startVal}}" onChange="{{onStart}}" style="width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid {{t.field}}; background: {{t.surface}}; color: {{t.ink}}; font: 500 16px Geist, sans-serif">
+              <option value="">Wybierz godzinę</option>
+              <option value="0">00:00</option>
+              <option value="1">00:30</option>
+              <option value="2">01:00</option>
+              <option value="3">01:30</option>
+              <option value="4">02:00</option>
+              <option value="5">02:30</option>
+              <option value="6">03:00</option>
+              <option value="7">03:30</option>
+              <option value="8">04:00</option>
+              <option value="9">04:30</option>
+              <option value="10">05:00</option>
+              <option value="11">05:30</option>
+              <option value="12">06:00</option>
+              <option value="13">06:30</option>
+              <option value="14">07:00</option>
+              <option value="15">07:30</option>
+              <option value="16">08:00</option>
+              <option value="17">08:30</option>
+              <option value="18">09:00</option>
+              <option value="19">09:30</option>
+              <option value="20">10:00</option>
+              <option value="21">10:30</option>
+              <option value="22">11:00</option>
+              <option value="23">11:30</option>
+              <option value="24">12:00</option>
+              <option value="25">12:30</option>
+              <option value="26">13:00</option>
+              <option value="27">13:30</option>
+              <option value="28">14:00</option>
+              <option value="29">14:30</option>
+              <option value="30">15:00</option>
+              <option value="31">15:30</option>
+              <option value="32">16:00</option>
+              <option value="33">16:30</option>
+              <option value="34">17:00</option>
+              <option value="35">17:30</option>
+              <option value="36">18:00</option>
+              <option value="37">18:30</option>
+              <option value="38">19:00</option>
+              <option value="39">19:30</option>
+              <option value="40">20:00</option>
+              <option value="41">20:30</option>
+              <option value="42">21:00</option>
+              <option value="43">21:30</option>
+              <option value="44">22:00</option>
+              <option value="45">22:30</option>
+              <option value="46">23:00</option>
+              <option value="47">23:30</option>
+          </select>
+        </label>
+
+        <p aria-live="polite" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: {{t.chip}}; font-variant-numeric: tabular-nums; color: {{summaryInk}}"><strong>{{summary}}</strong></p>
+
+        <sc-if value="{{hasError}}" hint-placeholder-val="{{false}}">
+          <div role="alert" style="animation: shake .45s ease-in-out; display: flex; gap: 12px; padding: 14px 16px; border-radius: 12px; background: {{t.errBg}}; color: {{t.errInk}}; border: 1px solid {{t.errBd}}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 22px; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
+            <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+              <strong>{{errTitle}}</strong>
+              <span style="font-size: 14px">{{errText}}</span>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{isFree}}" hint-placeholder-val="{{false}}">
+          <p role="status" style="animation: pop .35s ease-out; margin: 0; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: {{t.okBg}}; color: {{t.okInk}}; font-weight: 600">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>
+            Termin wolny — możesz rezerwować
+          </p>
+        </sc-if>
+
+        <sc-if value="{{showTip}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed {{t.line}}; font-size: 14px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.clean}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 20px"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>
+            <span style="flex: 1 1 auto; min-width: 0">Najczystsze wolne okno ({{dur}} h): <strong>czw 10.12, {{tipRange}}</strong> · <span style="color: {{t.clean}}; font-weight: 700">{{tipShare}}%</span></span>
+            <button type="button" onClick="{{useTip}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; font: 600 13px Geist, sans-serif; cursor: pointer">Użyj</button>
+          </div>
+        </sc-if>
+
+        <label style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid {{remBd}}; cursor: pointer; transition: border-color .2s">
+          <input type="checkbox" checked="{{remind}}" onChange="{{toggleRemind}}" style="flex: 0 0 20px; width: 20px; height: 20px; margin: 2px 0 0; accent-color: {{t.accent}}">
+          <span style="min-width: 0">
+            <span style="display: flex; align-items: center; gap: 6px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>Przypomnij mi e-mailem</span>
+            <span style="display: block; margin-top: 2px; font-size: 13px; color: {{t.muted}}; overflow-wrap: anywhere">{{remindText}}</span>
+          </span>
+        </label>
+
+        <div style="display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px; background: {{t.chip}}">
+          <svg width="104" height="44" viewBox="0 0 180 72" aria-hidden="true" style="flex: 0 0 104px">
+            <rect x="160" y="10" width="16" height="54" rx="5" fill="{{chargerFill}}" style="transition: fill .5s"></rect>
+            <rect x="163" y="16" width="10" height="7" rx="2" fill="{{chargerScreen}}" style="transition: fill .5s"></rect>
+            <g style="transform: translateX({{carX}}px); transition: transform .7s cubic-bezier(.2,.8,.2,1)">
+              <g transform="translate(0 10) scale(.82)">
+                <path d="M0 48 Q0 36 12 34 L34 30 Q48 12 70 10 L104 10 Q122 10 134 28 L150 32 Q160 34 160 46 L160 54 Q160 58 156 58 L4 58 Q0 58 0 54 Z" stroke="{{t.ink}}" stroke-width="2" style="fill: {{carFill}}; transition: fill .5s"></path>
+                <path d="M44 30 Q55 17 70 17 L98 17 Q110 17 120 30 Z" fill="#0E1013"></path>
+                <circle cx="36" cy="58" r="12" fill="#0E1013" stroke="{{t.surface}}" stroke-width="3"></circle>
+                <circle cx="126" cy="58" r="12" fill="#0E1013" stroke="{{t.surface}}" stroke-width="3"></circle>
+              </g>
+            </g>
+          </svg>
+          <span style="font-size: 14px; font-weight: 600">{{carText}}</span>
+        </div>
+        <sc-if value="{{notFree}}" hint-placeholder-val="{{true}}">
+          <button type="button" aria-disabled="true" style="min-height: 52px; border-radius: 12px; border: 0; background: {{t.ink}}; color: {{t.bg}}; opacity: .45; font: 700 16px Geist, sans-serif; cursor: not-allowed">Zarezerwuj</button>
+        </sc-if>
+        <sc-if value="{{isFree}}" hint-placeholder-val="{{false}}">
+          <a href="Ladowanie.dc.html" style="text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; background: {{t.ink}}; color: {{t.bg}}; font: 700 16px Geist, sans-serif">Zarezerwuj i podłącz
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>
+          </a>
+        </sc-if>
+      </form>
+
+      <div class="weekView" style="flex: 2 1 560px; min-width: 0; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 24px; border-radius: 18px; background: {{t.surface}}; border: 1px solid {{t.line}}">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+            <div style="min-width: 0">
+              <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600">Zajętość: {{chargerLabel}}</h2>
+              <p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">Kliknij wolne pole, żeby wybrać dzień i godzinę · czas UK</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <button type="button" onClick="{{goToday}}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer">Dziś</button>
+              <button type="button" onClick="{{prevWeek}}" disabled="{{prevWeekOff}}" aria-label="Poprzedni tydzień" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; opacity: {{prevWeekOp}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+              <span aria-live="polite" style="font-weight: 600; padding: 0 6px; min-width: 150px; text-align: center">{{weekLabel}}</span>
+              <button type="button" onClick="{{nextWeek}}" disabled="{{nextWeekOff}}" aria-label="Następny tydzień" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; opacity: {{nextWeekOp}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+            </div>
+          </div>
+          <div style="overflow-x: auto">
+            <div style="position: relative; min-width: 620px">
+              <div style="display: flex; padding-left: 48px; margin-bottom: 6px">
+                <sc-for list="{{week}}" as="c" hint-placeholder-count="7">
+                  <div style="flex: 1 1 0; text-align: center; font-size: 12px; color: {{c.headInk}}; font-weight: {{c.headW}}">{{c.dow}} {{c.num}}</div>
+                </sc-for>
+              </div>
+              <div style="display: flex">
+                <div aria-hidden="true" style="width: 48px; flex: 0 0 48px">
+                  <sc-for list="{{hourLabels}}" as="hl" hint-placeholder-count="24">
+                    <div style="height: 24px; font-family: 'Geist Mono', monospace; font-size: 10px; color: {{t.muted}}; line-height: 1; transform: translateY(-4px)">{{hl}}</div>
+                  </sc-for>
+                </div>
+                <sc-for list="{{week}}" as="c" hint-placeholder-count="7">
+                  <div style="flex: 1 1 0; position: relative; height: 576px; border-left: 1px solid {{t.line}}; background: {{c.colBg}}">
+                    <sc-for list="{{c.slots}}" as="s" hint-placeholder-count="24">
+                      <button type="button" class="slotBtn" tabindex="-1" onClick="{{s.pick}}" disabled="{{s.disabled}}" aria-label="{{s.label}}" style="display: block; width: 100%; height: 24px; padding: 0; border: 0; border-bottom: 1px solid {{t.grid}}; background: transparent; cursor: {{s.cursor}}"></button>
+                    </sc-for>
+                    <sc-if value="{{c.hasHatch}}" hint-placeholder-val="{{false}}">
+                      <div style="position: absolute; left: 0; right: 0; top: 0; height: {{c.hatchH}}px; pointer-events: none; background: repeating-linear-gradient(135deg, transparent 0 6px, {{t.hatch}} 6px 8px)"></div>
+                    </sc-if>
+                    <sc-for list="{{c.blocks}}" as="b" hint-placeholder-count="1">
+                      <div style="position: absolute; left: 3px; right: 3px; top: {{b.top}}px; height: {{b.h}}px; box-sizing: border-box; padding: 3px 6px; border-radius: 7px; background: {{b.bg}}; color: {{b.ink}}; border: {{b.bd}}; font-size: 11px; line-height: 1.25; overflow: hidden; pointer-events: none; transition: top .25s ease, height .25s ease">
+                        <span style="display: block; font-weight: 700">{{b.label}}</span>
+                        <span style="display: block; font-family: 'Geist Mono', monospace; font-size: 10px">{{b.time}}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{needCharger}}" hint-placeholder-val="{{true}}">
+                <div style="position: absolute; left: 48px; right: 0; top: 24px; bottom: 0; display: flex; align-items: center; justify-content: center; background: {{t.veil}}; border-radius: 8px">
+                  <p style="margin: 0; max-width: 280px; text-align: center; font-weight: 600">Wybierz ładowarkę w formularzu, żeby zobaczyć zajęte terminy.</p>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: {{t.muted}}">
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{t.clean}}"></span>Twoja rezerwacja</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{t.busy}}"></span>Zajęte</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; border: 2px dashed {{t.ink}}; box-sizing: border-box"></span>Wybrany termin</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: repeating-linear-gradient(135deg, transparent 0 3px, {{t.hatch}} 3px 5px); border: 1px solid {{t.line}}; box-sizing: border-box"></span>Niedostępne</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"lokalizacja":{"editor":"enum","options":["Kraków (poza UK)","Birmingham (UK)"],"default":"Kraków (poza UK)"},"motyw":{"editor":"enum","options":["Klasyczny","Sakura","Paryż"],"default":"Klasyczny"},"$preview":{"width":1440,"height":2420}}'>
+const LIGHT = { sea: '#E9E7E0', land: '#FFFFFF', land2: '#F6F5F1', coast: '#D5D1C7', bg: '#F5F4EF', headerBg: 'rgba(245,244,239,.88)', surface: '#FFFFFF', ink: '#15171C', muted: '#5B5E66', line: '#E2DFD6', chip: '#EEEDE7', field: '#D5D1C7', clean: '#0B7A64', busy: '#CFCBC2', busyInk: '#2B2D33', hatch: 'rgba(21,23,28,.10)', grid: 'rgba(21,23,28,.06)', todayCol: 'rgba(212,247,90,.16)', veil: 'rgba(245,244,239,.82)', errBg: '#FDECEA', errInk: '#8F1D14', errBd: '#F2B8B1', okBg: '#E3F4EE', okInk: '#0B5C4C' };
+const DARK = { sea: '#101318', land: '#2A2F37', land2: '#1D2127', coast: '#3A3F48', bg: '#0E1013', headerBg: 'rgba(14,16,19,.86)', surface: '#171A1F', ink: '#EDEFF2', muted: '#A2A7B0', line: '#2A2E36', chip: '#252A31', field: '#3A3F48', clean: '#3FD3B0', busy: '#3A3F48', busyInk: '#EDEFF2', hatch: 'rgba(237,239,242,.10)', grid: 'rgba(237,239,242,.06)', todayCol: 'rgba(212,247,90,.07)', veil: 'rgba(23,26,31,.86)', errBg: '#3A1A18', errInk: '#FFB4AB', errBd: '#6E2C26', okBg: '#12302A', okInk: '#7FE6CB' };
+const PALETTES = {
+  classic: { light: {"accent": "#7A5AF0", "accentText": "#5B3FD6", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#D4F75A"}, dark: {"accent": "#9C83FF", "accentText": "#B7A6FF", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#0E1013"} },
+  sakura: { light: {"bg": "#F7EFF3", "headerBg": "rgba(247,239,243,.88)", "surface": "#FFFFFF", "ink": "#16131F", "muted": "#6A5864", "line": "#EBDCE3", "chip": "#F3E4EB", "field": "#C1A0AC", "sea": "#EFE2E8", "land": "#FFFFFF", "land2": "#FBF6F8", "coast": "#C1A0AC", "busy": "#DCC8D1", "busyInk": "#2A2230", "hatch": "rgba(22,19,31,.10)", "grid": "rgba(22,19,31,.06)", "todayCol": "rgba(193,160,172,.16)", "veil": "rgba(247,239,243,.82)", "selBg": "#16131F", "selInk": "#F7EFF3", "todayBg": "#C1A0AC", "todayInk": "#16131F", "accent": "#4A3F4B", "accentText": "#4A3F4B", "accentSoft": "rgba(74,63,75,.10)", "avatar": "#806C79", "cta": "#C1A0AC", "ctaInk": "#16131F", "ctaTint": "rgba(193,160,172,.24)", "ctaBand": "rgba(193,160,172,.55)", "hero": "#16131F", "heroInk": "#F7EFF3", "heroAccent": "#F0D9E4", "markInk": "#F0D9E4"}, dark: {"bg": "#16131F", "headerBg": "rgba(22,19,31,.86)", "surface": "#211B29", "ink": "#F0D9E4", "muted": "#C1A0AC", "line": "#382E3E", "chip": "#30283A", "field": "#4A3F4B", "sea": "#110E18", "land": "#30283A", "land2": "#261F2E", "coast": "#4A3F4B", "busy": "#4A3F4B", "busyInk": "#F0D9E4", "hatch": "rgba(240,217,228,.10)", "grid": "rgba(240,217,228,.06)", "todayCol": "rgba(193,160,172,.10)", "veil": "rgba(33,27,41,.86)", "selBg": "#F0D9E4", "selInk": "#16131F", "todayBg": "#F0D9E4", "todayInk": "#16131F", "accent": "#C1A0AC", "accentText": "#F0D9E4", "accentSoft": "rgba(193,160,172,.16)", "avatar": "#806C79", "cta": "#F0D9E4", "ctaInk": "#16131F", "ctaTint": "rgba(240,217,228,.12)", "ctaBand": "rgba(240,217,228,.45)", "hero": "#4A3F4B", "heroInk": "#FFFFFF", "heroAccent": "#F0D9E4", "markInk": "#16131F"} },
+  paris: { light: {"bg": "#EEF2F5", "headerBg": "rgba(238,242,245,.88)", "surface": "#FFFFFF", "ink": "#2A221C", "muted": "#605246", "line": "#D8E0E6", "chip": "#E2E9EE", "field": "#849AAD", "sea": "#DCE6ED", "land": "#FFFFFF", "land2": "#F5F2EE", "coast": "#A1947F", "busy": "#D2C9BC", "busyInk": "#2A221C", "hatch": "rgba(42,34,28,.10)", "grid": "rgba(42,34,28,.06)", "todayCol": "rgba(177,199,212,.26)", "veil": "rgba(238,242,245,.82)", "selBg": "#2A221C", "selInk": "#EEF2F5", "todayBg": "#B1C7D4", "todayInk": "#2A221C", "accent": "#5E1C23", "accentText": "#5E1C23", "accentSoft": "rgba(94,28,35,.08)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#2A221C", "ctaTint": "rgba(177,199,212,.30)", "ctaBand": "rgba(177,199,212,.6)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#B1C7D4"}, dark: {"bg": "#1B1714", "headerBg": "rgba(27,23,20,.86)", "surface": "#26201C", "ink": "#EEF2F5", "muted": "#A1947F", "line": "#3A322B", "chip": "#342C26", "field": "#605246", "sea": "#141110", "land": "#342C26", "land2": "#2A2420", "coast": "#605246", "busy": "#605246", "busyInk": "#EEF2F5", "hatch": "rgba(238,242,245,.10)", "grid": "rgba(238,242,245,.06)", "todayCol": "rgba(177,199,212,.08)", "veil": "rgba(38,32,28,.86)", "selBg": "#B1C7D4", "selInk": "#1B1714", "todayBg": "#B1C7D4", "todayInk": "#1B1714", "accent": "#849AAD", "accentText": "#B1C7D4", "accentSoft": "rgba(177,199,212,.14)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#1B1714", "ctaTint": "rgba(177,199,212,.10)", "ctaBand": "rgba(177,199,212,.45)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#1B1714"} }
+};
+const PAL_KEYS = { 'Klasyczny': 'classic', 'Sakura': 'sakura', 'Paryż': 'paris' };
+const CHARGERS = [
+  { code: 'LDN-01', city: 'Londyn', name: "King's Cross", kw: 50, lat: 51.5309, lng: -0.1233, mx: 76.02, my: 83.86, side: 'b' },
+  { code: 'MAN-02', city: 'Manchester', name: 'Piccadilly', kw: 150, lat: 53.4774, lng: -2.2309, mx: 54.3, my: 62.53, side: 'r' },
+  { code: 'EDI-03', city: 'Edynburg', name: 'Leith', kw: 22, lat: 55.9758, lng: -3.17, mx: 44.62, my: 33.68, side: 'r' },
+  { code: 'BRS-04', city: 'Bristol', name: 'Temple Meads', kw: 50, lat: 51.4491, lng: -2.5813, mx: 50.69, my: 84.74, side: 'l' },
+  { code: 'LDN-05', city: 'Londyn', name: 'Paddington', kw: 22, lat: 51.5154, lng: -0.1755, mx: 75.482, my: 84.026, side: 'l' },
+  { code: 'LDN-06', city: 'Londyn', name: 'Canary Wharf', kw: 150, lat: 51.5054, lng: -0.0235, mx: 77.049, my: 84.133, side: 'r' },
+  { code: 'LDN-07', city: 'Londyn', name: 'Battersea', kw: 50, lat: 51.479, lng: -0.146, mx: 75.786, my: 84.416, side: 'b' }
+];
+const ZOOMS = [1, 2, 4, 8];
+const ZOOM_LABEL = { 1: 'Cała Wielka Brytania', 2: 'Region ×2', 4: 'Okolica ×4', 8: 'Miasto ×8' };
+const RATIO = 647 / 1000;
+const NEAR = 12;
+// demo location (in the app: navigator.geolocation, with permission)
+const LOCS = {
+  'Kraków (poza UK)': { lat: 50.0647, lng: 19.945, label: 'okolice Krakowa', city: 'Kraków' },
+  'Birmingham (UK)': { lat: 52.4862, lng: -1.8904, label: 'okolice Birmingham', city: 'Birmingham' }
+};
+const inUK = (l) => l.lat > 49.8 && l.lat < 60.9 && l.lng > -8.7 && l.lng < 1.8;
+const proj = (lat, lng) => {
+  const m = (a) => Math.log(Math.tan(Math.PI / 4 + a * Math.PI / 360));
+  return [(lng + 7.5) / 9.7 * 100, (m(58.7) - m(lat)) / (m(58.7) - m(50)) * 100];
+};
+const MAP_W = 647;
+const MAP_H = 1000;
+const kmBetween = (a, b) => {
+  const r = (d) => d * Math.PI / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+};
+// [date, start, end, mine] — start/end = half-hour index from midnight, interval [start, end)
+const BOOK = {
+  'LDN-01': [['2026-12-08', 16, 20, 0], ['2026-12-09', 30, 34, 0], ['2026-12-09', 38, 42, 1], ['2026-12-10', 25, 29, 0], ['2026-12-10', 36, 40, 0], ['2026-12-11', 14, 18, 1], ['2026-12-12', 20, 28, 0], ['2026-12-15', 18, 24, 0], ['2026-12-17', 34, 38, 0], ['2026-12-22', 20, 26, 0]],
+  'MAN-02': [['2026-12-07', 36, 40, 1], ['2026-12-10', 18, 22, 0], ['2026-12-11', 30, 36, 0], ['2026-12-16', 16, 22, 0]],
+  'EDI-03': [['2026-12-10', 24, 30, 0], ['2026-12-12', 18, 22, 0], ['2026-12-18', 26, 30, 0]],
+  'BRS-04': [['2026-12-11', 20, 24, 0], ['2026-12-12', 32, 36, 1], ['2026-12-19', 20, 24, 0]]
+};
+const DAY = 86400000;
+const TODAY = Date.UTC(2026, 11, 9);
+const LIMIT = TODAY + 30 * DAY;
+const NOW_IDX = 27.33;
+const FIRST_FREE = 28;
+const DOW = ['nd', 'pon', 'wt', 'śr', 'czw', 'pt', 'sob'];
+const DOW_LONG = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+const MONTH_NOM = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+const MONTH_GEN = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+const TIPS = { 1: [8, '04:00–05:00', '80,7'], 2: [7, '03:30–05:30', '79,8'], 3: [6, '03:00–06:00', '79,2'], 4: [5, '02:30–06:30', '77,9'], 5: [4, '02:00–07:00', '76,8'], 6: [3, '01:30–07:30', '75,9'] };
+const pad = (x) => String(x).padStart(2, '0');
+const hm = (i) => pad(Math.floor(i / 2) % 24) + ':' + (i % 2 ? '30' : '00');
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const parse = (s) => Date.parse(s + 'T00:00:00Z');
+const dowOf = (t) => new Date(t).getUTCDay();
+const monday = (t) => t - ((dowOf(t) + 6) % 7) * DAY;
+const dd = (t) => new Date(t).getUTCDate();
+const mm = (t) => new Date(t).getUTCMonth();
+const short = (t) => DOW[dowOf(t)] + ' ' + dd(t) + '.' + (mm(t) + 1);
+const longDate = (t) => DOW_LONG[dowOf(t)] + ', ' + dd(t) + ' ' + MONTH_GEN[mm(t)];
+const allowed = (t) => t >= TODAY && t <= LIMIT;
+const busyOf = (code, d) => (BOOK[code] || []).filter((b) => b[0] === d);
+const overlaps = (code, d, s, e) => busyOf(code, d).filter((b) => b[1] < e && s < b[2]);
+
+class Component extends DCLogic {
+  bindScroll() {
+    this.onScroll = () => {
+      const s = window.scrollY > 4;
+      if (s !== Boolean((this.state || {}).scrolled)) this.setState({ scrolled: s });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+  }
+  unbindScroll() { window.removeEventListener('scroll', this.onScroll); }
+  headerVals(t, dark) {
+    const st = this.state || {};
+    const lang = st.lang ?? 'pl';
+    const menu = Boolean(st.menu);
+    const seg = (on) => ({ bg: on ? t.chip : 'transparent', ink: on ? t.ink : t.muted });
+    const sPl = seg(lang === 'pl');
+    const sEn = seg(lang === 'en');
+    const sLi = seg(!dark);
+    const sDk = seg(dark);
+    return {
+      dark, light: !dark, menuOpen: menu, menuClosed: !menu, menuOpenStr: menu ? 'true' : 'false',
+      menuBtnBg: menu ? t.chip : 'transparent',
+      headerShadow: st.scrolled ? '0 8px 24px rgba(0,0,0,.10)' : 'none',
+      plOn: lang === 'pl' ? 'true' : 'false', enOn: lang === 'en' ? 'true' : 'false',
+      plBg: sPl.bg, plInk: sPl.ink, enBg: sEn.bg, enInk: sEn.ink,
+      lightOn: dark ? 'false' : 'true', darkOn: dark ? 'true' : 'false',
+      lightBg: sLi.bg, lightInk: sLi.ink, darkBg: sDk.bg, darkInk: sDk.ink,
+      setPl: () => this.setState({ lang: 'pl' }), setEn: () => this.setState({ lang: 'en' }),
+      setLight: () => this.setState({ dark: false }), setDarkMode: () => this.setState({ dark: true }),
+      toggleDark: () => this.setState({ dark: !dark }),
+      toggleMenu: () => this.setState({ menu: !menu })
+    };
+  }
+  zoomVals(t, code, on, nearest, withKm, set) {
+    const st = this.state || {};
+    const z = st.mz ?? 1;
+    const cx = st.mcx ?? 50;
+    const cy = st.mcy ?? 50;
+    const clamp = (v, zz) => Math.min(100 - 50 / zz, Math.max(50 / zz, v));
+    const scr = (m, c, zz) => (m - c) * zz + 50;
+    const dist = (a, b, zz) => Math.hypot((a.mx - b.mx) * zz * RATIO, (a.my - b.my) * zz);
+    const sameCity = (c) => CHARGERS.filter((o) => o.city === c.city).length > 1;
+    // group pins that would overlap at this zoom
+    const groups = [];
+    CHARGERS.forEach((c) => {
+      const g = groups.find((gr) => gr.items.some((o) => dist(o, c, z) < NEAR));
+      if (g) g.items.push(c); else groups.push({ items: [c] });
+    });
+    const key = (g) => g.items.map((c) => c.code).join('+');
+    const spider = st.spider ?? null;
+    const pinOf = (c, x, y, side, lbl, spid) => {
+      const sel = c.code === code;
+      const near = on && c.code === nearest.code;
+      return {
+        x: x.toFixed(2), y: y.toFixed(2), lbl, lblDisp: 'block', lblCls: spid ? 'spLbl' : 'pinLbl', fw: sel ? '700' : '500',
+        tx: side === 'l' ? 'calc(-100% - 22px)' : (side === 'b' ? '-50%' : '22px'), ty: side === 'b' ? '20px' : '-50%',
+        bg: sel ? t.cta : t.surface, ink: sel ? t.ctaInk : t.ink, bd: sel ? t.ctaInk : t.ink,
+        ring: near ? '0 0 0 4px rgba(36,86,230,.85), 0 2px 8px rgba(0,0,0,.2)' : '0 2px 6px rgba(0,0,0,.18)',
+        pressed: sel ? 'true' : 'false',
+        aria: c.city + ' · ' + c.name + ' (' + c.code + ')' + (on ? ', ' + Math.round(withKm.find((w) => w.code === c.code).kmN) + ' km' : '') + (near ? ', najbliżej Ciebie' : ''),
+        pick: () => set({ code: c.code })
+      };
+    };
+    const pins = [];
+    const clusters = [];
+    const legs = [];
+    groups.forEach((g) => {
+      const mx = g.items.reduce((a, c) => a + c.mx, 0) / g.items.length;
+      const my = g.items.reduce((a, c) => a + c.my, 0) / g.items.length;
+      const x = scr(mx, cx, z);
+      const y = scr(my, cy, z);
+      if (x < -10 || x > 110 || y < -10 || y > 110) return;
+      if (g.items.length === 1) {
+        const c = g.items[0];
+        pins.push(pinOf(c, scr(c.mx, cx, z), scr(c.my, cy, z), c.side, z >= 4 && sameCity(c) ? c.name : c.city));
+        return;
+      }
+      if (spider === key(g)) {
+        const n = g.items.length;
+        g.items.forEach((c, i) => {
+          const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+          const r = 17;
+          const px = x + r * Math.cos(a) / RATIO;
+          const py = y + r * Math.sin(a);
+          legs.push({ x: x.toFixed(2), y: y.toFixed(2), len: (r / RATIO).toFixed(2), ang: (a * 180 / Math.PI).toFixed(1) });
+          pins.push(pinOf(c, px, py, Math.cos(a) < -0.2 ? 'l' : 'r', c.name, true));
+        });
+        return;
+      }
+      const cities = [...new Set(g.items.map((c) => c.city))];
+      const hasSel = g.items.some((c) => c.code === code);
+      const hasNear = on && g.items.some((c) => c.code === nearest.code);
+      const pick = () => {
+        if (z >= 8) { set({ spider: key(g) }); return; }
+        let nz = 8;
+        for (const lv of ZOOMS) {
+          if (lv <= z) continue;
+          const ok = g.items.every((a) => g.items.every((b) => a === b || dist(a, b, lv) >= NEAR));
+          if (ok) { nz = lv; break; }
+        }
+        set({ mz: nz, mcx: clamp(mx, nz), mcy: clamp(my, nz), spider: nz >= 8 && !g.items.every((a) => g.items.every((b) => a === b || dist(a, b, 8) >= NEAR)) ? key(g) : null });
+      };
+      clusters.push({
+        x: x.toFixed(2), y: y.toFixed(2), n: g.items.length,
+        lbl: cities.length === 1 ? cities[0] : g.items.length + ' ładowarki',
+        bg: hasSel ? t.cta : t.ink, ink: hasSel ? t.ctaInk : t.markInk,
+        ring: hasNear ? '0 0 0 4px rgba(36,86,230,.85), 0 2px 8px rgba(0,0,0,.2)' : '0 2px 8px rgba(0,0,0,.25)',
+        aria: g.items.length + ' ładowarki: ' + g.items.map((c) => c.name).join(', ') + (z >= 8 ? ' — rozwiń' : ' — przybliż'),
+        pick
+      });
+    });
+    const dragging = Boolean(st.dragging);
+    const zoomTo = (nz) => set({ mz: nz, mcx: nz === 1 ? 50 : clamp(cx, nz), mcy: nz === 1 ? 50 : clamp(cy, nz), spider: null });
+    return {
+      pins, clusters, legs, mz: z,
+      coastW: (4 / z).toFixed(3), lineW: (8 / z).toFixed(3), lineDash: (20 / z).toFixed(2) + ' ' + (16 / z).toFixed(2),
+      mtx: (50 - cx * z).toFixed(3), mty: (50 - cy * z).toFixed(3),
+      mTrans: dragging ? 'none' : 'transform .35s ease',
+      zoomIn: () => { if (z < 8) zoomTo(z * 2); }, zoomOut: () => { if (z > 1) zoomTo(z / 2); }, zoomFit: () => zoomTo(1),
+      zinOff: z >= 8, zoutOff: z <= 1, zinOp: z >= 8 ? 0.45 : 1, zoutOp: z <= 1 ? 0.45 : 1,
+      zoomLabel: ZOOM_LABEL[z],
+      mapHint: z > 1 ? 'Przeciągnij mapę, żeby ją przesunąć. Liczba w kółku to kilka ładowarek blisko siebie — kliknij, żeby je rozwinąć.' : 'Kliknij grupę (liczba w kółku) albo użyj +, żeby przybliżyć obszar z wieloma ładowarkami.',
+      mapTouch: z > 1 ? 'none' : 'pan-y', mapCursor: z > 1 ? (dragging ? 'grabbing' : 'grab') : 'default',
+      mapDown: (e) => {
+        if (z <= 1 || (e.target && e.target.closest && e.target.closest('button'))) return;
+        const box = e.target.closest ? e.target.closest('.mapStage') : null;
+        const mb = box ? box.querySelector('.mapBox') : null;
+        if (!mb) return;
+        const r = mb.getBoundingClientRect();
+        this.drag = { x: e.clientX, y: e.clientY, cx, cy, w: r.width, h: r.height, moved: false };
+        set({ dragging: true });
+      },
+      mapMove: (e) => {
+        const d = this.drag;
+        if (!d) return;
+        if (e.buttons === 0) { this.drag = null; set({ dragging: false }); return; }
+        const dx = e.clientX - d.x;
+        const dy = e.clientY - d.y;
+        if (Math.abs(dx) + Math.abs(dy) < 3) return;
+        d.moved = true;
+        set({ mcx: clamp(d.cx - dx / d.w * 100 / z, z), mcy: clamp(d.cy - dy / d.h * 100 / z, z), spider: null });
+      },
+      mapUp: () => { if (this.drag) { const moved = this.drag.moved; this.drag = null; set(moved || !spider ? { dragging: false } : { dragging: false, spider: null }); } }
+    };
+  }
+  mapVals(t, code, set) {
+    const st = this.state || {};
+    const loc = st.loc ?? 'off';
+    const on = loc === 'on';
+    const me = LOCS[this.props.lokalizacja] || LOCS['Kraków (poza UK)'];
+    const outside = !inUK(me);
+    const withKm = CHARGERS.map((c) => ({ ...c, kmN: kmBetween(me, c) }));
+    const nearest = withKm.slice().sort((a, b) => a.kmN - b.kmN)[0];
+    const list = on ? withKm.slice().sort((a, b) => a.kmN - b.kmN) : withKm;
+    const toggleLoc = () => {
+      if (loc === 'on') { set({ loc: 'off' }); return; }
+      set({ loc: 'asking' });
+      clearTimeout(this.locTimer);
+      this.locTimer = setTimeout(() => {
+        const s = this.state || {};
+        this.setState(s.code || outside ? { loc: 'on' } : { loc: 'on', code: nearest.code });
+      }, 900);
+    };
+    const locText = on
+      ? (outside
+        ? 'Planujesz przyjazd? Wybierz ładowarkę na mapie.'
+        : 'Okolice: ' + me.label.replace('okolice ', '') + ' (lokalizacja przybliżona). Najbliżej: ' + nearest.city + ', ' + Math.round(nearest.kmN) + ' km.')
+      : (loc === 'asking' ? 'Ustalam Twoją lokalizację…' : 'Włącz lokalizację, a pokażemy najbliższą ładowarkę.');
+    const LIMIT = 3;
+    const showAll = !!st.chAll;
+    let shown = showAll ? list : list.slice(0, LIMIT);
+    if (!showAll && code && !shown.some((c) => c.code === code)) {
+      const picked = list.find((c) => c.code === code);
+      if (picked) shown = shown.concat(picked);
+    }
+    return {
+      chMore: list.length > LIMIT,
+      chExpanded: showAll ? 'true' : 'false',
+      chChevron: showAll ? 180 : 0,
+      chToggleLabel: showAll ? 'Zwiń listę' : 'Pokaż wszystkie (' + list.length + ')',
+      chCount: showAll
+        ? 'Wszystkie ładowarki: ' + list.length
+        : 'Pokazujemy ' + LIMIT + (on ? ' najbliższe' : '') + (shown.length > LIMIT ? ' i wybraną' : '') + ' z ' + list.length + ' ładowarek',
+      chToggle: () => set({ chAll: !showAll }),
+      chargers: shown.map((c) => ({
+        ...c, checked: c.code === code, bd: c.code === code ? t.ink : t.line, bw: c.code === code ? '2px' : '1px',
+        showKm: on, km: Math.round(c.kmN) + ' km', nearest: on && c.code === nearest.code,
+        pick: () => set({ code: c.code })
+      })),
+      ...this.zoomVals(t, code, on, nearest, withKm, set),
+      toggleLoc, locBusy: loc === 'asking', locText, locInk: on ? t.ink : t.muted,
+      locBtn: on ? 'Wyłącz lokalizację' : (loc === 'asking' ? 'Szukam…' : 'Użyj mojej lokalizacji'),
+      locBtnBg: on ? 'transparent' : t.ink, locBtnInk: on ? t.ink : t.bg, locBtnBd: on ? t.line : t.ink,
+      ...(() => {
+        const [mx, my] = proj(me.lat, me.lng);
+        const z = st.mz ?? 1;
+        const ux = (mx - (st.mcx ?? 50)) * z + 50;
+        const uy = (my - (st.mcy ?? 50)) * z + 50;
+        const visible = ux >= 0 && ux <= 100 && uy >= 0 && uy <= 100;
+        return {
+          ux: ux.toFixed(2), uy: uy.toFixed(2), userOp: on && visible ? 1 : 0, lineOp: on ? 0.9 : 0,
+          lineX1: (mx / 100 * MAP_W).toFixed(1), lineY1: (my / 100 * MAP_H).toFixed(1),
+          edgeShow: on && !visible, edgeTop: Math.min(80, Math.max(20, uy)).toFixed(1),
+          edgeL: ux < 0 ? '4px' : 'auto', edgeR: ux < 0 ? 'auto' : '4px',
+          edgeText: ux < 0 ? '← Ty' : 'Ty →'
+        };
+      })(),
+      lineX: (nearest.mx / 100 * MAP_W).toFixed(1), lineY: (nearest.my / 100 * MAP_H).toFixed(1)
+    };
+  }
+  componentDidMount() { this.bindScroll(); }
+  componentWillUnmount() { this.unbindScroll(); clearTimeout(this.locTimer); }
+  renderVals() {
+    const st = this.state || {};
+    const dark = st.dark ?? this.props.dark ?? false;
+    const palKey = (this.state || {}).pal ?? PAL_KEYS[this.props.motyw] ?? 'classic';
+    const t = { ...(dark ? DARK : LIGHT), ...(PALETTES[palKey] || PALETTES.classic)[dark ? 'dark' : 'light'] };
+    const code = st.code ?? null;
+    const date = st.date ?? null;
+    const start = st.start ?? null;
+    const dur = st.dur ?? null;
+    const month = st.month ?? 0;
+    const week = st.week ?? monday(TODAY);
+    const set = (p) => this.setState(p);
+    const monthOf = (d) => (parse(d) >= Date.UTC(2027, 0, 1) ? 1 : 0);
+    const pickDate = (d) => set({ date: d, week: monday(parse(d)), month: monthOf(d) });
+    const ch = CHARGERS.find((c) => c.code === code);
+    const chargerLabel = ch ? ch.code + ' · ' + ch.city + ', ' + ch.name : 'wybierz ładowarkę';
+    const complete = Boolean(code && date && start !== null && dur);
+    const end = complete ? start + dur * 2 : null;
+    const todayIso = iso(TODAY);
+    let past = false;
+    let clash = [];
+    if (complete) {
+      past = date === todayIso && start < FIRST_FREE;
+      if (!past) clash = overlaps(code, date, start, end);
+    }
+    const hasError = complete && (past || clash.length > 0);
+    const isFree = complete && !hasError;
+    let errTitle = '';
+    let errText = '';
+    const fixes = [];
+    if (complete && past) {
+      errTitle = 'Ten termin już minął';
+      errText = 'Rezerwacja nie może zaczynać się w przeszłości. Najwcześniej możesz zacząć dziś o 14:00.';
+      fixes.push({ label: 'Dziś, 14:00', pick: () => set({ start: FIRST_FREE }) });
+    } else if (complete && clash.length) {
+      const c = clash[0];
+      errTitle = 'Ten termin jest już zajęty';
+      errText = code + ' ma rezerwację ' + short(parse(date)) + ', ' + hm(c[1]) + '–' + hm(c[2]) + '. Wybierz inną godzinę albo inną ładowarkę.';
+      let s = start;
+      while (s + dur * 2 <= 48 && overlaps(code, date, s, s + dur * 2).length) s += 1;
+      if (s + dur * 2 <= 48) fixes.push({ label: 'Najbliższy wolny: ' + hm(s) + '–' + hm(s + dur * 2), pick: () => set({ start: s }) });
+      CHARGERS.filter((o) => o.code !== code && !overlaps(o.code, date, start, end).length).slice(0, 2)
+        .forEach((o) => fixes.push({ label: o.code + ' wolna w tym czasie', pick: () => set({ code: o.code }) }));
+    }
+    const missing = [];
+    if (!code) missing.push('ładowarkę');
+    if (!date) missing.push('dzień');
+    if (!dur) missing.push('czas trwania');
+    if (start === null) missing.push('godzinę');
+    const summary = complete
+      ? short(parse(date)) + ' · ' + hm(start) + '–' + hm(end) + (end > 48 ? ' (+1 dzień)' : '') + ' · ' + dur + ' h · ' + chargerLabel
+      : 'Wybierz jeszcze: ' + missing.join(', ');
+
+    // month picker
+    const mStart = Date.UTC(2026, 11 + month, 1);
+    const y = new Date(mStart).getUTCFullYear();
+    const mo = mm(mStart);
+    const daysIn = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+    const lead = (dowOf(mStart) + 6) % 7;
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push({ blank: true, day: false });
+    for (let n = 1; n <= daysIn; n++) {
+      const td = Date.UTC(y, mo, n);
+      const d = iso(td);
+      const ok = allowed(td);
+      const sel = d === date;
+      const bk = code ? busyOf(code, d) : [];
+      let dot = 'transparent';
+      if (bk.length) dot = bk.some((b) => b[3]) ? t.clean : t.muted;
+      if (sel && dot !== 'transparent') dot = t.bg;
+      cells.push({
+        blank: false, day: true, num: n, disabled: !ok, op: ok ? 1 : 0.35, cursor: ok ? 'pointer' : 'not-allowed',
+        bg: sel ? t.ink : 'transparent', ink: sel ? t.bg : t.ink, bd: td === TODAY && !sel ? t.ink : 'transparent', dot,
+        pressed: sel ? 'true' : 'false', label: longDate(td) + (td === TODAY ? ' (dziś)' : '') + (ok ? '' : ', niedostępny'),
+        pick: () => pickDate(d)
+      });
+    }
+
+    // week view
+    const minWeek = monday(TODAY);
+    const maxWeek = monday(LIMIT);
+    const weekEnd = week + 6 * DAY;
+    const weekLabel = mm(week) === mm(weekEnd)
+      ? dd(week) + '–' + dd(weekEnd) + ' ' + MONTH_GEN[mm(week)] + ' ' + new Date(weekEnd).getUTCFullYear()
+      : dd(week) + ' ' + MONTH_GEN[mm(week)].slice(0, 3) + ' – ' + dd(weekEnd) + ' ' + MONTH_GEN[mm(weekEnd)].slice(0, 3) + ' ' + new Date(weekEnd).getUTCFullYear();
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const td = week + i * DAY;
+      const d = iso(td);
+      const ok = allowed(td);
+      const blocks = (code ? busyOf(code, d) : []).map((b) => ({
+        top: b[1] * 12, h: (b[2] - b[1]) * 12, bg: b[3] ? t.clean : t.busy, ink: b[3] ? (dark ? '#0E1013' : '#FFFFFF') : t.busyInk,
+        bd: '0', label: b[3] ? 'Twoja' : 'Zajęte', time: hm(b[1]) + '–' + hm(b[2])
+      }));
+      if (d === date && start !== null) {
+        const e = Math.min(start + (dur || 1) * 2, 48);
+        blocks.push({
+          top: start * 12, h: (e - start) * 12, bg: hasError ? 'rgba(201,52,40,.12)' : t.ctaBand, ink: t.ink,
+          bd: '2px dashed ' + (hasError ? t.errInk : t.ink), label: 'Wybrany', time: hm(start) + '–' + hm(e)
+        });
+      }
+      return {
+        dow: DOW[dowOf(td)], num: dd(td), blocks,
+        hasHatch: td <= TODAY || !ok, hatchH: !ok ? 576 : (td === TODAY ? Math.round(NOW_IDX * 12) : 0),
+        colBg: td === TODAY ? t.todayCol : 'transparent',
+        headInk: td === TODAY ? t.ink : t.muted, headW: td === TODAY ? '700' : '500',
+        slots: Array.from({ length: 24 }, (_, h) => {
+          const dis = !code || !ok || (td === TODAY && h * 2 < FIRST_FREE);
+          return {
+            disabled: dis, cursor: dis ? 'default' : 'pointer', label: longDate(td) + ', ' + pad(h) + ':00',
+            pick: () => set({ date: d, start: h * 2, week: monday(td), month: monthOf(d) })
+          };
+        })
+      };
+    });
+
+    // mobile day view
+    const dvShow = Boolean(code && date);
+    let dvBlocks = [];
+    let dvFree = [];
+    if (dvShow) {
+      const bk = busyOf(code, date);
+      dvBlocks = bk.map((b) => ({ left: (b[1] / 48 * 100).toFixed(2), width: ((b[2] - b[1]) / 48 * 100).toFixed(2), bg: b[3] ? t.clean : t.busy, bd: '0' }));
+      if (start !== null) {
+        const e = Math.min(start + (dur || 1) * 2, 48);
+        dvBlocks.push({ left: (start / 48 * 100).toFixed(2), width: ((e - start) / 48 * 100).toFixed(2), bg: hasError ? 'rgba(201,52,40,.18)' : t.ctaBand, bd: '2px dashed ' + (hasError ? t.errInk : t.ink) });
+      }
+      const from = date === todayIso ? FIRST_FREE : 0;
+      const taken = Array(48).fill(false);
+      bk.forEach((b) => { for (let i = b[1]; i < b[2]; i++) taken[i] = true; });
+      let a = null;
+      for (let i = from; i <= 48; i++) {
+        const free = i < 48 && !taken[i];
+        if (free && a === null) a = i;
+        if (!free && a !== null) {
+          if (i - a >= 2) {
+            const s0 = a;
+            const on = start !== null && start >= s0 && start < i;
+            dvFree.push({
+              label: hm(s0) + '–' + (i === 48 ? '24:00' : hm(i)), pressed: on ? 'true' : 'false',
+              bg: on ? t.ink : 'transparent', ink: on ? t.bg : t.ink, bd: on ? t.ink : t.line,
+              pick: () => set({ start: s0 })
+            });
+          }
+          a = null;
+        }
+      }
+    }
+
+    // calendar view toggle (month / week)
+    const calWeekOn = (st.calView ?? 'month') === 'week';
+    const JAN1 = Date.UTC(2027, 0, 1);
+    const toWeek = () => set({ calView: 'week', week: date ? monday(parse(date)) : (month === 1 ? Math.max(minWeek, monday(JAN1)) : week) });
+    const toMonth = () => set({ calView: 'month', month: date ? monthOf(date) : (week + 3 * DAY >= JAN1 ? 1 : 0) });
+    const calViews = [['month', 'Miesiąc', toMonth], ['week', 'Tydzień', toWeek]].map(([k, label, pick]) => {
+      const on = (k === 'week') === calWeekOn;
+      return { label, pick, pressed: on ? 'true' : 'false', bg: on ? t.surface : 'transparent', ink: on ? t.ink : t.muted, shadow: on ? '0 1px 3px rgba(0,0,0,.14)' : 'none' };
+    });
+    const wcells = Array.from({ length: 7 }, (_, i) => {
+      const td = week + i * DAY;
+      const d = iso(td);
+      const ok = allowed(td);
+      const sel = d === date;
+      const bars = (code ? busyOf(code, d) : []).map((b) => ({
+        top: (b[1] / 48 * 100).toFixed(1), h: ((b[2] - b[1]) / 48 * 100).toFixed(1),
+        bg: b[3] ? (sel ? t.cta : t.clean) : (sel ? t.bg : t.muted), op: b[3] ? 1 : 0.6
+      }));
+      if (sel && start !== null) {
+        const e = Math.min(start + (dur || 1) * 2, 48);
+        bars.push({ top: (start / 48 * 100).toFixed(1), h: ((e - start) / 48 * 100).toFixed(1), bg: t.cta, op: 1 });
+      }
+      if (td === TODAY && ok) bars.unshift({ top: '0', h: (NOW_IDX / 48 * 100).toFixed(1), bg: 'repeating-linear-gradient(135deg, transparent 0 2px, ' + (sel ? 'rgba(255,255,255,.35)' : t.hatch) + ' 2px 4px)', op: 1 });
+      return {
+        dow: DOW[dowOf(td)], num: dd(td), disabled: !ok, op: ok ? 1 : 0.35, cursor: ok ? 'pointer' : 'not-allowed',
+        bg: sel ? t.ink : 'transparent', ink: sel ? t.bg : t.ink, bd: sel || td === TODAY ? t.ink : t.line,
+        track: sel ? (dark ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.2)') : t.chip, bars,
+        pressed: sel ? 'true' : 'false',
+        label: longDate(td) + (td === TODAY ? ' (dziś)' : '') + (ok ? '' : ', niedostępny') + (code && busyOf(code, d).length ? ', są rezerwacje' : ''),
+        pick: () => pickDate(d)
+      };
+    });
+    const calVals = calWeekOn
+      ? {
+          calPrev: () => set({ week: Math.max(minWeek, week - 7 * DAY) }), calNext: () => set({ week: Math.min(maxWeek, week + 7 * DAY) }),
+          calPrevOff: week <= minWeek, calNextOff: week >= maxWeek, calPrevOp: week <= minWeek ? 0.35 : 1, calNextOp: week >= maxWeek ? 0.35 : 1,
+          calPrevLabel: 'Poprzedni tydzień', calNextLabel: 'Następny tydzień', calTitle: weekLabel
+        }
+      : {
+          calPrev: () => set({ month: Math.max(0, month - 1) }), calNext: () => set({ month: Math.min(1, month + 1) }),
+          calPrevOff: month <= 0, calNextOff: month >= 1, calPrevOp: month <= 0 ? 0.35 : 1, calNextOp: month >= 1 ? 0.35 : 1,
+          calPrevLabel: 'Poprzedni miesiąc', calNextLabel: 'Następny miesiąc', calTitle: MONTH_NOM[mo] + ' ' + y
+        };
+    const weekHint = code
+      ? 'Pasek pod dniem to doba od 00:00 (góra) do 24:00 (dół): szare — zajęte, zielone — Twoje, limonka — wybrany termin.'
+      : 'Wybierz ładowarkę, a pod każdym dniem zobaczysz jej zajętość w ciągu doby.';
+
+    const tip = dur ? TIPS[dur] : null;
+    return {
+      ...calVals, calViews, calWeek: calWeekOn, calMonth: !calWeekOn, wcells, weekHint,
+      ...this.headerVals(t, dark),
+      t, dur, chargerLabel, summary, summaryInk: complete ? t.ink : t.muted,
+      hasError, isFree, notFree: !isFree, errTitle, errText, fixes,
+      showTip: Boolean(code && tip), tipRange: tip ? tip[1] : '', tipShare: tip ? tip[2] : '',
+      useTip: () => { if (tip) set({ date: '2026-12-10', start: tip[0], week: monday(parse('2026-12-10')), month: 0 }); },
+      carFill: isFree ? t.cta : (dark ? '#4A4E56' : '#A9ACB2'), carX: isFree ? 14 : 0,
+      carText: !complete ? 'Auto czeka — uzupełnij termin' : (hasError ? 'Ten termin nie jest dostępny' : 'Gotowe do podłączenia'),
+      chargerFill: isFree ? t.ink : (dark ? '#3A3F48' : '#CFCBC2'), chargerScreen: isFree ? t.cta : (dark ? '#252A31' : '#EEEDE7'),
+      ...(() => {
+        const on = st.remind ?? true;
+        let txt = 'Bez przypomnienia.';
+        if (on) {
+          if (date && start !== null) {
+            const at = start - 2;
+            const late = date === todayIso && at < NOW_IDX;
+            txt = late
+              ? 'Start jest za mniej niż 1 h, więc przypomnienie nie wyjdzie — dostaniesz tylko potwierdzenie.'
+              : 'Wyślemy 1 h przed startem: ' + short(parse(date) - (at < 0 ? DAY : 0)) + ', ' + hm((at + 48) % 48) + ' czasu UK, na kasia.demo@example.com.';
+          } else txt = '1 h przed startem, na kasia.demo@example.com. Wyprzedzenie zmienisz w Moim koncie.';
+        }
+        return { remind: on, remBd: on ? t.accent : t.line, remindText: txt, toggleRemind: () => set({ remind: !on }) };
+      })(),
+      startVal: start === null ? '' : String(start),
+      onStart: (e) => set({ start: e.target.value === '' ? null : Number(e.target.value) }),
+      ...this.mapVals(t, code, set),
+      durations: [1, 2, 3, 4, 5, 6].map((h) => ({
+        n: h, pressed: h === dur ? 'true' : 'false', bg: h === dur ? t.ink : 'transparent', ink: h === dur ? t.bg : t.ink,
+        bd: h === dur ? t.ink : t.line, pick: () => set({ dur: h })
+      })),
+      cells, monthTitle: MONTH_NOM[mo] + ' ' + y,
+      prevMonth: () => set({ month: Math.max(0, month - 1) }), nextMonth: () => set({ month: Math.min(1, month + 1) }),
+      prevMonthOff: month <= 0, nextMonthOff: month >= 1, prevMonthOp: month <= 0 ? 0.35 : 1, nextMonthOp: month >= 1 ? 0.35 : 1,
+      week: weekDays, weekLabel,
+      prevWeek: () => set({ week: Math.max(minWeek, week - 7 * DAY) }), nextWeek: () => set({ week: Math.min(maxWeek, week + 7 * DAY) }),
+      goToday: () => set({ week: minWeek }),
+      prevWeekOff: week <= minWeek, nextWeekOff: week >= maxWeek, prevWeekOp: week <= minWeek ? 0.35 : 1, nextWeekOp: week >= maxWeek ? 0.35 : 1,
+      needCharger: !code,
+      hourLabels: Array.from({ length: 24 }, (_, i) => pad(i) + ':00'),
+      dvShow, dvPrompt: !dvShow,
+      dvPromptText: !code ? 'Najpierw wybierz ładowarkę.' : 'Wybierz dzień w kalendarzu, żeby zobaczyć zajętość ładowarki.',
+      dvSub: dvShow ? longDate(parse(date)) + ' · ' + code : 'Tu zobaczysz wolne i zajęte godziny wybranego dnia',
+      dvAria: dvShow ? 'Zajętość ' + code + ', ' + longDate(parse(date)) : '',
+      dvBlocks, dvFree, dvNoFree: dvShow && dvFree.length === 0,
+      dvHasHatch: dvShow && date === todayIso, dvHatchW: (FIRST_FREE / 48 * 100).toFixed(2)
+    };
+  }
+}
+</script>
+</body>
+</html>

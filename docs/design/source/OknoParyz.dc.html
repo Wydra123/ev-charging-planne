@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Okno ładowania — EV Charging Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes pulse{50%{opacity:.3;transform:scale(1.6)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.navInline,.seg,.iconBtn{display:flex}
+.menuBtn{display:none}
+@media (max-width: 960px){.navInline,.seg,.iconBtn{display:none}.menuBtn{display:flex}}
+</style>
+</helmet>
+<div style="background: {{t.bg}}; color: {{t.ink}}; font-family: Geist, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <header style="position: sticky; top: 0; z-index: 50; background: {{t.headerBg}}; backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid {{t.line}}; box-shadow: {{headerShadow}}; transition: box-shadow .25s">
+    <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; min-height: 68px; padding: 12px 32px; display: flex; align-items: center; gap: 16px 24px">
+      <a href="Main.dc.html" aria-label="EV Charging Planner — strona główna" style="display: flex; align-items: center; gap: 10px; text-decoration: none; flex: 0 0 auto">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="display: block"><rect width="36" height="36" rx="10" fill="#15171C"></rect><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".12"></rect><rect x="4.2" y="19" width="3.6" height="8" rx="1.8" fill="#2F5F56"></rect><rect x="10.2" y="15" width="3.6" height="12" rx="1.8" fill="#2F9C85"></rect><rect x="16.2" y="9" width="3.6" height="18" rx="1.8" fill="#D4F75A"></rect><rect x="22.2" y="14" width="3.6" height="13" rx="1.8" fill="#2F9C85"></rect><rect x="28.2" y="18" width="3.6" height="9" rx="1.8" fill="#2F5F56"></rect></svg>
+      </a>
+      <nav class="navInline" aria-label="Główna nawigacja" style="flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="Main.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Miks energii</a>
+        <a href="Okno.dc.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; background: {{t.ink}}; color: {{t.bg}}">Okno ładowania</a>
+        <a href="Rezerwacja.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Rezerwacja</a>
+        <a href="Moje.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Moje rezerwacje</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 10px; margin-left: auto">
+        <div class="seg" role="group" aria-label="Język" style="border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+          <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">PL</button>
+          <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">EN</button>
+        </div>
+        <a href="Konto.dc.html" aria-label="Moje konto" title="Moje konto" style="flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; background: {{t.avatar}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 700 14px Geist, sans-serif; text-decoration: none; ">KD</a>
+        <button class="menuBtn" type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuOpenStr}}" aria-controls="app-menu" aria-label="Menu" style="flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 999px; border: 1px solid {{t.line}}; background: {{menuBtnBg}}; color: {{t.ink}}; align-items: center; cursor: pointer">
+          <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></sc-if>
+          <sc-if value="{{menuClosed}}" hint-placeholder-val="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+      <div id="app-menu" style="position: absolute; left: 0; right: 0; top: 100%; background: {{t.surface}}; color: {{t.ink}}; border-bottom: 1px solid {{t.line}}; box-shadow: 0 16px 32px rgba(0,0,0,.14)">
+        <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+          <nav aria-label="Menu" style="display: flex; flex-direction: column; gap: 4px">
+            <a href="Main.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg>Miks energii</a>
+            <a href="Okno.dc.html" aria-current="page" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: {{t.chip}}; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>Okno ładowania</a>
+            <a href="Rezerwacja.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Rezerwacja</a>
+            <a href="Moje.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Moje rezerwacje</a>
+            <a href="Konto.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Moje konto</a>
+          </nav>
+          <div style="display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid {{t.line}}">
+            <span style="font-size: 14px; font-weight: 600; width: 52px">Język</span>
+            <div role="group" aria-label="Język" style="display: flex; border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+              <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">Polski</button>
+              <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">English</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 44px 32px 64px; display: flex; flex-direction: column; gap: 28px">
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">Najlepsze okno ładowania</p>
+      <h1 style="text-wrap: balance; margin: 0; max-width: 860px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 46px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600">Kiedy ładować, żeby było najczyściej?</h1>
+      <p style="margin: 0; color: {{t.muted}}">Szukamy w prognozie na najbliższe 48 godzin — od śr 9.12, 14:00 do pt 11.12, 13:30 (czas UK)</p>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+      <div style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: 24px; border-radius: 18px; background: {{t.surface}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 18px">
+        <div>
+          <h2 id="hours-label" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600">Ile godzin ładowania?</h2>
+          <p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">Pełne godziny, od 1 do 6</p>
+        </div>
+        <div role="group" aria-labelledby="hours-label" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{hours}}" as="h" hint-placeholder-count="6">
+            <button onClick="{{h.pick}}" aria-pressed="{{h.pressed}}" style="min-height: 52px; border-radius: 12px; border: 1px solid {{h.border}}; background: {{h.bg}}; color: {{h.ink}}; font: 600 18px 'Bricolage Grotesque', sans-serif; cursor: pointer; transition: background .2s, color .2s">{{h.n}} h</button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid {{t.line}}">
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px">
+            <span style="color: {{t.muted}}">Ładowanie od razu ({{nowRange}})</span>
+            <span style="font-weight: 600; font-variant-numeric: tabular-nums">{{nowShare}}%</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px">
+            <span style="color: {{t.muted}}">W najlepszym oknie</span>
+            <span style="font-weight: 700; color: {{t.clean}}; font-variant-numeric: tabular-nums">{{share}}%</span>
+          </div>
+          <p style="margin: 4px 0 0; font-size: 13px; color: {{t.muted}}">Okno może zaczynać się jednego dnia i kończyć następnego. Liczymy średnią z półgodzinnych slotów prognozy.</p>
+        </div>
+      </div>
+
+      <div aria-live="polite" style="flex: 2 1 520px; min-width: 0; box-sizing: border-box; padding: 28px; border-radius: 18px; background: {{t.hero}}; color: {{t.heroInk}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+          <span style="background: {{t.cta}}; color: {{t.ctaInk}}; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; letter-spacing: .02em">NAJCZYSTSZE OKNO · {{n}} H</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 12px; opacity: .8">czas UK (GMT)</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 28px">
+          <div>
+            <p style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .8">Start</p>
+            <p style="margin: 2px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 40px; line-height: 1.05; font-weight: 600">{{startHm}}</p>
+            <p style="margin: 2px 0 0; font-size: 15px; opacity: .85">{{startDay}}</p>
+          </div>
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-bottom: 30px; opacity: .7"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          <div>
+            <p style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .8">Koniec</p>
+            <p style="margin: 2px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 40px; line-height: 1.05; font-weight: 600">{{endHm}}</p>
+            <p style="margin: 2px 0 0; font-size: 15px; opacity: .85">{{endDay}}</p>
+          </div>
+          <div style="margin-left: auto; text-align: right">
+            <p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: {{t.heroAccent}}">{{share}}%</p>
+            <p style="margin: 4px 0 0; font-size: 15px; opacity: .85">czystej energii<br>+{{gain}} pp vs od razu</p>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <a href="Rezerwacja.dc.html" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 700; background: {{t.cta}}; color: {{t.ctaInk}}">Zarezerwuj to okno
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
+          <a href="Rezerwacja.dc.html" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 12px; font-weight: 600; border: 1px solid rgba(255,255,255,.28)">Wybierz inny termin</a>
+        </div>
+      </div>
+    </section>
+
+    <section style="box-sizing: border-box; padding: 24px; border-radius: 18px; background: {{t.surface}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+        <div>
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600">Czysta energia w kolejnych 48 h</h2>
+          <p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">Każdy słupek to 30 minut prognozy · podświetlone wybrane okno</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{t.muted}}">
+          <span>45%</span>
+          <span style="width: 120px; height: 10px; border-radius: 999px; background: linear-gradient(90deg, {{scaleLo}}, {{scaleHi}})"></span>
+          <span>81%</span>
+        </div>
+      </div>
+      <div role="img" aria-label="Wykres udziału czystej energii w półgodzinnych slotach, najlepsze okno {{startDay}} {{startHm}}–{{endHm}}" style="overflow-x: auto">
+        <div style="min-width: 760px">
+          <div style="position: relative; height: 178px">
+            <div style="position: absolute; top: 0; bottom: 0; left: calc({{bandLeft}}% - 2px); width: calc({{bandWidth}}% + 2px); border-radius: 8px; background: {{t.ctaBand}}; box-shadow: inset 0 0 0 2px {{t.ink}}; transition: left .55s cubic-bezier(.2,.8,.2,1), width .55s cubic-bezier(.2,.8,.2,1)">
+              <span style="position: absolute; top: 4px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: {{t.ink}}; color: {{t.bg}}; font: 700 11px Geist, sans-serif">{{startHm}}–{{endHm}}</span>
+            </div>
+            <span style="position: absolute; left: 0; top: 4px; display: flex; align-items: center; gap: 6px; font: 600 11px Geist, sans-serif; color: {{t.muted}}"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{t.clean}}; animation: pulse 1.8s ease-in-out infinite"></span>teraz</span>
+            <div style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; gap: 2px; height: 150px">
+              <sc-for list="{{bars}}" as="b" hint-placeholder-count="95">
+                <span style="flex: 1 1 0; display: block; height: {{b.h}}px; border-radius: 3px; background: {{b.c}}; transform-origin: bottom; transition: background .4s; animation: rise .7s {{b.delay}}ms cubic-bezier(.2,.8,.2,1) both"></span>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; margin-top: 8px; font-family: 'Geist Mono', monospace; font-size: 12px; color: {{t.muted}}">
+            <span style="flex: 20 1 0; border-left: 2px solid {{t.line}}; padding-left: 6px">śr 9.12 · od 14:00</span>
+            <span style="flex: 48 1 0; border-left: 2px solid {{t.line}}; padding-left: 6px">czw 10.12 · 00:00–24:00</span>
+            <span style="flex: 27 1 0; border-left: 2px solid {{t.line}}; padding-left: 6px">pt 11.12 · do 13:30</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"hours":{"editor":"int","default":3,"min":1,"max":6},"motyw":{"editor":"enum","options":["Klasyczny","Sakura","Paryż"],"default":"Paryż"},"$preview":{"width":1440,"height":1080}}'>
+const SLOTS = [53.8,51.8,50.6,49.9,49.3,48.8,48.3,47.9,47.6,47.0,46.4,46.1,45.7,45.5,45.5,46.3,47.9,53.7,57.5,62.9,64.7,67.2,68.4,71.2,72.7,74.9,77.7,79.2,80.5,80.9,78.5,78.2,73.5,72.1,70.9,69.2,69.1,69.1,68.9,68.9,69.7,69.4,69.6,69.2,69.0,69.0,68.5,66.8,64.4,61.4,60.2,59.3,58.3,57.9,57.9,57.7,57.3,56.9,56.7,56.8,57.0,56.7,55.8,59.8,62.4,65.6,66.0,66.5,65.4,65.5,65.4,65.7,65.9,66.4,65.9,66.2,66.5,66.5,66.1,67.5,64.7,56.9,51.9,48.5,47.7,46.8,47.1,48.1,48.6,49.3,49.6,49.7,49.6,49.3,49.0];
+const T0 = Date.UTC(2026, 11, 9, 14, 0);
+const DAYN = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+const LIGHT = { bg: '#F5F4EF', headerBg: 'rgba(245,244,239,.88)', surface: '#FFFFFF', ink: '#15171C', muted: '#5B5E66', line: '#E2DFD6', chip: '#EEEDE7', clean: '#0B7A64', lo: [207, 233, 225], hi: [11, 122, 100] };
+const DARK = { bg: '#0E1013', headerBg: 'rgba(14,16,19,.86)', surface: '#171A1F', ink: '#EDEFF2', muted: '#A2A7B0', line: '#2A2E36', chip: '#252A31', clean: '#3FD3B0', lo: [31, 58, 53], hi: [63, 211, 176] };
+const PALETTES = {
+  classic: { light: {"accent": "#7A5AF0", "accentText": "#5B3FD6", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#D4F75A"}, dark: {"accent": "#9C83FF", "accentText": "#B7A6FF", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#0E1013"} },
+  sakura: { light: {"bg": "#F7EFF3", "headerBg": "rgba(247,239,243,.88)", "surface": "#FFFFFF", "ink": "#16131F", "muted": "#6A5864", "line": "#EBDCE3", "chip": "#F3E4EB", "field": "#C1A0AC", "sea": "#EFE2E8", "land": "#FFFFFF", "land2": "#FBF6F8", "coast": "#C1A0AC", "busy": "#DCC8D1", "busyInk": "#2A2230", "hatch": "rgba(22,19,31,.10)", "grid": "rgba(22,19,31,.06)", "todayCol": "rgba(193,160,172,.16)", "veil": "rgba(247,239,243,.82)", "selBg": "#16131F", "selInk": "#F7EFF3", "todayBg": "#C1A0AC", "todayInk": "#16131F", "accent": "#4A3F4B", "accentText": "#4A3F4B", "accentSoft": "rgba(74,63,75,.10)", "avatar": "#806C79", "cta": "#C1A0AC", "ctaInk": "#16131F", "ctaTint": "rgba(193,160,172,.24)", "ctaBand": "rgba(193,160,172,.55)", "hero": "#16131F", "heroInk": "#F7EFF3", "heroAccent": "#F0D9E4", "markInk": "#F0D9E4"}, dark: {"bg": "#16131F", "headerBg": "rgba(22,19,31,.86)", "surface": "#211B29", "ink": "#F0D9E4", "muted": "#C1A0AC", "line": "#382E3E", "chip": "#30283A", "field": "#4A3F4B", "sea": "#110E18", "land": "#30283A", "land2": "#261F2E", "coast": "#4A3F4B", "busy": "#4A3F4B", "busyInk": "#F0D9E4", "hatch": "rgba(240,217,228,.10)", "grid": "rgba(240,217,228,.06)", "todayCol": "rgba(193,160,172,.10)", "veil": "rgba(33,27,41,.86)", "selBg": "#F0D9E4", "selInk": "#16131F", "todayBg": "#F0D9E4", "todayInk": "#16131F", "accent": "#C1A0AC", "accentText": "#F0D9E4", "accentSoft": "rgba(193,160,172,.16)", "avatar": "#806C79", "cta": "#F0D9E4", "ctaInk": "#16131F", "ctaTint": "rgba(240,217,228,.12)", "ctaBand": "rgba(240,217,228,.45)", "hero": "#4A3F4B", "heroInk": "#FFFFFF", "heroAccent": "#F0D9E4", "markInk": "#16131F"} },
+  paris: { light: {"bg": "#EEF2F5", "headerBg": "rgba(238,242,245,.88)", "surface": "#FFFFFF", "ink": "#2A221C", "muted": "#605246", "line": "#D8E0E6", "chip": "#E2E9EE", "field": "#849AAD", "sea": "#DCE6ED", "land": "#FFFFFF", "land2": "#F5F2EE", "coast": "#A1947F", "busy": "#D2C9BC", "busyInk": "#2A221C", "hatch": "rgba(42,34,28,.10)", "grid": "rgba(42,34,28,.06)", "todayCol": "rgba(177,199,212,.26)", "veil": "rgba(238,242,245,.82)", "selBg": "#2A221C", "selInk": "#EEF2F5", "todayBg": "#B1C7D4", "todayInk": "#2A221C", "accent": "#5E1C23", "accentText": "#5E1C23", "accentSoft": "rgba(94,28,35,.08)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#2A221C", "ctaTint": "rgba(177,199,212,.30)", "ctaBand": "rgba(177,199,212,.6)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#B1C7D4"}, dark: {"bg": "#1B1714", "headerBg": "rgba(27,23,20,.86)", "surface": "#26201C", "ink": "#EEF2F5", "muted": "#A1947F", "line": "#3A322B", "chip": "#342C26", "field": "#605246", "sea": "#141110", "land": "#342C26", "land2": "#2A2420", "coast": "#605246", "busy": "#605246", "busyInk": "#EEF2F5", "hatch": "rgba(238,242,245,.10)", "grid": "rgba(238,242,245,.06)", "todayCol": "rgba(177,199,212,.08)", "veil": "rgba(38,32,28,.86)", "selBg": "#B1C7D4", "selInk": "#1B1714", "todayBg": "#B1C7D4", "todayInk": "#1B1714", "accent": "#849AAD", "accentText": "#B1C7D4", "accentSoft": "rgba(177,199,212,.14)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#1B1714", "ctaTint": "rgba(177,199,212,.10)", "ctaBand": "rgba(177,199,212,.45)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#1B1714"} }
+};
+const PAL_KEYS = { 'Klasyczny': 'classic', 'Sakura': 'sakura', 'Paryż': 'paris' };
+const pad = (x) => String(x).padStart(2, '0');
+const pl = (v) => v.toFixed(1).replace('.', ',');
+const at = (i) => {
+  const d = new Date(T0 + i * 1800000);
+  return { hm: pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()), day: DAYN[d.getUTCDay()] + ', ' + d.getUTCDate() + ' grudnia' };
+};
+const rgb = (a) => 'rgb(' + a.map((x) => Math.round(x)).join(',') + ')';
+
+class Component extends DCLogic {
+  bindScroll() {
+    this.onScroll = () => {
+      const s = window.scrollY > 4;
+      if (s !== Boolean((this.state || {}).scrolled)) this.setState({ scrolled: s });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+  }
+  unbindScroll() { window.removeEventListener('scroll', this.onScroll); }
+  headerVals(t, dark) {
+    const st = this.state || {};
+    const lang = st.lang ?? 'pl';
+    const menu = Boolean(st.menu);
+    const seg = (on) => ({ bg: on ? t.chip : 'transparent', ink: on ? t.ink : t.muted });
+    const sPl = seg(lang === 'pl');
+    const sEn = seg(lang === 'en');
+    const sLi = seg(!dark);
+    const sDk = seg(dark);
+    return {
+      dark, light: !dark, menuOpen: menu, menuClosed: !menu, menuOpenStr: menu ? 'true' : 'false',
+      menuBtnBg: menu ? t.chip : 'transparent',
+      headerShadow: st.scrolled ? '0 8px 24px rgba(0,0,0,.10)' : 'none',
+      plOn: lang === 'pl' ? 'true' : 'false', enOn: lang === 'en' ? 'true' : 'false',
+      plBg: sPl.bg, plInk: sPl.ink, enBg: sEn.bg, enInk: sEn.ink,
+      lightOn: dark ? 'false' : 'true', darkOn: dark ? 'true' : 'false',
+      lightBg: sLi.bg, lightInk: sLi.ink, darkBg: sDk.bg, darkInk: sDk.ink,
+      setPl: () => this.setState({ lang: 'pl' }), setEn: () => this.setState({ lang: 'en' }),
+      setLight: () => this.setState({ dark: false }), setDarkMode: () => this.setState({ dark: true }),
+      toggleDark: () => this.setState({ dark: !dark }),
+      toggleMenu: () => this.setState({ menu: !menu })
+    };
+  }
+  componentDidMount() { this.bindScroll(); }
+  componentWillUnmount() { this.unbindScroll(); }
+  renderVals() {
+    const dark = this.state.dark ?? this.props.dark ?? false;
+    const palKey = (this.state || {}).pal ?? PAL_KEYS[this.props.motyw] ?? 'classic';
+    const t = { ...(dark ? DARK : LIGHT), ...(PALETTES[palKey] || PALETTES.classic)[dark ? 'dark' : 'light'] };
+    const n = this.state.n ?? this.props.hours ?? 3;
+    const len = n * 2;
+    let best = 0;
+    let bestSum = -1;
+    for (let i = 0; i + len <= SLOTS.length; i++) {
+      let s = 0;
+      for (let j = i; j < i + len; j++) s += Math.round(SLOTS[j] * 10);
+      if (s > bestSum) { bestSum = s; best = i; }
+    }
+    const share = bestSum / 10 / len;
+    const nowShare = SLOTS.slice(0, len).reduce((a, b) => a + b, 0) / len;
+    const bars = SLOTS.map((v, i) => {
+      const k = Math.min(1, Math.max(0, (v - 45) / 36));
+      const inWin = i >= best && i < best + len;
+      return {
+        h: Math.round(14 + k * 136),
+        c: inWin ? t.ink : rgb(t.lo.map((lo, idx) => lo + (t.hi[idx] - lo) * k)),
+        delay: i * 7
+      };
+    });
+    const hours = [1, 2, 3, 4, 5, 6].map((h) => ({
+      n: h,
+      pressed: h === n ? 'true' : 'false',
+      bg: h === n ? t.ink : 'transparent',
+      ink: h === n ? t.bg : t.ink,
+      border: h === n ? t.ink : t.line,
+      pick: () => this.setState({ n: h })
+    }));
+    const s = at(best);
+    const e = at(best + len);
+    return {
+      ...this.headerVals(t, dark),
+      t, n, hours, bars,
+      share: pl(share), nowShare: pl(nowShare), gain: pl(share - nowShare),
+      nowRange: '14:00–' + at(len).hm,
+      startHm: s.hm, startDay: s.day, endHm: e.hm, endDay: e.day,
+      scaleLo: rgb(t.lo), scaleHi: rgb(t.hi),
+      bandLeft: (best / SLOTS.length * 100).toFixed(3), bandWidth: (len / SLOTS.length * 100).toFixed(3),
+      toggleDark: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

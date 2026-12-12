@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Moje rezerwacje — EV Charging Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+.r{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:760px;font-size:15px}
+.r th,.r td{border-bottom:1px solid rgba(128,128,128,.22);padding:14px 16px;text-align:left;vertical-align:middle}
+.r thead th{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.r tbody tr:last-child td{border-bottom:none}
+@keyframes slideIn{from{transform:translateY(-12px);opacity:0}}
+@keyframes pulse{50%{opacity:.3;transform:scale(1.6)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.navInline,.seg,.iconBtn{display:flex}
+.menuBtn{display:none}
+@media (max-width: 960px){.navInline,.seg,.iconBtn{display:none}.menuBtn{display:flex}}
+</style>
+</helmet>
+<div style="position: relative; background: {{t.bg}}; color: {{t.ink}}; font-family: Geist, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <header style="position: sticky; top: 0; z-index: 50; background: {{t.headerBg}}; backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid {{t.line}}; box-shadow: {{headerShadow}}; transition: box-shadow .25s">
+    <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; min-height: 68px; padding: 12px 32px; display: flex; align-items: center; gap: 16px 24px">
+      <a href="Main.dc.html" aria-label="EV Charging Planner — strona główna" style="display: flex; align-items: center; gap: 10px; text-decoration: none; flex: 0 0 auto">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="display: block"><rect width="36" height="36" rx="10" fill="#15171C"></rect><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".12"></rect><rect x="4.2" y="19" width="3.6" height="8" rx="1.8" fill="#2F5F56"></rect><rect x="10.2" y="15" width="3.6" height="12" rx="1.8" fill="#2F9C85"></rect><rect x="16.2" y="9" width="3.6" height="18" rx="1.8" fill="#D4F75A"></rect><rect x="22.2" y="14" width="3.6" height="13" rx="1.8" fill="#2F9C85"></rect><rect x="28.2" y="18" width="3.6" height="9" rx="1.8" fill="#2F5F56"></rect></svg>
+      </a>
+      <nav class="navInline" aria-label="Główna nawigacja" style="flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="Main.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Miks energii</a>
+        <a href="Okno.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Okno ładowania</a>
+        <a href="Rezerwacja.dc.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: {{t.muted}}">Rezerwacja</a>
+        <a href="Moje.dc.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; background: {{t.ink}}; color: {{t.bg}}">Moje rezerwacje</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 10px; margin-left: auto">
+        <div class="seg" role="group" aria-label="Język" style="border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+          <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">PL</button>
+          <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">EN</button>
+        </div>
+        <a href="Konto.dc.html" aria-label="Moje konto" title="Moje konto" style="flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; background: {{t.avatar}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 700 14px Geist, sans-serif; text-decoration: none; ">KD</a>
+        <button class="menuBtn" type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuOpenStr}}" aria-controls="app-menu" aria-label="Menu" style="flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 999px; border: 1px solid {{t.line}}; background: {{menuBtnBg}}; color: {{t.ink}}; align-items: center; cursor: pointer">
+          <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></sc-if>
+          <sc-if value="{{menuClosed}}" hint-placeholder-val="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+      <div id="app-menu" style="position: absolute; left: 0; right: 0; top: 100%; background: {{t.surface}}; color: {{t.ink}}; border-bottom: 1px solid {{t.line}}; box-shadow: 0 16px 32px rgba(0,0,0,.14)">
+        <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+          <nav aria-label="Menu" style="display: flex; flex-direction: column; gap: 4px">
+            <a href="Main.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg>Miks energii</a>
+            <a href="Okno.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>Okno ładowania</a>
+            <a href="Rezerwacja.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Rezerwacja</a>
+            <a href="Moje.dc.html" aria-current="page" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: {{t.chip}}; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Moje rezerwacje</a>
+            <a href="Konto.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Moje konto</a>
+          </nav>
+          <div style="display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid {{t.line}}">
+            <span style="font-size: 14px; font-weight: 600; width: 52px">Język</span>
+            <div role="group" aria-label="Język" style="display: flex; border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px">
+              <button type="button" onClick="{{setPl}}" aria-pressed="{{plOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{plBg}}; color: {{plInk}}; cursor: pointer">Polski</button>
+              <button type="button" onClick="{{setEn}}" aria-pressed="{{enOn}}" style="border: 0; border-radius: 999px; padding: 6px 12px; min-height: 40px; font: 600 13px Geist, sans-serif; background: {{enBg}}; color: {{enInk}}; cursor: pointer">English</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 44px 32px 64px; display: flex; flex-direction: column; gap: 24px">
+    <section style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px">
+      <div style="display: flex; flex-direction: column; gap: 10px; flex: 1 1 420px">
+        <p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">Twoje terminy</p>
+        <h1 style="text-wrap: balance; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 46px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600">Moje rezerwacje</h1>
+        <p style="margin: 0; color: {{t.muted}}">Rezerwacje zrobione na tym urządzeniu · godziny w czasie UK</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+          Eksport do kalendarza (.ics)
+        </button>
+        <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; font: 600 14px Geist, sans-serif; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
+          CSV
+        </button>
+        <a href="Rezerwacja.dc.html" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; font-weight: 700; font-size: 14px; background: {{t.ink}}; color: {{t.bg}}">+ Nowa rezerwacja</a>
+      </div>
+    </section>
+
+    <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+      <p role="status" style="animation: slideIn .4s ease-out; margin: 0; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: {{t.okBg}}; color: {{t.okInk}}; font-weight: 600">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>
+        Rezerwacja anulowana — termin wrócił do puli
+      </p>
+    </sc-if>
+
+    <section style="box-sizing: border-box; border-radius: 18px; background: {{t.surface}}; border: 1px solid {{t.line}}; overflow: hidden">
+      <div role="tablist" aria-label="Rodzaj rezerwacji" style="display: flex; gap: 4px; padding: 12px 16px 0; border-bottom: 1px solid {{t.line}}">
+        <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2">
+          <button role="tab" aria-selected="{{tb.sel}}" onClick="{{tb.pick}}" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid {{tb.bar}}; background: transparent; color: {{tb.ink}}; font: 600 15px Geist, sans-serif; cursor: pointer">{{tb.label}}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+        <div style="padding: 48px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px">
+          <p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600">Brak nadchodzących rezerwacji</p>
+          <a href="Okno.dc.html" style="font-weight: 600">Znajdź najczystsze okno i zarezerwuj</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
+        <div style="overflow-x: auto">
+          <table class="r">
+            <thead>
+              <tr><th scope="col" style="width: 26%">Termin</th><th scope="col" style="width: 30%">Ładowarka</th><th scope="col" style="width: 10%">Czas</th><th scope="col" style="width: 14%">Status</th><th scope="col" style="width: 20%; text-align: right">Akcje</th></tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+                <tr>
+                  <th scope="row" style="font-weight: 400">
+                    <span style="display: block; font-weight: 600">{{r.date}}</span>
+                    <span style="display: block; font-family: 'Geist Mono', monospace; font-size: 13px; color: {{t.muted}}">{{r.time}}</span>
+                  </th>
+                  <td>
+                    <span style="display: block; font-weight: 600">{{r.city}} · {{r.name}}</span>
+                    <span style="display: block; font-size: 13px; color: {{t.muted}}">{{r.code}} · {{r.kw}} kW</span>
+                  </td>
+                  <td style="font-variant-numeric: tabular-nums">{{r.dur}} h</td>
+                  <td>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {{r.chipBg}}; color: {{r.chipInk}}"><sc-if value="{{r.live}}" hint-placeholder-val="{{false}}"><span style="width: 7px; height: 7px; border-radius: 50%; background: #15171C; animation: pulse 1.6s ease-in-out infinite"></span></sc-if>{{r.status}}</span>
+                    <sc-if value="{{r.hasRem}}" hint-placeholder-val="{{true}}">
+                      <span style="display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12px; font-weight: 600; color: {{r.remInk}}; white-space: nowrap">{{r.remText}}</span>
+                    </sc-if>
+                    <sc-if value="{{r.live}}" hint-placeholder-val="{{false}}">
+                      <a href="Checkin.dc.html" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12px; font-weight: 700; color: {{t.ink}}; white-space: nowrap">Potwierdź przybycie (od 18:45)<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+                    </sc-if>
+                  </td>
+                  <td style="text-align: right">
+                    <sc-if value="{{r.canCancel}}" hint-placeholder-val="{{true}}">
+                      <span style="display: inline-flex; gap: 8px">
+                        <button type="button" onClick="{{r.toggleRem}}" aria-pressed="{{r.remPressed}}" aria-label="{{r.remAria}}" title="{{r.remAria}}" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid {{r.remBtnBd}}; background: {{r.remBtnBg}}; color: {{r.remBtnInk}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s, color .2s">
+                          <sc-if value="{{r.remOn}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></sc-if>
+                          <sc-if value="{{r.remOff}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8c0 2.7.6 4.6 1.3 6M17 17H3s3-2 3-9c0-.8.1-1.5.4-2.2"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path><path d="m2 2 20 20"></path></svg></sc-if>
+                        </button>
+                        <button type="button" aria-label="Pobierz .ics: {{r.date}} {{r.time}}" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; cursor: pointer">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+                        </button>
+                        <button type="button" onClick="{{r.ask}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid {{t.errBd}}; background: transparent; color: {{t.errInk}}; font: 600 14px Geist, sans-serif; cursor: pointer">Anuluj</button>
+                      </span>
+                    </sc-if>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </sc-if>
+    </section>
+    <p style="margin: 0; font-size: 13px; color: {{t.muted}}">Anulować można tylko rezerwacje, które jeszcze się nie zaczęły.</p>
+  </main>
+
+  <sc-if value="{{dialogOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; background: rgba(10,12,15,.55); display: flex; justify-content: center; align-items: flex-start; padding: 220px 24px 24px">
+      <div role="dialog" aria-modal="true" aria-labelledby="cancel-title" style="width: 100%; max-width: 440px; box-sizing: border-box; padding: 24px; border-radius: 18px; background: {{t.surface}}; color: {{t.ink}}; box-shadow: 0 24px 60px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 14px">
+        <h2 id="cancel-title" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 600">Anulować rezerwację?</h2>
+        <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: {{t.chip}}"><strong>{{dlg.date}}, {{dlg.time}}</strong><br>{{dlg.code}} · {{dlg.city}}, {{dlg.name}}</p>
+        <p style="margin: 0; font-size: 14px; color: {{t.muted}}">Termin wróci do puli i ktoś inny będzie mógł go zarezerwować. Tej operacji nie można cofnąć.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{closeDlg}}" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink}}; font: 600 15px Geist, sans-serif; cursor: pointer">Wróć</button>
+          <button type="button" onClick="{{confirmDlg}}" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: {{t.danger}}; color: #FFFFFF; font: 700 15px Geist, sans-serif; cursor: pointer">Anuluj rezerwację</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"showDialog":{"editor":"boolean","default":false},"motyw":{"editor":"enum","options":["Klasyczny","Sakura","Paryż"],"default":"Klasyczny"},"$preview":{"width":1440,"height":740}}'>
+const DATA = [
+  { id: 'r1', date: 'śr, 9 grudnia', time: '19:00–21:00', dur: 2, code: 'LDN-01', city: 'Londyn', name: "King's Cross", kw: 50, when: 'up', today: true, remAt: 'dziś 18:00', rem: true },
+  { id: 'r2', date: 'pt, 11 grudnia', time: '07:00–09:00', dur: 2, code: 'LDN-01', city: 'Londyn', name: "King's Cross", kw: 50, when: 'up', remAt: 'pt 06:00', rem: true },
+  { id: 'r3', date: 'sob, 12 grudnia', time: '16:00–18:00', dur: 2, code: 'BRS-04', city: 'Bristol', name: 'Temple Meads', kw: 50, when: 'up', remAt: 'sob 15:00', rem: false },
+  { id: 'r4', date: 'pon, 7 grudnia', time: '18:00–20:00', dur: 2, code: 'MAN-02', city: 'Manchester', name: 'Piccadilly', kw: 150, when: 'past', done: 'finished', remAt: 'pon 17:00', rem: true, sent: true },
+  { id: 'r5', date: 'czw, 3 grudnia', time: '08:00–09:00', dur: 1, code: 'EDI-03', city: 'Edynburg', name: 'Leith', kw: 22, when: 'past', done: 'cancelled' }
+];
+const LIGHT = { bg: '#F5F4EF', headerBg: 'rgba(245,244,239,.88)', surface: '#FFFFFF', ink: '#15171C', muted: '#5B5E66', line: '#E2DFD6', chip: '#EEEDE7', okBg: '#E3F4EE', okInk: '#0B5C4C', errInk: '#8F1D14', errBd: '#F2B8B1', danger: '#B3261E', todayBg: '#D4F75A', todayInk: '#15171C' };
+const DARK = { bg: '#0E1013', headerBg: 'rgba(14,16,19,.86)', surface: '#171A1F', ink: '#EDEFF2', muted: '#A2A7B0', line: '#2A2E36', chip: '#252A31', okBg: '#12302A', okInk: '#7FE6CB', errInk: '#FFB4AB', errBd: '#6E2C26', danger: '#C9342B', todayBg: '#D4F75A', todayInk: '#15171C' };
+const PALETTES = {
+  classic: { light: {"accent": "#7A5AF0", "accentText": "#5B3FD6", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#D4F75A"}, dark: {"accent": "#9C83FF", "accentText": "#B7A6FF", "accentSoft": "rgba(122,90,240,.12)", "avatar": "#7A5AF0", "cta": "#D4F75A", "ctaInk": "#15171C", "ctaTint": "rgba(212,247,90,.22)", "ctaBand": "rgba(212,247,90,.5)", "hero": "#15171C", "heroInk": "#F5F4EF", "heroAccent": "#D4F75A", "markInk": "#0E1013"} },
+  sakura: { light: {"bg": "#F7EFF3", "headerBg": "rgba(247,239,243,.88)", "surface": "#FFFFFF", "ink": "#16131F", "muted": "#6A5864", "line": "#EBDCE3", "chip": "#F3E4EB", "field": "#C1A0AC", "sea": "#EFE2E8", "land": "#FFFFFF", "land2": "#FBF6F8", "coast": "#C1A0AC", "busy": "#DCC8D1", "busyInk": "#2A2230", "hatch": "rgba(22,19,31,.10)", "grid": "rgba(22,19,31,.06)", "todayCol": "rgba(193,160,172,.16)", "veil": "rgba(247,239,243,.82)", "selBg": "#16131F", "selInk": "#F7EFF3", "todayBg": "#C1A0AC", "todayInk": "#16131F", "accent": "#4A3F4B", "accentText": "#4A3F4B", "accentSoft": "rgba(74,63,75,.10)", "avatar": "#806C79", "cta": "#C1A0AC", "ctaInk": "#16131F", "ctaTint": "rgba(193,160,172,.24)", "ctaBand": "rgba(193,160,172,.55)", "hero": "#16131F", "heroInk": "#F7EFF3", "heroAccent": "#F0D9E4", "markInk": "#F0D9E4"}, dark: {"bg": "#16131F", "headerBg": "rgba(22,19,31,.86)", "surface": "#211B29", "ink": "#F0D9E4", "muted": "#C1A0AC", "line": "#382E3E", "chip": "#30283A", "field": "#4A3F4B", "sea": "#110E18", "land": "#30283A", "land2": "#261F2E", "coast": "#4A3F4B", "busy": "#4A3F4B", "busyInk": "#F0D9E4", "hatch": "rgba(240,217,228,.10)", "grid": "rgba(240,217,228,.06)", "todayCol": "rgba(193,160,172,.10)", "veil": "rgba(33,27,41,.86)", "selBg": "#F0D9E4", "selInk": "#16131F", "todayBg": "#F0D9E4", "todayInk": "#16131F", "accent": "#C1A0AC", "accentText": "#F0D9E4", "accentSoft": "rgba(193,160,172,.16)", "avatar": "#806C79", "cta": "#F0D9E4", "ctaInk": "#16131F", "ctaTint": "rgba(240,217,228,.12)", "ctaBand": "rgba(240,217,228,.45)", "hero": "#4A3F4B", "heroInk": "#FFFFFF", "heroAccent": "#F0D9E4", "markInk": "#16131F"} },
+  paris: { light: {"bg": "#EEF2F5", "headerBg": "rgba(238,242,245,.88)", "surface": "#FFFFFF", "ink": "#2A221C", "muted": "#605246", "line": "#D8E0E6", "chip": "#E2E9EE", "field": "#849AAD", "sea": "#DCE6ED", "land": "#FFFFFF", "land2": "#F5F2EE", "coast": "#A1947F", "busy": "#D2C9BC", "busyInk": "#2A221C", "hatch": "rgba(42,34,28,.10)", "grid": "rgba(42,34,28,.06)", "todayCol": "rgba(177,199,212,.26)", "veil": "rgba(238,242,245,.82)", "selBg": "#2A221C", "selInk": "#EEF2F5", "todayBg": "#B1C7D4", "todayInk": "#2A221C", "accent": "#5E1C23", "accentText": "#5E1C23", "accentSoft": "rgba(94,28,35,.08)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#2A221C", "ctaTint": "rgba(177,199,212,.30)", "ctaBand": "rgba(177,199,212,.6)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#B1C7D4"}, dark: {"bg": "#1B1714", "headerBg": "rgba(27,23,20,.86)", "surface": "#26201C", "ink": "#EEF2F5", "muted": "#A1947F", "line": "#3A322B", "chip": "#342C26", "field": "#605246", "sea": "#141110", "land": "#342C26", "land2": "#2A2420", "coast": "#605246", "busy": "#605246", "busyInk": "#EEF2F5", "hatch": "rgba(238,242,245,.10)", "grid": "rgba(238,242,245,.06)", "todayCol": "rgba(177,199,212,.08)", "veil": "rgba(38,32,28,.86)", "selBg": "#B1C7D4", "selInk": "#1B1714", "todayBg": "#B1C7D4", "todayInk": "#1B1714", "accent": "#849AAD", "accentText": "#B1C7D4", "accentSoft": "rgba(177,199,212,.14)", "avatar": "#5E1C23", "cta": "#B1C7D4", "ctaInk": "#1B1714", "ctaTint": "rgba(177,199,212,.10)", "ctaBand": "rgba(177,199,212,.45)", "hero": "#605246", "heroInk": "#F6F2EC", "heroAccent": "#B1C7D4", "markInk": "#1B1714"} }
+};
+const PAL_KEYS = { 'Klasyczny': 'classic', 'Sakura': 'sakura', 'Paryż': 'paris' };
+
+class Component extends DCLogic {
+  bindScroll() {
+    this.onScroll = () => {
+      const s = window.scrollY > 4;
+      if (s !== Boolean((this.state || {}).scrolled)) this.setState({ scrolled: s });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+  }
+  unbindScroll() { window.removeEventListener('scroll', this.onScroll); }
+  headerVals(t, dark) {
+    const st = this.state || {};
+    const lang = st.lang ?? 'pl';
+    const menu = Boolean(st.menu);
+    const seg = (on) => ({ bg: on ? t.chip : 'transparent', ink: on ? t.ink : t.muted });
+    const sPl = seg(lang === 'pl');
+    const sEn = seg(lang === 'en');
+    const sLi = seg(!dark);
+    const sDk = seg(dark);
+    return {
+      dark, light: !dark, menuOpen: menu, menuClosed: !menu, menuOpenStr: menu ? 'true' : 'false',
+      menuBtnBg: menu ? t.chip : 'transparent',
+      headerShadow: st.scrolled ? '0 8px 24px rgba(0,0,0,.10)' : 'none',
+      plOn: lang === 'pl' ? 'true' : 'false', enOn: lang === 'en' ? 'true' : 'false',
+      plBg: sPl.bg, plInk: sPl.ink, enBg: sEn.bg, enInk: sEn.ink,
+      lightOn: dark ? 'false' : 'true', darkOn: dark ? 'true' : 'false',
+      lightBg: sLi.bg, lightInk: sLi.ink, darkBg: sDk.bg, darkInk: sDk.ink,
+      setPl: () => this.setState({ lang: 'pl' }), setEn: () => this.setState({ lang: 'en' }),
+      setLight: () => this.setState({ dark: false }), setDarkMode: () => this.setState({ dark: true }),
+      toggleDark: () => this.setState({ dark: !dark }),
+      toggleMenu: () => this.setState({ menu: !menu })
+    };
+  }
+  componentDidMount() { this.bindScroll(); }
+  componentWillUnmount() { this.unbindScroll(); }
+  renderVals() {
+    const dark = this.state.dark ?? this.props.dark ?? false;
+    const palKey = (this.state || {}).pal ?? PAL_KEYS[this.props.motyw] ?? 'classic';
+    const t = { ...(dark ? DARK : LIGHT), ...(PALETTES[palKey] || PALETTES.classic)[dark ? 'dark' : 'light'] };
+    const tab = this.state.tab ?? 'up';
+    const cancelled = this.state.cancelled ?? [];
+    const items = DATA.map((r) => (cancelled.includes(r.id) ? { ...r, when: 'past', done: 'cancelled' } : r));
+    const up = items.filter((r) => r.when === 'up');
+    const past = items.filter((r) => r.when === 'past');
+    const st = this.state || {};
+    const pending = 'ask' in st ? st.ask : (this.props.showDialog ? 'r1' : null);
+    const rows = (tab === 'up' ? up : past).map((r) => {
+      let status = 'Aktywna';
+      let chipBg = t.okBg;
+      let chipInk = t.okInk;
+      if (r.today && r.when === 'up') { status = 'Dziś'; chipBg = t.todayBg; chipInk = t.todayInk; }
+      if (r.done === 'finished') { status = 'Zakończona'; chipBg = t.chip; chipInk = t.muted; }
+      if (r.done === 'cancelled') { status = 'Anulowana'; chipBg = t.chip; chipInk = t.muted; }
+      const remMap = st.rem || {};
+      const remOn = r.id in remMap ? remMap[r.id] : Boolean(r.rem);
+      let remText = '';
+      let remInk = t.muted;
+      if (r.done === 'cancelled') remText = '';
+      else if (r.sent) remText = 'Przypomnienie wysłane ' + r.remAt;
+      else if (r.when === 'up') { remText = remOn ? 'Przypomnienie ' + r.remAt : 'Bez przypomnienia'; remInk = remOn ? t.accentText : t.muted; }
+      return {
+        ...r, status, chipBg, chipInk, live: Boolean(r.today && r.when === 'up'), canCancel: r.when === 'up', ask: () => this.setState({ ask: r.id }),
+        hasRem: remText !== '', remText, remInk,
+        remOn, remOff: !remOn, remPressed: remOn ? 'true' : 'false',
+        remAria: remOn ? 'Wyłącz przypomnienie e-mail (' + r.remAt + ')' : 'Włącz przypomnienie e-mail (' + r.remAt + ')',
+        remBtnBd: remOn ? t.accent : t.line, remBtnBg: remOn ? t.accentSoft : 'transparent', remBtnInk: remOn ? t.accentText : t.muted,
+        toggleRem: () => this.setState({ rem: { ...remMap, [r.id]: !remOn } })
+      };
+    });
+    const dlg = DATA.find((r) => r.id === pending) || DATA[0];
+    const tabs = [
+      { key: 'up', label: 'Nadchodzące (' + up.length + ')' },
+      { key: 'past', label: 'Przeszłe (' + past.length + ')' }
+    ].map((x) => ({
+      ...x, sel: x.key === tab ? 'true' : 'false', bar: x.key === tab ? t.ink : 'transparent',
+      ink: x.key === tab ? t.ink : t.muted, pick: () => this.setState({ tab: x.key })
+    }));
+    return {
+      ...this.headerVals(t, dark),
+      t, tabs, rows, hasRows: rows.length > 0, empty: rows.length === 0,
+      dialogOpen: Boolean(pending), dlg, toast: Boolean(this.state.toast),
+      closeDlg: () => this.setState({ ask: null }),
+      confirmDlg: () => this.setState({ cancelled: [...cancelled, dlg.id], ask: null, toast: true }),
+      toggleDark: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>
