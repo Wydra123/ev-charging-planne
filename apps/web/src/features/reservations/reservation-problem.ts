@@ -8,8 +8,11 @@ const SlotTakenDetailsSchema = z.object({
   conflict: z.object({ start: InstantSchema, end: InstantSchema }),
 });
 
-/** `details` of `403 RESERVATIONS_BLOCKED`: until when (D-198). */
-const BlockedDetailsSchema = z.object({ until: InstantSchema });
+/** `details` of `403 RESERVATIONS_BLOCKED`: until when after no-shows (D-198), or by an admin (D-209). */
+const BlockedDetailsSchema = z.object({
+  reason: z.enum(['noShows', 'admin']).optional(),
+  until: InstantSchema.nullable().optional(),
+});
 
 /** Why a reservation was not made, in the terms the form explains it (D-31). */
 export type ReservationProblem =
@@ -19,7 +22,7 @@ export type ReservationProblem =
   | { kind: 'invalidTerm' }
   | { kind: 'chargerGone' }
   /** New reservations are blocked after no-shows (D-198); `until` when the API says. */
-  | { kind: 'blocked'; until: string | null }
+  | { kind: 'blocked'; until: string | null; byAdmin: boolean }
   | { kind: 'connection' }
   | { kind: 'generic' };
 
@@ -53,7 +56,11 @@ export function reservationProblem(error: unknown): ReservationProblem {
       return { kind: 'chargerGone' };
     case 'RESERVATIONS_BLOCKED': {
       const details = BlockedDetailsSchema.safeParse(error.details);
-      return { kind: 'blocked', until: details.success ? details.data.until : null };
+      return {
+        kind: 'blocked',
+        until: details.data?.until ?? null,
+        byAdmin: details.data?.reason === 'admin',
+      };
     }
     default:
       return { kind: 'generic' };

@@ -85,7 +85,8 @@ export class ReservationsController {
   @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'The body has a wrong shape.', INVALID_RESERVATION_BODY)
   @ApiErrorResponse(
     HttpStatus.FORBIDDEN,
-    'New reservations are blocked after 3 no-shows in 30 days (D-198).',
+    'New reservations are blocked: for 7 days after 3 no-shows in 30 days (D-198), or by an ' +
+      'admin until unblocked (`details.reason: admin`, D-209).',
     RESERVATIONS_BLOCKED,
   )
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No charger has this id.', CHARGER_NOT_FOUND)

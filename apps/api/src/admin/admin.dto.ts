@@ -7,6 +7,7 @@ import {
   AdminUserSchema,
 } from '@ev/shared';
 import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
 
 /** Response of `GET /api/admin/overview` (D-205). */
 export class AdminOverviewDto extends createZodDto(AdminOverviewSchema) {}
@@ -25,3 +26,6 @@ export class AdminCancelResultDto extends createZodDto(AdminCancelResultSchema) 
 
 /** An account in the admin panel (D-208). */
 export class AdminUserDto extends createZodDto(AdminUserSchema) {}
+
+/** Path of the account endpoints: anything but a UUID is a 400, not a 404 (D-132). */
+export class UserIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}

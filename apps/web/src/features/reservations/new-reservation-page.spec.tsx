@@ -313,6 +313,20 @@ describe('NewReservationPage', () => {
     );
   });
 
+  it('says when an admin blocked booking, without a date (403, D-209)', async () => {
+    serveReservations(() =>
+      apiError(403, 'RESERVATIONS_BLOCKED', { reason: 'admin', until: null }),
+    );
+    const { user } = await renderForm();
+
+    await fillIn(user);
+    await user.click(submitButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Nowe rezerwacje na tym koncie zablokował administrator.',
+    );
+  });
+
   it('says what is missing instead of sending an incomplete form', async () => {
     const bodies = serveReservations();
     const { user } = await renderForm();

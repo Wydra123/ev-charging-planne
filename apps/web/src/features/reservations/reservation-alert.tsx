@@ -27,12 +27,14 @@ export function ReservationAlert({
           charger: chargerCode,
           ...termIn(format, conflict.start, conflict.end, UK_TIME_ZONE),
         })
-      : blockedUntil
-        ? t('reservation.problem.blocked.until', {
-            day: termIn(format, blockedUntil, blockedUntil, UK_TIME_ZONE).day,
-            time: termIn(format, blockedUntil, blockedUntil, UK_TIME_ZONE).from,
-          })
-        : t(`reservation.problem.${problem.kind}.text`);
+      : problem.kind === 'blocked' && problem.byAdmin
+        ? t('reservation.problem.blocked.admin')
+        : blockedUntil
+          ? t('reservation.problem.blocked.until', {
+              day: termIn(format, blockedUntil, blockedUntil, UK_TIME_ZONE).day,
+              time: termIn(format, blockedUntil, blockedUntil, UK_TIME_ZONE).from,
+            })
+          : t(`reservation.problem.${problem.kind}.text`);
 
   return (
     <div

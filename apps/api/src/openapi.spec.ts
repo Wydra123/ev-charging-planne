@@ -151,6 +151,8 @@ describe('OpenAPI documentation', () => {
       '/api/admin/reservations/{id}/attended',
       '/api/admin/reservations/{id}/cancel',
       '/api/admin/users',
+      '/api/admin/users/{id}/block',
+      '/api/admin/users/{id}/unblock',
       '/api/auth/demo',
       '/api/auth/login',
       '/api/auth/logout',
@@ -255,6 +257,12 @@ describe('OpenAPI documentation', () => {
     ['/api/admin/reservations/{id}/cancel', 'post', '200', 'AdminCancelResultDto_Output'],
     ['/api/admin/reservations/{id}/cancel', 'post', '404', 'ErrorResponseDto_Output'],
     ['/api/admin/reservations/{id}/cancel', 'post', '409', 'ErrorResponseDto_Output'],
+    ['/api/admin/users/{id}/block', 'post', '200', 'AdminUserDto_Output'],
+    ['/api/admin/users/{id}/block', 'post', '400', 'ErrorResponseDto_Output'],
+    ['/api/admin/users/{id}/block', 'post', '403', 'ErrorResponseDto_Output'],
+    ['/api/admin/users/{id}/block', 'post', '404', 'ErrorResponseDto_Output'],
+    ['/api/admin/users/{id}/unblock', 'post', '200', 'AdminUserDto_Output'],
+    ['/api/admin/users/{id}/unblock', 'post', '404', 'ErrorResponseDto_Output'],
   ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
     expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
   });

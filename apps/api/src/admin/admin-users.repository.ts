@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { count, desc, eq, max, sql } from 'drizzle-orm';
+import { and, count, desc, eq, isNull, max, type SQL, sql } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { reservations, sessions, users } from '../database/schema';
@@ -14,6 +14,7 @@ export interface AdminUserRow {
   isDemo: boolean;
   createdAt: Date;
   reservationsBlockedUntil: Date | null;
+  blockedAt: Date | null;
   reservations: number;
   noShows: number;
   lastReservationAt: Date | null;
@@ -27,6 +28,31 @@ export class AdminUsersRepository {
 
   /** Every account, the newest first. */
   findAll(): Promise<AdminUserRow[]> {
+    return this.select().orderBy(desc(users.createdAt), users.email);
+  }
+
+  async findById(id: string): Promise<AdminUserRow | undefined> {
+    const [row] = await this.select(eq(users.id, id));
+    return row;
+  }
+
+  /** Blocks the account's new reservations from `at`, keeping an earlier block (D-209). */
+  async block(id: string, at: Date): Promise<void> {
+    await this.db
+      .update(users)
+      .set({ blockedAt: at })
+      .where(and(eq(users.id, id), isNull(users.blockedAt)));
+  }
+
+  /** Lifts both blocks of the account: the admin's and the one after no-shows (D-209). */
+  async unblock(id: string): Promise<void> {
+    await this.db
+      .update(users)
+      .set({ blockedAt: null, reservationsBlockedUntil: null })
+      .where(eq(users.id, id));
+  }
+
+  private select(where?: SQL) {
     return this.db
       .select({
         id: users.id,
@@ -37,6 +63,7 @@ export class AdminUsersRepository {
         isDemo: users.isDemo,
         createdAt: users.createdAt,
         reservationsBlockedUntil: users.reservationsBlockedUntil,
+        blockedAt: users.blockedAt,
         reservations: count(sql`CASE WHEN ${reservations.status} <> 'CANCELLED' THEN 1 END`),
         noShows: count(sql`CASE WHEN ${reservations.status} = 'NO_SHOW' THEN 1 END`),
         lastReservationAt: max(reservations.createdAt),
@@ -48,7 +75,8 @@ export class AdminUsersRepository {
       })
       .from(users)
       .leftJoin(reservations, eq(reservations.userId, users.id))
+      .where(where)
       .groupBy(users.id)
-      .orderBy(desc(users.createdAt), users.email);
+      .$dynamic();
   }
 }

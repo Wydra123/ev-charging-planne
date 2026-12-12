@@ -288,7 +288,8 @@
       "blocked": {
         "title": "Booking is blocked for now",
         "text": "After 3 no-shows in 30 days, new reservations are blocked for 7 days.",
-        "until": "After 3 no-shows in 30 days, new reservations are blocked until {{day}}, {{time}} UK time. Earlier reservations stay."
+        "until": "After 3 no-shows in 30 days, new reservations are blocked until {{day}}, {{time}} UK time. Earlier reservations stay.",
+        "admin": "An admin has blocked new reservations on this account. Your earlier reservations stay, and you can cancel them."
       },
       "connection": {
         "title": "No connection to the server",

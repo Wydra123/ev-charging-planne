@@ -1,4 +1,4 @@
-import { AdminUserSchema } from '@ev/shared';
+import { AdminUserSchema, ErrorResponseSchema } from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { eq } from 'drizzle-orm';
@@ -10,12 +10,15 @@ import { z } from 'zod';
 import { AdminModule } from '../src/admin/admin.module';
 import { ADMIN_CONFIG } from '../src/admin/admin.tokens';
 import { configureApp } from '../src/app.setup';
+import { SESSION_COOKIE_NAME } from '../src/auth/session-cookie';
+import { createSessionToken, hashSessionToken } from '../src/auth/session-token';
 import { FixedClock } from '../src/common/clock';
-import { chargers, reservations, sessions, users } from '../src/database/schema';
+import { auditLog, chargers, reservations, sessions, users } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { CarbonIntensityClient } from '../src/energy/carbon-intensity.client';
 import { FakeMailer } from '../src/mail/fake.mailer';
 import { Mailer } from '../src/mail/mailer';
+import { ReservationsModule } from '../src/reservations/reservations.module';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
 import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { loadGenerationFixture } from './fixtures/generation-fixture';
@@ -53,7 +56,8 @@ describe('admin users (D-208)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [testDatabaseModule(db), testClockModule(clock), AdminModule],
+      // Reservations too: a block must stop the account's new reservations.
+      imports: [testDatabaseModule(db), testClockModule(clock), AdminModule, ReservationsModule],
     })
       .overrideProvider(Mailer)
       .useValue(new FakeMailer())
@@ -128,6 +132,7 @@ describe('admin users (D-208)', () => {
         reservations: 2,
         noShows: 1,
         reservationsBlockedUntil: '2026-12-14T10:00:00.000Z',
+        blockedAt: null,
       },
       {
         id: admin.id,
@@ -141,6 +146,7 @@ describe('admin users (D-208)', () => {
         reservations: 0,
         noShows: 0,
         reservationsBlockedUntil: null,
+        blockedAt: null,
       },
     ]);
   });
@@ -155,5 +161,93 @@ describe('admin users (D-208)', () => {
     const other = await insertSignedInUser(db, 'tomek@example.com');
 
     await http().get('/api/admin/users').set('Cookie', other.cookie).expect(403);
+  });
+
+  describe('blocking (D-209)', () => {
+    const block = (id: string, cookie = admin.cookie) =>
+      http().post(`/api/admin/users/${id}/block`).set('Cookie', cookie).send({});
+    const unblock = (id: string) =>
+      http().post(`/api/admin/users/${id}/unblock`).set('Cookie', admin.cookie).send({});
+    const book = (start: string) =>
+      http()
+        .post('/api/reservations')
+        .set('Cookie', kasia.cookie)
+        .send({ chargerId: london, start, hours: 1 });
+
+    beforeEach(async () => {
+      // Signed in again, to book.
+      const token = createSessionToken();
+      await db.insert(sessions).values({
+        userId: kasia.id,
+        tokenHash: hashSessionToken(token),
+        expiresAt: new Date('2100-01-01T00:00:00Z'),
+      });
+      kasia = { ...kasia, token, cookie: `${SESSION_COOKIE_NAME}=${token}` };
+    });
+
+    it('blocks new reservations until unblocked, and logs both', async () => {
+      const response = await block(kasia.id).expect(200);
+
+      expect(AdminUserSchema.parse(response.body)).toMatchObject({ id: kasia.id, blockedAt: NOW });
+      const refused = await book('2026-12-11T10:00:00.000Z').expect(403);
+      expect(ErrorResponseSchema.parse(refused.body).error).toMatchObject({
+        code: 'RESERVATIONS_BLOCKED',
+        details: { reason: 'admin', until: null },
+      });
+
+      const unblocked = await unblock(kasia.id).expect(200);
+
+      expect(AdminUserSchema.parse(unblocked.body).blockedAt).toBeNull();
+      await book('2026-12-11T10:00:00.000Z').expect(201);
+      const entries = await db.select().from(auditLog).where(eq(auditLog.source, 'ADMIN'));
+      expect(entries.map((entry) => [entry.action, entry.actor, entry.details])).toEqual(
+        expect.arrayContaining([
+          ['admin.block', admin.email, { user: kasia.email }],
+          ['admin.unblock', admin.email, { user: kasia.email }],
+        ]),
+      );
+    });
+
+    it('keeps the first time when blocking a blocked account', async () => {
+      await block(kasia.id).expect(200);
+      clock.set('2026-12-10T13:00:00.000Z');
+
+      const response = await block(kasia.id).expect(200);
+
+      expect(AdminUserSchema.parse(response.body).blockedAt).toBe(NOW);
+    });
+
+    it('lifts the block after no-shows too', async () => {
+      await db
+        .update(users)
+        .set({ reservationsBlockedUntil: new Date('2026-12-14T10:00:00Z') })
+        .where(eq(users.id, kasia.id));
+
+      const response = await unblock(kasia.id).expect(200);
+
+      expect(AdminUserSchema.parse(response.body).reservationsBlockedUntil).toBeNull();
+      await book('2026-12-11T10:00:00.000Z').expect(201);
+    });
+
+    it('answers 403 FORBIDDEN for an admin, the caller included', async () => {
+      const response = await block(admin.id).expect(403);
+
+      expect(ErrorResponseSchema.parse(response.body).error).toMatchObject({
+        code: 'FORBIDDEN',
+        message: 'An admin cannot be blocked.',
+      });
+    });
+
+    it('answers 404 NOT_FOUND for an unknown account', async () => {
+      await block('0b6f6a3e-3c1d-4f7a-9a51-2f4d8c9e7b10').expect(404);
+      await unblock('0b6f6a3e-3c1d-4f7a-9a51-2f4d8c9e7b10').expect(404);
+    });
+
+    it('answers 403 for an account that is not an admin and blocks nothing', async () => {
+      await block(kasia.id, kasia.cookie).expect(403);
+
+      const [row] = await db.select().from(users).where(eq(users.id, kasia.id));
+      expect(row?.blockedAt).toBeNull();
+    });
   });
 });

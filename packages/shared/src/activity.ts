@@ -36,6 +36,10 @@ export const ACTIVITY_ACTIONS = [
    * `charger` (code).
    */
   'admin.cancel',
+  /** An admin blocked an account's new reservations (D-209). Details: `user` (e-mail). */
+  'admin.block',
+  /** An admin lifted every block of an account (D-209). Details: `user` (e-mail). */
+  'admin.unblock',
   /** The e-mail about a reservation an admin cancelled. Details: `reservation`, `user`. */
   'mail.cancelled',
   /**

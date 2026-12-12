@@ -288,7 +288,8 @@
       "blocked": {
         "title": "Rezerwacje są chwilowo zablokowane",
         "text": "Po 3 nieobecnościach w 30 dni nowe rezerwacje są na 7 dni zablokowane.",
-        "until": "Po 3 nieobecnościach w 30 dni nowe rezerwacje są zablokowane do {{day}}, {{time}} czasu UK. Wcześniejsze rezerwacje zostają."
+        "until": "Po 3 nieobecnościach w 30 dni nowe rezerwacje są zablokowane do {{day}}, {{time}} czasu UK. Wcześniejsze rezerwacje zostają.",
+        "admin": "Nowe rezerwacje na tym koncie zablokował administrator. Wcześniejsze rezerwacje zostają i możesz je anulować."
       },
       "connection": {
         "title": "Brak połączenia z serwerem",

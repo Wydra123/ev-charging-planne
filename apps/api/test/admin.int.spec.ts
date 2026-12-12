@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { ActivityListSchema, AdminOverviewSchema, ErrorResponseSchema } from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -5,6 +8,7 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { AdminModule } from '../src/admin/admin.module';
 import { ADMIN_CONFIG } from '../src/admin/admin.tokens';
@@ -17,6 +21,7 @@ import { CarbonIntensityClient } from '../src/energy/carbon-intensity.client';
 import { FakeMailer } from '../src/mail/fake.mailer';
 import { Mailer } from '../src/mail/mailer';
 import { TrafficRecorder } from '../src/traffic/traffic-recorder';
+import { MIGRATIONS_FOLDER } from './db/migrations-folder';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
 import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { loadGenerationFixture } from './fixtures/generation-fixture';
@@ -25,7 +30,11 @@ import { testClockModule } from './test-clock';
 // Midday in London (GMT in December), so the UK day is the UTC day.
 const STARTED = '2026-12-10T12:00:00.000Z';
 const NOW = '2026-12-10T12:30:00.000Z';
-const MIGRATIONS = 10;
+// Every migration of the journal is applied by the global setup.
+const MIGRATIONS = z
+  .object({ entries: z.array(z.unknown()) })
+  .parse(JSON.parse(readFileSync(join(MIGRATIONS_FOLDER, 'meta', '_journal.json'), 'utf8')))
+  .entries.length;
 
 describe('admin overview and activity (D-205)', () => {
   const { db, close } = connectTestDatabase();

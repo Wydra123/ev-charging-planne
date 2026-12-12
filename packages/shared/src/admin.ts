@@ -124,5 +124,7 @@ export const AdminUserSchema = MeSchema.pick({
   noShows: Count,
   /** Until when new reservations are blocked after no-shows (D-198); `null` when they are not. */
   reservationsBlockedUntil: InstantSchema.nullable(),
+  /** When an admin blocked new reservations, until unblocked (D-209); `null` when not. */
+  blockedAt: InstantSchema.nullable(),
 });
 export type AdminUser = z.infer<typeof AdminUserSchema>;

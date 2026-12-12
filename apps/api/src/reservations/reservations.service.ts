@@ -54,9 +54,12 @@ export class ReservationsService {
       { start: new Date(request.start), hours: request.hours },
       now,
     );
-    const blockedUntil = await this.repository.findBlockedUntil(userId);
-    if (blockedUntil && blockedUntil > now) {
-      throw new ReservationsBlockedError(blockedUntil);
+    const blocks = await this.repository.findBlocks(userId);
+    if (blocks?.blockedAt) {
+      throw new ReservationsBlockedError(null);
+    }
+    if (blocks?.until && blocks.until > now) {
+      throw new ReservationsBlockedError(blocks.until);
     }
     const charger = await this.chargersService.get(request.chargerId);
     // Left out, the reminder is on, as the form's checkbox starts (D-193).

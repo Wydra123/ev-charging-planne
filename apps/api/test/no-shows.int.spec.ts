@@ -154,7 +154,7 @@ describe('no-shows (D-198)', () => {
       .expect(403);
     expect(ErrorResponseSchema.parse(refused.body).error).toMatchObject({
       code: 'RESERVATIONS_BLOCKED',
-      details: { until: '2027-01-17T19:20:00.000Z' },
+      details: { reason: 'noShows', until: '2027-01-17T19:20:00.000Z' },
     });
 
     // A week later the block is over.

@@ -68,13 +68,15 @@ export class ReservationsRepository {
     return row?.remindLeadMin ?? null;
   }
 
-  /** Until when the user may not book after no-shows (D-198), or `null`. */
-  async findBlockedUntil(userId: string): Promise<Date | null> {
+  /** The user's blocks of new reservations: after no-shows (D-198) and by an admin (D-209). */
+  async findBlocks(
+    userId: string,
+  ): Promise<{ until: Date | null; blockedAt: Date | null } | undefined> {
     const [row] = await this.db
-      .select({ until: users.reservationsBlockedUntil })
+      .select({ until: users.reservationsBlockedUntil, blockedAt: users.blockedAt })
       .from(users)
       .where(eq(users.id, userId));
-    return row?.until ?? null;
+    return row;
   }
 
   /**

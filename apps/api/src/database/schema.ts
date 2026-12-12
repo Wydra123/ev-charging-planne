@@ -153,6 +153,8 @@ export const users = pgTable(
     remindLeadMin: integer('remind_lead_min').$type<RemindLead>().default(DEFAULT_REMIND_LEAD_MIN),
     /** Until when the user may not book, after 3 no-shows in 30 days (D-198); `null` if free. */
     reservationsBlockedUntil: timestamp('reservations_blocked_until', { withTimezone: true }),
+    /** When an admin blocked the account's new reservations, until unblocked (D-209); `null` if not. */
+    blockedAt: timestamp('blocked_at', { withTimezone: true }),
     /** `scrypt$N$r$p$salt$hash` (see `auth/password.ts`); never the password itself. */
     passwordHash: text('password_hash').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

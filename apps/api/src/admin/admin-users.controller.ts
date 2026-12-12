@@ -1,14 +1,29 @@
-import type { AdminUser } from '@ev/shared';
-import { Controller, Get, Header, HttpStatus, UseGuards } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import type { AdminUser, Me } from '@ev/shared';
+import {
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import { AdminGuard } from '../auth/admin.guard';
-import { UNAUTHENTICATED } from '../auth/openapi-examples';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { JSON_ONLY_NOTE, UNAUTHENTICATED } from '../auth/openapi-examples';
 import { SessionGuard } from '../auth/session.guard';
 import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
-import { AdminUserDto } from './admin.dto';
+import { AdminUserDto, UserIdParamDto } from './admin.dto';
 import { AdminUsersService } from './admin-users.service';
-import { ADMIN_ONLY } from './openapi-examples';
+import {
+  ADMIN_NOT_BLOCKABLE,
+  ADMIN_ONLY,
+  INVALID_USER_ID,
+  USER_NOT_FOUND,
+} from './openapi-examples';
 
 /** Accounts in the admin panel (design `Admin`, D-208). */
 @ApiTags('admin')
@@ -30,5 +45,35 @@ export class AdminUsersController {
   @ApiOkResponse({ type: AdminUserDto.Output, isArray: true })
   list(): Promise<AdminUser[]> {
     return this.usersService.list();
+  }
+
+  /**
+   * Blocks the account's new reservations until unblocked (D-209). Its reservations so far stay.
+   * Admins cannot be blocked. Logged in the activity log.
+   */
+  @Post(':id/block')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ type: AdminUserDto.Output, description: JSON_ONLY_NOTE })
+  @ApiErrorResponse(HttpStatus.BAD_REQUEST, '`id` is not a UUID.', INVALID_USER_ID)
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'The caller is not an admin, or the account is an admin.',
+    ADMIN_NOT_BLOCKABLE,
+  )
+  @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No account has this id.', USER_NOT_FOUND)
+  block(@CurrentUser() admin: Me, @Param() params: UserIdParamDto): Promise<AdminUser> {
+    return this.usersService.block(admin, params.id);
+  }
+
+  /** Lifts every block of the account, also the one after no-shows (D-209). Logged. */
+  @Post(':id/unblock')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ type: AdminUserDto.Output, description: JSON_ONLY_NOTE })
+  @ApiErrorResponse(HttpStatus.BAD_REQUEST, '`id` is not a UUID.', INVALID_USER_ID)
+  @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No account has this id.', USER_NOT_FOUND)
+  unblock(@CurrentUser() admin: Me, @Param() params: UserIdParamDto): Promise<AdminUser> {
+    return this.usersService.unblock(admin, params.id);
   }
 }
