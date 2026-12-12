@@ -1,4 +1,9 @@
-import type { BestWindowResponse, DayMix, EnergyMixResponse } from '@ev/shared';
+import type {
+  BestWindowResponse,
+  DayMix,
+  EnergyMixResponse,
+  EnergySlotsResponse,
+} from '@ev/shared';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { Clock } from '../common/clock';
@@ -14,13 +19,6 @@ import { UpstreamUnavailableError } from './upstream-unavailable.error';
 
 /** How long fetched generation data is served without asking the API again (D-16). */
 export const CACHE_TTL_MS = 10 * 60 * 1000;
-
-/** Clean share of each half-hour a charging window could use (D-14); shown by `ev window`. */
-export interface CleanShareForecast {
-  generatedAt: string;
-  stale: boolean;
-  slots: { from: string; to: string; cleanShare: number }[];
-}
 
 interface Generation {
   slots: GenerationSlot[];
@@ -95,7 +93,8 @@ export class EnergyService {
     };
   }
 
-  async getCleanShareForecast(): Promise<CleanShareForecast> {
+  /** Clean share of each half-hour a charging window could use (D-14), from the same fetch. */
+  async getCleanShareForecast(): Promise<EnergySlotsResponse> {
     const now = this.clock.now();
     const generation = await this.loadGeneration(ukDayRanges(now));
 

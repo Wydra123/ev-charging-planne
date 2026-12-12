@@ -6,6 +6,7 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { ForecastError, StaleNote } from '../forecast-states';
+import { ForecastChart } from './forecast-chart';
 import { HoursPicker } from './hours-picker';
 import { useBestWindow, useChargingHours } from './use-best-window';
 import { WindowResult } from './window-result';
@@ -38,6 +39,7 @@ export function WindowPage() {
           <WindowOutcome hours={hours} query={query} />
         </div>
       </div>
+      <ForecastChart chargingWindow={query.data?.window} />
     </div>
   );
 }

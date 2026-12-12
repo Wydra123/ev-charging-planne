@@ -275,7 +275,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.1** Najczystsze **wolne** okno dla wybranej ładowarki: `GET /api/energy/best-window?hours=3&chargerId=…` pomija okna kolidujące z rezerwacjami; FE pokazuje je obok ogólnego najlepszego okna. Testy domenowe. → Zrobione jako `GET /api/chargers/:id/best-window?hours=3` i podpowiedź „Najczystsze wolne okno” w formularzu rezerwacji, jak w projekcie (D-182).
   Commit: `feat: suggest cleanest available window for a charger`
 
-- [ ] **T7.2** Heatmapa 48 h: `GET /api/energy/slots` (udział czystej energii per slot); w FE pasek slotów pokolorowany wg udziału, suwak 1–6 h przesuwa podświetlone najlepsze okno na żywo.
+- [x] **T7.2** Heatmapa 48 h: `GET /api/energy/slots` (udział czystej energii per slot); w FE pasek slotów pokolorowany wg udziału, suwak 1–6 h przesuwa podświetlone najlepsze okno na żywo. → Wykres „Czysta energia w kolejnych 48 h” z projektu `Okno`; długość wybierają przyciski 1–6 h (D-183).
   Commit: `feat: add 48h clean energy heatmap`
 
 - [ ] **T7.3** Eksport: plik `.ics` dla jednej rezerwacji i wszystkich nadchodzących + CSV listy. Generowanie jako czyste funkcje z testami.

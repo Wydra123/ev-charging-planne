@@ -1,6 +1,7 @@
 import {
   type BestWindowResponse,
   type EnergyMixResponse,
+  type EnergySlotsResponse,
   MAX_CHARGING_HOURS,
   MIN_CHARGING_HOURS,
 } from '@ev/shared';
@@ -15,7 +16,11 @@ import {
 
 import { ErrorResponseDto } from '../common/errors/error-response.dto';
 import { BestWindowQueryDto } from './best-window-query.dto';
-import { BestWindowResponseDto, EnergyMixResponseDto } from './energy-response.dto';
+import {
+  BestWindowResponseDto,
+  EnergyMixResponseDto,
+  EnergySlotsResponseDto,
+} from './energy-response.dto';
 import { EnergyService } from './energy.service';
 
 @ApiTags('energy')
@@ -32,6 +37,17 @@ export class EnergyController {
   })
   getMix(): Promise<EnergyMixResponse> {
     return this.energyService.getMix();
+  }
+
+  /** Clean share of every half-hour in the next 48 hours, for the forecast chart (D-183). */
+  @Get('slots')
+  @ApiOkResponse({ type: EnergySlotsResponseDto.Output })
+  @ApiServiceUnavailableResponse({
+    type: ErrorResponseDto.Output,
+    description: 'UPSTREAM_UNAVAILABLE: the Carbon Intensity API failed and nothing is cached.',
+  })
+  getSlots(): Promise<EnergySlotsResponse> {
+    return this.energyService.getCleanShareForecast();
   }
 
   /** Cleanest charging window of `hours` within the next 48 hours (R-BE-2). */

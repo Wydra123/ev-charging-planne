@@ -131,6 +131,20 @@
       "book": "Zarezerwuj to okno",
       "otherTime": "Wybierz inny termin"
     },
+    "chart": {
+      "title": "Czysta energia w kolejnych 48 h",
+      "lead": "Każdy słupek to 30 minut prognozy · podświetlone wybrane okno · czas UK",
+      "loading": "Wczytujemy prognozę…",
+      "now": "teraz",
+      "label": "Udział czystej energii w kolejnych 48 godzinach, co 30 minut: od {{min}} do {{max}}.",
+      "labelWindow": "Wybrane okno: {{day}}, {{from}}–{{to}} czasu UK.",
+      "day": {
+        "whole": "{{day}} · 00:00–24:00",
+        "from": "{{day}} · od {{from}}",
+        "to": "{{day}} · do {{to}}",
+        "range": "{{day}} · {{from}}–{{to}}"
+      }
+    },
     "loading": "Szukamy najczystszego okna…",
     "insufficient": {
       "title": "Prognoza nie wystarcza na {{hours}} h ładowania",

@@ -1,7 +1,6 @@
-import type { BestWindowResponse } from '@ev/shared';
+import type { BestWindowResponse, EnergySlotsResponse } from '@ev/shared';
 import type { Colors } from 'picocolors/types';
 
-import type { CleanShareForecast } from '../energy/energy.service';
 import { formatInstant, formatRange } from './format-time';
 
 const BARS = '▁▂▃▄▅▆▇█';
@@ -22,7 +21,7 @@ interface HourBar {
  */
 export function formatWindow(
   response: BestWindowResponse,
-  forecast: CleanShareForecast,
+  forecast: EnergySlotsResponse,
   colors: Colors,
 ): string {
   const { window } = response;
@@ -71,7 +70,7 @@ export function formatWindow(
 }
 
 /** Averages the half-hours into whole UTC hours, so a window starting on the hour gets `hours` bars. */
-function hourlyBars(slots: CleanShareForecast['slots']): HourBar[] {
+function hourlyBars(slots: EnergySlotsResponse['slots']): HourBar[] {
   const first = slots[0];
   const last = slots.at(-1);
   if (!first || !last) {

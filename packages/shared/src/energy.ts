@@ -90,3 +90,23 @@ export const BestWindowResponseSchema = z.object({
   window: ChargingWindowSchema,
 });
 export type BestWindowResponse = z.infer<typeof BestWindowResponseSchema>;
+
+/** Clean share of one half-hour of the forecast. */
+export const CleanShareSlotSchema = z.object({
+  from: InstantSchema,
+  to: InstantSchema,
+  /** Sum of the clean fuels' shares in this half-hour. */
+  cleanShare: PercentSchema,
+});
+export type CleanShareSlot = z.infer<typeof CleanShareSlotSchema>;
+
+/**
+ * Response of `GET /api/energy/slots`: every half-hour a charging window could use (the same 48-hour
+ * horizon as the best window, D-14), by time; gaps in the forecast stay gaps.
+ */
+export const EnergySlotsResponseSchema = z.object({
+  generatedAt: InstantSchema,
+  stale: z.boolean(),
+  slots: z.array(CleanShareSlotSchema),
+});
+export type EnergySlotsResponse = z.infer<typeof EnergySlotsResponseSchema>;

@@ -1,15 +1,14 @@
-import type { BestWindowResponse } from '@ev/shared';
+import type { BestWindowResponse, EnergySlotsResponse } from '@ev/shared';
 import pc from 'picocolors';
 import { describe, expect, it } from 'vitest';
 
-import type { CleanShareForecast } from '../energy/energy.service';
 import { formatWindow } from './format-window';
 
 const plain = pc.createColors(false);
 const HALF_HOUR_MS = 30 * 60 * 1000;
 
 /** Half-hours from `from`, two per value, so each value becomes one hourly bar. */
-function forecast(from: string, hourly: (number | null)[]): CleanShareForecast {
+function forecast(from: string, hourly: (number | null)[]): EnergySlotsResponse {
   const start = Date.parse(from);
   const slots = hourly.flatMap((value, hour) =>
     value === null

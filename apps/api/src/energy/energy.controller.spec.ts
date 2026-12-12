@@ -1,4 +1,9 @@
-import { BestWindowResponseSchema, EnergyMixResponseSchema, ErrorResponseSchema } from '@ev/shared';
+import {
+  BestWindowResponseSchema,
+  EnergyMixResponseSchema,
+  EnergySlotsResponseSchema,
+  ErrorResponseSchema,
+} from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -58,6 +63,36 @@ describe('energy endpoints', () => {
       const server = await startApp(() => Promise.reject(new UpstreamUnavailableError()));
 
       const response = await request(server).get('/api/energy/mix').expect(503);
+
+      expect(ErrorResponseSchema.parse(response.body).error.code).toBe('UPSTREAM_UNAVAILABLE');
+    });
+  });
+
+  describe('GET /api/energy/slots', () => {
+    it('returns the clean share of every half-hour in the 48-hour horizon', async () => {
+      const response = await request(await startApp())
+        .get('/api/energy/slots')
+        .expect(200);
+
+      const { slots } = EnergySlotsResponseSchema.parse(response.body);
+      // From the first whole half-hour after 13:40 to the last one ending by 13:40 two days later.
+      expect(slots).toHaveLength(95);
+      expect(slots[0]).toEqual({
+        from: '2026-12-09T14:00:00.000Z',
+        to: '2026-12-09T14:30:00.000Z',
+        cleanShare: 53.8,
+      });
+      expect(slots.at(-1)).toEqual({
+        from: '2026-12-11T13:00:00.000Z',
+        to: '2026-12-11T13:30:00.000Z',
+        cleanShare: 49,
+      });
+    });
+
+    it('answers 503 UPSTREAM_UNAVAILABLE when the API fails and nothing is cached', async () => {
+      const server = await startApp(() => Promise.reject(new UpstreamUnavailableError()));
+
+      const response = await request(server).get('/api/energy/slots').expect(503);
 
       expect(ErrorResponseSchema.parse(response.body).error.code).toBe('UPSTREAM_UNAVAILABLE');
     });

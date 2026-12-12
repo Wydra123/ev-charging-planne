@@ -1,5 +1,5 @@
 import type { BestWindowResponse } from '@ev/shared';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { delay, http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -221,5 +221,54 @@ describe('WindowPage', () => {
     expect(await screen.findByText('Cleanest window · 3 h')).toBeVisible();
     expect(screen.getByText('UK time (GMT)')).toBeVisible();
     expect(screen.getByRole('group', { name: 'How many hours of charging?' })).toBeVisible();
+  });
+
+  describe('clean energy over the next 48 hours', () => {
+    const chart = () =>
+      screen.findByRole('img', { name: /^Udział czystej energii w kolejnych 48 godzinach/ });
+
+    it('charts every half-hour of the forecast with the picked window highlighted', async () => {
+      await renderWindow();
+
+      expect(
+        screen.getByRole('heading', { name: 'Czysta energia w kolejnych 48 h' }),
+      ).toBeVisible();
+      expect(await chart()).toHaveAccessibleName(
+        'Udział czystej energii w kolejnych 48 godzinach, co 30 minut: od 45% do 81%. ' +
+          'Wybrane okno: czwartek, 10 grudnia, 03:00–06:00 czasu UK.',
+      );
+      expect(within(await chart()).getByText('03:00–06:00')).toBeVisible();
+      expect(within(await chart()).getByText('śr., 9.12 · od 14:00')).toBeVisible();
+      expect(within(await chart()).getByText('czw., 10.12 · 00:00–24:00')).toBeVisible();
+      expect(within(await chart()).getByText('pt., 11.12 · do 13:30')).toBeVisible();
+    });
+
+    it('moves the highlight to the window of the hours picked', async () => {
+      const { user } = await renderWindow();
+
+      await user.click(hoursButton(5));
+
+      await vi.waitFor(async () =>
+        expect(within(await chart()).getByText('02:00–07:00')).toBeVisible(),
+      );
+    });
+
+    it('leaves the chart out when the forecast cannot be loaded', async () => {
+      let asked = false;
+      server.use(
+        http.get(apiUrl('/api/energy/slots'), () => {
+          asked = true;
+          return apiError(503, 'UPSTREAM_UNAVAILABLE');
+        }),
+      );
+      await renderWindow();
+
+      await vi.waitFor(() => expect(asked).toBe(true));
+      await vi.waitFor(() =>
+        expect(
+          screen.queryByRole('heading', { name: 'Czysta energia w kolejnych 48 h' }),
+        ).not.toBeInTheDocument(),
+      );
+    });
   });
 });

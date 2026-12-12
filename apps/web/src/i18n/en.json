@@ -131,6 +131,20 @@
       "book": "Book this window",
       "otherTime": "Choose another time"
     },
+    "chart": {
+      "title": "Clean energy over the next 48 h",
+      "lead": "Each bar is 30 minutes of the forecast · the picked window highlighted · UK time",
+      "loading": "Loading the forecast…",
+      "now": "now",
+      "label": "Share of clean energy over the next 48 hours, every 30 minutes: from {{min}} to {{max}}.",
+      "labelWindow": "Picked window: {{day}}, {{from}}–{{to}} UK time.",
+      "day": {
+        "whole": "{{day}} · 00:00–24:00",
+        "from": "{{day}} · from {{from}}",
+        "to": "{{day}} · until {{to}}",
+        "range": "{{day}} · {{from}}–{{to}}"
+      }
+    },
     "loading": "Looking for the cleanest window…",
     "insufficient": {
       "title": "The forecast is too short for {{hours}} h of charging",
