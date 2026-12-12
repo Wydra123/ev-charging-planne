@@ -57,6 +57,21 @@ function intradayChart(): HTMLElement {
   return within(shownPanel()).getByRole('img', { name: /^Wykres słupkowy/ });
 }
 
+function summary(): HTMLElement {
+  return screen.getByRole('region', { name: 'Podsumowanie 3 dni' });
+}
+
+function sharesTable(): HTMLElement {
+  return screen.getByRole('table', { name: 'Średni udział źródeł (%)' });
+}
+
+/** The values of a table row, e.g. the shares of wind on the three days. */
+function rowValues(name: RegExp): (string | null)[] {
+  return within(within(sharesTable()).getByRole('row', { name }))
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent);
+}
+
 describe('MixPage', () => {
   // The moment the forecast of the design was fetched: 13:40 UK time on its first day. Only the
   // date is fake, so timers of user-event and MSW keep running.
@@ -147,6 +162,112 @@ describe('MixPage', () => {
       await renderMix();
 
       expect(within(shownPanel()).queryByText(/brak prognozy/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('the three-day summary', () => {
+    it('gives each day its clean share and shows the one picked in the card above', async () => {
+      const { user } = await renderMix();
+      const rows = within(summary()).getAllByRole('button');
+
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+        'Dziś, śr., 9.12: 59,4% czystej energii',
+        'Jutro, czw., 10.12: 66,7% czystej energii',
+        'Pojutrze, pt., 11.12: 56,3% czystej energii',
+      ]);
+      expect(rows[0]).toHaveAttribute('aria-pressed', 'true');
+
+      await user.click(within(summary()).getByRole('button', { name: /^Pojutrze/ }));
+
+      expect(dayTab('Pojutrze')).toHaveAttribute('aria-selected', 'true');
+      expect(within(summary()).getByRole('button', { name: /^Pojutrze/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(within(summary()).getByRole('button', { name: /^Dziś/ })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+    });
+
+    it('follows the day picked in the card', async () => {
+      const { user } = await renderMix();
+
+      await user.click(dayTab('Jutro'));
+
+      expect(within(summary()).getByRole('button', { name: /^Jutro/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+  });
+
+  describe('the table of average shares', () => {
+    it('gives every fuel per day, with the clean share at the bottom', async () => {
+      await renderMix();
+
+      expect(
+        within(sharesTable())
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent),
+      ).toEqual(['Źródło', 'Dziś 9.12', 'Jutro 10.12 (najczystszy dzień)', 'Pojutrze 11.12*']);
+      expect(
+        within(sharesTable())
+          .getAllByRole('rowheader')
+          .map((header) => header.textContent),
+      ).toEqual([
+        'Wiatr',
+        'Atom',
+        'Biomasa',
+        'Woda',
+        'Słońce',
+        'Gaz',
+        'Import',
+        'Inne',
+        'Węgiel',
+        'Czysta energia',
+      ]);
+      expect(rowValues(/^Wiatr/)).toEqual(['40,4', '50,7', '36,2']);
+      expect(rowValues(/^Woda/)).toEqual(['0,3', '0,0', '0,0']);
+      expect(rowValues(/^Czysta energia/)).toEqual(['59,4', '66,7', '56,3']);
+    });
+
+    it('says under the table until when the forecast of a partial day reaches', async () => {
+      await renderMix();
+
+      expect(
+        screen.getByText(
+          '* Pojutrze: prognoza sięga tylko do 15:00 (30 z 48 półgodzinnych slotów) — średnia z dostępnych danych.',
+        ),
+      ).toBeVisible();
+    });
+
+    it('gives only the number of half-hours when the forecast has gaps inside the day', async () => {
+      serveMix({
+        days: [
+          TODAY,
+          TOMORROW,
+          { ...DAY_AFTER, slotsAvailable: 29, slots: DAY_AFTER.slots.slice(1) },
+        ],
+      });
+
+      await renderMix();
+
+      expect(
+        screen.getByText(
+          '* Pojutrze: prognoza obejmuje 29 z 48 półgodzinnych slotów — średnia z dostępnych danych.',
+        ),
+      ).toBeVisible();
+    });
+
+    it('shows dashes for a day without data, without a note', async () => {
+      serveMix({ days: [TODAY, TOMORROW, NO_DATA(DAY_AFTER.date)] });
+
+      await renderMix();
+
+      expect(rowValues(/^Wiatr/)).toEqual(['40,4', '50,7', '—']);
+      expect(rowValues(/^Czysta energia/)).toEqual(['59,4', '66,7', '—']);
+      expect(screen.queryByText(/^\* /)).not.toBeInTheDocument();
     });
   });
 
@@ -385,5 +506,6 @@ describe('MixPage', () => {
     );
     expect(screen.getByRole('tab', { name: /^Today/ })).toHaveTextContent('Wednesday 9 December');
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Cleanest around 04:30 · 79.9%');
+    expect(screen.getByRole('table', { name: 'Average share of sources (%)' })).toBeVisible();
   });
 });

@@ -8,6 +8,7 @@ import {
   donutGradient,
   fuelShares,
   MIX_FUEL_ORDER,
+  mixSegments,
   OTHER_FUEL_ORDER,
   sumShares,
   turbineSeconds,
@@ -39,6 +40,25 @@ describe('fuelShares', () => {
 
   it('adds the shares up', () => {
     expect(sumShares(fuelShares(today?.fuels ?? {}, OTHER_FUEL_ORDER))).toBeCloseTo(40.58);
+  });
+});
+
+describe('mixSegments', () => {
+  it('lists the fuels clean ones first, without those at 0', () => {
+    expect(mixSegments({ gas: 30, coal: 0, wind: 50, nuclear: 20 })).toEqual([
+      { fuel: 'wind', share: 50 },
+      { fuel: 'nuclear', share: 20 },
+      { fuel: 'gas', share: 30 },
+    ]);
+  });
+
+  it('makes the parts add up to 100 when the averages from the API do not', () => {
+    // 99.96 in all on 9 December.
+    expect(sumShares(mixSegments(today?.fuels ?? {}))).toBeCloseTo(100, 10);
+  });
+
+  it('has no parts for a day without data', () => {
+    expect(mixSegments({})).toEqual([]);
   });
 });
 

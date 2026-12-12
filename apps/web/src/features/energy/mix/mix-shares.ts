@@ -38,20 +38,26 @@ export function sumShares(shares: readonly FuelShare[]): number {
 }
 
 /**
- * The day's donut as a CSS conic gradient, clean fuels first. Each slice is its share of all fuels
- * together, so the ring closes even when the averages from the API do not add up to exactly 100.
- * `null` for a day without data.
+ * The day's fuels as parts of a whole, clean ones first, for a ring or a stacked bar. Each part is
+ * the fuel's share of all fuels together, so the parts add up to 100 even when the averages from
+ * the API do not. Fuels at 0 are left out; a day without data has no parts.
  */
+export function mixSegments(fuels: DayMix['fuels']): FuelShare[] {
+  const shares = fuelShares(fuels, MIX_FUEL_ORDER).filter(({ share }) => share > 0);
+  const total = sumShares(shares);
+  return shares.map(({ fuel, share }) => ({ fuel, share: (share / total) * 100 }));
+}
+
+/** The day's donut as a CSS conic gradient of its `mixSegments`; `null` for a day without data. */
 export function donutGradient(fuels: DayMix['fuels']): string | null {
-  const slices = fuelShares(fuels, MIX_FUEL_ORDER).filter(({ share }) => share > 0);
-  const total = sumShares(slices);
-  if (total === 0) {
+  const segments = mixSegments(fuels);
+  if (segments.length === 0) {
     return null;
   }
 
   let from = 0;
-  const stops = slices.map(({ fuel, share }) => {
-    const to = from + (share / total) * 100;
+  const stops = segments.map(({ fuel, share }) => {
+    const to = from + share;
     const stop = `${FUEL_COLORS[fuel]} ${percent(from)} ${percent(to)}`;
     from = to;
     return stop;

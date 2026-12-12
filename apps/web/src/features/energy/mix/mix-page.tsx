@@ -11,6 +11,8 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { useEnergyMix } from '../use-energy-mix';
 import { CleanestDayBanner } from './cleanest-day-banner';
 import { DayMixCard } from './day-mix-card';
+import { DaysSummary } from './days-summary';
+import { FuelTable } from './fuel-table';
 import { useDayNames } from './use-day-names';
 
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } as const;
@@ -69,6 +71,10 @@ function MixView({ mix }: { mix: EnergyMixResponse }) {
         selected={selected}
         onSelect={setSelected}
       />
+      <div className="flex flex-wrap items-start gap-6">
+        <DaysSummary days={mix.days} names={names} selected={selected} onSelect={setSelected} />
+        <FuelTable days={mix.days} names={names} cleanestDate={mix.cleanestDate} />
+      </div>
     </>
   );
 }

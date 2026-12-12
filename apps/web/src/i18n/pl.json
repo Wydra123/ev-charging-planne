@@ -72,6 +72,22 @@
       "now": "teraz",
       "forecastEnd": "brak prognozy po {{time}}"
     },
+    "summary": {
+      "title": "Podsumowanie 3 dni",
+      "lead": "Udział źródeł w miksie — czyste po lewej · kliknij dzień, żeby go pokazać wyżej",
+      "day": "{{day}}, {{date}}: {{clean}} czystej energii",
+      "clean": "Czyste",
+      "other": "Pozostałe"
+    },
+    "table": {
+      "title": "Średni udział źródeł (%)",
+      "source": "Źródło",
+      "column": "{{day}} {{date}}",
+      "cleanest": "najczystszy dzień",
+      "clean": "Czysta energia",
+      "partial": "{{day}}: prognoza sięga tylko do {{time}} ({{available}} z {{expected}} półgodzinnych slotów) — średnia z dostępnych danych.",
+      "partialGaps": "{{day}}: prognoza obejmuje {{available}} z {{expected}} półgodzinnych slotów — średnia z dostępnych danych."
+    },
     "loading": "Wczytywanie prognozy…",
     "stale": "Carbon Intensity API chwilowo nie odpowiada. Pokazujemy ostatnią pobraną prognozę: z {{date}}, {{time}} czasu UK.",
     "error": {

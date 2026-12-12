@@ -65,10 +65,7 @@ export function shareScale(days: readonly DayMix[]): ShareScale {
 export function intradayChart(day: DayMix, scale: ShareScale, now: Date | number): IntradayChart {
   const start = ukTime(day.date, 0);
   const length = day.slotsExpected * HALF_HOUR_MS;
-  const shares = new Map<number, HalfHourShare>();
-  for (const slot of day.slots) {
-    shares.set(Math.round((Date.parse(slot.from) - start) / HALF_HOUR_MS), slot);
-  }
+  const shares = halfHoursByIndex(day);
 
   let best: HalfHourShare | null = null;
   for (let index = 0; index < day.slotsExpected; index++) {
@@ -104,8 +101,35 @@ export function intradayChart(day: DayMix, scale: ShareScale, now: Date | number
       label: `${String(hour).padStart(2, '0')}:00`,
       position: (ukTime(day.date, hour) - start) / length,
     })),
-    forecastEnd: forecastEnd(bars),
+    forecastEnd: forecastEnd(day),
   };
+}
+
+/**
+ * When the day's forecast ends, if only the end of the day is missing („prognoza do 15:00”);
+ * `null` for a full day, for a day without data and for gaps elsewhere in the day.
+ */
+export function forecastEnd(day: DayMix): string | null {
+  const indexes = [...halfHoursByIndex(day).keys()];
+  const count = indexes.length;
+  // Only the end is missing when the half-hours with data are exactly the first `count` ones.
+  if (count === 0 || count === day.slotsExpected || Math.max(...indexes) !== count - 1) {
+    return null;
+  }
+  return new Date(ukTime(day.date, 0) + count * HALF_HOUR_MS).toISOString();
+}
+
+/** The day's half-hours by their place in the UK day: 0 from midnight, 1 from 00:30… */
+function halfHoursByIndex(day: DayMix): Map<number, HalfHourShare> {
+  const start = ukTime(day.date, 0);
+  const byIndex = new Map<number, HalfHourShare>();
+  for (const slot of day.slots) {
+    const index = Math.round((Date.parse(slot.from) - start) / HALF_HOUR_MS);
+    if (index >= 0 && index < day.slotsExpected) {
+      byIndex.set(index, slot);
+    }
+  }
+  return byIndex;
 }
 
 /** The instant of a full hour of a UK calendar day; hour 24 is the next day's midnight. */
@@ -120,14 +144,4 @@ function placeOnScale(share: number, { min, max }: ShareScale): number {
     return 1;
   }
   return Math.min(1, Math.max(0, (share - min) / (max - min)));
-}
-
-function forecastEnd(bars: readonly IntradayBar[]): string | null {
-  const firstMissing = bars.findIndex((bar) => bar.kind === 'missing');
-  const lastShare = bars.findLastIndex((bar) => bar.kind === 'share');
-  const last = bars[lastShare];
-  if (firstMissing === -1 || last === undefined || firstMissing < lastShare) {
-    return null;
-  }
-  return new Date(Date.parse(last.from) + HALF_HOUR_MS).toISOString();
 }

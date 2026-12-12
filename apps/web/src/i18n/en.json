@@ -72,6 +72,22 @@
       "now": "now",
       "forecastEnd": "no forecast after {{time}}"
     },
+    "summary": {
+      "title": "3-day summary",
+      "lead": "Sources in the mix — clean ones on the left · click a day to show it above",
+      "day": "{{day}}, {{date}}: {{clean}} clean energy",
+      "clean": "Clean",
+      "other": "Other"
+    },
+    "table": {
+      "title": "Average share of sources (%)",
+      "source": "Source",
+      "column": "{{day}} {{date}}",
+      "cleanest": "cleanest day",
+      "clean": "Clean energy",
+      "partial": "{{day}}: the forecast only reaches {{time}} ({{available}} of {{expected}} half-hour slots), so this is an average of the data available.",
+      "partialGaps": "{{day}}: the forecast covers {{available}} of {{expected}} half-hour slots, so this is an average of the data available."
+    },
     "loading": "Loading the forecast…",
     "stale": "Carbon Intensity API is not responding right now. Showing the last forecast we fetched: from {{date}}, {{time}} UK time.",
     "error": {
