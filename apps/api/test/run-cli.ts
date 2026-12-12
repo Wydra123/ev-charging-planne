@@ -49,7 +49,7 @@ class ProcessExit extends Error {}
 export interface CliRunOptions {
   /** Database for commands that need one; without it the pool points nowhere and stays unused. */
   database?: Database;
-  /** Path of the CLI config file (client id); by default a file that does not exist yet. */
+  /** Path of the CLI config file (session token); by default a file that does not exist yet. */
   configPath?: string;
   now?: string;
   /**

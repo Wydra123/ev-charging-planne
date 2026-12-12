@@ -8,37 +8,38 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { configureApp } from '../src/app.setup';
 import { FixedClock } from '../src/common/clock';
-import { chargers, reservations } from '../src/database/schema';
+import { chargers, reservations, sessions } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { ReservationsModule } from '../src/reservations/reservations.module';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
+import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { testClockModule } from './test-clock';
 
 const NOW = '2027-01-10T08:00:00.000Z';
-const ALICE = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
-const BOB = '8d2e4f6a-1b3c-4d5e-8f7a-9b0c1d2e3f4a';
 
 describe('DELETE /api/reservations/:id', () => {
   const { db, close } = connectTestDatabase();
   const clock = new FixedClock(NOW);
   let app: INestApplication<App>;
   let london: string;
+  let alice: SignedInUser;
+  let bob: SignedInUser;
 
-  const cancel = (id: string, clientId = ALICE) =>
-    request(app.getHttpServer()).delete(`/api/reservations/${id}`).set('X-Client-Id', clientId);
+  const cancel = (id: string, user = alice) =>
+    request(app.getHttpServer()).delete(`/api/reservations/${id}`).set('Cookie', user.cookie);
 
-  /** Inserts a reservation of `clientId` on the London charger and returns its id. */
+  /** Inserts a reservation of `owner` on the London charger and returns its id. */
   const insert = async (
     start: string,
     end: string,
-    clientId = ALICE,
+    owner = alice,
     cancelledAt: Date | null = null,
   ) => {
     const [row] = await db
       .insert(reservations)
       .values({
         chargerId: london,
-        clientId,
+        userId: owner.id,
         startAt: new Date(start),
         endAt: new Date(end),
         status: cancelledAt ? 'CANCELLED' : 'ACTIVE',
@@ -68,6 +69,8 @@ describe('DELETE /api/reservations/:id', () => {
     clock.set(NOW);
     await resetDatabase(db);
     await seedChargers(db);
+    alice = await insertSignedInUser(db, 'alice@example.com');
+    bob = await insertSignedInUser(db, 'bob@example.com');
     const [row] = await db
       .select({ id: chargers.id })
       .from(chargers)
@@ -94,20 +97,21 @@ describe('DELETE /api/reservations/:id', () => {
 
     await request(app.getHttpServer())
       .post('/api/reservations')
-      .set('X-Client-Id', BOB)
+      .set('Cookie', bob.cookie)
       .send({ chargerId: london, start: '2027-01-10T10:00:00.000Z', hours: 2 })
       .expect(201);
 
     const listed = ReservationSchema.array().parse(
-      (await request(app.getHttpServer()).get('/api/reservations').set('X-Client-Id', ALICE)).body,
+      (await request(app.getHttpServer()).get('/api/reservations').set('Cookie', alice.cookie))
+        .body,
     );
     expect(listed).toMatchObject([{ id, status: 'CANCELLED', cancelledAt: NOW }]);
   });
 
-  it("answers 404 NOT_FOUND for another client's reservation and leaves it active", async () => {
-    const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z', BOB);
+  it("answers 404 NOT_FOUND for another user's reservation and leaves it active", async () => {
+    const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z', bob);
 
-    const error = await errorOf(cancel(id, ALICE), 404);
+    const error = await errorOf(cancel(id, alice), 404);
 
     expect(error).toMatchObject({ code: 'NOT_FOUND', details: { reservationId: id } });
     expect(await stored(id)).toMatchObject({ status: 'ACTIVE', cancelledAt: null });
@@ -141,7 +145,7 @@ describe('DELETE /api/reservations/:id', () => {
 
   it('answers 204 again for an already cancelled reservation without changing it', async () => {
     const cancelledAt = new Date('2027-01-09T18:00:00Z');
-    const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z', ALICE, cancelledAt);
+    const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z', alice, cancelledAt);
 
     await cancel(id).expect(204);
 
@@ -152,7 +156,7 @@ describe('DELETE /api/reservations/:id', () => {
     const id = await insert(
       '2027-01-09T10:00:00Z',
       '2027-01-09T12:00:00Z',
-      ALICE,
+      alice,
       new Date('2027-01-08T18:00:00Z'),
     );
 
@@ -163,14 +167,21 @@ describe('DELETE /api/reservations/:id', () => {
     expect((await errorOf(cancel('abc'), 400)).code).toBe('VALIDATION_ERROR');
   });
 
-  it('answers 400 MISSING_CLIENT_ID without the X-Client-Id header', async () => {
+  it('answers 401 UNAUTHENTICATED without a session cookie and leaves the reservation active', async () => {
     const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z');
 
     const response = await request(app.getHttpServer())
       .delete(`/api/reservations/${id}`)
-      .expect(400);
+      .expect(401);
 
-    expect(ErrorResponseSchema.parse(response.body).error.code).toBe('MISSING_CLIENT_ID');
+    expect(ErrorResponseSchema.parse(response.body).error.code).toBe('UNAUTHENTICATED');
     expect(await stored(id)).toMatchObject({ status: 'ACTIVE' });
+  });
+
+  it('answers 401 UNAUTHENTICATED for a session that has ended', async () => {
+    const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z');
+    await db.delete(sessions).where(eq(sessions.userId, alice.id));
+
+    expect((await errorOf(cancel(id), 401)).code).toBe('UNAUTHENTICATED');
   });
 });

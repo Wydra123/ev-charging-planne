@@ -182,10 +182,10 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.20a** CLI: `ev login`, `ev logout` — logowanie tym samym `AuthService`, token sesji w pliku konfiguracyjnym CLI (obok `clientId`, uprawnienia 0600); e-mail z `--email` albo z pytania, hasło z ukrytego pytania albo z `EV_PASSWORD`. Komendy rezerwacji jeszcze bez zmian. Testy. (D-145)
   Commit: `feat(cli): log in from the cli`
 
-- [ ] **T3.20b** Rezerwacje należą do użytkownika — migracja `client_id` → `user_id` (z ręcznym `DELETE FROM reservations`), endpointy rezerwacji za `SessionGuard` (401), `mine` w zajętości z sesji (nieważne ciasteczko = niezalogowany), Swagger z ciasteczkiem; komendy CLI rezerwacji używają zalogowanego użytkownika (bez sesji → kod 1 z podpowiedzią `ev login`). Przeróbka testów api i CLI. (D-144, D-145)
+- [x] **T3.20b** Rezerwacje należą do użytkownika — migracja `client_id` → `user_id` (z ręcznym `DELETE FROM reservations`), endpointy rezerwacji za `SessionGuard` (401), `mine` w zajętości z sesji (nieważne ciasteczko = niezalogowany), Swagger z ciasteczkiem; komendy CLI rezerwacji używają zalogowanego użytkownika (bez sesji → kod 1 z podpowiedzią `ev login`). Przeróbka testów api i CLI. (D-144, D-145)
   Commit: `refactor(api): tie reservations to user accounts`
 
-- [ ] **T3.20c** Usunięcie `X-Client-Id`: dekoratory i ich testy, `client-id.ts` w shared, kod `MISSING_CLIENT_ID`, `ClientIdStore` i `clientId` w pliku CLI, opisy w Swaggerze. (D-144)
+- [ ] **T3.20c** Usunięcie martwego kodu `X-Client-Id` (od T3.20b nic go nie używa, a Swagger opisuje już sesję): dekoratory `@ClientId`, `@OptionalClientId`, `ApiClientIdHeader` i ich testy, przykład `MISSING_CLIENT_ID` w `openapi-examples`, `client-id.ts` w shared, kod `MISSING_CLIENT_ID`, `ClientIdStore` i `clientId` w pliku CLI. (D-144, D-154)
   Commit: `refactor: remove anonymous client id`
 
 - [ ] **T3.21** api: `PATCH /api/me` — imię, nazwisko, telefon, motyw, tryb (e-mail niezmienny). Testy. (D-143, D-147)

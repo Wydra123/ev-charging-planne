@@ -1,9 +1,13 @@
+import { ErrorCode } from '@ev/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import pc from 'picocolors';
 import { ZodError } from 'zod';
 
 import { DomainError } from '../common/errors/domain-error';
 import { exitCodeFor } from './exit-codes';
+
+/** Shown under every error of a command run without a valid session (D-145). */
+export const SIGN_IN_HINT = 'Run `ev login` first.';
 
 /**
  * Where commands send their results and errors. Results go to stdout (so `--json` can be piped),
@@ -19,9 +23,10 @@ export class CliOutput {
 
   /**
    * Reports a failed command; call it instead of rethrowing (nest-commander would exit with 0).
-   * `hint` is an extra line under the message, e.g. what to do next.
+   * `hint` is an extra line under the message, e.g. what to do next; without a session it is
+   * {@link SIGN_IN_HINT}, so commands that need one do not each repeat it.
    */
-  fail(error: unknown, hint?: string): void {
+  fail(error: unknown, hint = defaultHint(error)): void {
     if (error instanceof DomainError) {
       this.writeStderr(`${pc.red('Error:')} ${error.message} ${pc.dim(`(${error.code})`)}\n`);
     } else if (error instanceof ZodError) {
@@ -52,4 +57,10 @@ export class CliOutput {
   protected setExitCode(code: number): void {
     process.exitCode = code;
   }
+}
+
+function defaultHint(error: unknown): string | undefined {
+  return error instanceof DomainError && error.code === ErrorCode.UNAUTHENTICATED
+    ? SIGN_IN_HINT
+    : undefined;
 }

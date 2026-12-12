@@ -57,8 +57,11 @@ export const reservations = pgTable(
     chargerId: uuid('charger_id')
       .notNull()
       .references(() => chargers.id),
-    /** Anonymous `X-Client-Id` of the client who made the reservation (D-24). */
-    clientId: uuid('client_id').notNull(),
+    // The account that made the reservation (D-144). No cascade, like chargers: an account with
+    // reservations cannot be deleted by accident together with its history (D-154).
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
     startAt: timestamp('start_at', { withTimezone: true }).notNull(),
     endAt: timestamp('end_at', { withTimezone: true }).notNull(),
     // text + CHECK rather than a Postgres enum, which is harder to change later.
@@ -73,7 +76,7 @@ export const reservations = pgTable(
       'reservations_cancelled_at_matches_status',
       sql`(${table.status} = 'CANCELLED') = (${table.cancelledAt} IS NOT NULL)`,
     ),
-    index('reservations_client_id_idx').on(table.clientId),
+    index('reservations_user_id_idx').on(table.userId),
   ],
 );
 

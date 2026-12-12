@@ -19,10 +19,10 @@ export class ReservationsService {
   ) {}
 
   /**
-   * Books a charger for `clientId` (R-BE-4). Checks, in order: the booking rules (422, no database
+   * Books a charger for `userId` (R-BE-4). Checks, in order: the booking rules (422, no database
    * access), the charger (404), and overlaps with other reservations (409, decided by the database).
    */
-  async create(clientId: string, request: CreateReservationRequest): Promise<Reservation> {
+  async create(userId: string, request: CreateReservationRequest): Promise<Reservation> {
     const now = this.clock.now();
     const { start, end } = validateReservation(
       { start: new Date(request.start), hours: request.hours },
@@ -33,7 +33,7 @@ export class ReservationsService {
     try {
       const row = await this.repository.insert({
         chargerId: charger.id,
-        clientId,
+        userId,
         start,
         end,
         createdAt: now,
@@ -47,29 +47,29 @@ export class ReservationsService {
     }
   }
 
-  /** All reservations of `clientId`, upcoming, past and cancelled, ordered by start (R-BE-4). */
-  async list(clientId: string): Promise<Reservation[]> {
-    const rows = await this.repository.findByClient(clientId);
+  /** All reservations of `userId`, upcoming, past and cancelled, ordered by start (R-BE-4). */
+  async list(userId: string): Promise<Reservation[]> {
+    const rows = await this.repository.findByUser(userId);
     return rows.map(({ reservation, charger }) => toReservation(reservation, charger));
   }
 
   /**
    * Busy time ranges of a charger within `[from, to)`, for the calendar (D-25). `mine` is true for
-   * reservations of `clientId`; without a client id every range is someone else's.
+   * reservations of `userId`; for someone not signed in every range is someone else's.
    *
    * @throws ChargerNotFoundError when no charger has this id.
    */
   async listBookings(
     chargerId: string,
     query: BookingsQuery,
-    clientId: string | undefined,
+    userId: string | undefined,
   ): Promise<Booking[]> {
     const charger = await this.chargersService.get(chargerId);
     const rows = await this.repository.findBookings(
       charger.id,
       new Date(query.from),
       new Date(query.to),
-      clientId,
+      userId,
     );
     return rows.map(({ start, end, mine }) => ({
       start: start.toISOString(),
@@ -79,20 +79,20 @@ export class ReservationsService {
   }
 
   /**
-   * Cancels a reservation of `clientId` before it starts (D-23). Cancelling an already cancelled
+   * Cancels a reservation of `userId` before it starts (D-23). Cancelling an already cancelled
    * reservation changes nothing and succeeds, so a repeated request is harmless.
    *
-   * @throws ReservationNotFoundError for an unknown id or another client's reservation.
+   * @throws ReservationNotFoundError for an unknown id or another user's reservation.
    * @throws ReservationStartedError when the reservation has started (`start <= now`).
    */
-  async cancel(clientId: string, id: string): Promise<void> {
+  async cancel(userId: string, id: string): Promise<void> {
     const now = this.clock.now();
-    if (await this.repository.cancel(id, clientId, now)) {
+    if (await this.repository.cancel(id, userId, now)) {
       return;
     }
 
     // Nothing was cancelled; find out why.
-    const reservation = await this.repository.findOwn(id, clientId);
+    const reservation = await this.repository.findOwn(id, userId);
     if (!reservation) {
       throw new ReservationNotFoundError(id);
     }

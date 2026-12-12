@@ -6,28 +6,36 @@ import type { App } from 'supertest/types';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { configureApp } from '../src/app.setup';
+import { SESSION_COOKIE_NAME } from '../src/auth/session-cookie';
+import { hashSessionToken } from '../src/auth/session-token';
 import { FixedClock } from '../src/common/clock';
-import { chargers, reservations } from '../src/database/schema';
+import { chargers, reservations, sessions } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { ReservationsModule } from '../src/reservations/reservations.module';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
+import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { testClockModule } from './test-clock';
 
-const ALICE = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
-const BOB = '8d2e4f6a-1b3c-4d5e-8f7a-9b0c1d2e3f4a';
 const DAY = { from: '2027-01-10T00:00:00.000Z', to: '2027-01-11T00:00:00.000Z' };
 
 describe('GET /api/chargers/:id/bookings', () => {
   const { db, close } = connectTestDatabase();
   let app: INestApplication<App>;
   let london: string;
+  let alice: SignedInUser;
+  let bob: SignedInUser;
 
-  const bookings = (chargerId: string, query: Record<string, string> = DAY, clientId?: string) => {
+  /** The bookings, sent with `cookie` (the `Cookie` header) when given. */
+  const bookings = (chargerId: string, query: Record<string, string> = DAY, cookie?: string) => {
     const pending = request(app.getHttpServer())
       .get(`/api/chargers/${chargerId}/bookings`)
       .query(query);
-    return clientId ? pending.set('X-Client-Id', clientId) : pending;
+    return cookie ? pending.set('Cookie', cookie) : pending;
   };
+  const mineOf = (body: unknown) =>
+    BookingSchema.array()
+      .parse(body)
+      .map((booking) => booking.mine);
 
   const errorOf = async (pending: ReturnType<typeof bookings>, status: number) =>
     ErrorResponseSchema.parse((await pending.expect(status)).body).error;
@@ -50,16 +58,18 @@ describe('GET /api/chargers/:id/bookings', () => {
     const rows = await db.select({ id: chargers.id, code: chargers.code }).from(chargers);
     const idOf = (code: string) => rows.find((row) => row.code === code)?.id ?? '';
     london = idOf('LDN-01');
+    alice = await insertSignedInUser(db, 'alice@example.com');
+    bob = await insertSignedInUser(db, 'bob@example.com');
 
     const reservation = (
       chargerId: string,
-      clientId: string,
+      owner: SignedInUser,
       start: string,
       end: string,
       cancelled = false,
     ) => ({
       chargerId,
-      clientId,
+      userId: owner.id,
       startAt: new Date(start),
       endAt: new Date(end),
       status: cancelled ? ('CANCELLED' as const) : ('ACTIVE' as const),
@@ -68,11 +78,11 @@ describe('GET /api/chargers/:id/bookings', () => {
     await db
       .insert(reservations)
       .values([
-        reservation(london, BOB, '2027-01-10T20:00:00Z', '2027-01-11T02:00:00Z'),
-        reservation(london, ALICE, '2027-01-09T22:00:00Z', '2027-01-10T01:00:00Z'),
-        reservation(london, BOB, '2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z'),
-        reservation(london, ALICE, '2027-01-10T12:00:00Z', '2027-01-10T14:00:00Z', true),
-        reservation(idOf('MAN-01'), BOB, '2027-01-10T15:00:00Z', '2027-01-10T16:00:00Z'),
+        reservation(london, bob, '2027-01-10T20:00:00Z', '2027-01-11T02:00:00Z'),
+        reservation(london, alice, '2027-01-09T22:00:00Z', '2027-01-10T01:00:00Z'),
+        reservation(london, bob, '2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z'),
+        reservation(london, alice, '2027-01-10T12:00:00Z', '2027-01-10T14:00:00Z', true),
+        reservation(idOf('MAN-01'), bob, '2027-01-10T15:00:00Z', '2027-01-10T16:00:00Z'),
       ]);
   });
 
@@ -91,24 +101,36 @@ describe('GET /api/chargers/:id/bookings', () => {
     ]);
   });
 
-  it('marks the caller’s own reservations as mine', async () => {
-    const response = await bookings(london, DAY, ALICE).expect(200);
+  it('marks the signed-in user’s own reservations as mine', async () => {
+    const response = await bookings(london, DAY, alice.cookie).expect(200);
 
-    expect(
-      BookingSchema.array()
-        .parse(response.body)
-        .map((booking) => booking.mine),
-    ).toEqual([true, false, false]);
+    expect(mineOf(response.body)).toEqual([true, false, false]);
   });
 
-  it('marks own reservations also when the client id is sent in upper case', async () => {
-    const response = await bookings(london, DAY, BOB.toUpperCase()).expect(200);
+  it('marks only the reservations of whoever is signed in', async () => {
+    const response = await bookings(london, DAY, bob.cookie).expect(200);
 
-    expect(
-      BookingSchema.array()
-        .parse(response.body)
-        .map((booking) => booking.mine),
-    ).toEqual([false, true, true]);
+    expect(mineOf(response.body)).toEqual([false, true, true]);
+  });
+
+  // The page is public: a stale cookie must not turn it into an error (D-154).
+  it('treats an expired session as not signed in instead of answering 401', async () => {
+    const token = 'expired-session-token';
+    await db.insert(sessions).values({
+      userId: alice.id,
+      tokenHash: hashSessionToken(token),
+      expiresAt: new Date('2027-01-09T07:59:59Z'),
+    });
+
+    const response = await bookings(london, DAY, `${SESSION_COOKIE_NAME}=${token}`).expect(200);
+
+    expect(mineOf(response.body)).toEqual([false, false, false]);
+  });
+
+  it('treats an unknown session token as not signed in', async () => {
+    const response = await bookings(london, DAY, `${SESSION_COOKIE_NAME}=unknown`).expect(200);
+
+    expect(mineOf(response.body)).toEqual([false, false, false]);
   });
 
   it('leaves out reservations that only touch the window (half-open ranges, D-20)', async () => {
@@ -119,7 +141,7 @@ describe('GET /api/chargers/:id/bookings', () => {
   });
 
   it('reveals nothing but the time and mine', async () => {
-    const response = await bookings(london, DAY, ALICE).expect(200);
+    const response = await bookings(london, DAY, alice.cookie).expect(200);
 
     const body: unknown = response.body;
     expect(
@@ -148,9 +170,5 @@ describe('GET /api/chargers/:id/bookings', () => {
 
   it('answers 400 VALIDATION_ERROR for a charger id that is not a UUID', async () => {
     expect((await errorOf(bookings('LDN-01'), 400)).code).toBe('VALIDATION_ERROR');
-  });
-
-  it('answers 400 MISSING_CLIENT_ID for an X-Client-Id that is not a UUID v4', async () => {
-    expect((await errorOf(bookings(london, DAY, 'abc'), 400)).code).toBe('MISSING_CLIENT_ID');
   });
 });

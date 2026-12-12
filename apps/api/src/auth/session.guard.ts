@@ -31,3 +31,19 @@ export class SessionGuard implements CanActivate {
     return true;
   }
 }
+
+/**
+ * For public routes that only look different to a signed-in user: attaches the user of a valid
+ * session and lets every request through. A missing, unknown or expired cookie means "not signed
+ * in", not an error, so a stale cookie cannot break a public page (D-154).
+ */
+@Injectable()
+export class OptionalSessionGuard implements CanActivate {
+  constructor(private readonly auth: AuthService) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    request.user = await this.auth.findSignedIn(sessionTokenOf(request));
+    return true;
+  }
+}

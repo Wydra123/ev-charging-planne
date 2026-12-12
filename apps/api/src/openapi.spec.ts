@@ -1,5 +1,4 @@
 import {
-  ClientIdSchema,
   CreateReservationRequestSchema,
   ErrorResponseSchema,
   LoginRequestSchema,
@@ -17,7 +16,7 @@ import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { SESSION_COOKIE_SECURE } from './auth/auth.tokens';
 import { MeController } from './auth/me.controller';
-import { SessionGuard } from './auth/session.guard';
+import { OptionalSessionGuard, SessionGuard } from './auth/session.guard';
 import { ChargersController } from './chargers/chargers.controller';
 import { ChargersService } from './chargers/chargers.service';
 import { EnergyController } from './energy/energy.controller';
@@ -89,6 +88,7 @@ describe('OpenAPI documentation', () => {
         { provide: AuthService, useValue: {} },
         { provide: SESSION_COOKIE_SECURE, useValue: true },
         SessionGuard,
+        OptionalSessionGuard,
         { provide: HealthService, useValue: {} },
         { provide: EnergyService, useValue: {} },
         { provide: ChargersService, useValue: {} },
@@ -196,19 +196,30 @@ describe('OpenAPI documentation', () => {
     expect(document.paths['/api/me']?.get?.security).toEqual([{ cookie: [] }]);
   });
 
-  it('describes GET /api/reservations as a list for the client from X-Client-Id', () => {
+  it.each([
+    ['/api/reservations', 'get'],
+    ['/api/reservations', 'post'],
+    ['/api/reservations/{id}', 'delete'],
+  ] as const)('requires the session cookie for %s %s, answering 401 without it', (path, method) => {
+    const operation = document.paths[path]?.[method];
+
+    expect(operation?.security).toEqual([{ cookie: [] }]);
+    expect(responseSchema(path, '401', method)).toBe(
+      '#/components/schemas/ErrorResponseDto_Output',
+    );
+    expect(operation?.parameters).not.toContainEqual(
+      expect.objectContaining({ name: 'X-Client-Id' }),
+    );
+  });
+
+  it('describes GET /api/reservations as a list for the signed-in user', () => {
     const operation = document.paths['/api/reservations']?.get;
 
     expect(operation?.responses['200']?.content?.['application/json'].schema).toEqual({
       type: 'array',
       items: { $ref: '#/components/schemas/ReservationDto_Output' },
     });
-    expect(responseSchema('/api/reservations', '400')).toBe(
-      '#/components/schemas/ErrorResponseDto_Output',
-    );
-    expect(operation?.parameters).toEqual([
-      expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: true }),
-    ]);
+    expect(operation?.parameters).toEqual([]);
   });
 
   it('describes DELETE /api/reservations/{id} with 204 and the error responses', () => {
@@ -216,24 +227,21 @@ describe('OpenAPI documentation', () => {
 
     expect(operation?.responses['204']).toBeDefined();
     expect(operation?.responses['204']?.content).toBeUndefined();
-    for (const status of ['400', '404', '409']) {
+    for (const status of ['400', '401', '404', '409']) {
       expect(responseSchema('/api/reservations/{id}', status, 'delete')).toBe(
         '#/components/schemas/ErrorResponseDto_Output',
       );
     }
-    expect(operation?.parameters).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: true }),
-        expect.objectContaining({
-          name: 'id',
-          in: 'path',
-          schema: { type: 'string', format: 'uuid' },
-        }),
-      ]),
-    );
+    expect(operation?.parameters).toEqual([
+      expect.objectContaining({
+        name: 'id',
+        in: 'path',
+        schema: { type: 'string', format: 'uuid' },
+      }),
+    ]);
   });
 
-  it('describes the bookings of a charger as a list with an optional X-Client-Id', () => {
+  it('describes the bookings of a charger as a list with an optional session cookie', () => {
     const operation = document.paths['/api/chargers/{id}/bookings']?.get;
 
     expect(operation?.responses['200']?.content?.['application/json'].schema).toEqual({
@@ -245,21 +253,21 @@ describe('OpenAPI documentation', () => {
         expect.objectContaining({ name: 'id', in: 'path', required: true }),
         expect.objectContaining({ name: 'from', in: 'query', required: true }),
         expect.objectContaining({ name: 'to', in: 'query', required: true }),
-        expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: false }),
       ]),
     );
-    expect(operation?.parameters).toHaveLength(4);
+    expect(operation?.parameters).toHaveLength(3);
+    // `{}` first: the cookie is optional, so the page stays public (D-154).
+    expect(operation?.security).toEqual([{}, { cookie: [] }]);
+    expect(operation?.responses['401']).toBeUndefined();
   });
 
-  it('documents the reservation body and the required X-Client-Id header', () => {
+  it('documents the reservation body', () => {
     const operation = document.paths['/api/reservations']?.post;
 
     expect(operation?.requestBody?.content['application/json'].schema.$ref).toBe(
       '#/components/schemas/CreateReservationRequestDto',
     );
-    expect(operation?.parameters).toEqual([
-      expect.objectContaining({ name: 'X-Client-Id', in: 'header', required: true }),
-    ]);
+    expect(operation?.parameters).toEqual([]);
   });
 
   it('describes the chargers list as an array of chargers', () => {
@@ -299,10 +307,11 @@ describe('OpenAPI documentation', () => {
     it.each([
       ['/api/chargers/{id}', 'get', '400', ['VALIDATION_ERROR']],
       ['/api/chargers/{id}', 'get', '404', ['NOT_FOUND']],
-      ['/api/chargers/{id}/bookings', 'get', '400', ['MISSING_CLIENT_ID', 'VALIDATION_ERROR']],
+      ['/api/chargers/{id}/bookings', 'get', '400', ['VALIDATION_ERROR']],
       ['/api/chargers/{id}/bookings', 'get', '404', ['NOT_FOUND']],
-      ['/api/reservations', 'get', '400', ['MISSING_CLIENT_ID']],
-      ['/api/reservations', 'post', '400', ['MISSING_CLIENT_ID', 'VALIDATION_ERROR']],
+      ['/api/reservations', 'get', '401', ['UNAUTHENTICATED']],
+      ['/api/reservations', 'post', '400', ['VALIDATION_ERROR']],
+      ['/api/reservations', 'post', '401', ['UNAUTHENTICATED']],
       ['/api/reservations', 'post', '404', ['NOT_FOUND']],
       ['/api/reservations', 'post', '409', ['SLOT_TAKEN']],
       [
@@ -316,7 +325,8 @@ describe('OpenAPI documentation', () => {
           'RESERVATION_TOO_FAR',
         ],
       ],
-      ['/api/reservations/{id}', 'delete', '400', ['MISSING_CLIENT_ID', 'VALIDATION_ERROR']],
+      ['/api/reservations/{id}', 'delete', '400', ['VALIDATION_ERROR']],
+      ['/api/reservations/{id}', 'delete', '401', ['UNAUTHENTICATED']],
       ['/api/reservations/{id}', 'delete', '404', ['NOT_FOUND']],
       ['/api/reservations/{id}', 'delete', '409', ['RESERVATION_STARTED']],
       ['/api/auth/register', 'post', '400', ['VALIDATION_ERROR']],
@@ -340,20 +350,6 @@ describe('OpenAPI documentation', () => {
       expect(ErrorResponseSchema.parse(example?.value).error.details).toEqual({
         conflict: { start: '2027-01-10T09:00:00.000Z', end: '2027-01-10T11:00:00.000Z' },
       });
-    });
-
-    it.each([
-      ['/api/reservations', 'get'],
-      ['/api/chargers/{id}/bookings', 'get'],
-    ] as const)('fills X-Client-Id of %s with a valid client id', (path, method) => {
-      const header = z
-        .array(
-          z.object({ name: z.string(), schema: z.object({ example: z.unknown().optional() }) }),
-        )
-        .parse(document.paths[path]?.[method]?.parameters)
-        .find((parameter) => parameter.name === 'X-Client-Id');
-
-      expect(ClientIdSchema.safeParse(header?.schema.example).success).toBe(true);
     });
 
     it('gives a reservation body example that the API accepts', () => {

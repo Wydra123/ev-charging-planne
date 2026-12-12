@@ -12,11 +12,10 @@ import { chargers, reservations } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { ReservationsModule } from '../src/reservations/reservations.module';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
+import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { testClockModule } from './test-clock';
 
 const NOW = '2027-01-10T08:00:00.000Z';
-const ALICE = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
-const BOB = '8d2e4f6a-1b3c-4d5e-8f7a-9b0c1d2e3f4a';
 
 describe('POST /api/reservations', () => {
   const { db, close } = connectTestDatabase();
@@ -24,12 +23,14 @@ describe('POST /api/reservations', () => {
   let app: INestApplication<App>;
   let london: string;
   let manchester: string;
+  let alice: SignedInUser;
+  let bob: SignedInUser;
 
-  /** Books `chargerId` for `clientId` from `start` (ISO) for `hours`. */
-  const book = (chargerId: string, start: string, hours = 2, clientId = ALICE) =>
+  /** Books `chargerId` for `user` from `start` (ISO) for `hours`. */
+  const book = (chargerId: string, start: string, hours = 2, user = alice) =>
     request(app.getHttpServer())
       .post('/api/reservations')
-      .set('X-Client-Id', clientId)
+      .set('Cookie', user.cookie)
       .send({ chargerId, start, hours });
 
   beforeAll(async () => {
@@ -44,6 +45,8 @@ describe('POST /api/reservations', () => {
     clock.set(NOW);
     await resetDatabase(db);
     await seedChargers(db);
+    alice = await insertSignedInUser(db, 'alice@example.com');
+    bob = await insertSignedInUser(db, 'bob@example.com');
     const rows = await db.select({ id: chargers.id, code: chargers.code }).from(chargers);
     const idOf = (code: string) => rows.find((row) => row.code === code)?.id ?? '';
     london = idOf('LDN-01');
@@ -70,26 +73,26 @@ describe('POST /api/reservations', () => {
       });
     });
 
-    it('saves the reservation for the client from the header', async () => {
+    it('saves the reservation for the signed-in user', async () => {
       const response = await book(london, '2027-01-10T10:00:00.000Z').expect(201);
 
       const [row] = await db
         .select()
         .from(reservations)
         .where(eq(reservations.id, ReservationSchema.parse(response.body).id));
-      expect(row).toMatchObject({ chargerId: london, clientId: ALICE, status: 'ACTIVE' });
+      expect(row).toMatchObject({ chargerId: london, userId: alice.id, status: 'ACTIVE' });
     });
 
     it('allows a reservation that starts when another one ends', async () => {
       await book(london, '2027-01-10T10:00:00.000Z', 2).expect(201);
 
-      await book(london, '2027-01-10T12:00:00.000Z', 2, BOB).expect(201);
+      await book(london, '2027-01-10T12:00:00.000Z', 2, bob).expect(201);
     });
 
     it('allows the same time on a different charger', async () => {
       await book(london, '2027-01-10T10:00:00.000Z').expect(201);
 
-      await book(manchester, '2027-01-10T10:00:00.000Z', 2, BOB).expect(201);
+      await book(manchester, '2027-01-10T10:00:00.000Z', 2, bob).expect(201);
     });
 
     it('allows a time freed by a cancelled reservation', async () => {
@@ -99,7 +102,7 @@ describe('POST /api/reservations', () => {
         .set({ status: 'CANCELLED', cancelledAt: new Date(NOW) })
         .where(eq(reservations.chargerId, london));
 
-      await book(london, '2027-01-10T10:00:00.000Z', 2, BOB).expect(201);
+      await book(london, '2027-01-10T10:00:00.000Z', 2, bob).expect(201);
     });
   });
 
@@ -108,10 +111,10 @@ describe('POST /api/reservations', () => {
     const errorOf = async (pending: ReturnType<typeof book>, status: number) =>
       ErrorResponseSchema.parse((await pending.expect(status)).body).error;
 
-    it('answers 409 SLOT_TAKEN with the conflicting range and no client data', async () => {
+    it('answers 409 SLOT_TAKEN with the conflicting range and no user data', async () => {
       await book(london, '2027-01-10T10:00:00.000Z', 3).expect(201);
 
-      const error = await errorOf(book(london, '2027-01-10T12:00:00.000Z', 2, BOB), 409);
+      const error = await errorOf(book(london, '2027-01-10T12:00:00.000Z', 2, bob), 409);
 
       expect(error).toEqual({
         code: 'SLOT_TAKEN',
@@ -149,12 +152,13 @@ describe('POST /api/reservations', () => {
       expect(error.code).toBe('INVALID_DURATION');
     });
 
-    it('answers 400 MISSING_CLIENT_ID without the X-Client-Id header', async () => {
+    it('answers 401 UNAUTHENTICATED without a session cookie, before looking at the body', async () => {
       const pending = request(app.getHttpServer())
         .post('/api/reservations')
-        .send({ chargerId: london, start: '2027-01-10T10:00:00.000Z', hours: 2 });
+        .send({ chargerId: london, start: '2027-01-10T10:00:00', hours: 7 });
 
-      expect((await errorOf(pending, 400)).code).toBe('MISSING_CLIENT_ID');
+      expect((await errorOf(pending, 401)).code).toBe('UNAUTHENTICATED');
+      expect(await db.$count(reservations)).toBe(0);
     });
 
     it.each([
@@ -164,7 +168,7 @@ describe('POST /api/reservations', () => {
     ])('answers 400 VALIDATION_ERROR for a body with %s', async (_case, body) => {
       const pending = request(app.getHttpServer())
         .post('/api/reservations')
-        .set('X-Client-Id', ALICE)
+        .set('Cookie', alice.cookie)
         .send({ chargerId: london, ...body });
 
       expect((await errorOf(pending, 400)).code).toBe('VALIDATION_ERROR');
@@ -179,8 +183,8 @@ describe('POST /api/reservations', () => {
 
   it('lets exactly one of two concurrent requests for the same time succeed', async () => {
     const responses = await Promise.all([
-      book(london, '2027-01-10T10:00:00.000Z', 2, ALICE),
-      book(london, '2027-01-10T10:00:00.000Z', 2, BOB),
+      book(london, '2027-01-10T10:00:00.000Z', 2, alice),
+      book(london, '2027-01-10T10:00:00.000Z', 2, bob),
     ]);
 
     expect(responses.map((response) => response.status).sort()).toEqual([201, 409]);

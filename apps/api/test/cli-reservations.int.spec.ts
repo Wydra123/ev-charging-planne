@@ -4,15 +4,15 @@ import { dirname, join } from 'node:path';
 
 import { ReservationSchema } from '@ev/shared';
 import { eq } from 'drizzle-orm';
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { InquirerService } from 'nest-commander';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { chargers, reservations } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { connectTestDatabase, resetDatabase } from './db/test-database';
+import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { type CliRunOptions, runCli } from './run-cli';
 
-const CLI_CLIENT = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
-const OTHER_CLIENT = '8d2e4f6a-1b3c-4d5e-8f7a-9b0c1d2e3f4a';
 // Winter: UK time equals UTC, except in the test that sets a summer `now`.
 const NOW = '2027-01-10T08:00:00Z';
 
@@ -21,19 +21,26 @@ describe('CLI reserve and cancel', () => {
   let dir: string;
   let configPath: string;
   let london: string;
+  let cliUser: SignedInUser;
+  let other: SignedInUser;
 
-  /** Runs `ev <args>` on the test database as the client from the CLI config. */
+  /** Runs `ev <args>` on the test database as the user signed in with `ev login`. */
   const ev = (args: string[], options: Omit<CliRunOptions, 'database' | 'configPath'> = {}) =>
     runCli(args, undefined, { database: db, configPath, now: NOW, ...options });
 
   const reserve = (start: string, hours = '2', charger = 'LDN-01') =>
     ev(['reserve', '--charger', charger, '--start', start, '--hours', String(hours)]);
 
-  /** Inserts an active reservation on the London charger and returns its id. */
-  const insert = async (start: string, end: string, clientId = CLI_CLIENT) => {
+  /** Inserts an active reservation of `owner` on the London charger and returns its id. */
+  const insert = async (start: string, end: string, owner = cliUser) => {
     const [row] = await db
       .insert(reservations)
-      .values({ chargerId: london, clientId, startAt: new Date(start), endAt: new Date(end) })
+      .values({
+        chargerId: london,
+        userId: owner.id,
+        startAt: new Date(start),
+        endAt: new Date(end),
+      })
       .returning({ id: reservations.id });
     return row?.id ?? '';
   };
@@ -48,10 +55,12 @@ describe('CLI reserve and cancel', () => {
       .from(chargers)
       .where(eq(chargers.code, 'LDN-01'));
     london = row?.id ?? '';
+    cliUser = await insertSignedInUser(db, 'cli@example.com');
+    other = await insertSignedInUser(db, 'other@example.com');
     dir = await mkdtemp(join(tmpdir(), 'ev-cli-'));
     configPath = join(dir, 'ev-cli', 'config.json');
     await mkdir(dirname(configPath), { recursive: true });
-    await writeFile(configPath, JSON.stringify({ clientId: CLI_CLIENT }));
+    await writeFile(configPath, JSON.stringify({ sessionToken: cliUser.token }));
   });
 
   afterEach(async () => {
@@ -63,7 +72,7 @@ describe('CLI reserve and cancel', () => {
   });
 
   describe('ev reserve with options', () => {
-    it('reserves the charger for the client from the CLI config', async () => {
+    it('reserves the charger for the signed-in user', async () => {
       const { output } = await reserve('2027-01-10 10:00');
 
       expect(output.stdout).toContain('Reserved LDN-01 King’s Cross Rapid, London');
@@ -72,7 +81,7 @@ describe('CLI reserve and cancel', () => {
       const [row] = await stored();
       expect(row).toMatchObject({
         chargerId: london,
-        clientId: CLI_CLIENT,
+        userId: cliUser.id,
         startAt: new Date('2027-01-10T10:00:00Z'),
         endAt: new Date('2027-01-10T12:00:00Z'),
         status: 'ACTIVE',
@@ -113,7 +122,7 @@ describe('CLI reserve and cancel', () => {
     });
 
     it('exits with 2 and names the booking in the way when the time is taken', async () => {
-      await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z', OTHER_CLIENT);
+      await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z', other);
 
       const { output } = await reserve('2027-01-10 11:00');
 
@@ -220,8 +229,8 @@ describe('CLI reserve and cancel', () => {
       expect(again.output.exitCode).toBeUndefined();
     });
 
-    it('exits with 1 for another client’s reservation and leaves it active', async () => {
-      const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z', OTHER_CLIENT);
+    it('exits with 1 for another user’s reservation and leaves it active', async () => {
+      const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z', other);
 
       const { output } = await ev(['cancel', id]);
 
@@ -251,6 +260,48 @@ describe('CLI reserve and cancel', () => {
       const { commanderExitCode } = await ev(['cancel']);
 
       expect(commanderExitCode).toBe(1);
+    });
+  });
+
+  describe('without signing in (D-145)', () => {
+    beforeEach(async () => {
+      await rm(configPath);
+    });
+
+    it('reserves nothing and suggests ev login', async () => {
+      const { output } = await reserve('2027-01-10 10:00');
+
+      expect(output.stderr).toBe(
+        'Error: Sign in to continue. (UNAUTHENTICATED)\nRun `ev login` first.\n',
+      );
+      expect(output.exitCode).toBe(1);
+      expect(await stored()).toHaveLength(0);
+    });
+
+    it('does not start the wizard', async () => {
+      // `ask` is `prompt`, bound when the service is created inside `runCli`.
+      const ask = vi.spyOn(InquirerService.prototype, 'prompt');
+      try {
+        const { output } = await ev(['reserve'], {
+          answers: ['LDN-01', '2027-01-10 10:00', '2', true],
+        });
+
+        expect(output.exitCode).toBe(1);
+        expect(ask).not.toHaveBeenCalled();
+      } finally {
+        ask.mockRestore();
+      }
+    });
+
+    it('cancels nothing and suggests ev login', async () => {
+      const id = await insert('2027-01-10T10:00:00Z', '2027-01-10T12:00:00Z');
+
+      const { output } = await ev(['cancel', id]);
+
+      expect(output.stderr).toContain('Run `ev login` first.');
+      expect(output.exitCode).toBe(1);
+      const [row] = await stored();
+      expect(row?.status).toBe('ACTIVE');
     });
   });
 });

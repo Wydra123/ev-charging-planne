@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -8,16 +8,19 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { chargers, reservations } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { connectTestDatabase, resetDatabase } from './db/test-database';
+import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { runCli } from './run-cli';
 
-const CLI_CLIENT = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
-const OTHER_CLIENT = '8d2e4f6a-1b3c-4d5e-8f7a-9b0c1d2e3f4a';
 const NOW = '2027-01-10T08:00:00Z';
 
 describe('CLI commands on the database', () => {
   const { db, close } = connectTestDatabase();
   let dir: string;
   let configPath: string;
+  let cliUser: SignedInUser;
+
+  /** Saves `token` as the session of the CLI, like `ev login` does. */
+  const signIn = (token: string) => writeFile(configPath, JSON.stringify({ sessionToken: token }));
 
   /** Runs `ev <args>` on the test database with the CLI config in `configPath`. */
   const ev = (...args: string[]) => runCli(args, undefined, { database: db, configPath, now: NOW });
@@ -28,7 +31,8 @@ describe('CLI commands on the database', () => {
     dir = await mkdtemp(join(tmpdir(), 'ev-cli-'));
     configPath = join(dir, 'ev-cli', 'config.json');
     await mkdir(dirname(configPath), { recursive: true });
-    await writeFile(configPath, JSON.stringify({ clientId: CLI_CLIENT }));
+    cliUser = await insertSignedInUser(db, 'cli@example.com');
+    await signIn(cliUser.token);
   });
 
   afterEach(async () => {
@@ -60,49 +64,72 @@ describe('CLI commands on the database', () => {
         'MAN-01',
       ]);
     });
+
+    it('works without signing in (D-145)', async () => {
+      await rm(configPath);
+
+      const { output } = await ev('chargers');
+
+      expect(output.exitCode).toBeUndefined();
+    });
   });
 
   describe('ev reservations', () => {
     beforeEach(async () => {
+      const other = await insertSignedInUser(db, 'other@example.com');
       const [london] = await db.select({ id: chargers.id }).from(chargers).limit(1);
       const chargerId = london?.id ?? '';
       await db.insert(reservations).values([
         {
           chargerId,
-          clientId: CLI_CLIENT,
+          userId: cliUser.id,
           startAt: new Date('2027-01-10T10:00:00Z'),
           endAt: new Date('2027-01-10T12:00:00Z'),
         },
         {
           chargerId,
-          clientId: OTHER_CLIENT,
+          userId: other.id,
           startAt: new Date('2027-01-11T10:00:00Z'),
           endAt: new Date('2027-01-11T12:00:00Z'),
         },
       ]);
     });
 
-    it('lists only the reservations of the client id from the CLI config', async () => {
+    it('lists only the reservations of the user signed in with ev login', async () => {
       const { output } = await ev('reservations', '--json');
 
       const listed = ReservationSchema.array().parse(JSON.parse(output.stdout));
       expect(listed.map((reservation) => reservation.start)).toEqual(['2027-01-10T10:00:00.000Z']);
     });
 
-    it('shows a table with the state and the client id', async () => {
+    it('shows a table with the state and who is signed in', async () => {
       const { output } = await ev('reservations');
 
       expect(output.stdout).toMatch(/2027-01-10 10:00–12:00 UTC\s*│\s*Upcoming/);
-      expect(output.stdout).toContain(`Client id ${CLI_CLIENT} (${configPath})`);
+      expect(output.stdout).toContain('Signed in as cli@example.com');
     });
 
-    it('creates a client id on first use and lists nothing for it', async () => {
+    it('exits with 1 and suggests ev login when not signed in', async () => {
       await rm(configPath);
 
       const { output } = await ev('reservations');
 
-      expect(output.stdout).toContain('No reservations yet.');
-      expect(output.stdout).toMatch(/Client id [0-9a-f-]{36} /);
+      expect(output.stderr).toBe(
+        'Error: Sign in to continue. (UNAUTHENTICATED)\nRun `ev login` first.\n',
+      );
+      expect(output.stdout).toBe('');
+      expect(output.exitCode).toBe(1);
+    });
+
+    it('exits with 1 when the saved session has expired', async () => {
+      await signIn(
+        (await insertSignedInUser(db, 'old@example.com', new Date('2027-01-10T07:59:59Z'))).token,
+      );
+
+      const { output } = await ev('reservations');
+
+      expect(output.stderr).toContain('Run `ev login` first.');
+      expect(output.exitCode).toBe(1);
     });
 
     it('exits with 1 and keeps a broken config file', async () => {
@@ -110,8 +137,12 @@ describe('CLI commands on the database', () => {
 
       const { output } = await ev('reservations');
 
-      expect(output.stderr).toContain(`Invalid CLI config ${configPath}: it is not valid JSON`);
+      expect(output.stderr).toContain(
+        `Invalid CLI config ${configPath}: it is not valid JSON. Fix the file, or delete it and ` +
+          'sign in again with `ev login`',
+      );
       expect(output.exitCode).toBe(1);
+      expect(await readFile(configPath, 'utf8')).toBe('not json');
     });
   });
 });

@@ -2,7 +2,8 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { hashPassword } from '../src/auth/password';
-import { sessions, users } from '../src/database/schema';
+import { chargers, reservations, sessions, users } from '../src/database/schema';
+import { seedChargers } from '../src/database/seed/seed-chargers';
 import { connectTestDatabase, resetDatabase } from './db/test-database';
 
 /** Name of the constraint a failed query broke; Drizzle keeps the `pg` error in `cause`. */
@@ -99,5 +100,35 @@ describe('users and sessions tables (D-143, D-151)', () => {
     await db.delete(users).where(eq(users.id, userId));
 
     expect(await db.select().from(sessions)).toEqual([]);
+  });
+
+  describe('reservations of a user (D-144, D-154)', () => {
+    const insertReservation = async (userId: string) => {
+      await seedChargers(db);
+      const [charger] = await db.select({ id: chargers.id }).from(chargers).limit(1);
+      return db.insert(reservations).values({
+        chargerId: charger?.id ?? '',
+        userId,
+        startAt: new Date('2027-01-10T10:00:00Z'),
+        endAt: new Date('2027-01-10T12:00:00Z'),
+      });
+    };
+
+    it('rejects a reservation of an unknown user', async () => {
+      expect(
+        await violatedConstraint(insertReservation('0b6f6a3e-3c1d-4f7a-9a51-2f4d8c9e7b10')),
+      ).toBe('reservations_user_id_users_id_fk');
+    });
+
+    it('refuses to delete a user who has reservations, so their history is not lost', async () => {
+      const [user] = await insertUser();
+      const userId = user?.id ?? '';
+      await insertReservation(userId);
+
+      expect(await violatedConstraint(db.delete(users).where(eq(users.id, userId)))).toBe(
+        'reservations_user_id_users_id_fk',
+      );
+      expect(await db.$count(users)).toBe(1);
+    });
   });
 });

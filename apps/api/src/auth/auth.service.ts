@@ -91,11 +91,17 @@ export class AuthService {
 
   /** @throws UnauthenticatedError (401) without a token, or for an unknown or expired one. */
   async authenticate(token: string | undefined): Promise<Me> {
-    const user = token && (await this.sessions.findUser(hashSessionToken(token), this.clock.now()));
+    const user = await this.findSignedIn(token);
     if (!user) {
       throw new UnauthenticatedError();
     }
-    return toMe(user);
+    return user;
+  }
+
+  /** The user of a valid session, or `undefined` without a token or for an unknown or expired one. */
+  async findSignedIn(token: string | undefined): Promise<Me | undefined> {
+    const user = token && (await this.sessions.findUser(hashSessionToken(token), this.clock.now()));
+    return user ? toMe(user) : undefined;
   }
 
   private async createSession(userId: string): Promise<NewSession> {

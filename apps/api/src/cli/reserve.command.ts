@@ -8,7 +8,7 @@ import { ReservationsService } from '../reservations/reservations.service';
 import { SlotTakenError } from '../reservations/slot-taken.error';
 import { CLI_INTERACTIVE } from './cli-config';
 import { CliOutput } from './cli-output';
-import { ClientIdStore } from './client-id-store';
+import { CliSession } from './cli-session';
 import { formatConflictHint, formatReservedConfirmation } from './format-reservation';
 import { MissingReserveOptionsError, UnknownChargerCodeError } from './reserve-input.errors';
 import { RESERVE_QUESTIONS, type ReserveAnswers, type ReserveInput } from './reserve.questions';
@@ -22,7 +22,7 @@ const INPUT_KEYS = ['charger', 'start', 'hours'] as const;
 
 /**
  * `ev reserve --charger <code> --start "<YYYY-MM-DD HH:mm>" --hours <n>`: the same as
- * `POST /api/reservations` for the CLI's client id, with the start in UK time (D-141).
+ * `POST /api/reservations` for the signed-in user, with the start in UK time (D-141).
  * Missing options are asked for in a terminal.
  */
 @Command({ name: 'reserve', description: 'Reserve a charger (asks for missing options)' })
@@ -30,7 +30,7 @@ export class ReserveCommand extends CommandRunner {
   constructor(
     private readonly chargers: ChargersService,
     private readonly reservations: ReservationsService,
-    private readonly clientIds: ClientIdStore,
+    private readonly session: CliSession,
     private readonly inquirer: InquirerService,
     @Inject(CLI_INTERACTIVE) private readonly interactive: boolean,
     private readonly output: CliOutput,
@@ -40,6 +40,8 @@ export class ReserveCommand extends CommandRunner {
 
   async run(_params: string[], options: ReserveOptions = {}): Promise<void> {
     try {
+      // Before the wizard, so it does not ask four questions only to say "sign in" at the end.
+      const user = await this.session.user();
       const input = await this.collectInput(options);
       if (!input) {
         this.output.print('Nothing reserved.');
@@ -53,10 +55,7 @@ export class ReserveCommand extends CommandRunner {
         start: parseUkTime(input.start).toISOString(),
         hours: Number(input.hours),
       });
-      const reservation = await this.reservations.create(
-        await this.clientIds.getOrCreate(),
-        request,
-      );
+      const reservation = await this.reservations.create(user.id, request);
       this.output.print(
         options.json
           ? JSON.stringify(reservation, null, 2)

@@ -8,8 +8,8 @@ export class InvalidCliConfigError extends DomainError {
 
   constructor(path: string, reason: string) {
     super(
-      `Invalid CLI config ${path}: ${reason}. Fix the file, or delete it to get a new client id ` +
-        '(reservations made with the old one will no longer be listed).',
+      `Invalid CLI config ${path}: ${reason}. Fix the file, or delete it and sign in again with ` +
+        '`ev login` (reservations belong to the account, so none are lost).',
     );
   }
 }

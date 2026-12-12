@@ -1,7 +1,18 @@
-import type { Reservation } from '@ev/shared';
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import type { Me, Reservation } from '@ev/shared';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBody,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -9,15 +20,15 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { CurrentUser } from '../auth/current-user.decorator';
+import { UNAUTHENTICATED } from '../auth/openapi-examples';
+import { SessionGuard } from '../auth/session.guard';
 import { CHARGER_NOT_FOUND } from '../chargers/openapi-examples';
-import { ApiClientIdHeader } from '../common/client-id/api-client-id-header.decorator';
-import { ClientId } from '../common/client-id/client-id.decorator';
 import { ApiErrorResponse } from '../common/errors/api-error-response.decorator';
 import {
   CREATE_RESERVATION_EXAMPLE,
   INVALID_RESERVATION_BODY,
   INVALID_RESERVATION_ID,
-  MISSING_CLIENT_ID,
   RESERVATION_NOT_FOUND,
   RESERVATION_STARTED,
   RULE_VIOLATIONS,
@@ -31,17 +42,23 @@ import {
 import { ReservationsService } from './reservations.service';
 
 @ApiTags('reservations')
-@ApiClientIdHeader(true)
+// The security scheme `cookie` declared by `addCookieAuth` in openapi.ts (the `ev_session` cookie).
+@ApiCookieAuth()
+@ApiErrorResponse(
+  HttpStatus.UNAUTHORIZED,
+  'Not signed in, or the session has expired.',
+  UNAUTHENTICATED,
+)
 @Controller('reservations')
+@UseGuards(SessionGuard)
 export class ReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
 
   /** The caller's reservations: upcoming, past and cancelled, ordered by start (R-BE-4). */
   @Get()
   @ApiOkResponse({ type: ReservationDto.Output, isArray: true })
-  @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'No valid X-Client-Id.', MISSING_CLIENT_ID)
-  list(@ClientId() clientId: string): Promise<Reservation[]> {
-    return this.reservationsService.list(clientId);
+  list(@CurrentUser() user: Me): Promise<Reservation[]> {
+    return this.reservationsService.list(user.id);
   }
 
   /** Books a charger for the caller (R-BE-4). */
@@ -53,12 +70,7 @@ export class ReservationsController {
     },
   })
   @ApiCreatedResponse({ type: ReservationDto.Output })
-  @ApiErrorResponse(
-    HttpStatus.BAD_REQUEST,
-    'The body has a wrong shape, or there is no valid X-Client-Id.',
-    INVALID_RESERVATION_BODY,
-    MISSING_CLIENT_ID,
-  )
+  @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'The body has a wrong shape.', INVALID_RESERVATION_BODY)
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No charger has this id.', CHARGER_NOT_FOUND)
   @ApiErrorResponse(
     HttpStatus.CONFLICT,
@@ -70,11 +82,8 @@ export class ReservationsController {
     'The time breaks a booking rule (D-21).',
     ...RULE_VIOLATIONS,
   )
-  create(
-    @ClientId() clientId: string,
-    @Body() body: CreateReservationRequestDto,
-  ): Promise<Reservation> {
-    return this.reservationsService.create(clientId, body);
+  create(@CurrentUser() user: Me, @Body() body: CreateReservationRequestDto): Promise<Reservation> {
+    return this.reservationsService.create(user.id, body);
   }
 
   /** Cancels the caller's reservation before it starts; the reservation is kept (D-23). */
@@ -82,15 +91,10 @@ export class ReservationsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
   @ApiNoContentResponse({ description: 'Cancelled, or it already was.' })
-  @ApiErrorResponse(
-    HttpStatus.BAD_REQUEST,
-    '`id` is not a UUID, or there is no valid X-Client-Id.',
-    INVALID_RESERVATION_ID,
-    MISSING_CLIENT_ID,
-  )
+  @ApiErrorResponse(HttpStatus.BAD_REQUEST, '`id` is not a UUID.', INVALID_RESERVATION_ID)
   @ApiErrorResponse(
     HttpStatus.NOT_FOUND,
-    "No reservation with this id, or it is another client's.",
+    "No reservation with this id, or it is another user's.",
     RESERVATION_NOT_FOUND,
   )
   @ApiErrorResponse(
@@ -98,7 +102,7 @@ export class ReservationsController {
     'The reservation has already started.',
     RESERVATION_STARTED,
   )
-  cancel(@ClientId() clientId: string, @Param() params: ReservationIdParamDto): Promise<void> {
-    return this.reservationsService.cancel(clientId, params.id);
+  cancel(@CurrentUser() user: Me, @Param() params: ReservationIdParamDto): Promise<void> {
+    return this.reservationsService.cancel(user.id, params.id);
   }
 }

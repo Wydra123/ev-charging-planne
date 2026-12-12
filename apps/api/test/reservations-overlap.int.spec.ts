@@ -3,17 +3,19 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { chargers, reservations } from '../src/database/schema';
 import { connectTestDatabase, pgErrorCode, resetDatabase } from './db/test-database';
+import { insertSignedInUser } from './db/test-users';
 
 const EXCLUSION_VIOLATION = '23P01';
-const CLIENT = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
 
 describe('reservations_no_overlap (D-22)', () => {
   const { db, close } = connectTestDatabase();
   let chargerA: string;
   let chargerB: string;
+  let owner: string;
 
   beforeEach(async () => {
     await resetDatabase(db);
+    owner = (await insertSignedInUser(db, 'owner@example.com')).id;
     const rows = await db
       .insert(chargers)
       .values(
@@ -41,7 +43,7 @@ describe('reservations_no_overlap (D-22)', () => {
       .insert(reservations)
       .values({
         chargerId: charger,
-        clientId: CLIENT,
+        userId: owner,
         startAt: new Date(`2027-01-10T${from}:00Z`),
         endAt: new Date(`2027-01-10T${to}:00Z`),
       })

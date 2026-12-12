@@ -8,7 +8,7 @@ import type { ConflictingRange } from './slot-taken.error';
 
 export type ReservationRow = typeof reservations.$inferSelect;
 
-/** A reservation with the summary of its charger, as listed to its client. */
+/** A reservation with the summary of its charger, as listed to its owner. */
 export interface ReservationWithCharger {
   reservation: ReservationRow;
   charger: Reservation['charger'];
@@ -16,7 +16,7 @@ export interface ReservationWithCharger {
 
 export interface NewReservation {
   chargerId: string;
-  clientId: string;
+  userId: string;
   start: Date;
   end: Date;
   createdAt: Date;
@@ -35,7 +35,7 @@ export class ReservationsRepository {
       .insert(reservations)
       .values({
         chargerId: reservation.chargerId,
-        clientId: reservation.clientId,
+        userId: reservation.userId,
         startAt: reservation.start,
         endAt: reservation.end,
         createdAt: reservation.createdAt,
@@ -49,10 +49,10 @@ export class ReservationsRepository {
   }
 
   /**
-   * All reservations of a client — upcoming, past and cancelled — by start, then by creation
+   * All reservations of a user — upcoming, past and cancelled — by start, then by creation
    * (a cancelled and a new reservation can share a start).
    */
-  findByClient(clientId: string): Promise<ReservationWithCharger[]> {
+  findByUser(userId: string): Promise<ReservationWithCharger[]> {
     return this.db
       .select({
         reservation: reservations,
@@ -60,23 +60,23 @@ export class ReservationsRepository {
       })
       .from(reservations)
       .innerJoin(chargers, eq(reservations.chargerId, chargers.id))
-      .where(eq(reservations.clientId, clientId))
+      .where(eq(reservations.userId, userId))
       .orderBy(asc(reservations.startAt), asc(reservations.createdAt));
   }
 
   /**
-   * Cancels an ACTIVE reservation of the client that has not started yet (D-23). One conditional
+   * Cancels an ACTIVE reservation of the user that has not started yet (D-23). One conditional
    * UPDATE, so a concurrent cancel or start cannot slip between a check and the write.
    * @returns whether a reservation was cancelled.
    */
-  async cancel(id: string, clientId: string, now: Date): Promise<boolean> {
+  async cancel(id: string, userId: string, now: Date): Promise<boolean> {
     const cancelled = await this.db
       .update(reservations)
       .set({ status: 'CANCELLED', cancelledAt: now })
       .where(
         and(
           eq(reservations.id, id),
-          eq(reservations.clientId, clientId),
+          eq(reservations.userId, userId),
           eq(reservations.status, 'ACTIVE'),
           gt(reservations.startAt, now),
         ),
@@ -85,33 +85,33 @@ export class ReservationsRepository {
     return cancelled.length > 0;
   }
 
-  /** A reservation by id, only if it belongs to the client. */
-  async findOwn(id: string, clientId: string): Promise<ReservationRow | undefined> {
+  /** A reservation by id, only if it belongs to the user. */
+  async findOwn(id: string, userId: string): Promise<ReservationRow | undefined> {
     const [row] = await this.db
       .select()
       .from(reservations)
-      .where(and(eq(reservations.id, id), eq(reservations.clientId, clientId)));
+      .where(and(eq(reservations.id, id), eq(reservations.userId, userId)));
     return row;
   }
 
   /**
    * ACTIVE reservations of the charger overlapping `[from, to)`, whole (not clipped), by start.
-   * Only the time and whether it is `clientId`'s own: nothing about other clients (D-25).
+   * Only the time and whether it is `userId`'s own: nothing about other users (D-25).
    */
   async findBookings(
     chargerId: string,
     from: Date,
     to: Date,
-    clientId: string | undefined,
+    userId: string | undefined,
   ): Promise<{ start: Date; end: Date; mine: boolean }[]> {
     return this.db
       .select({
         start: reservations.startAt,
         end: reservations.endAt,
         mine:
-          clientId === undefined
+          userId === undefined
             ? sql<boolean>`false`
-            : sql<boolean>`${reservations.clientId} = ${clientId}`,
+            : sql<boolean>`${reservations.userId} = ${userId}`,
       })
       .from(reservations)
       .where(

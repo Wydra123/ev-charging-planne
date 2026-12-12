@@ -3,20 +3,20 @@ import pc from 'picocolors';
 
 import { Clock } from '../common/clock';
 import { ReservationsService } from '../reservations/reservations.service';
-import { ClientIdStore } from './client-id-store';
 import { CliOutput } from './cli-output';
+import { CliSession } from './cli-session';
 import { formatReservations } from './format-reservations';
 
 interface ReservationsOptions {
   json?: boolean;
 }
 
-/** `ev reservations`: the same data as `GET /api/reservations` for the CLI's client id (D-05, D-24). */
+/** `ev reservations`: the same data as `GET /api/reservations` for the signed-in user (D-05, D-145). */
 @Command({ name: 'reservations', description: 'List your reservations' })
 export class ReservationsCommand extends CommandRunner {
   constructor(
     private readonly reservations: ReservationsService,
-    private readonly clientIds: ClientIdStore,
+    private readonly session: CliSession,
     private readonly clock: Clock,
     private readonly output: CliOutput,
   ) {
@@ -25,8 +25,8 @@ export class ReservationsCommand extends CommandRunner {
 
   async run(_params: string[], options: ReservationsOptions = {}): Promise<void> {
     try {
-      const clientId = await this.clientIds.getOrCreate();
-      const reservations = await this.reservations.list(clientId);
+      const user = await this.session.user();
+      const reservations = await this.reservations.list(user.id);
       if (options.json) {
         this.output.print(JSON.stringify(reservations, null, 2));
         return;
@@ -34,7 +34,7 @@ export class ReservationsCommand extends CommandRunner {
       this.output.print(
         [
           formatReservations(reservations, this.clock.now(), pc),
-          pc.dim(`Client id ${clientId} (${this.clientIds.path})`),
+          pc.dim(`Signed in as ${user.email}`),
         ].join('\n'),
       );
     } catch (error) {

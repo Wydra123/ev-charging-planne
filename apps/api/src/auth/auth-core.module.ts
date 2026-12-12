@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { AuthService } from './auth.service';
-import { SessionGuard } from './session.guard';
+import { OptionalSessionGuard, SessionGuard } from './session.guard';
 import { SessionsRepository } from './sessions.repository';
 import { UsersRepository } from './users.repository';
 
@@ -10,7 +10,7 @@ import { UsersRepository } from './users.repository';
  * routes need. It does not read the app config, which the CLI does not have.
  */
 @Module({
-  providers: [UsersRepository, SessionsRepository, AuthService, SessionGuard],
-  exports: [AuthService, SessionGuard],
+  providers: [UsersRepository, SessionsRepository, AuthService, SessionGuard, OptionalSessionGuard],
+  exports: [AuthService, SessionGuard, OptionalSessionGuard],
 })
 export class AuthCoreModule {}

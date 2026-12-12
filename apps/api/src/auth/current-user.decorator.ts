@@ -15,3 +15,9 @@ export const CurrentUser = createParamDecorator((_data: unknown, context: Execut
   }
   return user;
 });
+
+/** The signed-in user or `undefined`, for handlers behind `OptionalSessionGuard`. */
+export const OptionalCurrentUser = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): Me | undefined =>
+    context.switchToHttp().getRequest<AuthenticatedRequest>().user,
+);

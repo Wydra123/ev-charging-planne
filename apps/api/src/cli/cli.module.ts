@@ -10,6 +10,7 @@ import { CancelCommand } from './cancel.command';
 import { ChargersCommand } from './chargers.command';
 import { CliConfigModule } from './cli-config.module';
 import { CliOutput } from './cli-output';
+import { CliSession } from './cli-session';
 import { ClientIdStore } from './client-id-store';
 import { LoginCommand } from './login.command';
 import { LoginQuestions } from './login.questions';
@@ -37,6 +38,7 @@ import { WindowCommand } from './window.command';
     CliOutput,
     ClientIdStore,
     CliSessionStore,
+    CliSession,
     MixCommand,
     WindowCommand,
     ChargersCommand,

@@ -21,8 +21,8 @@ export function setupOpenApi(app: INestApplication): void {
     .addTag('chargers', 'Charging stations and their busy times.')
     .addTag(
       'reservations',
-      'Reservations of the client identified by the `X-Client-Id` header: a UUID v4 the client ' +
-        'generates once and keeps (there is no login). Times are half-open `[start, end)`.',
+      'Reservations of the signed-in user (the `ev_session` cookie; see `auth`). Times are ' +
+        'half-open `[start, end)`.',
     )
     .addTag(
       'auth',

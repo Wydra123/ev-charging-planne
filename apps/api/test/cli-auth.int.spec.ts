@@ -1,6 +1,6 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -128,8 +128,9 @@ describe('ev login and ev logout (D-145)', () => {
     });
 
     it('keeps the client id of the config file', async () => {
-      await ev(['reservations']);
-      const { clientId } = await savedConfig();
+      const clientId = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
+      await mkdir(dirname(configPath), { recursive: true });
+      await writeFile(configPath, JSON.stringify({ clientId }));
 
       await login();
 

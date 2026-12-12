@@ -11,18 +11,19 @@ import { chargers, reservations } from '../src/database/schema';
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { ReservationsModule } from '../src/reservations/reservations.module';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
+import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { testClockModule } from './test-clock';
 
 const NOW = '2027-01-10T08:00:00.000Z';
-const ALICE = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
-const BOB = '8d2e4f6a-1b3c-4d5e-8f7a-9b0c1d2e3f4a';
 
 describe('GET /api/reservations', () => {
   const { db, close } = connectTestDatabase();
   let app: INestApplication<App>;
+  let alice: SignedInUser;
+  let bob: SignedInUser;
 
-  const list = (clientId: string) =>
-    request(app.getHttpServer()).get('/api/reservations').set('X-Client-Id', clientId);
+  const list = (user: SignedInUser) =>
+    request(app.getHttpServer()).get('/api/reservations').set('Cookie', user.cookie);
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -35,6 +36,8 @@ describe('GET /api/reservations', () => {
   beforeEach(async () => {
     await resetDatabase(db);
     await seedChargers(db);
+    alice = await insertSignedInUser(db, 'alice@example.com');
+    bob = await insertSignedInUser(db, 'bob@example.com');
     const rows = await db.select({ id: chargers.id, code: chargers.code }).from(chargers);
     const idOf = (code: string) => rows.find((row) => row.code === code)?.id ?? '';
 
@@ -42,21 +45,21 @@ describe('GET /api/reservations', () => {
     await db.insert(reservations).values([
       {
         chargerId: idOf('LDN-01'),
-        clientId: ALICE,
+        userId: alice.id,
         startAt: new Date('2027-01-12T10:00:00Z'),
         endAt: new Date('2027-01-12T12:00:00Z'),
         createdAt: new Date('2027-01-06T09:00:00Z'),
       },
       {
         chargerId: idOf('LDN-01'),
-        clientId: BOB,
+        userId: bob.id,
         startAt: new Date('2027-01-11T14:00:00Z'),
         endAt: new Date('2027-01-11T16:00:00Z'),
         createdAt: new Date('2027-01-05T09:00:00Z'),
       },
       {
         chargerId: idOf('LDN-01'),
-        clientId: ALICE,
+        userId: alice.id,
         startAt: new Date('2027-01-12T10:00:00Z'),
         endAt: new Date('2027-01-12T12:00:00Z'),
         status: 'CANCELLED',
@@ -65,14 +68,14 @@ describe('GET /api/reservations', () => {
       },
       {
         chargerId: idOf('MAN-01'),
-        clientId: ALICE,
+        userId: alice.id,
         startAt: new Date('2027-01-11T10:00:00Z'),
         endAt: new Date('2027-01-11T11:00:00Z'),
         createdAt: new Date('2027-01-04T09:00:00Z'),
       },
       {
         chargerId: idOf('LDN-01'),
-        clientId: ALICE,
+        userId: alice.id,
         startAt: new Date('2027-01-09T10:00:00Z'),
         endAt: new Date('2027-01-09T12:00:00Z'),
         createdAt: new Date('2027-01-01T09:00:00Z'),
@@ -85,15 +88,15 @@ describe('GET /api/reservations', () => {
     await close();
   });
 
-  it('lists only the reservations of the client from the header', async () => {
-    const response = await list(BOB).expect(200);
+  it('lists only the reservations of the signed-in user', async () => {
+    const response = await list(bob).expect(200);
 
     const bobs = ReservationSchema.array().parse(response.body);
     expect(bobs.map((reservation) => reservation.start)).toEqual(['2027-01-11T14:00:00.000Z']);
   });
 
   it('lists past, upcoming and cancelled reservations by start, then by creation', async () => {
-    const response = await list(ALICE).expect(200);
+    const response = await list(alice).expect(200);
 
     const alices = ReservationSchema.array().parse(response.body);
     expect(
@@ -112,14 +115,13 @@ describe('GET /api/reservations', () => {
   ])(
     'orders reservations with the same start by creation, whatever the insert order (%s)',
     async (_case, createdAts) => {
-      await resetDatabase(db);
-      await seedChargers(db);
+      await db.delete(reservations);
       const [charger] = await db.select({ id: chargers.id }).from(chargers).limit(1);
       // Both cancelled, so the overlap constraint allows the same time twice.
       await db.insert(reservations).values(
         createdAts.map((createdAt) => ({
           chargerId: charger?.id ?? '',
-          clientId: ALICE,
+          userId: alice.id,
           startAt: new Date('2027-02-01T10:00:00Z'),
           endAt: new Date('2027-02-01T11:00:00Z'),
           status: 'CANCELLED' as const,
@@ -128,7 +130,7 @@ describe('GET /api/reservations', () => {
         })),
       );
 
-      const response = await list(ALICE).expect(200);
+      const response = await list(alice).expect(200);
 
       expect(
         ReservationSchema.array()
@@ -139,7 +141,7 @@ describe('GET /api/reservations', () => {
   );
 
   it('returns each reservation with its charger and times', async () => {
-    const response = await list(ALICE).expect(200);
+    const response = await list(alice).expect(200);
 
     const cancelled = ReservationSchema.array()
       .parse(response.body)
@@ -153,19 +155,25 @@ describe('GET /api/reservations', () => {
     });
   });
 
-  it('finds the reservations when the client id is sent in upper case', async () => {
-    const response = await list(BOB.toUpperCase()).expect(200);
-
-    expect(ReservationSchema.array().parse(response.body)).toHaveLength(1);
+  it('returns an empty list for a user without reservations', async () => {
+    await list(await insertSignedInUser(db, 'carol@example.com')).expect(200, []);
   });
 
-  it('returns an empty list for a client without reservations', async () => {
-    await list('5f0c2b7e-9a1d-4e3f-8b6c-7d8e9f0a1b2c').expect(200, []);
+  it('answers 401 UNAUTHENTICATED without a session cookie', async () => {
+    const response = await request(app.getHttpServer()).get('/api/reservations').expect(401);
+
+    expect(ErrorResponseSchema.parse(response.body).error.code).toBe('UNAUTHENTICATED');
   });
 
-  it('answers 400 MISSING_CLIENT_ID without the X-Client-Id header', async () => {
-    const response = await request(app.getHttpServer()).get('/api/reservations').expect(400);
+  it('answers 401 UNAUTHENTICATED for an expired session', async () => {
+    const expired = await insertSignedInUser(
+      db,
+      'old@example.com',
+      new Date('2027-01-10T07:59:59Z'),
+    );
 
-    expect(ErrorResponseSchema.parse(response.body).error.code).toBe('MISSING_CLIENT_ID');
+    const response = await list(expired).expect(401);
+
+    expect(ErrorResponseSchema.parse(response.body).error.code).toBe('UNAUTHENTICATED');
   });
 });

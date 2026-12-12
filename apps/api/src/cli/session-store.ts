@@ -35,7 +35,8 @@ export class CliSessionStore {
   }
 
   async save(token: string): Promise<void> {
-    // Makes sure the file exists with a client id, which reservations still use (until T3.20c).
+    // Creates the folder and the file on first use. Nothing reads the client id it adds any more;
+    // the id and its store go away in T3.20c.
     await this.clientIds.getOrCreate();
     await this.write({ ...(await this.load()), sessionToken: token });
   }
