@@ -28,3 +28,23 @@ export class NetworkError extends Error {
     super(message, options);
   }
 }
+
+/** What the reverse proxy in front of the API answers when the API container is down or slow. */
+const GATEWAY_STATUSES: ReadonlySet<number> = new Set([502, 503, 504]);
+
+/**
+ * Whether the error means the web app cannot reach the API at all (D-50): no answer, or the
+ * proxy's own error page. The API's own 503s (`UPSTREAM_UNAVAILABLE`, `INSUFFICIENT_DATA`) come
+ * in the API format and are the screen's to explain; the API sends `INTERNAL_ERROR` only as 500,
+ * so `INTERNAL_ERROR` with a gateway status can only be the proxy's page.
+ */
+export function isConnectionError(error: unknown): boolean {
+  if (error instanceof NetworkError) {
+    return true;
+  }
+  return (
+    error instanceof ApiError &&
+    error.code === 'INTERNAL_ERROR' &&
+    GATEWAY_STATUSES.has(error.status)
+  );
+}

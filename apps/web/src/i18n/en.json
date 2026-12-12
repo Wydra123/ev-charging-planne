@@ -30,5 +30,11 @@
     "ok": "ok",
     "unavailable": "unavailable",
     "error": "error"
+  },
+  "connection": {
+    "title": "We can’t connect to the server",
+    "description": "Check your internet connection or try again in a moment.",
+    "retry": "Try again",
+    "reconnecting": "Connecting…"
   }
 }

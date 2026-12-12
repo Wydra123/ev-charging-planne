@@ -30,5 +30,11 @@
     "ok": "ok",
     "unavailable": "niedostępne",
     "error": "błąd"
+  },
+  "connection": {
+    "title": "Nie możemy połączyć się z serwerem",
+    "description": "Sprawdź połączenie z internetem albo spróbuj ponownie za chwilę.",
+    "retry": "Spróbuj ponownie",
+    "reconnecting": "Łączenie…"
   }
 }

@@ -219,7 +219,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [ ] **T5.4a** Sesja w web: na hooku `useMe` z T5.2 (`GET /api/me`), ekran `/login` według projektu (logowanie, rejestracja, „Wejdź na konto demo”, „przejdź dalej bez logowania”), wylogowanie, przejście do rezerwacji wymaga sesji (401 → `/login?next=…`, po zalogowaniu powrót). Testy (MSW). (D-143, D-146)
   Commit: `feat(web): add login and session handling`
 
-- [ ] **T5.5** Brak połączenia z API: baner „Nie możemy połączyć się z serwerem” zamiast pustego ekranu, ponowienia przez TanStack Query. (D-50)
+- [x] **T5.5** Brak połączenia z API: baner „Nie możemy połączyć się z serwerem” zamiast pustego ekranu, ponowienia przez TanStack Query. (D-50)
   Commit: `feat(web): handle api connection errors`
 
 - [ ] **T5.6** Widok miksu: 3 karty dni (donut, % czystej energii, odznaki „najczystszy” i „niepełne dane x/y”), stany ładowania / błędu / `stale`. Testy: oznaczenie najczystszego dnia, odznaka niepełnych danych. (R-FE-1, D-13, D-40)
