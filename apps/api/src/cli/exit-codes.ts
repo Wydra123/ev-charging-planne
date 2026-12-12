@@ -11,6 +11,11 @@ import { DomainError } from '../common/errors/domain-error';
 export const ERROR_EXIT_CODE: Record<ErrorCode, number> = {
   [ErrorCode.VALIDATION_ERROR]: 1,
   [ErrorCode.MISSING_CLIENT_ID]: 1,
+  // Account errors are about who is asking, not a booking conflict, so 1 like other bad input (D-143).
+  [ErrorCode.UNAUTHENTICATED]: 1,
+  [ErrorCode.INVALID_CREDENTIALS]: 1,
+  [ErrorCode.FORBIDDEN]: 1,
+  [ErrorCode.EMAIL_TAKEN]: 1,
   [ErrorCode.RESERVATION_IN_PAST]: 1,
   [ErrorCode.INVALID_DURATION]: 1,
   [ErrorCode.INVALID_START_ALIGNMENT]: 1,

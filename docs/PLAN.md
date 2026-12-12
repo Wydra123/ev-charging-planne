@@ -168,7 +168,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 ### Konta (D-143–D-147)
 
-- [ ] **T3.17** shared: schematy kont (`RegisterRequest`, `LoginRequest`, `Me`, `UpdateMeRequest` z motywem i trybem), nowe `ErrorCode` (`UNAUTHENTICATED`, `INVALID_CREDENTIALS`, `FORBIDDEN`, `EMAIL_TAKEN`) zmapowane na HTTP i kody wyjścia CLI. Testy schematów. (D-143, D-147)
+- [x] **T3.17** shared: schematy kont (`RegisterRequest`, `LoginRequest`, `Me`, `UpdateMeRequest` z motywem i trybem), nowe `ErrorCode` (`UNAUTHENTICATED`, `INVALID_CREDENTIALS`, `FORBIDDEN`, `EMAIL_TAKEN`) zmapowane na HTTP i kody wyjścia CLI. Testy schematów. (D-143, D-147)
   Commit: `feat(shared): add account schemas`
 
 - [ ] **T3.18** db: tabele `users` (e-mail unikalny bez względu na wielkość liter, imię, nazwisko, telefon, `role`, `theme`, `color_mode`, `password_hash`) i `sessions` (skrót tokenu, `expires_at`); haszowanie hasła `crypto.scrypt` jako mały moduł z testami. (D-143, D-147, D-148)

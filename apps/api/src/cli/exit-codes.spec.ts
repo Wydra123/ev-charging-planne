@@ -16,6 +16,10 @@ describe('exitCodeFor', () => {
   it.each([
     ['VALIDATION_ERROR', 1],
     ['MISSING_CLIENT_ID', 1],
+    ['UNAUTHENTICATED', 1],
+    ['INVALID_CREDENTIALS', 1],
+    ['FORBIDDEN', 1],
+    ['EMAIL_TAKEN', 1],
     ['RESERVATION_IN_PAST', 1],
     ['INVALID_DURATION', 1],
     ['INVALID_START_ALIGNMENT', 1],

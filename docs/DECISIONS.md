@@ -104,6 +104,10 @@ Wartości procentowe w API zaokrąglamy do 2 miejsc dopiero przy serializacji; F
 |---|---|---|
 | `VALIDATION_ERROR` | 400 | 1 |
 | `MISSING_CLIENT_ID` | 400 | 1 |
+| `UNAUTHENTICATED` | 401 | 1 |
+| `INVALID_CREDENTIALS` | 401 | 1 |
+| `FORBIDDEN` | 403 | 1 |
+| `EMAIL_TAKEN` | 409 | 1 |
 | `RESERVATION_IN_PAST` | 422 | 1 |
 | `INVALID_DURATION` | 422 | 1 |
 | `INVALID_START_ALIGNMENT` | 422 | 1 |
@@ -432,3 +436,8 @@ Decyzja (wybór użytkownika): rola `users.role` (`USER` | `ADMIN`); admin to zw
 
 ### D-149 Potwierdzenie przybycia i nieobecności (2026-12-12, po T4.1)
 Decyzja: dodatek w etapie 7 według ekranu `Checkin`: potwierdzenie od 15 min przed startem do 15 min po nim, lokalizacją (≤ 150 m od ładowarki, `distanceKm` z T7.8, lokalizacji nie zapisujemy) albo 4-cyfrowym kodem ładowarki. Prawdziwych ładowarek nie ma, więc kod liczy api jak TOTP (HMAC z sekretu ładowarki, zmiana co 5 min) i pokazuje go adminowi oraz na stronie „ekran ładowarki” dla dema. Brak potwierdzenia do 15 min po starcie → status `NO_SHOW`, ładowarka wraca do puli (EXCLUDE dotyczy tylko `ACTIVE`). Blokada za nieobecności: projekt ma dwie wersje (`Checkin`: 3 w 30 dni → blokada na 7 dni; panel admina: 3 → ostrzeżenie e-mailem, kolejna → blokada) — **do rozstrzygnięcia przy zadaniu**.
+
+### D-150 Schematy kont i reguły hasła (2026-12-12, T3.17)
+Kontekst: D-143 opisuje konta, ale nie kształt danych ani wymagania co do hasła.
+Decyzja: `packages/shared/src/accounts.ts`. E-mail obcinany i zamieniany na małe litery już w schemacie (jedno konto bez względu na wielkość liter), max 254 znaki. Hasło przy rejestracji (wybór użytkownika): 8–128 znaków, co najmniej jedna wielka litera, cyfra i znak specjalny (`PASSWORD_RULES`: `\p{Lu}`, `\p{Nd}`, cokolwiek poza literą, cyfrą i odstępem — spacja nie liczy się jako znak specjalny). Każda złamana reguła to osobny błąd, więc formularz pokaże wszystkie naraz, a FE tłumaczy je po `id` reguły (podpowiedź „min. 8 znaków” z projektu trzeba rozszerzyć o te reguły). Logowanie wymaga tylko niepustego hasła (≤ 128), żeby reguły nie zdradzały niczego przy złym haśle. Rejestracja: `firstName`, `email`, `password` (jak formularz z projektu); nazwisko i telefon (`^\+?[0-9 ()-]{7,20}$`, jak w projekcie) w „Moje konto”. `MeSchema` ma `role`, `theme`, `colorMode` i `isDemo` (D-146). `UpdateMeRequestSchema` to ścisły obiekt z polami opcjonalnymi (co najmniej jedno): próba zmiany `email` daje 400, a `null` czyści nazwisko lub telefon. Stałe `THEMES` (`classic`, `sakura`, `paris` jak w `tokens.css`), `COLOR_MODES`, `USER_ROLES` z wartościami domyślnymi `classic` + `system`. Nowe kody błędów zmapowane: HTTP 401/401/403/409, w CLI kod 1 (tabela D-31).
+Alternatywy: tylko długość hasła (zalecenie NIST) — użytkownik wybrał reguły znaków; ignorowanie nieznanych pól w `PATCH /api/me` — próba zmiany e-maila przeszłaby po cichu.

@@ -7,6 +7,10 @@ import { z } from 'zod';
 export const ErrorCodeSchema = z.enum([
   'VALIDATION_ERROR',
   'MISSING_CLIENT_ID',
+  'UNAUTHENTICATED',
+  'INVALID_CREDENTIALS',
+  'FORBIDDEN',
+  'EMAIL_TAKEN',
   'RESERVATION_IN_PAST',
   'INVALID_DURATION',
   'INVALID_START_ALIGNMENT',

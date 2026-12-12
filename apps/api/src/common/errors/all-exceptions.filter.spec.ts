@@ -74,6 +74,10 @@ describe('AllExceptionsFilter', () => {
   it.each([
     ['VALIDATION_ERROR', 400],
     ['MISSING_CLIENT_ID', 400],
+    ['UNAUTHENTICATED', 401],
+    ['INVALID_CREDENTIALS', 401],
+    ['FORBIDDEN', 403],
+    ['EMAIL_TAKEN', 409],
     ['RESERVATION_IN_PAST', 422],
     ['INVALID_DURATION', 422],
     ['INVALID_START_ALIGNMENT', 422],
