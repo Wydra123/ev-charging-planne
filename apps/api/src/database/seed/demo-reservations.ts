@@ -14,6 +14,8 @@ export interface DemoReservation {
   /** When the reminder is due (D-190); `null` for none. */
   remindAt: Date | null;
   reminderSentAt: Date | null;
+  /** When arrival was confirmed (D-149); only the finished one, which the client attended. */
+  checkedInAt: Date | null;
 }
 
 /**
@@ -47,6 +49,7 @@ export function demoReservations(now: Date): DemoReservation[] {
       cancelledAt: null,
       remindAt: reminderOf(soon),
       reminderSentAt: null,
+      checkedInAt: null,
     },
     {
       chargerCode: 'LDN-01',
@@ -56,6 +59,7 @@ export function demoReservations(now: Date): DemoReservation[] {
       cancelledAt: null,
       remindAt: reminderOf(inTwoDays),
       reminderSentAt: null,
+      checkedInAt: null,
     },
     {
       chargerCode: 'BRS-01',
@@ -65,6 +69,7 @@ export function demoReservations(now: Date): DemoReservation[] {
       cancelledAt: null,
       remindAt: null,
       reminderSentAt: null,
+      checkedInAt: null,
     },
     {
       chargerCode: 'MAN-01',
@@ -74,6 +79,7 @@ export function demoReservations(now: Date): DemoReservation[] {
       cancelledAt: null,
       remindAt: reminderOf(yesterday),
       reminderSentAt: reminderOf(yesterday),
+      checkedInAt: new Date(yesterday.getTime() - 5 * MINUTE_MS),
     },
     {
       chargerCode: 'EDI-01',
@@ -83,6 +89,7 @@ export function demoReservations(now: Date): DemoReservation[] {
       cancelledAt: at(-4, 18),
       remindAt: null,
       reminderSentAt: null,
+      checkedInAt: null,
     },
   ];
 }

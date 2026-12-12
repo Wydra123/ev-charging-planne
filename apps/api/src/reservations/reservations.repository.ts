@@ -68,6 +68,15 @@ export class ReservationsRepository {
     return row?.remindLeadMin ?? null;
   }
 
+  /** Until when the user may not book after no-shows (D-198), or `null`. */
+  async findBlockedUntil(userId: string): Promise<Date | null> {
+    const [row] = await this.db
+      .select({ until: users.reservationsBlockedUntil })
+      .from(users)
+      .where(eq(users.id, userId));
+    return row?.until ?? null;
+  }
+
   /**
    * All reservations of a user — upcoming, past and cancelled — by start, then by creation
    * (a cancelled and a new reservation can share a start).

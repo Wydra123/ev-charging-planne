@@ -40,6 +40,12 @@ describe('reservationState', () => {
     expect(reservationState(cancelled, new Date('2027-01-10T08:00:00Z'))).toBe('Cancelled');
     expect(reservationState(cancelled, new Date('2027-01-11T08:00:00Z'))).toBe('Cancelled');
   });
+
+  it('calls a reservation without a confirmed arrival a No-show (D-198)', () => {
+    const noShow = { ...reservation, status: 'NO_SHOW' as const };
+
+    expect(reservationState(noShow, new Date('2027-01-10T10:20:00Z'))).toBe('No-show');
+  });
 });
 
 describe('formatReservations', () => {

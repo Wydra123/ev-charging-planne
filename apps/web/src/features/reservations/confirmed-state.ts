@@ -14,7 +14,9 @@ export type ConfirmedState =
     }
   | { kind: 'ongoing' }
   | { kind: 'ended' }
-  | { kind: 'cancelled' };
+  | { kind: 'cancelled' }
+  /** Arrival was not confirmed in time (D-198). */
+  | { kind: 'noShow' };
 
 /**
  * The reservation's state at `now`: the screen can be opened again later from its address, so it
@@ -26,6 +28,9 @@ export function confirmedState(
 ): ConfirmedState {
   if (reservation.status === 'CANCELLED') {
     return { kind: 'cancelled' };
+  }
+  if (reservation.status === 'NO_SHOW') {
+    return { kind: 'noShow' };
   }
   if (Date.parse(reservation.end) <= now) {
     return { kind: 'ended' };

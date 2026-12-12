@@ -9,13 +9,14 @@ const HOUR_MS = 60 * 60 * 1000;
  * so a reservation starting this minute is already in progress and can no longer be cancelled
  * (D-137).
  */
-export type ReservationState = 'today' | 'upcoming' | 'inProgress' | 'finished' | 'cancelled';
+export type ReservationState =
+  'today' | 'upcoming' | 'inProgress' | 'finished' | 'cancelled' | 'noShow';
 
 /** The two tabs of „Moje rezerwacje”. */
 export interface ReservationTabs {
   /** Not over yet and not cancelled; the soonest first. */
   upcoming: Reservation[];
-  /** Over or cancelled; the latest first. */
+  /** Over, cancelled or missed; the latest first. */
   past: Reservation[];
 }
 
@@ -26,6 +27,10 @@ export interface ReservationTabs {
 export function reservationState(reservation: Reservation, now: number): ReservationState {
   if (reservation.status === 'CANCELLED') {
     return 'cancelled';
+  }
+  // Arrival was not confirmed in time, so the charger went back to others (D-198).
+  if (reservation.status === 'NO_SHOW') {
+    return 'noShow';
   }
   const start = Date.parse(reservation.start);
   if (now >= Date.parse(reservation.end)) {
@@ -56,7 +61,9 @@ export function reservationTabs(reservations: Reservation[], now: number): Reser
   const past: Reservation[] = [];
   for (const reservation of reservations) {
     const state = reservationState(reservation, now);
-    (state === 'finished' || state === 'cancelled' ? past : upcoming).push(reservation);
+    (state === 'finished' || state === 'cancelled' || state === 'noShow' ? past : upcoming).push(
+      reservation,
+    );
   }
   return { upcoming, past: past.reverse() };
 }

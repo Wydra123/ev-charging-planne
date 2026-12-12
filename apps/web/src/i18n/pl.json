@@ -285,6 +285,11 @@
         "title": "Tej ładowarki już nie ma",
         "text": "Lista ładowarek się zmieniła. Wybierz ładowarkę jeszcze raz."
       },
+      "blocked": {
+        "title": "Rezerwacje są chwilowo zablokowane",
+        "text": "Po 3 nieobecnościach w 30 dni nowe rezerwacje są na 7 dni zablokowane.",
+        "until": "Po 3 nieobecnościach w 30 dni nowe rezerwacje są zablokowane do {{day}}, {{time}} czasu UK. Wcześniejsze rezerwacje zostają."
+      },
       "connection": {
         "title": "Brak połączenia z serwerem",
         "text": "Nie możemy połączyć się z serwerem. Spróbuj ponownie za chwilę."
@@ -376,7 +381,8 @@
       "upcoming": "Aktywna",
       "inProgress": "Trwa",
       "finished": "Zakończona",
-      "cancelled": "Anulowana"
+      "cancelled": "Anulowana",
+      "noShow": "Nieobecność"
     },
     "empty": {
       "upcoming": "Brak nadchodzących rezerwacji",
@@ -432,12 +438,14 @@
     },
     "badge": {
       "confirmed": "Rezerwacja potwierdzona",
-      "cancelled": "Rezerwacja anulowana"
+      "cancelled": "Rezerwacja anulowana",
+      "noShow": "Nieobecność"
     },
     "heading": {
       "active": "Ładowarka czeka na Ciebie",
       "ended": "Ta rezerwacja już minęła",
-      "cancelled": "Ta rezerwacja jest anulowana"
+      "cancelled": "Ta rezerwacja jest anulowana",
+      "noShow": "Nie potwierdzono przybycia"
     },
     "startsIn": "Start za",
     "until": "Ładowanie trwa do",
@@ -467,7 +475,8 @@
       "on": "{{day}} o {{time}}",
       "ongoing": "Połączono · energia płynie do {{time}}",
       "ended": "Ładowanie zakończone",
-      "cancelled": "Rezerwacja anulowana"
+      "cancelled": "Rezerwacja anulowana",
+      "noShow": "Nieobecność · ładowarka wróciła do puli"
     },
     "steps": {
       "reservation": "Rezerwacja",

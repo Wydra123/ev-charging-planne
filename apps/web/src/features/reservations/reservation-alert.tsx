@@ -20,13 +20,19 @@ export function ReservationAlert({
   const format = useFormat();
 
   const conflict = problem.kind === 'slotTaken' ? problem.conflict : null;
+  const blockedUntil = problem.kind === 'blocked' ? problem.until : null;
   const text =
     conflict && chargerCode
       ? t('reservation.problem.slotTaken.conflict', {
           charger: chargerCode,
           ...termIn(format, conflict.start, conflict.end, UK_TIME_ZONE),
         })
-      : t(`reservation.problem.${problem.kind}.text`);
+      : blockedUntil
+        ? t('reservation.problem.blocked.until', {
+            day: termIn(format, blockedUntil, blockedUntil, UK_TIME_ZONE).day,
+            time: termIn(format, blockedUntil, blockedUntil, UK_TIME_ZONE).from,
+          })
+        : t(`reservation.problem.${problem.kind}.text`);
 
   return (
     <div

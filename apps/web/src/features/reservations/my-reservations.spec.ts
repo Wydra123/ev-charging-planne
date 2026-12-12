@@ -51,6 +51,16 @@ describe('reservationState', () => {
     expect(reservationState(cancelled, NOW)).toBe('cancelled');
   });
 
+  it('calls a reservation without a confirmed arrival a no-show and keeps it with the past (D-198)', () => {
+    const missed = reservation('2026-12-09T13:00:00Z', '2026-12-09T15:00:00Z', {
+      status: 'NO_SHOW',
+    });
+
+    expect(reservationState(missed, NOW)).toBe('noShow');
+    expect(reservationTabs([missed], NOW).past).toEqual([missed]);
+    expect(canCancel(missed, NOW)).toBe(false);
+  });
+
   it('counts the day on the UK clock, not in UTC', () => {
     // 23:00 BST on 29 June; 00:30 BST on 30 June is still 29 June in UTC.
     const now = Date.parse('2026-06-29T22:00:00Z');

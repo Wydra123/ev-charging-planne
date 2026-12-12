@@ -43,6 +43,13 @@
       "when": 1797109083448,
       "tag": "0005_add_check_in",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797109893541,
+      "tag": "0006_add_no_shows",
+      "breakpoints": true
     }
   ]
 }

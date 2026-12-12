@@ -4,12 +4,15 @@ import type { Colors } from 'picocolors/types';
 
 import { formatRange } from './format-time';
 
-export type ReservationState = 'Upcoming' | 'In progress' | 'Finished' | 'Cancelled';
+export type ReservationState = 'Upcoming' | 'In progress' | 'Finished' | 'Cancelled' | 'No-show';
 
 /** Where a reservation stands at `now`; ranges are half-open `[start, end)` (D-20). */
 export function reservationState(reservation: Reservation, now: Date): ReservationState {
   if (reservation.status === 'CANCELLED') {
     return 'Cancelled';
+  }
+  if (reservation.status === 'NO_SHOW') {
+    return 'No-show';
   }
   if (now.getTime() < Date.parse(reservation.start)) {
     return 'Upcoming';
@@ -31,6 +34,7 @@ export function formatReservations(reservations: Reservation[], now: Date, color
     'In progress': colors.yellow,
     Finished: colors.dim,
     Cancelled: colors.red,
+    'No-show': colors.red,
   };
 
   const table = new Table({

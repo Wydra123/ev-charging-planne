@@ -17,8 +17,11 @@ export const CreateReservationRequestSchema = z.object({
 });
 export type CreateReservationRequest = z.infer<typeof CreateReservationRequestSchema>;
 
-/** Cancelling is soft: the reservation stays, with `CANCELLED` and `cancelledAt` (D-23). */
-export const RESERVATION_STATUSES = ['ACTIVE', 'CANCELLED'] as const;
+/**
+ * Cancelling is soft: the reservation stays, with `CANCELLED` and `cancelledAt` (D-23). `NO_SHOW`
+ * is a reservation whose client did not confirm arrival in time; its charger is free again (D-149).
+ */
+export const RESERVATION_STATUSES = ['ACTIVE', 'CANCELLED', 'NO_SHOW'] as const;
 
 export const ReservationStatusSchema = z.enum(RESERVATION_STATUSES);
 export type ReservationStatus = z.infer<typeof ReservationStatusSchema>;
@@ -47,6 +50,12 @@ export const CHECK_IN_WINDOW_MIN = 15;
 
 /** How far from the charger a location still confirms arrival, in metres (D-149). */
 export const CHECK_IN_MAX_DISTANCE_M = 150;
+
+/** No-shows within {@link NO_SHOW_PERIOD_DAYS} days that block new reservations (D-198). */
+export const NO_SHOW_LIMIT = 3;
+export const NO_SHOW_PERIOD_DAYS = 30;
+/** How long new reservations stay blocked after the limit is reached (D-198). */
+export const NO_SHOW_BLOCK_DAYS = 7;
 
 /** Wrong charger codes allowed per reservation; then only the location confirms (D-197). */
 export const MAX_CHARGER_CODE_ATTEMPTS = 5;

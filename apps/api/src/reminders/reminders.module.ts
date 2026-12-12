@@ -30,5 +30,7 @@ import { REMINDERS_CONFIG, type RemindersConfig } from './reminders.tokens';
     RemindersService,
     CronSecretGuard,
   ],
+  // The no-show job is guarded by the same secret (D-198).
+  exports: [CronSecretGuard, REMINDERS_CONFIG],
 })
 export class RemindersModule {}

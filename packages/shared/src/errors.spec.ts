@@ -24,6 +24,7 @@ describe('ErrorCodeSchema', () => {
         'TOO_FAR_FROM_CHARGER',
         'INVALID_CHARGER_CODE',
         'TOO_MANY_ATTEMPTS',
+        'RESERVATIONS_BLOCKED',
         'INSUFFICIENT_DATA',
         'UPSTREAM_UNAVAILABLE',
         'INTERNAL_ERROR',

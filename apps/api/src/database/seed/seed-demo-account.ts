@@ -68,6 +68,8 @@ export async function seedDemoAccount(db: Database, now: Date): Promise<DemoSeed
         cancelledAt: reservation.cancelledAt,
         remindAt: reservation.remindAt,
         reminderSentAt: reservation.reminderSentAt,
+        checkedInAt: reservation.checkedInAt,
+        checkInMethod: reservation.checkedInAt ? 'LOCATION' : null,
       });
       result.reservations += 1;
     } catch (error) {

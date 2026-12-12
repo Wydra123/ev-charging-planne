@@ -26,6 +26,7 @@ import { remindAt } from './domain/remind-at';
 import { validateReservation } from './domain/validate-reservation';
 import { ReservationNotFoundError } from './reservation-not-found.error';
 import { ReservationStartedError } from './reservation-started.error';
+import { ReservationsBlockedError } from './reservations-blocked.error';
 import { ReservationsRepository, type ReservationRow } from './reservations.repository';
 import { SlotTakenError } from './slot-taken.error';
 
@@ -42,7 +43,8 @@ export class ReservationsService {
 
   /**
    * Books a charger for `userId` (R-BE-4). Checks, in order: the booking rules (422, no database
-   * access), the charger (404), and overlaps with other reservations (409, decided by the database).
+   * access), a block after no-shows (403, D-198), the charger (404), and overlaps with other
+   * reservations (409, decided by the database).
    */
   async create(userId: string, request: CreateReservationRequest): Promise<Reservation> {
     const now = this.clock.now();
@@ -50,6 +52,10 @@ export class ReservationsService {
       { start: new Date(request.start), hours: request.hours },
       now,
     );
+    const blockedUntil = await this.repository.findBlockedUntil(userId);
+    if (blockedUntil && blockedUntil > now) {
+      throw new ReservationsBlockedError(blockedUntil);
+    }
     const charger = await this.chargersService.get(request.chargerId);
     // Left out, the reminder is on, as the form's checkbox starts (D-193).
     const remind = request.remind ?? true;

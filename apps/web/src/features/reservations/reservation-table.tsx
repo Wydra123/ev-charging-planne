@@ -21,6 +21,7 @@ const STATUS_STYLES: Record<ReservationState, string> = {
   upcoming: 'bg-ok-bg text-ok-ink',
   finished: 'bg-chip text-muted-foreground',
   cancelled: 'bg-chip text-muted-foreground',
+  noShow: 'bg-err-bg text-err-ink',
 };
 
 const CELL = 'border-b border-line px-4 py-3.5 text-left align-middle';
@@ -158,7 +159,7 @@ export function ReservationTable({
                         onPress={() => onSetReminder(reservation, reminder.kind !== 'on')}
                       />
                     )}
-                    {state !== 'finished' && state !== 'cancelled' && (
+                    {(state === 'today' || state === 'upcoming' || state === 'inProgress') && (
                       <button
                         type="button"
                         aria-label={t('reservations.export.row', { ...term, day })}

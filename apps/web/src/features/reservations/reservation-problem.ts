@@ -8,6 +8,9 @@ const SlotTakenDetailsSchema = z.object({
   conflict: z.object({ start: InstantSchema, end: InstantSchema }),
 });
 
+/** `details` of `403 RESERVATIONS_BLOCKED`: until when (D-198). */
+const BlockedDetailsSchema = z.object({ until: InstantSchema });
+
 /** Why a reservation was not made, in the terms the form explains it (D-31). */
 export type ReservationProblem =
   | { kind: 'slotTaken'; conflict: { start: string; end: string } | null }
@@ -15,6 +18,8 @@ export type ReservationProblem =
   | { kind: 'tooFar' }
   | { kind: 'invalidTerm' }
   | { kind: 'chargerGone' }
+  /** New reservations are blocked after no-shows (D-198); `until` when the API says. */
+  | { kind: 'blocked'; until: string | null }
   | { kind: 'connection' }
   | { kind: 'generic' };
 
@@ -46,6 +51,10 @@ export function reservationProblem(error: unknown): ReservationProblem {
       return { kind: 'invalidTerm' };
     case 'NOT_FOUND':
       return { kind: 'chargerGone' };
+    case 'RESERVATIONS_BLOCKED': {
+      const details = BlockedDetailsSchema.safeParse(error.details);
+      return { kind: 'blocked', until: details.success ? details.data.until : null };
+    }
     default:
       return { kind: 'generic' };
   }

@@ -29,6 +29,8 @@ export const ERROR_EXIT_CODE: Record<ErrorCode, number> = {
   [ErrorCode.TOO_FAR_FROM_CHARGER]: 1,
   [ErrorCode.INVALID_CHARGER_CODE]: 1,
   [ErrorCode.TOO_MANY_ATTEMPTS]: 1,
+  // Who is asking, like FORBIDDEN (D-198).
+  [ErrorCode.RESERVATIONS_BLOCKED]: 1,
   [ErrorCode.INSUFFICIENT_DATA]: 3,
   [ErrorCode.UPSTREAM_UNAVAILABLE]: 3,
   [ErrorCode.INTERNAL_ERROR]: 4,

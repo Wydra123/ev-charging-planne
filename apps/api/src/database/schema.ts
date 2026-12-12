@@ -95,7 +95,7 @@ export const reservations = pgTable(
   },
   (table) => [
     check('reservations_end_after_start', sql`${table.endAt} > ${table.startAt}`),
-    check('reservations_status_valid', sql`${table.status} IN ('ACTIVE', 'CANCELLED')`),
+    check('reservations_status_valid', sql`${table.status} ${oneOf(RESERVATION_STATUSES)}`),
     check(
       'reservations_cancelled_at_matches_status',
       sql`(${table.status} = 'CANCELLED') = (${table.cancelledAt} IS NOT NULL)`,
@@ -144,6 +144,8 @@ export const users = pgTable(
     /** Minutes before the start that reminders go out; `null` turns them off (D-190). */
     // Typed by the CHECK below, which allows only these values.
     remindLeadMin: integer('remind_lead_min').$type<RemindLead>().default(DEFAULT_REMIND_LEAD_MIN),
+    /** Until when the user may not book, after 3 no-shows in 30 days (D-198); `null` if free. */
+    reservationsBlockedUntil: timestamp('reservations_blocked_until', { withTimezone: true }),
     /** `scrypt$N$r$p$salt$hash` (see `auth/password.ts`); never the password itself. */
     passwordHash: text('password_hash').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

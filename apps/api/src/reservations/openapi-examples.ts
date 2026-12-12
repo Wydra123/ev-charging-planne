@@ -21,6 +21,7 @@ import {
 import { MAX_DAYS_AHEAD, RESERVATION_SLOT_MINUTES } from './domain/validate-reservation';
 import { ReservationNotFoundError } from './reservation-not-found.error';
 import { ReservationStartedError } from './reservation-started.error';
+import { ReservationsBlockedError } from './reservations-blocked.error';
 import {
   BookingsQueryDto,
   CheckInRequestDto,
@@ -102,3 +103,7 @@ export const CHECK_IN_CONFLICTS = [
 export const CHECK_IN_REFUSALS = [new TooFarFromChargerError(2300), new InvalidChargerCodeError(4)];
 
 export const TOO_MANY_CODE_ATTEMPTS = new TooManyCodeAttemptsError();
+
+export const RESERVATIONS_BLOCKED = new ReservationsBlockedError(
+  new Date('2027-01-17T19:20:00.000Z'),
+);

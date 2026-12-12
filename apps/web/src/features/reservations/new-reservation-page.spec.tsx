@@ -287,6 +287,7 @@ describe('NewReservationPage', () => {
     ['RESERVATION_TOO_FAR', 422, 'Ten termin jest za daleko'],
     ['INVALID_DURATION', 422, 'Tego terminu nie da się zarezerwować'],
     ['NOT_FOUND', 404, 'Tej ładowarki już nie ma'],
+    ['RESERVATIONS_BLOCKED', 403, 'Rezerwacje są chwilowo zablokowane'],
     ['INTERNAL_ERROR', 500, 'Nie udało się zarezerwować'],
   ])('translates the refusal %s', async (code, status, title) => {
     serveReservations(() => apiError(status, code));
@@ -296,6 +297,20 @@ describe('NewReservationPage', () => {
     await user.click(submitButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(title);
+  });
+
+  it('says until when booking is blocked after no-shows (403, D-198)', async () => {
+    serveReservations(() =>
+      apiError(403, 'RESERVATIONS_BLOCKED', { until: '2026-12-16T13:40:00.000Z' }),
+    );
+    const { user } = await renderForm();
+
+    await fillIn(user);
+    await user.click(submitButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Po 3 nieobecnościach w 30 dni nowe rezerwacje są zablokowane do śr., 16.12, 13:40 czasu UK. Wcześniejsze rezerwacje zostają.',
+    );
   });
 
   it('says what is missing instead of sending an incomplete form', async () => {

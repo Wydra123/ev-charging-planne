@@ -76,6 +76,12 @@ describe('ReservationSchema', () => {
     expect(ReservationSchema.parse(cancelled)).toEqual(cancelled);
   });
 
+  it('accepts a no-show', () => {
+    expect(ReservationSchema.parse({ ...reservation, status: 'NO_SHOW' })).toMatchObject({
+      status: 'NO_SHOW',
+    });
+  });
+
   it('rejects an unknown status', () => {
     expect(ReservationSchema.safeParse({ ...reservation, status: 'PENDING' }).success).toBe(false);
   });

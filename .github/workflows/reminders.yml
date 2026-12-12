@@ -1,5 +1,6 @@
-# Sends the due reservation reminders (D-192, docs/DEPLOYMENT.md, step 6). The API has no scheduler
-# of its own: on Render's free plan it sleeps when idle, so the timer lives here and wakes it.
+# Sends the due reservation reminders (D-192) and marks no-shows (D-198); docs/DEPLOYMENT.md,
+# step 6. The API has no scheduler of its own: on Render's free plan it sleeps when idle, so the
+# timer lives here and wakes it.
 name: Reminders
 
 on:
@@ -18,33 +19,37 @@ permissions: {}
 
 jobs:
   run:
-    name: Send due reminders
+    name: Send due reminders and mark no-shows
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       # The Render service's own address: the job needs no session, so it skips Vercel's proxy.
       API_ORIGIN: ${{ vars.API_ORIGIN || 'https://ev-charging-planne.onrender.com' }}
     steps:
-      - name: Call the reminders endpoint
+      - name: Call the internal endpoints
         run: |
           if [ -z "$CRON_SECRET" ]; then
-            echo "::notice::The CRON_SECRET secret is not set, so no reminders are sent (docs/DEPLOYMENT.md, step 6)."
+            echo "::notice::The CRON_SECRET secret is not set, so nothing is run (docs/DEPLOYMENT.md, step 6)."
             exit 0
           fi
           # Retries cover a sleeping service that times out or answers 502/503 while it wakes up
-          # (a 401 is not retried). A repeated call cannot send a reminder twice: each one is
-          # claimed in the database before it goes out.
-          if ! body=$(curl --silent --show-error --fail-with-body \
-            --retry 4 --retry-connrefused --retry-delay 20 --max-time 90 \
-            -X POST "$API_ORIGIN/api/internal/reminders/run" \
-            -H "X-Cron-Secret: $CRON_SECRET" \
-            -H 'Content-Type: application/json' \
-            --data '{}'); then
-            echo "$body"
-            exit 1
-          fi
-          echo "$body"
+          # (a 401 is not retried). A repeated call does no harm: a reminder is claimed in the
+          # database before it goes out, and a reservation is marked as a no-show only once.
+          call() {
+            if ! body=$(curl --silent --show-error --fail-with-body \
+              --retry 4 --retry-connrefused --retry-delay 20 --max-time 90 \
+              -X POST "$API_ORIGIN/api/internal/$1/run" \
+              -H "X-Cron-Secret: $CRON_SECRET" \
+              -H 'Content-Type: application/json' \
+              --data '{}'); then
+              echo "$1: $body"
+              return 1
+            fi
+            echo "$1: $body"
+          }
+          call reminders
           if echo "$body" | grep -Eq '"failed":[1-9]'; then
             echo "::warning::Some reminders were not sent; the next run tries again. Details are in the API logs."
           fi
+          call no-shows

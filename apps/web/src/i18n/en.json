@@ -285,6 +285,11 @@
         "title": "This charger is no longer available",
         "text": "The list of chargers has changed. Choose a charger again."
       },
+      "blocked": {
+        "title": "Booking is blocked for now",
+        "text": "After 3 no-shows in 30 days, new reservations are blocked for 7 days.",
+        "until": "After 3 no-shows in 30 days, new reservations are blocked until {{day}}, {{time}} UK time. Earlier reservations stay."
+      },
       "connection": {
         "title": "No connection to the server",
         "text": "We cannot reach the server. Please try again in a moment."
@@ -376,7 +381,8 @@
       "upcoming": "Active",
       "inProgress": "In progress",
       "finished": "Finished",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "noShow": "No-show"
     },
     "empty": {
       "upcoming": "No upcoming reservations",
@@ -432,12 +438,14 @@
     },
     "badge": {
       "confirmed": "Reservation confirmed",
-      "cancelled": "Reservation cancelled"
+      "cancelled": "Reservation cancelled",
+      "noShow": "No-show"
     },
     "heading": {
       "active": "Your charger is waiting",
       "ended": "This reservation is over",
-      "cancelled": "This reservation is cancelled"
+      "cancelled": "This reservation is cancelled",
+      "noShow": "Arrival was not confirmed"
     },
     "startsIn": "Starts in",
     "until": "Charging until",
@@ -467,7 +475,8 @@
       "on": "on {{day}} at {{time}}",
       "ongoing": "Connected · energy flows until {{time}}",
       "ended": "Charging finished",
-      "cancelled": "Reservation cancelled"
+      "cancelled": "Reservation cancelled",
+      "noShow": "No-show · the charger went back to others"
     },
     "steps": {
       "reservation": "Reservation",

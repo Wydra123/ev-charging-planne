@@ -39,6 +39,7 @@ import {
   REMINDER_OFF_EXAMPLE,
   RESERVATION_NOT_FOUND,
   RESERVATION_STARTED,
+  RESERVATIONS_BLOCKED,
   RULE_VIOLATIONS,
   SLOT_TAKEN,
   TOO_MANY_CODE_ATTEMPTS,
@@ -82,6 +83,11 @@ export class ReservationsController {
   })
   @ApiCreatedResponse({ type: ReservationDto.Output })
   @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'The body has a wrong shape.', INVALID_RESERVATION_BODY)
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'New reservations are blocked after 3 no-shows in 30 days (D-198).',
+    RESERVATIONS_BLOCKED,
+  )
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'No charger has this id.', CHARGER_NOT_FOUND)
   @ApiErrorResponse(
     HttpStatus.CONFLICT,

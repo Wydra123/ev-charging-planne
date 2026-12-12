@@ -49,5 +49,8 @@ describe('confirmedState', () => {
     expect(confirmedState({ ...TOMORROW_NIGHT, status: 'CANCELLED' }, NOW)).toEqual({
       kind: 'cancelled',
     });
+    expect(confirmedState({ ...TOMORROW_NIGHT, status: 'NO_SHOW' }, NOW)).toEqual({
+      kind: 'noShow',
+    });
   });
 });

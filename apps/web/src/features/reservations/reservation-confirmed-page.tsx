@@ -86,7 +86,9 @@ function Confirmed({ reservation }: { reservation: Reservation }) {
   const state = confirmedState(reservation, now);
   const active = state.kind === 'upcoming' || state.kind === 'ongoing';
   const playing = active && !reducedMotion;
-  const phase = usePlugInPhase(playing, state.kind === 'cancelled' ? 0 : PLUGGED_IN);
+  // A cancelled or missed reservation never got plugged in.
+  const missed = state.kind === 'cancelled' || state.kind === 'noShow';
+  const phase = usePlugInPhase(playing, missed ? 0 : PLUGGED_IN);
 
   const { charger } = reservation;
   const power = chargers.data?.find((item) => item.id === charger.id)?.powerKw;
@@ -104,6 +106,7 @@ function Confirmed({ reservation }: { reservation: Reservation }) {
     ongoing: t('confirmed.status.ongoing', { time: term.to }),
     ended: t('confirmed.status.ended'),
     cancelled: t('confirmed.status.cancelled'),
+    noShow: t('confirmed.status.noShow'),
   }[state.kind];
   const status =
     !playing || phase === PLUGGED_IN
@@ -146,13 +149,15 @@ function Confirmed({ reservation }: { reservation: Reservation }) {
         <span
           className={cn(
             'self-start rounded-full px-3 py-1.5 text-[13px] font-bold tracking-[0.02em] uppercase transition-[opacity,translate] duration-500',
-            state.kind === 'cancelled' ? 'bg-chip text-ink' : 'bg-cta text-cta-ink',
+            missed ? 'bg-chip text-ink' : 'bg-cta text-cta-ink',
             badgeShown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
           )}
         >
           {state.kind === 'cancelled'
             ? t('confirmed.badge.cancelled')
-            : t('confirmed.badge.confirmed')}
+            : state.kind === 'noShow'
+              ? t('confirmed.badge.noShow')
+              : t('confirmed.badge.confirmed')}
         </span>
         <div>
           <h1 className="font-display text-[38px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
@@ -160,7 +165,9 @@ function Confirmed({ reservation }: { reservation: Reservation }) {
               ? t('confirmed.heading.active')
               : state.kind === 'ended'
                 ? t('confirmed.heading.ended')
-                : t('confirmed.heading.cancelled')}
+                : state.kind === 'noShow'
+                  ? t('confirmed.heading.noShow')
+                  : t('confirmed.heading.cancelled')}
           </h1>
           <When state={state} until={term.to} />
         </div>
