@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { downloadFile } from '@/lib/download';
-import { signedInAs } from '@/test/accounts';
+import { KASIA, signedInAs } from '@/test/accounts';
 import { CHARGERS } from '@/test/chargers';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
@@ -53,8 +53,12 @@ const LAST_WEEK = cancelled(
 );
 const MONDAY = reservationAt('MAN-01', '2026-12-07T18:00:00Z', '2026-12-07T20:00:00Z');
 const NOW_ON = reservationAt('CDF-01', '2026-12-09T13:00:00Z', '2026-12-09T14:00:00Z');
-const TONIGHT = reservationAt('LDN-01', '2026-12-09T19:00:00Z', '2026-12-09T21:00:00Z');
-const FRIDAY = reservationAt('LDN-01', '2026-12-11T07:00:00Z', '2026-12-11T09:00:00Z');
+const TONIGHT = reservationAt('LDN-01', '2026-12-09T19:00:00Z', '2026-12-09T21:00:00Z', {
+  remindAt: '2026-12-09T18:00:00.000Z',
+});
+const FRIDAY = reservationAt('LDN-01', '2026-12-11T07:00:00Z', '2026-12-11T09:00:00Z', {
+  remindAt: '2026-12-11T06:00:00.000Z',
+});
 const SATURDAY = reservationAt('BRS-01', '2026-12-12T16:00:00Z', '2026-12-12T18:00:00Z');
 const ALL = [LAST_WEEK, MONDAY, NOW_ON, TONIGHT, FRIDAY, SATURDAY];
 
@@ -87,8 +91,8 @@ function apiError(status: number, code: ErrorCode): Response {
   return HttpResponse.json({ error: { code, message: 'Refused.' } }, { status });
 }
 
-async function renderList() {
-  signedInAs();
+async function renderList(me = KASIA) {
+  signedInAs(me);
   const view = renderAppAt('/reservations');
   await screen.findByRole('heading', { level: 1, name: 'Moje rezerwacje' });
   return view;
@@ -143,21 +147,21 @@ describe('ReservationsPage', () => {
         'śr., 9 grudnia | 19:00–21:00',
         'London · King’s Cross Rapid | LDN-01 · 150 kW',
         '2 h',
-        'Dziś',
+        'Dziś | Przypomnienie dziś 18:00',
         'Anuluj',
       ],
       [
         'pt., 11 grudnia | 07:00–09:00',
         'London · King’s Cross Rapid | LDN-01 · 150 kW',
         '2 h',
-        'Aktywna',
+        'Aktywna | Przypomnienie pt., 11.12, 06:00',
         'Anuluj',
       ],
       [
         'sob., 12 grudnia | 16:00–18:00',
         'Bristol · Temple Meads | BRS-01 · 22 kW',
         '2 h',
-        'Aktywna',
+        'Aktywna | Bez przypomnienia',
         'Anuluj',
       ],
     ]);
@@ -306,6 +310,103 @@ describe('ReservationsPage', () => {
     await user.click(screen.getByRole('link', { name: 'Nowa rezerwacja' }));
 
     expect(router.state.location.pathname).toBe('/reservations/new');
+  });
+});
+
+describe('reminders (D-193)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    visitorIn('Europe/London');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    restoreDeviceZone();
+  });
+
+  /** Answers `PATCH /api/reservations/:id/reminder` like the API (1 h lead); keeps the bodies. */
+  function serveReminderChanges(answer?: () => Response): unknown[] {
+    const bodies: unknown[] = [];
+    server.use(
+      http.patch(apiUrl('/api/reservations/:id/reminder'), async ({ params, request }) => {
+        const body = (await request.json()) as { remind: boolean };
+        bodies.push(body);
+        const reservation = ALL.find((option) => option.id === params.id);
+        if (answer || !reservation) {
+          return answer?.() ?? apiError(404, 'NOT_FOUND');
+        }
+        const remindAt = body.remind
+          ? new Date(Date.parse(reservation.start) - 60 * 60 * 1000).toISOString()
+          : null;
+        return HttpResponse.json({ ...reservation, remindAt });
+      }),
+    );
+    return bodies;
+  }
+
+  it('turns the reminder of a reservation off and on again with its bell', async () => {
+    serveReservations(() => ALL);
+    const bodies = serveReminderChanges();
+    const { user } = await renderList();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Wyłącz przypomnienie e-mail (pt., 11.12, 06:00)',
+        pressed: true,
+      }),
+    );
+    const bell = await screen.findByRole('button', {
+      name: 'Włącz przypomnienie e-mail (pt., 11.12, 06:00)',
+      pressed: false,
+    });
+    expect(rowsOf(/Nadchodzące/)[2]?.[3]).toBe('Aktywna | Bez przypomnienia');
+
+    await user.click(bell);
+
+    expect(
+      await screen.findByRole('button', {
+        name: 'Wyłącz przypomnienie e-mail (pt., 11.12, 06:00)',
+        pressed: true,
+      }),
+    ).toBeVisible();
+    expect(bodies).toEqual([{ remind: false }, { remind: true }]);
+  });
+
+  it('says when the reminder cannot be changed', async () => {
+    serveReservations(() => ALL);
+    serveReminderChanges(() => apiError(500, 'INTERNAL_ERROR'));
+    const { user } = await renderList();
+
+    await user.click(
+      await screen.findByRole('button', { name: /^Włącz przypomnienie e-mail \(sob\./ }),
+    );
+
+    expect(
+      await screen.findByText('Nie udało się zmienić przypomnienia. Spróbuj ponownie.'),
+    ).toBeVisible();
+  });
+
+  it('shows a reminder that went out, and no bells while reminders are off in the account', async () => {
+    const sent = {
+      ...MONDAY,
+      remindAt: '2026-12-07T17:00:00.000Z',
+      reminderSentAt: '2026-12-07T17:00:00.000Z',
+    };
+    serveReservations(() => [sent, TONIGHT, FRIDAY]);
+    const { user } = await renderList({ ...KASIA, remindLeadMin: null });
+
+    await screen.findByRole('tab', { name: 'Nadchodzące (2)' });
+    expect(rowsOf(/Nadchodzące/).map((row) => row[3])).toEqual([
+      'Dziś | Przypomnienia wyłączone w Moim koncie',
+      'Aktywna | Przypomnienia wyłączone w Moim koncie',
+    ]);
+    expect(screen.queryByRole('button', { name: /przypomnienie e-mail/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Przeszłe (1)' }));
+    expect(rowsOf(/Przeszłe/)[0]?.[3]).toBe(
+      'Zakończona | Przypomnienie wysłane pon., 07.12, 17:00',
+    );
   });
 });
 

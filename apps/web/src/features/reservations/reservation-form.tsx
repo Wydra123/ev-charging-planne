@@ -14,6 +14,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import type { z } from 'zod';
 
+import { useMe } from '@/features/account/use-me';
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 import { useNow } from '@/features/energy/use-now';
 import { useFormat } from '@/i18n/format';
@@ -29,6 +30,7 @@ import { DayCalendar } from './day-calendar';
 import { ReservationAlert } from './reservation-alert';
 import { prefillFrom } from './reservation-link';
 import { reservationProblem } from './reservation-problem';
+import { ReminderChoice } from './reminder-choice';
 import { ReservationSummary } from './reservation-summary';
 import { bookableDays, endOf, startSlots, ukDate } from './start-slots';
 import { termIn } from './term-in';
@@ -71,6 +73,8 @@ export function ReservationForm() {
   const chargers = useChargers();
   const create = useCreateReservation();
   const geolocation = useGeolocation();
+  // RequireSession opens this page only once the account is known.
+  const { data: me } = useMe();
 
   // Typed by the schema, not by the first values: a link may leave the hours out.
   const {
@@ -87,11 +91,12 @@ export function ReservationForm() {
       date: prefill.date,
       start: prefill.start,
       hours: prefill.hours,
+      remind: true,
     },
   });
-  const [chargerId, date, hours, start] = useWatch({
+  const [chargerId, date, hours, start, remind] = useWatch({
     control,
-    name: ['chargerId', 'date', 'hours', 'start'],
+    name: ['chargerId', 'date', 'hours', 'start', 'remind'],
   });
 
   const located = geolocation.state.status === 'on' ? geolocation.state : undefined;
@@ -195,7 +200,12 @@ export function ReservationForm() {
       return;
     }
     create.mutate(
-      { chargerId: values.chargerId, start: values.start, hours: values.hours },
+      {
+        chargerId: values.chargerId,
+        start: values.start,
+        hours: values.hours,
+        remind: values.remind,
+      },
       {
         onSuccess: confirm,
         onError: (error) => {
@@ -368,6 +378,16 @@ export function ReservationForm() {
         )}
 
         <BestFreeWindowTip chargerId={charger?.id} hours={hours} onUse={takeWindow} />
+
+        {me && (
+          <ReminderChoice
+            field={register('remind')}
+            checked={remind ?? true}
+            me={me}
+            start={slot?.start}
+            now={now}
+          />
+        )}
 
         {/* aria-disabled, not disabled: pressing it while something is missing says what. */}
         <Button

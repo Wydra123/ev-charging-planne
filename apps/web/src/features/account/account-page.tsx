@@ -4,13 +4,14 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { AppearanceCard } from './appearance-card';
+import { NotificationsCard } from './notifications-card';
 import { PersonalDataForm } from './personal-data-form';
 import { SessionCard } from './session-card';
 import { useMe } from './use-me';
 
 /**
- * `/account` according to the design `Konto`: personal details, the look of the app and signing
- * out (D-146, D-147). The design's „Powiadomienia” come with the e-mail reminders (T7.14).
+ * `/account` according to the design `Konto`: personal details, the look of the app, reminder
+ * e-mails and signing out (D-146, D-147, D-193).
  */
 export function AccountPage() {
   const { t } = useTranslation();
@@ -31,6 +32,7 @@ export function AccountPage() {
           <PersonalDataForm key={me.id} me={me} />
           <div className="flex min-w-0 flex-[2_1_380px] flex-col gap-6">
             <AppearanceCard me={me} />
+            <NotificationsCard me={me} />
             <SessionCard />
           </div>
         </div>

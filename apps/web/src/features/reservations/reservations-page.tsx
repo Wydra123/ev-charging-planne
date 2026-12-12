@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
+import { useMe } from '@/features/account/use-me';
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 import { useNow } from '@/features/energy/use-now';
 import { useFormat } from '@/i18n/format';
@@ -25,7 +26,7 @@ import {
 import { ReservationTable } from './reservation-table';
 import { termIn } from './term-in';
 import { useChargers } from './use-chargers';
-import { useCancelReservation, useReservations } from './use-reservations';
+import { useCancelReservation, useReservations, useSetReminder } from './use-reservations';
 
 type Tab = 'upcoming' | 'past';
 
@@ -43,6 +44,9 @@ export function ReservationsPage() {
   // Only for the power under each charger's name; the list works without it.
   const chargers = useChargers();
   const cancel = useCancelReservation();
+  const setReminder = useSetReminder();
+  // RequireSession opens this page only once the account is known.
+  const { data: me } = useMe();
   const [tab, setTab] = useState<Tab>('upcoming');
   const [asked, setAsked] = useState<Reservation | null>(null);
   const upcomingTab = useRef<HTMLButtonElement>(null);
@@ -62,6 +66,13 @@ export function ReservationsPage() {
       saveFile(reservationsIcs([reservation], now, { t, format, chargerOf })),
     [now, t, format, chargerOf],
   );
+
+  const toggleReminder = (reservation: Reservation, remind: boolean) => {
+    setReminder.mutate(
+      { reservation, remind },
+      { onError: () => toast.error(t('reservations.reminder.error')) },
+    );
+  };
 
   const ask = (reservation: Reservation) => {
     cancel.reset();
@@ -157,16 +168,23 @@ export function ReservationsPage() {
                 {tabs[key].length === 0 ? (
                   <EmptyTab tab={key} />
                 ) : (
-                  <ReservationTable
-                    label={t('reservations.table.label', {
-                      tab: t(`reservations.tabs.${key}`, { count: tabs[key].length }),
-                    })}
-                    reservations={tabs[key]}
-                    powerOf={powerOf}
-                    now={now}
-                    onCancel={ask}
-                    onSaveIcs={saveIcs}
-                  />
+                  me && (
+                    <ReservationTable
+                      label={t('reservations.table.label', {
+                        tab: t(`reservations.tabs.${key}`, { count: tabs[key].length }),
+                      })}
+                      reservations={tabs[key]}
+                      powerOf={powerOf}
+                      now={now}
+                      me={me}
+                      onCancel={ask}
+                      onSaveIcs={saveIcs}
+                      onSetReminder={toggleReminder}
+                      reminderPendingId={
+                        setReminder.isPending ? setReminder.variables.reservation.id : undefined
+                      }
+                    />
+                  )
                 )}
               </TabsContent>
             ))}

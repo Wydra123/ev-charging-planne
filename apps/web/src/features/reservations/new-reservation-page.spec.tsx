@@ -192,7 +192,7 @@ describe('NewReservationPage', () => {
     expect(await screen.findByText('Zarezerwowano')).toBeVisible();
     expect(screen.getByText('BRS-01 · czw., 10.12, 03:00–06:00 czasu UK')).toBeVisible();
     expect(bodies).toEqual([
-      { chargerId: BRISTOL.id, start: '2026-12-10T03:00:00.000Z', hours: 3 },
+      { chargerId: BRISTOL.id, start: '2026-12-10T03:00:00.000Z', hours: 3, remind: true },
     ]);
     // The same term cannot be booked twice: the start is to be picked again.
     expect(startSelect()).toHaveValue('');
@@ -200,6 +200,45 @@ describe('NewReservationPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Moje rezerwacje' }));
     expect(router.state.location.pathname).toBe('/reservations');
+  });
+
+  it('says when the reminder goes out, and books without one when it is unticked', async () => {
+    const bodies = serveReservations();
+    const { user } = await renderForm();
+    const reminder = screen.getByRole('checkbox', { name: /Przypomnij mi e-mailem/ });
+
+    expect(reminder).toBeChecked();
+    expect(
+      screen.getByText(
+        '1 h przed startem, na kasia.demo@example.com. Wyprzedzenie zmienisz w Moim koncie.',
+      ),
+    ).toBeVisible();
+    await fillIn(user);
+    expect(
+      screen.getByText(
+        'Wyślemy 1 h przed startem: czw., 10.12, 02:00 czasu UK, na kasia.demo@example.com.',
+      ),
+    ).toBeVisible();
+
+    await user.click(reminder);
+    expect(screen.getByText('Bez przypomnienia.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+
+    await screen.findByText('Zarezerwowano');
+    expect(bodies).toEqual([expect.objectContaining({ remind: false })]);
+  });
+
+  it('says when the start is too near for a reminder', async () => {
+    serveReservations();
+    const { user } = await renderForm();
+
+    await fillIn(user, { day: 'środa, 9 grudnia (dziś)', start: '14:30', hours: '1 h' });
+
+    expect(
+      screen.getByText(
+        'Start jest za mniej niż 1 h, więc przypomnienie nie wyjdzie — dostaniesz tylko potwierdzenie.',
+      ),
+    ).toBeVisible();
   });
 
   it('explains a taken slot with the reservation in the way (409)', async () => {

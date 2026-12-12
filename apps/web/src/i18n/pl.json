@@ -314,6 +314,14 @@
         "level4": "Okolica ×4",
         "level8": "Miasto ×8"
       }
+    },
+    "remind": {
+      "label": "Przypomnij mi e-mailem",
+      "off": "Bez przypomnienia.",
+      "accountOff": "Przypomnienia e-mail są wyłączone w Moim koncie — po ich włączeniu przypomnimy też o tej rezerwacji.",
+      "noTerm": "{{lead}} przed startem, na {{email}}. Wyprzedzenie zmienisz w Moim koncie.",
+      "tooLate": "Start jest za mniej niż {{lead}}, więc przypomnienie nie wyjdzie — dostaniesz tylko potwierdzenie.",
+      "at": "Wyślemy {{lead}} przed startem: {{when}} czasu UK, na {{email}}."
     }
   },
   "reservations": {
@@ -399,6 +407,17 @@
         "connection": "Nie możemy połączyć się z serwerem. Spróbuj ponownie za chwilę.",
         "generic": "Nie udało się anulować rezerwacji. Spróbuj ponownie."
       }
+    },
+    "reminder": {
+      "today": "dziś {{time}}",
+      "day": "{{day}}, {{time}}",
+      "on": "Przypomnienie {{when}}",
+      "off": "Bez przypomnienia",
+      "sent": "Przypomnienie wysłane {{when}}",
+      "accountOff": "Przypomnienia wyłączone w Moim koncie",
+      "turnOn": "Włącz przypomnienie e-mail ({{when}})",
+      "turnOff": "Wyłącz przypomnienie e-mail ({{when}})",
+      "error": "Nie udało się zmienić przypomnienia. Spróbuj ponownie."
     }
   },
   "fuels": {
@@ -536,6 +555,22 @@
       "logout": "Wyloguj się",
       "loggingOut": "Wylogowywanie…",
       "error": "Nie udało się wylogować. Spróbuj ponownie."
+    },
+    "notifications": {
+      "title": "Powiadomienia",
+      "description": "Przypomnimy Ci e-mailem o zbliżającej się rezerwacji.",
+      "switch": "Przypomnienia e-mail",
+      "on": "{{lead}} przed startem",
+      "off": "Wyłączone — nie wyślemy przypomnień",
+      "when": "Kiedy przypomnieć",
+      "hint": "Zmiana dotyczy też nadchodzących rezerwacji, dla których przypomnienie jeszcze nie wyszło. Odwołane rezerwacje nie dostają przypomnień.",
+      "error": "Nie udało się zapisać ustawień przypomnień. Spróbuj ponownie.",
+      "leads": {
+        "30": "30 min",
+        "60": "1 h",
+        "120": "2 h",
+        "1440": "24 h"
+      }
     }
   }
 }

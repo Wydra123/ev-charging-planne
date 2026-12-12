@@ -48,3 +48,29 @@ export function useCancelReservation() {
     },
   });
 }
+
+/**
+ * `PATCH /api/reservations/:id/reminder` (D-193): the bell of a row. The answer replaces the
+ * reservation in the list, so the row shows what the API decided (e.g. still off when too late).
+ */
+export function useSetReminder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ reservation, remind }: { reservation: Reservation; remind: boolean }) =>
+      apiFetch(`/api/reservations/${reservation.id}/reminder`, {
+        method: 'PATCH',
+        body: { remind },
+        schema: ReservationSchema,
+      }),
+    onSuccess: (updated) =>
+      queryClient.setQueryData<Reservation[]>(RESERVATIONS_QUERY_KEY, (list) =>
+        list?.map((reservation) => (reservation.id === updated.id ? updated : reservation)),
+      ),
+    onError: (error) => {
+      // Started or gone in the meantime: the list on screen is out of date.
+      if (error instanceof ApiError) {
+        void queryClient.invalidateQueries({ queryKey: RESERVATIONS_QUERY_KEY });
+      }
+    },
+  });
+}

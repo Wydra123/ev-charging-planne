@@ -308,10 +308,10 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Commit: `feat(api): add mailer`
 - [x] **T7.13** `POST /api/internal/reminders/run` (nagłówek `X-Cron-Secret`): atomowe „zajęcie” należnych przypomnień (`UPDATE … RETURNING`), wysyłka, cofnięcie przy błędzie. Testy z `FixedClock` + `FakeMailer`: wysyła raz, dwa równoległe wywołania → bez duplikatów, pomija anulowane i już rozpoczęte. (D-192)
   Commit: `feat(api): dispatch reservation reminders`
-- [ ] **T7.14** `PATCH /api/me/notifications`, pole `remind` w `CreateReservationRequest`, `PATCH /api/reservations/:id/reminder`; FE: karta Powiadomienia, checkbox w formularzu, dzwonek w Moich rezerwacjach. Testy.
+- [x] **T7.14** `PATCH /api/me/notifications`, pole `remind` w `CreateReservationRequest`, `PATCH /api/reservations/:id/reminder`; FE: karta Powiadomienia, checkbox w formularzu, dzwonek w Moich rezerwacjach. Testy.
   Commit: `feat: reservation email reminders` → podzielone (ponad 300 linii, D-193):
   - [x] **T7.14a** api: `remindLeadMin` w `Me`, `PATCH /api/me/notifications` (z przeliczeniem przypomnień), `remind` przy tworzeniu, `remindAt` / `reminderSentAt` w rezerwacji, `PATCH /api/reservations/:id/reminder`, przypomnienia w danych demo. Commit: `feat(api): manage reservation reminders`
-  - [ ] **T7.14b** web: karta „Powiadomienia” w Moim koncie, checkbox „Przypomnij mi e-mailem” w formularzu, dzwonek i „Przypomnienie …” w Moich rezerwacjach. Commit: `feat(web): manage reservation reminders`
+  - [x] **T7.14b** web: karta „Powiadomienia” w Moim koncie, checkbox „Przypomnij mi e-mailem” w formularzu, dzwonek i „Przypomnienie …” w Moich rezerwacjach. (D-194) Commit: `feat(web): manage reservation reminders`
 - [ ] **T7.15** `.github/workflows/reminders.yml` (cron co 15 min → endpoint z sekretem) + opis w `docs/DEPLOYMENT.md` (Resend: klucz, domena lub tryb testowy).
   Commit: `ci: schedule reminder dispatch`
 

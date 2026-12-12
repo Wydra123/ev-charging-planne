@@ -170,4 +170,58 @@ describe('AccountPage', () => {
     expect(within(themes).getByRole('radio', { name: /Klasyczny/ })).toBeChecked();
     expect(within(themes).getByRole('radio', { name: /Sakura/ })).not.toBeChecked();
   });
+
+  describe('notifications (D-193)', () => {
+    /** Answers `PATCH /api/me/notifications` like the API, or with `answer`; keeps the bodies. */
+    function serveNotifications(account: Me, answer?: () => Response): unknown[] {
+      const bodies: unknown[] = [];
+      server.use(
+        http.patch(apiUrl('/api/me/notifications'), async ({ request }) => {
+          const body = (await request.json()) as Pick<Me, 'remindLeadMin'>;
+          bodies.push(body);
+          return answer?.() ?? HttpResponse.json({ ...account, ...body });
+        }),
+      );
+      return bodies;
+    }
+
+    it('picks how early to remind, and turns reminders off and on with that lead', async () => {
+      const bodies = serveNotifications(OWN);
+      const { user } = await renderAccount();
+      const reminders = screen.getByRole('switch', { name: /Przypomnienia e-mail/ });
+      expect(reminders).toBeChecked();
+      expect(reminders).toHaveTextContent('1 h przed startem');
+
+      await user.click(screen.getByRole('button', { name: '2 h' }));
+      expect(screen.getByRole('button', { name: '2 h' })).toHaveAttribute('aria-pressed', 'true');
+      expect(reminders).toHaveTextContent('2 h przed startem');
+
+      await user.click(reminders);
+      expect(reminders).not.toBeChecked();
+      expect(reminders).toHaveTextContent('Wyłączone — nie wyślemy przypomnień');
+      expect(screen.queryByRole('group', { name: 'Kiedy przypomnieć' })).not.toBeInTheDocument();
+
+      await user.click(reminders);
+      expect(reminders).toHaveTextContent('2 h przed startem');
+      await vi.waitFor(() =>
+        expect(bodies).toEqual([
+          { remindLeadMin: 120 },
+          { remindLeadMin: null },
+          { remindLeadMin: 120 },
+        ]),
+      );
+    });
+
+    it('goes back when the API refuses', async () => {
+      serveNotifications(OWN, () => apiError(500, 'INTERNAL_ERROR'));
+      const { user } = await renderAccount();
+
+      await user.click(screen.getByRole('button', { name: '24 h' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Nie udało się zapisać ustawień przypomnień. Spróbuj ponownie.',
+      );
+      expect(screen.getByRole('button', { name: '1 h' })).toHaveAttribute('aria-pressed', 'true');
+    });
+  });
 });

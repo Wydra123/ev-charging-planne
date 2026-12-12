@@ -314,6 +314,14 @@
         "level4": "Area ×4",
         "level8": "City ×8"
       }
+    },
+    "remind": {
+      "label": "Remind me by e-mail",
+      "off": "No reminder.",
+      "accountOff": "E-mail reminders are off in My account — once you turn them on, we’ll remind you of this reservation too.",
+      "noTerm": "{{lead}} before the start, to {{email}}. You can change how early in My account.",
+      "tooLate": "The start is less than {{lead}} away, so no reminder will go out — you’ll only get the confirmation.",
+      "at": "We’ll send it {{lead}} before the start: {{when}} UK time, to {{email}}."
     }
   },
   "reservations": {
@@ -399,6 +407,17 @@
         "connection": "We cannot reach the server. Please try again in a moment.",
         "generic": "The reservation could not be cancelled. Please try again."
       }
+    },
+    "reminder": {
+      "today": "today {{time}}",
+      "day": "{{day}}, {{time}}",
+      "on": "Reminder {{when}}",
+      "off": "No reminder",
+      "sent": "Reminder sent {{when}}",
+      "accountOff": "Reminders off in My account",
+      "turnOn": "Turn on the e-mail reminder ({{when}})",
+      "turnOff": "Turn off the e-mail reminder ({{when}})",
+      "error": "The reminder couldn’t be changed. Please try again."
     }
   },
   "fuels": {
@@ -536,6 +555,22 @@
       "logout": "Sign out",
       "loggingOut": "Signing out…",
       "error": "Could not sign out. Please try again."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "We’ll remind you by e-mail of an upcoming reservation.",
+      "switch": "E-mail reminders",
+      "on": "{{lead}} before the start",
+      "off": "Off — we won’t send reminders",
+      "when": "When to remind",
+      "hint": "The change also applies to upcoming reservations whose reminder hasn’t gone out yet. Cancelled reservations get no reminders.",
+      "error": "The reminder settings couldn’t be saved. Please try again.",
+      "leads": {
+        "30": "30 min",
+        "60": "1 h",
+        "120": "2 h",
+        "1440": "24 h"
+      }
     }
   }
 }

@@ -1,9 +1,9 @@
-import type { Reservation } from '@ev/shared';
-import { CalendarDays } from 'lucide-react';
+import type { Me, Reservation } from '@ev/shared';
+import { Bell, BellOff, CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
-import { useFormat } from '@/i18n/format';
+import { type Format, useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 
 import {
@@ -12,6 +12,7 @@ import {
   reservationHours,
   reservationState,
 } from './my-reservations';
+import { isUkToday, type ReminderStatus, reminderStatus } from './reminders';
 import { termIn } from './term-in';
 
 const STATUS_STYLES: Record<ReservationState, string> = {
@@ -25,16 +26,19 @@ const STATUS_STYLES: Record<ReservationState, string> = {
 const CELL = 'border-b border-line px-4 py-3.5 text-left align-middle';
 
 /**
- * The reservations of one tab as the design's table: term, charger, length, status, the .ics of a
- * reservation still ahead and the cancel button. Narrower screens scroll the table in its own box (the page never scrolls sideways).
+ * The reservations of one tab as the design's table: term, charger, length, status with the
+ * reminder, the reminder's bell and the .ics of a reservation still ahead, and the cancel button. Narrower screens scroll the table in its own box (the page never scrolls sideways).
  */
 export function ReservationTable({
   label,
   reservations,
   powerOf,
   now,
+  me,
   onCancel,
   onSaveIcs,
+  onSetReminder,
+  reminderPendingId,
 }: {
   /** The table's accessible name, after its tab. */
   label: string;
@@ -45,6 +49,11 @@ export function ReservationTable({
   onCancel: (reservation: Reservation) => void;
   /** Saves the reservation as an .ics file. */
   onSaveIcs: (reservation: Reservation) => void;
+  /** The signed-in account: its reminder lead and whether reminders are on (D-193). */
+  me: Me;
+  onSetReminder: (reservation: Reservation, remind: boolean) => void;
+  /** The reservation whose reminder is being changed, if any. */
+  reminderPendingId: string | undefined;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -85,6 +94,8 @@ export function ReservationTable({
               timeZone: UK_TIME_ZONE,
             });
             const power = powerOf(reservation.charger.id);
+            const reminder = reminderStatus(reservation, me, now);
+            const reminderText = reminderLine(reminder, now, format, t);
             return (
               <tr key={reservation.id}>
                 <th scope="row" className={cn(CELL, 'font-normal')}>
@@ -121,9 +132,32 @@ export function ReservationTable({
                     )}
                     {t(`reservations.status.${state}`)}
                   </span>
+                  {reminderText && (
+                    <span
+                      className={cn(
+                        'mt-1.5 block text-xs font-semibold whitespace-nowrap',
+                        reminder.kind === 'on' ? 'text-brand-text' : 'text-muted-foreground',
+                      )}
+                    >
+                      {reminderText}
+                    </span>
+                  )}
                 </td>
                 <td className={cn(CELL, 'text-right')}>
                   <span className="inline-flex gap-2">
+                    {(reminder.kind === 'on' || (reminder.kind === 'off' && reminder.at)) && (
+                      <ReminderBell
+                        on={reminder.kind === 'on'}
+                        when={whenText(
+                          reminder.kind === 'on' ? reminder.at : (reminder.at ?? ''),
+                          now,
+                          format,
+                          t,
+                        )}
+                        pending={reminderPendingId === reservation.id}
+                        onPress={() => onSetReminder(reservation, reminder.kind !== 'on')}
+                      />
+                    )}
                     {state !== 'finished' && state !== 'cancelled' && (
                       <button
                         type="button"
@@ -157,5 +191,89 @@ export function ReservationTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+/** „dziś 18:00”, or „pt., 11.12, 06:00” on another day; UK time, like the rest of the table. */
+function whenText(instant: Date | string, now: number, format: Format, t: Translate): string {
+  const time = format.dateTime(instant, {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: UK_TIME_ZONE,
+  });
+  if (isUkToday(instant, now)) {
+    return t('reservations.reminder.today', { time });
+  }
+  const day = format.dateTime(instant, {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: UK_TIME_ZONE,
+  });
+  return t('reservations.reminder.day', { day, time });
+}
+
+/** The line under the status (design `Moje`), or nothing for a row without a reminder to tell. */
+function reminderLine(
+  reminder: ReminderStatus,
+  now: number,
+  format: Format,
+  t: Translate,
+): string | undefined {
+  switch (reminder.kind) {
+    case 'none':
+      return undefined;
+    case 'sent':
+      return t('reservations.reminder.sent', { when: whenText(reminder.at, now, format, t) });
+    case 'accountOff':
+      return t('reservations.reminder.accountOff');
+    case 'on':
+      return t('reservations.reminder.on', { when: whenText(reminder.at, now, format, t) });
+    case 'off':
+      return t('reservations.reminder.off');
+  }
+}
+
+/** The bell of a row: turns the reservation's reminder on or off (D-193). */
+function ReminderBell({
+  on,
+  when,
+  pending,
+  onPress,
+}: {
+  on: boolean;
+  /** When the reminder is, or would be, due. */
+  when: string;
+  pending: boolean;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const label = on
+    ? t('reservations.reminder.turnOff', { when })
+    : t('reservations.reminder.turnOn', { when });
+  return (
+    // aria-disabled while saving: the focus stays on the bell that was pressed.
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      aria-disabled={pending}
+      onClick={pending ? undefined : onPress}
+      className={cn(
+        'inline-flex size-11 items-center justify-center rounded-md border transition-colors aria-disabled:opacity-60',
+        on
+          ? 'border-brand bg-brand-soft text-brand-text'
+          : 'border-line text-muted-foreground hover:bg-chip',
+      )}
+    >
+      {on ? (
+        <Bell aria-hidden className="size-4.5" />
+      ) : (
+        <BellOff aria-hidden className="size-4.5" />
+      )}
+    </button>
   );
 }
