@@ -33,9 +33,10 @@ export interface SignedIn {
 export class AuthService {
   /**
    * Checked against when the e-mail is unknown, so a login takes as long as with a wrong password
-   * and the response time does not reveal which e-mails have accounts (D-152).
+   * and the response time does not reveal which e-mails have accounts (D-152). Made on first need:
+   * hashing at startup would slow down every CLI command, also those that never sign in.
    */
-  private readonly dummyHash = hashPassword(randomUUID());
+  private dummyHash: Promise<string> | undefined;
 
   constructor(
     private readonly users: UsersRepository,
@@ -70,6 +71,7 @@ export class AuthService {
   async login(request: LoginRequest): Promise<SignedIn> {
     const user = await this.users.findByEmail(request.email);
     if (!user) {
+      this.dummyHash ??= hashPassword(randomUUID());
       await verifyPassword(request.password, await this.dummyHash);
       throw new InvalidCredentialsError();
     }

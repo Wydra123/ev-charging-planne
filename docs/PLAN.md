@@ -177,14 +177,19 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.19** api: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/me`; ciasteczko sesji, guard i dekorator `@CurrentUser()`, CORS z `credentials`, wymóg `Content-Type: application/json` dla zmian. Testy e2e: rejestracja, zajęty e-mail, złe hasło (bez zdradzania, czy konto istnieje), wylogowanie, wygasła sesja → 401. (D-143)
   Commit: `feat(api): add accounts and sessions`
 
-- [ ] **T3.20** api: rezerwacje należą do użytkownika — migracja `client_id` → `user_id`, endpointy rezerwacji wymagają sesji (401), `mine` w zajętości z sesji, usunięcie `X-Client-Id` i jego dekoratorów, Swagger z ciasteczkiem sesji. Przeróbka testów z T3.9–T3.13. (D-144)
+<!-- T3.20 podzielone na a/b/c (2026-12-12): CLI potrzebuje logowania, zanim rezerwacje przejdą na użytkownika, inaczej `ev reserve` przestałby działać między commitami. Dawne T3.22 jest w T3.20a i T3.20b. -->
+
+- [x] **T3.20a** CLI: `ev login`, `ev logout` — logowanie tym samym `AuthService`, token sesji w pliku konfiguracyjnym CLI (obok `clientId`, uprawnienia 0600); e-mail z `--email` albo z pytania, hasło z ukrytego pytania albo z `EV_PASSWORD`. Komendy rezerwacji jeszcze bez zmian. Testy. (D-145)
+  Commit: `feat(cli): log in from the cli`
+
+- [ ] **T3.20b** Rezerwacje należą do użytkownika — migracja `client_id` → `user_id` (z ręcznym `DELETE FROM reservations`), endpointy rezerwacji za `SessionGuard` (401), `mine` w zajętości z sesji (nieważne ciasteczko = niezalogowany), Swagger z ciasteczkiem; komendy CLI rezerwacji używają zalogowanego użytkownika (bez sesji → kod 1 z podpowiedzią `ev login`). Przeróbka testów api i CLI. (D-144, D-145)
   Commit: `refactor(api): tie reservations to user accounts`
+
+- [ ] **T3.20c** Usunięcie `X-Client-Id`: dekoratory i ich testy, `client-id.ts` w shared, kod `MISSING_CLIENT_ID`, `ClientIdStore` i `clientId` w pliku CLI, opisy w Swaggerze. (D-144)
+  Commit: `refactor: remove anonymous client id`
 
 - [ ] **T3.21** api: `PATCH /api/me` — imię, nazwisko, telefon, motyw, tryb (e-mail niezmienny). Testy. (D-143, D-147)
   Commit: `feat(api): update account settings`
-
-- [ ] **T3.22** CLI: `ev login`, `ev logout`; token sesji w pliku konfiguracyjnym zamiast `clientId`; komendy rezerwacji bez sesji → kod 1 z podpowiedzią `ev login`. Przeróbka testów z T3.14–T3.15. (D-145)
-  Commit: `feat(cli): log in from the cli`
 
 - [ ] **T3.23** Konto demo: seed tworzy użytkownika demo i jego rezerwacje, `POST /api/auth/demo`, dane konta demo tylko do odczytu; opis w `docs/DEPLOYMENT.md`. Testy. (D-146)
   Commit: `feat(api): add demo account`

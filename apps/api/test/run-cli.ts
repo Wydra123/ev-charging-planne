@@ -6,7 +6,7 @@ import { stripVTControlCharacters } from 'node:util';
 import { CommandTestFactory } from 'nest-commander-testing';
 import { vi } from 'vitest';
 
-import { CLI_CONFIG_PATH, CLI_INTERACTIVE } from '../src/cli/cli-config';
+import { CLI_CONFIG_PATH, CLI_INTERACTIVE, CLI_PASSWORD } from '../src/cli/cli-config';
 import { CliModule } from '../src/cli/cli.module';
 import { CliOutput } from '../src/cli/cli-output';
 import { Clock, FixedClock } from '../src/common/clock';
@@ -57,6 +57,8 @@ export interface CliRunOptions {
    * Given, the CLI runs as in a terminal; otherwise it has no terminal and must not prompt.
    */
   answers?: unknown[];
+  /** What `EV_PASSWORD` would hold; unset by default. */
+  password?: string;
 }
 
 /**
@@ -91,6 +93,8 @@ export async function runCli(
       .useValue({ DATABASE_URL: 'postgres://cli-test@127.0.0.1:1/none' })
       .overrideProvider(CLI_CONFIG_PATH)
       .useValue(options.configPath ?? join(tmpdir(), `ev-cli-test-${randomUUID()}`, 'config.json'))
+      .overrideProvider(CLI_PASSWORD)
+      .useValue(options.password ?? null)
       .overrideProvider(CLI_INTERACTIVE)
       .useValue(options.answers !== undefined)
       .overrideProvider(Clock)
