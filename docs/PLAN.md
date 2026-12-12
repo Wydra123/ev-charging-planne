@@ -312,7 +312,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Commit: `feat: reservation email reminders` → podzielone (ponad 300 linii, D-193):
   - [x] **T7.14a** api: `remindLeadMin` w `Me`, `PATCH /api/me/notifications` (z przeliczeniem przypomnień), `remind` przy tworzeniu, `remindAt` / `reminderSentAt` w rezerwacji, `PATCH /api/reservations/:id/reminder`, przypomnienia w danych demo. Commit: `feat(api): manage reservation reminders`
   - [x] **T7.14b** web: karta „Powiadomienia” w Moim koncie, checkbox „Przypomnij mi e-mailem” w formularzu, dzwonek i „Przypomnienie …” w Moich rezerwacjach. (D-194) Commit: `feat(web): manage reservation reminders`
-- [ ] **T7.15** `.github/workflows/reminders.yml` (cron co 15 min → endpoint z sekretem) + opis w `docs/DEPLOYMENT.md` (Resend: klucz, domena lub tryb testowy).
+- [x] **T7.15** `.github/workflows/reminders.yml` (cron co 15 min → endpoint z sekretem) + opis w `docs/DEPLOYMENT.md` (Resend: klucz, domena lub tryb testowy). (D-195)
   Commit: `ci: schedule reminder dispatch`
 
 - [ ] **T7.16** web: ekran „Rezerwacja potwierdzona” z animacją podłączenia (`/reservations/:id/confirmed`) po „Zarezerwuj i podłącz”; `prefers-reduced-motion` → wersja statyczna.

@@ -25,6 +25,11 @@ Decyzje: D-50 (architektura), D-168 (Render + Vercel), D-110 i D-130 (health), D
 | `CORS_ORIGIN` | Render (api) | runtime | `https://<projekt>.vercel.app` | adres frontendu, bez `/` na końcu; kilka — po przecinku. Przeglądarka i tak woła api przez proxy na swoim adresie, więc CORS zostaje tylko dla innych konfiguracji |
 | `NODE_ENV` | Render (api) | runtime | `production` | ustawia `render.yaml` (i `Dockerfile`); włącza m.in. `Secure` w ciasteczku |
 | `PORT` | Render (api) | runtime | `3000` | ustawia `render.yaml`; Render kieruje ruch na ten port |
+| `RESEND_API_KEY` | Render (api) | runtime | `re_…` | klucz [Resend](https://resend.com) do wysyłki maili (krok 6); bez niego maile trafiają tylko do logów; sekret |
+| `MAIL_FROM` | Render (api) | runtime | `EV Charging Planner <przypomnienia@twoja-domena.pl>` | nadawca; domyślnie testowy `onboarding@resend.dev`, który dostarcza tylko na adres właściciela konta Resend (krok 6) |
+| `CRON_SECRET` | Render (api) **i** GitHub (sekret Actions) | runtime | wynik `openssl rand -hex 32` | wspólny sekret zadania przypomnień, min. 16 znaków, w obu miejscach ta sama wartość; bez niego endpoint odrzuca każde wywołanie; sekret |
+| `APP_URL` | Render (api) | runtime | `https://<projekt>.vercel.app` | adres aplikacji w linkach w mailach; domyślnie pierwszy `CORS_ORIGIN`, więc zwykle niepotrzebna |
+| `API_ORIGIN` | GitHub (zmienna Actions) | przy każdym przebiegu | `https://ev-charging-planne.onrender.com` | adres api dla zadania przypomnień; ustaw tylko, jeśli Render nadał inny niż domyślny w [`reminders.yml`](../.github/workflows/reminders.yml) |
 
 Sekrety wpisujemy tylko w panelach Render i Vercel, nigdy do repo. Api nie ma żadnych zmiennych potrzebnych przy buildzie, a web na Vercelu nie ma żadnych. Jeśli w projekcie Vercela została stara `VITE_API_URL`, aplikacja już jej nie czyta — można ją usunąć.
 
@@ -109,10 +114,42 @@ Otwórz `<web>` (najlepiej w oknie incognito i na telefonie):
 2. **Zaloguj się → „Wejdź na konto demo”** wpuszcza do aplikacji jako Kasia Dąbrowska, a odświeżenie strony nie wylogowuje. Znaczy to, że ciasteczko sesji przechodzi przez proxy.
 3. `<web>/api/health` → `"db": "ok"`.
 
+## 6. Przypomnienia e-mail — Resend i GitHub Actions
+
+Przypomnienie przed rezerwacją (D-190–D-194) wysyła api, ale samo nie ma zegara: na darmowym planie Render usypia usługę, więc nic nie działałoby w tle. Co 15 minut wywołuje je zadanie [`reminders.yml`](../.github/workflows/reminders.yml) w GitHub Actions — `POST /api/internal/reminders/run` z nagłówkiem `X-Cron-Secret`. Api wysyła wtedy wszystkie przypomnienia, których czas już minął, i odpowiada np. `{"sent":2,"failed":0}`. Bez tego kroku aplikacja działa, tylko przypomnienia nie wychodzą.
+
+1. **Resend.** Załóż konto w [Resend](https://resend.com) → **API Keys → Create API Key**, uprawnienie **Sending access**. Klucz (`re_…`) to `RESEND_API_KEY`; Resend pokazuje go tylko raz.
+   - **Tryb testowy** (bez własnej domeny): nie ustawiaj `MAIL_FROM` — nadawcą jest `onboarding@resend.dev`. Resend dostarcza wtedy maile **tylko na adres, na który założono konto Resend**. Żeby zobaczyć przypomnienie, załóż w aplikacji konto na ten sam adres. Maile do innych adresów Resend odrzuca, a api zapisuje to w logach i ponawia próbę przy kolejnych przebiegach, aż rezerwacja się zacznie.
+   - **Własna domena**: **Domains → Add Domain**, dodaj u rejestratora domeny rekordy DNS, które pokaże Resend (SPF i DKIM), i poczekaj na **Verified**. Potem `MAIL_FROM`, np. `EV Charging Planner <przypomnienia@twoja-domena.pl>` — adres musi być w zweryfikowanej domenie.
+2. **Sekret zadania.** Wygeneruj losową wartość `CRON_SECRET`:
+   ```bash
+   openssl rand -hex 32
+   ```
+   ```powershell
+   -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+   ```
+3. **Render → `ev-charging-api` → Environment**: dodaj `RESEND_API_KEY` i `CRON_SECRET`, w razie potrzeby `MAIL_FROM` (i `APP_URL`, jeśli linki w mailach mają prowadzić gdzie indziej niż pierwszy `CORS_ORIGIN`). **Save** wdraża api ponownie. Klucz Resend ustaw najpóźniej razem z sekretem: bez klucza api „wysyła” przypomnienia tylko do logów i drugi raz już ich nie wyśle. `render.yaml` wymienia te zmienne, ale Render pyta o nie tylko przy tworzeniu Blueprintu — w istniejącej usłudze wpisz je ręcznie.
+4. **GitHub → repozytorium → Settings → Secrets and variables → Actions**: **New repository secret** `CRON_SECRET` — ta sama wartość co w Renderze. Jeśli adres usługi na Renderze jest inny niż `https://ev-charging-planne.onrender.com`, dodaj w zakładce **Variables** zmienną `API_ORIGIN` z tym adresem.
+5. **Sprawdzenie**: **Actions → Reminders → Run workflow**. W logu kroku „Call the reminders endpoint” jest odpowiedź api, np. `{"sent":0,"failed":0}`. Potem w aplikacji: konto na adres z trybu testowego (albo dowolny przy własnej domenie), **Moje konto → Powiadomienia** — 30 min przed startem, rezerwacja zaczynająca się za 35–60 minut. Mail przychodzi przy pierwszym przebiegu po czasie przypomnienia.
+
+Ręcznie, bez GitHuba:
+
+```bash
+curl -X POST https://ev-charging-planne.onrender.com/api/internal/reminders/run \
+  -H "X-Cron-Secret: <CRON_SECRET>" -H "Content-Type: application/json" --data '{}'
+```
+
+Warto wiedzieć:
+
+- **Spóźnienie.** Zadanie startuje co 15 minut, a GitHub w godzinach dużego ruchu uruchamia zadania z harmonogramu z opóźnieniem, czasem kilkunastominutowym. Przypomnienie może więc przyjść później niż wybrane wyprzedzenie (przy „30 min przed startem” — nawet kilka minut przed startem). Przypomnień, których czas minął, a rezerwacja jeszcze się nie zaczęła, api nie gubi: wyśle je przy najbliższym przebiegu.
+- **Bez podwójnych maili.** Każde przypomnienie api najpierw rezerwuje w bazie (D-192), więc dwa przebiegi naraz, ponowienie `curl` czy ręczne wywołanie nie wyślą go dwa razy. Konto demo nie dostaje przypomnień (jego adres jest przykładowy).
+- **Wyłączanie.** Bez sekretu `CRON_SECRET` w GitHubie zadanie kończy się od razu z adnotacją „not set”. Na stałe: **Actions → Reminders → ⋯ → Disable workflow**. GitHub sam wyłącza zadania z harmonogramem w repozytorium publicznym po 60 dniach bez commitów — wtedy włącz je tym samym menu.
+
 ## Darmowe plany: usypianie i limity
 
 - **Render** usypia usługę po 15 minutach bez ruchu z zewnątrz; pierwsze żądanie po przerwie budzi ją ok. minuty (proxy Vercela czeka do 120 s). Darmowe 750 godzin w miesiącu wystarcza na jedną usługę działającą bez przerwy. Render może też zrestartować usługę w dowolnej chwili — api nie trzyma stanu w pamięci, więc nic się nie gubi.
 - **Neon** usypia bazę po 5 minutach bez zapytań; obudzenie trwa ułamek sekundy. Darmowy plan ma miesięczny limit obliczeń (CU-h, zużycie w **Billing / Usage**); po jego wyczerpaniu baza stoi do następnego miesiąca. Dlatego nic nie powinno pytać bazy w kółko — stąd health check bez bazy.
+- **Zadanie przypomnień (krok 6)** woła api co 15 minut, więc api prawie nie zasypia (to nadal jedna usługa, mieści się w 750 godzinach), a każdy przebieg budzi Neona, który zasypia dopiero po 5 minutach. Baza działa wtedy mniej więcej jedną trzecią doby. Sprawdzaj zużycie w **Billing / Usage**; gdyby limit się kończył, zmień `cron` w `reminders.yml` na rzadszy (np. `*/30 * * * *`) — przypomnienia będą wtedy przychodzić z większym opóźnieniem.
 - **Opcjonalnie, żeby api nie zasypiało** (np. na czas oceny): w [UptimeRobot](https://uptimerobot.com) albo [Better Stack](https://betterstack.com) monitor HTTP(S) co 5 minut na `https://ev-charging-planne.onrender.com/api/health/live`, z powiadomieniem mailem. Ten adres nie dotyka bazy, więc Neon dalej zasypia. **Nie** monitoruj tak `/api/health` — budziłby bazę co 5 minut i zużył limit Neona.
 
 ## Podglądy (preview deployments)
@@ -152,6 +189,9 @@ Każdy start kontenera api to `node dist/database/migrate.js && exec node dist/m
 | Render: wdrożenie kończy się przekroczeniem czasu health checku | Api nie słucha na porcie z `PORT` albo `/api/health/live` nie odpowiada — sprawdź logi startu. |
 | Push na `main` nie wdraża api | CI na tym commicie nie przeszło (`checksPass`) albo commit nie zmienia plików z `buildFilter` w `render.yaml`. Ręcznie: **Manual Deploy**. |
 | Build na Vercelu: `ERR_PNPM_OUTDATED_LOCKFILE` | `pnpm-lock.yaml` nie pasuje do `package.json` — uruchom lokalnie `pnpm install` i wypchnij lockfile. |
+| **Actions → Reminders** kończy się błędem `401` | `CRON_SECRET` w GitHubie i w Renderze się różnią albo w Renderze go nie ma (krok 6). Po zmianie w Renderze poczekaj na ponowne wdrożenie. |
+| **Actions → Reminders** kończy się przekroczeniem czasu albo `502` | Render budził usługę dłużej niż kilka prób `curl` albo api nie działa — sprawdź **Logs** w Renderze. Następny przebieg wyśle zaległe przypomnienia. |
+| Przypomnienia nie przychodzą, a zadanie kończy się sukcesem | `"sent":0` — nie było przypomnień do wysłania: sprawdź w Moich rezerwacjach linię „Przypomnienie …” i w Moim koncie, czy powiadomienia są włączone. `"failed":` więcej niż 0 — w logach api `Reminder of reservation … not sent: …`: zwykle tryb testowy Resend i adres inny niż właściciela konta (krok 6.1) albo zły `RESEND_API_KEY`. Bez `RESEND_API_KEY` api tylko zapisuje w logach `Not sent (no RESEND_API_KEY): …` i liczy takie przypomnienie jako wysłane. |
 | Strona działa, ale lista ładowarek jest pusta | Nie był uruchomiony seed (krok 4). |
 | „Wejdź na konto demo”: `404 NOT_FOUND`, „The demo account is not set up.” | Nie był uruchomiony seed (krok 4). |
 

@@ -1,0 +1,50 @@
+# Sends the due reservation reminders (D-192, docs/DEPLOYMENT.md, step 6). The API has no scheduler
+# of its own: on Render's free plan it sleeps when idle, so the timer lives here and wakes it.
+name: Reminders
+
+on:
+  schedule:
+    # GitHub starts scheduled runs late at busy times, so a reminder can come up to ~15 minutes
+    # (plus that delay) after its time; the run sends everything that is due by then.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+# A run that is still waiting for Render to wake up is not doubled by the next one.
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  run:
+    name: Send due reminders
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      # The Render service's own address: the job needs no session, so it skips Vercel's proxy.
+      API_ORIGIN: ${{ vars.API_ORIGIN || 'https://ev-charging-planne.onrender.com' }}
+    steps:
+      - name: Call the reminders endpoint
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::The CRON_SECRET secret is not set, so no reminders are sent (docs/DEPLOYMENT.md, step 6)."
+            exit 0
+          fi
+          # Retries cover a sleeping service that times out or answers 502/503 while it wakes up
+          # (a 401 is not retried). A repeated call cannot send a reminder twice: each one is
+          # claimed in the database before it goes out.
+          if ! body=$(curl --silent --show-error --fail-with-body \
+            --retry 4 --retry-connrefused --retry-delay 20 --max-time 90 \
+            -X POST "$API_ORIGIN/api/internal/reminders/run" \
+            -H "X-Cron-Secret: $CRON_SECRET" \
+            -H 'Content-Type: application/json' \
+            --data '{}'); then
+            echo "$body"
+            exit 1
+          fi
+          echo "$body"
+          if echo "$body" | grep -Eq '"failed":[1-9]'; then
+            echo "::warning::Some reminders were not sent; the next run tries again. Details are in the API logs."
+          fi

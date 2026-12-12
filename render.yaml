@@ -40,3 +40,10 @@ services:
       # The web app's Vercel address, e.g. https://<project>.vercel.app
       - key: CORS_ORIGIN
         sync: false
+      # E-mail reminders (docs/DEPLOYMENT.md, step 6). Without RESEND_API_KEY e-mails are only
+      # logged; without CRON_SECRET the reminders endpoint refuses every call.
+      - key: RESEND_API_KEY
+        sync: false
+      # The same value as the CRON_SECRET secret of the GitHub repository.
+      - key: CRON_SECRET
+        sync: false
