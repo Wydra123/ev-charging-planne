@@ -1,4 +1,4 @@
-import { Calendar, ChartPie, List, type LucideIcon, User, Zap } from 'lucide-react';
+import { Calendar, ChartPie, List, LogIn, type LucideIcon, User, Zap } from 'lucide-react';
 
 import type pl from '@/i18n/pl.json';
 
@@ -19,5 +19,8 @@ export const MAIN_NAV: readonly NavItem[] = [
   { to: '/reservations', label: 'reservations', icon: List, end: true },
 ];
 
-/** Listed in the menu only: on wide screens the account is the avatar in the header (T5.4a). */
+/** Not in the main navigation: the header has the avatar, and the menu lists it last. */
 export const ACCOUNT_NAV: NavItem = { to: '/account', label: 'account', icon: User };
+
+/** In the menu instead of the account for a guest; the header adds the page to come back to. */
+export const SIGN_IN_NAV: NavItem = { to: '/login', label: 'signIn', icon: LogIn };

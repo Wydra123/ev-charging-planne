@@ -22,6 +22,38 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
+
+  /* The sign-in screen's picture (T5.4a): turbines, the flow of energy, the charger, the sun. */
+  --animate-turbine: turbine 3s linear infinite;
+  --animate-flow: flow 1s linear infinite;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+  --animate-ripple: ripple 2.4s ease-out infinite;
+
+  @keyframes turbine {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+  @keyframes glow {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes ripple {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.6;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
 }
 
 /*
@@ -119,5 +151,14 @@
   /* As in the design: a 3 px outline 2 px away from the control, in every theme. */
   :focus-visible {
     @apply outline-3 outline-offset-2 outline-ring;
+  }
+  /* As in the design: no animations for those who ask their system for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }

@@ -14,11 +14,15 @@ const buttonVariants = cva(
       variant: {
         /** The main action of a screen, e.g. „Zarezerwuj to okno”. */
         default: 'bg-cta font-bold text-cta-ink hover:bg-cta/85',
+        /** A form's own action, e.g. „Zaloguj się”. */
+        primary: 'bg-primary font-bold text-primary-foreground hover:bg-primary/85',
         /** A secondary action, e.g. „Pokaż ten dzień”. */
         outline: 'border border-line bg-transparent font-semibold text-ink hover:bg-chip',
       },
       size: {
         default: 'min-h-12 px-5 text-base',
+        /** The full-width buttons of a form card, e.g. the sign-in screen. */
+        lg: 'min-h-13 px-6 text-base',
         sm: 'min-h-11 px-4 text-[15px]',
         icon: 'size-11 rounded-md',
       },

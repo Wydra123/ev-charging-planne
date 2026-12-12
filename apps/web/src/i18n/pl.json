@@ -1,6 +1,7 @@
 {
   "app": {
-    "homeLink": "EV Charging Planner — strona główna"
+    "homeLink": "EV Charging Planner — strona główna",
+    "name": "EV Charging Planner"
   },
   "nav": {
     "label": "Główna nawigacja",
@@ -9,13 +10,11 @@
     "window": "Okno ładowania",
     "newReservation": "Rezerwacja",
     "reservations": "Moje rezerwacje",
-    "account": "Moje konto"
+    "account": "Moje konto",
+    "signIn": "Zaloguj się"
   },
   "language": {
     "label": "Język"
-  },
-  "pages": {
-    "login": "Zaloguj się"
   },
   "notFound": {
     "eyebrow": "Błąd 404",
@@ -36,5 +35,65 @@
     "description": "Sprawdź połączenie z internetem albo spróbuj ponownie za chwilę.",
     "retry": "Spróbuj ponownie",
     "reconnecting": "Łączenie…"
+  },
+  "login": {
+    "about": "O aplikacji",
+    "scene": "Wiatraki i słońce zasilają ładowarkę, do której podłączone jest auto",
+    "tagline": "Ładuj wtedy, gdy wieje i świeci.",
+    "intro": "Prognoza miksu energetycznego UK, najczystsze okna ładowania i rezerwacje ładowarek w jednym miejscu.",
+    "formLabel": "Logowanie",
+    "signIn": "Zaloguj się",
+    "signingIn": "Logowanie…",
+    "register": "Załóż konto",
+    "registering": "Zakładanie konta…",
+    "lead": "Konto jest potrzebne do rezerwowania ładowarek i podglądu własnych rezerwacji.",
+    "modes": "Logowanie lub rejestracja",
+    "loginTab": "Logowanie",
+    "registerTab": "Rejestracja",
+    "firstName": "Imię",
+    "firstNamePlaceholder": "np. Ola",
+    "email": "E-mail",
+    "emailPlaceholder": "ty@przyklad.pl",
+    "password": "Hasło",
+    "newPasswordPlaceholder": "min. 8 znaków",
+    "show": "Pokaż",
+    "hide": "Ukryj",
+    "showPassword": "Pokaż hasło",
+    "hidePassword": "Ukryj hasło",
+    "passwordRules": {
+      "title": "Wymagania hasła",
+      "length": "co najmniej {{min}} znaków",
+      "uppercase": "wielka litera",
+      "digit": "cyfra",
+      "special": "znak specjalny",
+      "met": "(spełnione)",
+      "unmet": "(jeszcze nie)"
+    },
+    "or": "albo",
+    "demo": "Wejdź na konto demo",
+    "demoPending": "Otwieranie konta demo…",
+    "demoNote": "Konto demo ma przykładowe rezerwacje, które możesz swobodnie anulować.",
+    "continueAsGuest": "Miks energii i okno ładowania działają bez logowania — przejdź dalej",
+    "errors": {
+      "email": "Podaj poprawny adres e-mail.",
+      "password": "Podaj hasło.",
+      "firstName": "Podaj imię (do 50 znaków).",
+      "passwordRules": "Hasło nie spełnia jeszcze wszystkich wymagań.",
+      "passwordTooLong": "Hasło może mieć najwyżej {{max}} znaków.",
+      "invalidCredentials": "Nieprawidłowy e-mail lub hasło. Spróbuj jeszcze raz.",
+      "emailTaken": "Konto z tym adresem e-mail już istnieje. Zaloguj się.",
+      "demoUnavailable": "Konto demo jest chwilowo niedostępne.",
+      "connection": "Nie możemy połączyć się z serwerem. Spróbuj ponownie za chwilę.",
+      "generic": "Coś poszło nie tak. Spróbuj ponownie."
+    }
+  },
+  "account": {
+    "session": {
+      "title": "Sesja",
+      "description": "Wylogujesz się na tym urządzeniu.",
+      "logout": "Wyloguj się",
+      "loggingOut": "Wylogowywanie…",
+      "error": "Nie udało się wylogować. Spróbuj ponownie."
+    }
   }
 }

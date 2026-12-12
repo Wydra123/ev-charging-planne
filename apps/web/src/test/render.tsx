@@ -1,15 +1,20 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
+import { createQueryClient } from '@/app/query-client';
 import { routes } from '@/app/routes';
 
-/** Renders with a fresh query client per test; no retries, so error states appear at once. */
+/**
+ * Renders with a fresh query client per test: the app's own (it forgets an ended session), but
+ * without retries, so error states appear at once.
+ */
 export function renderWithProviders(ui: ReactElement): RenderResult {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = createQueryClient();
+  queryClient.setDefaultOptions({ queries: { retry: false } });
   return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 }
 

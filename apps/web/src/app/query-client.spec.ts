@@ -1,8 +1,49 @@
 import { describe, expect, it } from 'vitest';
 
+import { ME_QUERY_KEY } from '@/features/account/use-me';
 import { ApiError, NetworkError } from '@/lib/api/errors';
+import { KASIA } from '@/test/accounts';
 
-import { shouldRetry } from './query-client';
+import { createQueryClient, shouldRetry } from './query-client';
+
+describe('createQueryClient', () => {
+  const sessionEnded = new ApiError(401, 'UNAUTHENTICATED', 'Sign in to continue.');
+
+  it('forgets the account when a query is refused for want of a session', async () => {
+    const queryClient = createQueryClient();
+    queryClient.setQueryData(ME_QUERY_KEY, KASIA);
+
+    await queryClient
+      .fetchQuery({ queryKey: ['reservations'], queryFn: () => Promise.reject(sessionEnded) })
+      .catch(() => undefined);
+
+    expect(queryClient.getQueryData(ME_QUERY_KEY)).toBeNull();
+  });
+
+  it('forgets the account when a change is refused for want of a session', async () => {
+    const queryClient = createQueryClient();
+    queryClient.setQueryData(ME_QUERY_KEY, KASIA);
+    const mutation = queryClient
+      .getMutationCache()
+      .build(queryClient, { mutationFn: () => Promise.reject(sessionEnded) });
+
+    await mutation.execute(undefined).catch(() => undefined);
+
+    expect(queryClient.getQueryData(ME_QUERY_KEY)).toBeNull();
+  });
+
+  it('keeps the account after any other error', async () => {
+    const queryClient = createQueryClient();
+    queryClient.setQueryData(ME_QUERY_KEY, KASIA);
+    const notFound = new ApiError(404, 'NOT_FOUND', 'No such reservation.');
+
+    await queryClient
+      .fetchQuery({ queryKey: ['reservation'], queryFn: () => Promise.reject(notFound) })
+      .catch(() => undefined);
+
+    expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(KASIA);
+  });
+});
 
 describe('shouldRetry', () => {
   it.each([

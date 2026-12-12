@@ -3,17 +3,21 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router';
 
+import { loginPath } from '@/features/account/next-path';
+import { useMe } from '@/features/account/use-me';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/shared/ui/logo';
 
+import { AccountEntry } from './account-entry';
 import { LanguageSwitch } from './language-switch';
-import { ACCOUNT_NAV, MAIN_NAV, type NavItem } from './nav-items';
+import { ACCOUNT_NAV, MAIN_NAV, type NavItem, SIGN_IN_NAV } from './nav-items';
 import { useScrolled } from './use-scrolled';
 
 export function AppHeader() {
   const { t } = useTranslation();
   const scrolled = useScrolled();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const { data: me } = useMe();
   const menuId = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -22,6 +26,9 @@ export function AppHeader() {
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const menuOpen = menuOpenOn === pathname;
   const closeMenu = () => setMenuOpenOn(null);
+  // The menu ends with the account, or with signing in for a guest; nothing until it is known.
+  const accountItem =
+    me === null ? { ...SIGN_IN_NAV, to: loginPath(`${pathname}${search}`) } : me && ACCOUNT_NAV;
 
   useEffect(() => {
     if (!menuOpen) {
@@ -72,6 +79,7 @@ export function AppHeader() {
 
         <div className="ml-auto flex items-center gap-2.5">
           <LanguageSwitch variant="short" className="hidden desktop:flex" />
+          <AccountEntry />
           <button
             ref={menuButton}
             type="button"
@@ -98,7 +106,7 @@ export function AppHeader() {
       >
         <div className="mx-auto flex max-w-[1200px] flex-col gap-3.5 px-5 pt-3 pb-5">
           <nav aria-label={t('nav.menu')} className="flex flex-col gap-1">
-            {[...MAIN_NAV, ACCOUNT_NAV].map((item) => (
+            {[...MAIN_NAV, ...(accountItem ? [accountItem] : [])].map((item) => (
               <MenuLink key={item.to} item={item} onClick={closeMenu} />
             ))}
           </nav>

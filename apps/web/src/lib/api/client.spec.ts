@@ -72,6 +72,25 @@ describe('apiFetch', () => {
     });
   });
 
+  it('marks a change without a body as JSON too, and a read not at all', async () => {
+    const types: Record<string, string | null> = {};
+    server.use(
+      http.post(apiUrl('/api/auth/logout'), ({ request }) => {
+        types.logout = request.headers.get('Content-Type');
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.get(apiUrl('/api/health'), ({ request }) => {
+        types.health = request.headers.get('Content-Type');
+        return HttpResponse.json(HEALTH);
+      }),
+    );
+
+    await apiFetch('/api/auth/logout', { method: 'POST' });
+    await apiFetch('/api/health', { schema: HealthResponseSchema });
+
+    expect(types).toEqual({ logout: 'application/json', health: null });
+  });
+
   it('returns nothing for an answer without content', async () => {
     server.use(
       http.delete(apiUrl('/api/reservations/42'), () => new HttpResponse(null, { status: 204 })),

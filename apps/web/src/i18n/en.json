@@ -1,6 +1,7 @@
 {
   "app": {
-    "homeLink": "EV Charging Planner — home"
+    "homeLink": "EV Charging Planner — home",
+    "name": "EV Charging Planner"
   },
   "nav": {
     "label": "Main navigation",
@@ -9,13 +10,11 @@
     "window": "Charging window",
     "newReservation": "New reservation",
     "reservations": "My reservations",
-    "account": "My account"
+    "account": "My account",
+    "signIn": "Sign in"
   },
   "language": {
     "label": "Language"
-  },
-  "pages": {
-    "login": "Sign in"
   },
   "notFound": {
     "eyebrow": "Error 404",
@@ -36,5 +35,65 @@
     "description": "Check your internet connection or try again in a moment.",
     "retry": "Try again",
     "reconnecting": "Connecting…"
+  },
+  "login": {
+    "about": "About the app",
+    "scene": "Wind turbines and the sun power a charger with a car plugged in",
+    "tagline": "Charge when the wind blows and the sun shines.",
+    "intro": "The UK energy mix forecast, the cleanest charging windows and charger reservations in one place.",
+    "formLabel": "Sign in",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "register": "Create account",
+    "registering": "Creating account…",
+    "lead": "You need an account to reserve chargers and see your reservations.",
+    "modes": "Sign in or create an account",
+    "loginTab": "Sign in",
+    "registerTab": "Create account",
+    "firstName": "First name",
+    "firstNamePlaceholder": "e.g. Olivia",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "newPasswordPlaceholder": "at least 8 characters",
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passwordRules": {
+      "title": "Password requirements",
+      "length": "at least {{min}} characters",
+      "uppercase": "an uppercase letter",
+      "digit": "a digit",
+      "special": "a special character",
+      "met": "(done)",
+      "unmet": "(not yet)"
+    },
+    "or": "or",
+    "demo": "Try the demo account",
+    "demoPending": "Opening the demo account…",
+    "demoNote": "The demo account has sample reservations you are free to cancel.",
+    "continueAsGuest": "The energy mix and the charging window work without an account — continue",
+    "errors": {
+      "email": "Enter a valid email address.",
+      "password": "Enter your password.",
+      "firstName": "Enter your first name (up to 50 characters).",
+      "passwordRules": "The password does not meet all the requirements yet.",
+      "passwordTooLong": "The password can have at most {{max}} characters.",
+      "invalidCredentials": "Wrong email or password. Please try again.",
+      "emailTaken": "An account with this email already exists. Sign in instead.",
+      "demoUnavailable": "The demo account is not available right now.",
+      "connection": "We can’t connect to the server. Please try again in a moment.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "account": {
+    "session": {
+      "title": "Session",
+      "description": "You will be signed out on this device.",
+      "logout": "Sign out",
+      "loggingOut": "Signing out…",
+      "error": "Could not sign out. Please try again."
+    }
   }
 }

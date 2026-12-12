@@ -18,7 +18,7 @@ async function fetchMe(signal: AbortSignal): Promise<Me | null> {
   }
 }
 
-/** Who is signed in, from `GET /api/me` (D-143); sign-in and sign-out build on it in T5.4a. */
+/** Who is signed in, from `GET /api/me` (D-143); use-session.ts signs in and out. */
 export function useMe() {
   return useQuery({ queryKey: ME_QUERY_KEY, queryFn: ({ signal }) => fetchMe(signal) });
 }

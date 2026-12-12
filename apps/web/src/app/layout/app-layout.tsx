@@ -9,7 +9,7 @@ export function AppLayout() {
     <>
       <AppHeader />
       <main className="mx-auto max-w-[1200px] px-8 pt-11 pb-16">
-        <ConnectionBanner />
+        <ConnectionBanner className="mb-8" />
         <Outlet />
       </main>
       {/* A new page starts at the top; back and forward restore where the user was. */}

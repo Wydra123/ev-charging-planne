@@ -35,8 +35,9 @@ export async function apiFetch<T>(
     signal,
     // The session is an httpOnly cookie of the API's origin; `include` sends it cross-origin.
     credentials: 'include',
-    // The API takes changes only as JSON (D-143), which a form on another site cannot send.
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    // The API takes changes only as JSON (D-143), which a form on another site cannot send, so
+    // a change says so even without a body (sign-out, the demo account; D-152).
+    headers: method === 'GET' ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 

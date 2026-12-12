@@ -1,5 +1,8 @@
 import type { RouteObject } from 'react-router';
 
+import { LoginPage } from '@/features/account/login/login-page';
+import { RequireSession } from '@/features/account/require-session';
+import { SessionCard } from '@/features/account/session-card';
 import { HealthStatus } from '@/features/health/health-status';
 
 import { AppLayout } from './layout/app-layout';
@@ -21,19 +24,26 @@ export const routes: RouteObject[] = [
         ),
       },
       { path: 'window', element: <PagePlaceholder title="nav.window" /> },
-      { path: 'reservations', element: <PagePlaceholder title="nav.reservations" /> },
-      { path: 'reservations/new', element: <PagePlaceholder title="nav.newReservation" /> },
-      { path: 'account', element: <PagePlaceholder title="nav.account" /> },
+      {
+        // Reservations and the account need a session (D-143); the mix and the window do not.
+        element: <RequireSession />,
+        children: [
+          { path: 'reservations', element: <PagePlaceholder title="nav.reservations" /> },
+          { path: 'reservations/new', element: <PagePlaceholder title="nav.newReservation" /> },
+          {
+            path: 'account',
+            element: (
+              // The design's „Sesja” card; the rest of the screen comes in T5.12a.
+              <PagePlaceholder title="nav.account">
+                <SessionCard />
+              </PagePlaceholder>
+            ),
+          },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  {
-    // A full screen of its own in the design, without the app's header.
-    path: 'login',
-    element: (
-      <main className="p-8">
-        <PagePlaceholder title="pages.login" />
-      </main>
-    ),
-  },
+  // A full screen of its own in the design, without the app's header.
+  { path: 'login', element: <LoginPage /> },
 ];

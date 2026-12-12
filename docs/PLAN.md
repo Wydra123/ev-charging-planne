@@ -216,7 +216,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T5.4** Klient API: wrapper na `fetch` parsujący odpowiedzi schematami z shared, `ApiError` z `code`, `credentials: 'include'` (ciasteczko sesji), `QueryClientProvider`; przenieść na niego `useHealth` i `useMe` (T5.2). Testy (parsowanie, mapowanie błędu). (D-31, D-143)
   Commit: `feat(web): add typed api client`
 
-- [ ] **T5.4a** Sesja w web: na hooku `useMe` z T5.2 (`GET /api/me`), ekran `/login` według projektu (logowanie, rejestracja, „Wejdź na konto demo”, „przejdź dalej bez logowania”), wylogowanie, przejście do rezerwacji wymaga sesji (401 → `/login?next=…`, po zalogowaniu powrót). Testy (MSW). (D-143, D-146)
+- [x] **T5.4a** Sesja w web: na hooku `useMe` z T5.2 (`GET /api/me`), ekran `/login` według projektu (logowanie, rejestracja, „Wejdź na konto demo”, „przejdź dalej bez logowania”), wylogowanie, przejście do rezerwacji wymaga sesji (401 → `/login?next=…`, po zalogowaniu powrót). Testy (MSW). (D-143, D-146)
   Commit: `feat(web): add login and session handling`
 
 - [x] **T5.5** Brak połączenia z API: baner „Nie możemy połączyć się z serwerem” zamiast pustego ekranu, ponowienia przez TanStack Query. (D-50)
@@ -230,6 +230,9 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - [ ] **T5.8** Widok okna: wybór 1–6 h (przyciski segmentowe), karta wyniku (start, koniec, czas trwania, % czystej energii; czas lokalny + UK, gdy różny), stany `INSUFFICIENT_DATA` i błędu. Testy. (R-FE-2, D-32)
   Commit: `feat(web): find best charging window`
+
+- [ ] **T5.8a** Chipy z danymi na panelu logowania (projekt `Login`): „Teraz X% czystej energii” i „Najczystsze okno: czw 03:00–06:00”, na hookach miksu i okna z T5.6/T5.8. Api nie podaje udziału czystej energii „teraz” (tylko średnie dni i najlepsze okno) — źródło pierwszego chipu do rozstrzygnięcia przy zadaniu. (D-164)
+  Commit: `feat(web): show live figures on login screen`
 
 - [ ] **T5.9** Formularz rezerwacji: wybór ładowarki (nazwa + miasto), data, godzina co 30 min, 1–6 h; walidacja schematem z shared; toast sukcesu; błędy po `code` przetłumaczone, dla `SLOT_TAKEN` z kolidującym przedziałem. Testy (w tym komunikat 409). (R-FE-3, R-FE-6)
   Commit: `feat(web): create reservations`
@@ -346,3 +349,4 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - (T5.1, 2026-12-12) Linia „API: ok · DB: ok” (`HealthStatus`) jest na razie na tymczasowej stronie `/`, bo checkpoint w `docs/DEPLOYMENT.md` (krok „7. Checkpoint”) na niej polega. W T5.6 ekran miksu zastąpi tę stronę — wtedy trzeba zmienić checkpoint (np. na „widać karty 3 dni”) albo przenieść status w inne miejsce.
 - (T5.3, 2026-12-12) Testy web drukują `Not implemented: Window's scrollTo() method` (jsdom nie ma `scrollTo`, a woła je `ScrollRestoration` z T5.1). Testy przechodzą, to tylko szum w wyniku. Poprawka: atrapa `window.scrollTo = () => {}` w `apps/web/src/test/setup.ts`. → **Rozwiązane w T5.3** (atrapa w `setup.ts`).
 - (T5.3, 2026-12-12) Pojedyncze `pnpm test` padło na `EBUSY: resource busy or locked` przy czytaniu pliku z `node_modules` (zod) — Windows/OneDrive zablokował plik w trakcie; ponowne uruchomienie przechodzi. Prawdopodobnie to samo, co jednorazowy błąd w T3.21. Jak przy T2.10: pomaga „Zawsze zachowuj na tym urządzeniu” dla folderu repo albo trzymanie repo poza OneDrive.
+- (T5.4a, 2026-12-12) Jedno z pięciu uruchomień `pnpm test` z katalogu głównego (api i web równolegle) dało 2 błędy w api (`energy.controller.spec`, `health.controller.spec`), których kodu zadanie nie dotyka; osobno i w kolejnych przebiegach przechodzą. Przyczyny nie złapałem — prawdopodobnie limit czasu pod obciążeniem, jak test logowania w web, który z tego powodu wypełnia pola wklejaniem zamiast pisania znak po znaku. Gdyby wracało: podnieść `testTimeout` w api albo uruchamiać pakiety po kolei.
