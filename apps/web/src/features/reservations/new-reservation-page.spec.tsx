@@ -1,5 +1,5 @@
 import type { BestWindowResponse, Booking, ErrorCode, Reservation } from '@ev/shared';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,18 +43,34 @@ function reservationOf(body: { chargerId: string; start: string; hours: number }
   };
 }
 
-/** Answers `POST /api/reservations` and keeps the bodies it got. */
+/**
+ * Answers `POST /api/reservations` and keeps the bodies it got; `GET` lists what was made, for the
+ * confirmation the form leads to.
+ */
 function serveReservations(answer?: () => Response): unknown[] {
   const bodies: unknown[] = [];
+  const made: Reservation[] = [];
   server.use(
     http.post(apiUrl('/api/reservations'), async ({ request }) => {
       const body = (await request.json()) as Parameters<typeof reservationOf>[0];
       bodies.push(body);
-      return answer?.() ?? HttpResponse.json(reservationOf(body), { status: 201 });
+      const refusal = answer?.();
+      if (refusal) {
+        return refusal;
+      }
+      const reservation = reservationOf(body);
+      made.push(reservation);
+      return HttpResponse.json(reservation, { status: 201 });
     }),
+    http.get(apiUrl('/api/reservations'), () => HttpResponse.json(made)),
   );
   return bodies;
 }
+
+const submitButton = () => screen.getByRole('button', { name: /^Zarezerwuj/ });
+
+/** What the confirmation after booking says first. */
+const confirmation = () => screen.findByRole('heading', { name: 'Ładowarka czeka na Ciebie' });
 
 /** Answers `GET /api/chargers/:id/bookings` with what `bookings()` gives now; keeps the URLs. */
 function serveBookings(bookings: () => Booking[]): URL[] {
@@ -179,27 +195,26 @@ describe('NewReservationPage', () => {
     expect(options.find((option) => option.text === '14:00')).toBeEnabled();
   });
 
-  it('books the picked term and confirms it with a toast', async () => {
+  it('books the picked term and opens its confirmation (D-196)', async () => {
     const bodies = serveReservations();
     const { user, router } = await renderForm();
 
+    expect(screen.getByText('Auto czeka — uzupełnij termin')).toBeVisible();
+    expect(submitButton()).toHaveAccessibleName('Zarezerwuj');
     await fillIn(user);
     expect(
       screen.getByText('czw., 10.12 · 03:00–06:00 · 3 h · BRS-01 · Bristol, Temple Meads'),
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+    expect(screen.getByText('Gotowe do podłączenia')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Zarezerwuj i podłącz' }));
 
-    expect(await screen.findByText('Zarezerwowano')).toBeVisible();
-    expect(screen.getByText('BRS-01 · czw., 10.12, 03:00–06:00 czasu UK')).toBeVisible();
+    expect(await confirmation()).toBeVisible();
+    expect(router.state.location.pathname).toBe(
+      '/reservations/9d2e7c1a-4b3f-4a5e-8c6d-0e1f2a3b4c5d/confirmed',
+    );
     expect(bodies).toEqual([
       { chargerId: BRISTOL.id, start: '2026-12-10T03:00:00.000Z', hours: 3, remind: true },
     ]);
-    // The same term cannot be booked twice: the start is to be picked again.
-    expect(startSelect()).toHaveValue('');
-    expect(screen.getByText('Wybierz jeszcze: godzinę')).toBeVisible();
-
-    await user.click(screen.getByRole('button', { name: 'Moje rezerwacje' }));
-    expect(router.state.location.pathname).toBe('/reservations');
   });
 
   it('says when the reminder goes out, and books without one when it is unticked', async () => {
@@ -222,9 +237,9 @@ describe('NewReservationPage', () => {
 
     await user.click(reminder);
     expect(screen.getByText('Bez przypomnienia.')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+    await user.click(submitButton());
 
-    await screen.findByText('Zarezerwowano');
+    await confirmation();
     expect(bodies).toEqual([expect.objectContaining({ remind: false })]);
   });
 
@@ -250,16 +265,20 @@ describe('NewReservationPage', () => {
     const { user } = await renderForm();
 
     await fillIn(user);
-    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+    await user.click(submitButton());
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Ten termin jest już zajęty');
     expect(alert).toHaveTextContent(
       'BRS-01 ma już rezerwację czw., 10.12, 04:00–06:00 czasu UK. Wybierz inną godzinę albo inną ładowarkę.',
     );
+    // The car stays away from the charger until another term is picked.
+    expect(screen.getByText('Ten termin nie jest dostępny')).toBeVisible();
+    expect(submitButton()).toHaveAccessibleName('Zarezerwuj');
 
     await user.selectOptions(startSelect(), '06:00');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Gotowe do podłączenia')).toBeVisible();
   });
 
   it.each<[ErrorCode, number, string]>([
@@ -273,7 +292,7 @@ describe('NewReservationPage', () => {
     const { user } = await renderForm();
 
     await fillIn(user);
-    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+    await user.click(submitButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(title);
   });
@@ -285,7 +304,7 @@ describe('NewReservationPage', () => {
     expect(
       screen.getByText('Wybierz jeszcze: ładowarkę, dzień, czas trwania, godzinę'),
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+    await user.click(submitButton());
 
     expect(await screen.findByText('Wybierz ładowarkę.')).toBeVisible();
     expect(screen.getByText('Wybierz dzień.')).toBeVisible();
@@ -458,15 +477,19 @@ describe('availability calendar', () => {
     expect(block('14:00–17:00')).toHaveTextContent('Wybrany (zajęty)');
   });
 
-  it('shows a new reservation as the visitor’s own right after booking it', async () => {
+  it('shows a new reservation as the visitor’s own back in the form after booking it', async () => {
     let bookings: Booking[] = [];
     serveBookings(() => bookings);
     serveReservations();
-    const { user } = await renderForm();
+    const { user, router } = await renderForm();
 
     await fillIn(user);
     bookings = [{ start: '2026-12-10T03:00:00Z', end: '2026-12-10T06:00:00Z', mine: true }];
-    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+    await user.click(submitButton());
+    await confirmation();
+    await act(() => router.navigate(-1));
+    await user.click(await screen.findByRole('radio', { name: /Temple Meads/ }));
+    await user.click(screen.getByRole('button', { name: 'czwartek, 10 grudnia' }));
 
     expect(await screen.findByText('Twoja')).toBeVisible();
     expect(block('03:00–06:00')).toHaveTextContent('Twoja');
@@ -530,11 +553,11 @@ describe('cleanest free window', () => {
     expect(block('03:00–06:00')).toHaveTextContent('Wybrany');
   });
 
-  it('moves past a new reservation right after booking it', async () => {
+  it('moves past a new reservation, back in the form after booking it', async () => {
     let free = bestWindow(3);
     serveFreeWindow(() => free);
     serveReservations();
-    const { user } = await renderForm();
+    const { user, router } = await renderForm();
 
     await fillIn(user);
     free = {
@@ -547,7 +570,11 @@ describe('cleanest free window', () => {
         cleanShare: 70.65,
       },
     };
-    await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+    await user.click(submitButton());
+    await confirmation();
+    await act(() => router.navigate(-1));
+    await user.click(await screen.findByRole('radio', { name: /Temple Meads/ }));
+    await user.click(screen.getByRole('button', { name: '3 h' }));
 
     await vi.waitFor(async () =>
       expect(await useButton()).toHaveAccessibleDescription(

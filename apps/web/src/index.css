@@ -32,6 +32,9 @@
   --animate-flow: flow 1s linear infinite;
   --animate-glow: glow 2.4s ease-in-out infinite;
   --animate-ripple: ripple 2.4s ease-out infinite;
+  /* The reservation's confirmation (T7.16): rings around the sun and the plug, the car's glow. */
+  --animate-ring: ring 1.2s ease-out infinite;
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
 
   /* The mix (T5.6): the donut pops in with a quarter turn, the fuel bars grow from the left. */
   --animate-pop: pop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -69,6 +72,21 @@
   @keyframes glow {
     50% {
       opacity: 0.35;
+    }
+  }
+  @keyframes ring {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.12;
     }
   }
   @keyframes ripple {

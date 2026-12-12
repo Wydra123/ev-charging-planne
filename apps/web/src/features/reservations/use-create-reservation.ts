@@ -1,4 +1,4 @@
-import { type CreateReservationRequest, ReservationSchema } from '@ev/shared';
+import { type CreateReservationRequest, type Reservation, ReservationSchema } from '@ev/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api/client';
@@ -16,8 +16,14 @@ export function useCreateReservation() {
     mutationFn: (body: CreateReservationRequest) =>
       apiFetch('/api/reservations', { method: 'POST', body, schema: ReservationSchema }),
     onSuccess: (reservation) => {
+      // The confirmation screen finds the new reservation in the list at once (D-196); the list is
+      // fetched again all the same.
+      queryClient.setQueryData<Reservation[]>(
+        RESERVATIONS_QUERY_KEY,
+        (list) => list && [...list.filter((item) => item.id !== reservation.id), reservation],
+      );
       // The calendar shows the new reservation as the visitor's own, the cleanest free window moves
-      // past it and „Moje rezerwacje” lists it; the toast does not wait for any of them.
+      // past it and „Moje rezerwacje” lists it; the confirmation does not wait for any of them.
       void queryClient.invalidateQueries({ queryKey: bookingsQueryKey(reservation.charger.id) });
       void queryClient.invalidateQueries({
         queryKey: bestFreeWindowsQueryKey(reservation.charger.id),

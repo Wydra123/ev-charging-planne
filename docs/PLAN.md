@@ -315,7 +315,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.15** `.github/workflows/reminders.yml` (cron co 15 min → endpoint z sekretem) + opis w `docs/DEPLOYMENT.md` (Resend: klucz, domena lub tryb testowy). (D-195)
   Commit: `ci: schedule reminder dispatch`
 
-- [ ] **T7.16** web: ekran „Rezerwacja potwierdzona” z animacją podłączenia (`/reservations/:id/confirmed`) po „Zarezerwuj i podłącz”; `prefers-reduced-motion` → wersja statyczna.
+- [x] **T7.16** web: ekran „Rezerwacja potwierdzona” z animacją podłączenia (`/reservations/:id/confirmed`) po „Zarezerwuj i podłącz”; `prefers-reduced-motion` → wersja statyczna. (D-196)
   Commit: `feat(web): add reservation confirmed screen`
 
 - [ ] **T7.17** api: potwierdzenie przybycia — `POST /api/reservations/:id/check-in` (lokalizacja ≤ 150 m albo kod ładowarki), okno od −15 do +15 min względem startu, kod ładowarki jako czysta funkcja (HMAC, zmiana co 5 min). Testy domenowe z `FixedClock`. (D-149)

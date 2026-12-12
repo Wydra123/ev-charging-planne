@@ -251,10 +251,11 @@
     },
     "submit": "Book",
     "submitting": "Booking…",
-    "success": {
-      "title": "Booked",
-      "text": "{{charger}} · {{day}}, {{from}}–{{to}} UK time",
-      "action": "My reservations"
+    "submitPlugIn": "Book and plug in",
+    "car": {
+      "waiting": "The car is waiting — complete the term",
+      "blocked": "This term is not available",
+      "ready": "Ready to plug in"
     },
     "errors": {
       "charger": "Choose a charger.",
@@ -418,6 +419,65 @@
       "turnOn": "Turn on the e-mail reminder ({{when}})",
       "turnOff": "Turn off the e-mail reminder ({{when}})",
       "error": "The reminder couldn’t be changed. Please try again."
+    }
+  },
+  "confirmed": {
+    "title": "Reservation confirmed",
+    "loading": "Loading the reservation…",
+    "error": "We could not load the reservation.",
+    "retry": "Try again",
+    "notFound": {
+      "title": "No such reservation",
+      "text": "This reservation is not on your account. All your reservations are in My reservations."
+    },
+    "badge": {
+      "confirmed": "Reservation confirmed",
+      "cancelled": "Reservation cancelled"
+    },
+    "heading": {
+      "active": "Your charger is waiting",
+      "ended": "This reservation is over",
+      "cancelled": "This reservation is cancelled"
+    },
+    "startsIn": "Starts in",
+    "until": "Charging until",
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min"
+    },
+    "charger": "Charger",
+    "chargerValue": "{{code}} · {{city}}, {{name}} · {{power}} kW",
+    "chargerValueNoPower": "{{code}} · {{city}}, {{name}}",
+    "term": "Term (UK time)",
+    "termValue": "{{day}}, {{from}}–{{to}} · {{hours}} h",
+    "clean": "Clean energy in the window",
+    "gain": "({{gain}} pp vs right away)",
+    "cleanLater": "The forecast reaches 48 h ahead — we will show the share closer to the term.",
+    "number": "Reservation number",
+    "ics": "Add to calendar (.ics)",
+    "list": "My reservations",
+    "scene": "Animation: a car plugs into charger {{code}} and starts drawing clean energy",
+    "status": {
+      "connecting": "Connecting to charger {{code}}…",
+      "plugging": "Plugging in the cable…",
+      "connected": "Connected",
+      "upcoming": "Connected · energy flows {{when}}",
+      "at": "at {{time}}",
+      "on": "on {{day}} at {{time}}",
+      "ongoing": "Connected · energy flows until {{time}}",
+      "ended": "Charging finished",
+      "cancelled": "Reservation cancelled"
+    },
+    "steps": {
+      "reservation": "Reservation",
+      "plugIn": "Plug-in",
+      "charging": "Charging {{from}}–{{to}}"
+    },
+    "battery": {
+      "waiting": "Waiting…",
+      "connected": "Connected",
+      "ready": "Ready to charge"
     }
   },
   "fuels": {

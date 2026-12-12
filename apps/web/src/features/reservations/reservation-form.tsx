@@ -7,22 +7,21 @@ import {
   type Reservation,
 } from '@ev/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Zap } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import { toast } from 'sonner';
 import type { z } from 'zod';
 
 import { useMe } from '@/features/account/use-me';
-import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 import { useNow } from '@/features/energy/use-now';
-import { useFormat } from '@/i18n/format';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 
 import { AvailabilityCalendar } from './availability-calendar';
 import { BestFreeWindowTip } from './best-free-window-tip';
+import { type CarReadiness, CarReady } from './car-ready';
 import { ChargerFinder } from './charger-finder';
 import { ChargerList } from './charger-list';
 import { ChargerMap } from './charger-map';
@@ -33,7 +32,6 @@ import { reservationProblem } from './reservation-problem';
 import { ReminderChoice } from './reminder-choice';
 import { ReservationSummary } from './reservation-summary';
 import { bookableDays, endOf, startSlots, ukDate } from './start-slots';
-import { termIn } from './term-in';
 import { useChargers } from './use-chargers';
 import { useCreateReservation } from './use-create-reservation';
 import { nearestChargers } from './nearest-chargers';
@@ -51,6 +49,14 @@ const ReservationFormSchema = CreateReservationRequestSchema.extend({
 
 type ReservationFormSchema = typeof ReservationFormSchema;
 
+/** Refusals that are about the term itself: the car stays grey until another one is picked. */
+const TERM_REFUSALS: ReadonlySet<ReturnType<typeof reservationProblem>['kind']> = new Set([
+  'slotTaken',
+  'past',
+  'tooFar',
+  'invalidTerm',
+]);
+
 const HOUR_OPTIONS = Array.from(
   { length: MAX_CHARGING_HOURS - MIN_CHARGING_HOURS + 1 },
   (_, index) => MIN_CHARGING_HOURS + index,
@@ -64,7 +70,6 @@ const HOUR_OPTIONS = Array.from(
  */
 export function ReservationForm() {
   const { t } = useTranslation();
-  const format = useFormat();
   const navigate = useNavigate();
   const now = useNow();
   const [params] = useSearchParams();
@@ -180,20 +185,9 @@ export function ReservationForm() {
     forgetRefusal();
   };
 
-  const confirm = (reservation: Reservation) => {
-    toast.success(t('reservation.success.title'), {
-      description: t('reservation.success.text', {
-        charger: reservation.charger.code,
-        ...termIn(format, reservation.start, reservation.end, UK_TIME_ZONE),
-      }),
-      action: {
-        label: t('reservation.success.action'),
-        onClick: () => void navigate('/reservations'),
-      },
-    });
-    // The same term cannot be booked twice; the charger and the day stay for the next one.
-    setValue('start', '');
-  };
+  // „Zarezerwuj i podłącz” leads to the confirmation with the plug-in animation (D-196).
+  const confirm = (reservation: Reservation) =>
+    void navigate(`/reservations/${reservation.id}/confirmed`);
 
   const onSubmit = handleSubmit((values) => {
     if (create.isPending) {
@@ -218,6 +212,9 @@ export function ReservationForm() {
   });
 
   const chargerField = register('chargerId', { onChange: forgetRefusal });
+  // A refusal of the term holds until the visitor picks again (`forgetRefusal`).
+  const termRefused = create.isError && TERM_REFUSALS.has(reservationProblem(create.error).kind);
+  const readiness: CarReadiness = !complete ? 'waiting' : termRefused ? 'blocked' : 'ready';
 
   return (
     <div className="flex flex-wrap items-start gap-6">
@@ -389,15 +386,26 @@ export function ReservationForm() {
           />
         )}
 
+        <CarReady readiness={readiness} />
+
         {/* aria-disabled, not disabled: pressing it while something is missing says what. */}
         <Button
           type="submit"
           variant="primary"
           size="lg"
-          aria-disabled={!complete || create.isPending}
+          aria-disabled={readiness !== 'ready' || create.isPending}
           className="aria-disabled:opacity-45"
         >
-          {create.isPending ? t('reservation.submitting') : t('reservation.submit')}
+          {create.isPending ? (
+            t('reservation.submitting')
+          ) : readiness === 'ready' ? (
+            <>
+              {t('reservation.submitPlugIn')}
+              <Zap aria-hidden="true" />
+            </>
+          ) : (
+            t('reservation.submit')
+          )}
         </Button>
       </form>
       <AvailabilityCalendar

@@ -251,10 +251,11 @@
     },
     "submit": "Zarezerwuj",
     "submitting": "Rezerwujemy…",
-    "success": {
-      "title": "Zarezerwowano",
-      "text": "{{charger}} · {{day}}, {{from}}–{{to}} czasu UK",
-      "action": "Moje rezerwacje"
+    "submitPlugIn": "Zarezerwuj i podłącz",
+    "car": {
+      "waiting": "Auto czeka — uzupełnij termin",
+      "blocked": "Ten termin nie jest dostępny",
+      "ready": "Gotowe do podłączenia"
     },
     "errors": {
       "charger": "Wybierz ładowarkę.",
@@ -418,6 +419,65 @@
       "turnOn": "Włącz przypomnienie e-mail ({{when}})",
       "turnOff": "Wyłącz przypomnienie e-mail ({{when}})",
       "error": "Nie udało się zmienić przypomnienia. Spróbuj ponownie."
+    }
+  },
+  "confirmed": {
+    "title": "Rezerwacja potwierdzona",
+    "loading": "Wczytujemy rezerwację…",
+    "error": "Nie udało się wczytać rezerwacji.",
+    "retry": "Spróbuj ponownie",
+    "notFound": {
+      "title": "Nie ma takiej rezerwacji",
+      "text": "Tej rezerwacji nie ma na Twoim koncie. Wszystkie Twoje rezerwacje są w Moich rezerwacjach."
+    },
+    "badge": {
+      "confirmed": "Rezerwacja potwierdzona",
+      "cancelled": "Rezerwacja anulowana"
+    },
+    "heading": {
+      "active": "Ładowarka czeka na Ciebie",
+      "ended": "Ta rezerwacja już minęła",
+      "cancelled": "Ta rezerwacja jest anulowana"
+    },
+    "startsIn": "Start za",
+    "until": "Ładowanie trwa do",
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min"
+    },
+    "charger": "Ładowarka",
+    "chargerValue": "{{code}} · {{city}}, {{name}} · {{power}} kW",
+    "chargerValueNoPower": "{{code}} · {{city}}, {{name}}",
+    "term": "Termin (czas UK)",
+    "termValue": "{{day}}, {{from}}–{{to}} · {{hours}} h",
+    "clean": "Czysta energia w oknie",
+    "gain": "({{gain}} pp vs od razu)",
+    "cleanLater": "Prognoza sięga 48 h naprzód — udział pokażemy bliżej terminu.",
+    "number": "Numer rezerwacji",
+    "ics": "Dodaj do kalendarza (.ics)",
+    "list": "Moje rezerwacje",
+    "scene": "Animacja: auto podłącza się do ładowarki {{code}} i zaczyna pobierać czystą energię",
+    "status": {
+      "connecting": "Łączenie z ładowarką {{code}}…",
+      "plugging": "Podłączanie kabla…",
+      "connected": "Połączono",
+      "upcoming": "Połączono · energia popłynie {{when}}",
+      "at": "o {{time}}",
+      "on": "{{day}} o {{time}}",
+      "ongoing": "Połączono · energia płynie do {{time}}",
+      "ended": "Ładowanie zakończone",
+      "cancelled": "Rezerwacja anulowana"
+    },
+    "steps": {
+      "reservation": "Rezerwacja",
+      "plugIn": "Podłączenie",
+      "charging": "Ładowanie {{from}}–{{to}}"
+    },
+    "battery": {
+      "waiting": "Oczekiwanie…",
+      "connected": "Połączono",
+      "ready": "Gotowe do ładowania"
     }
   },
   "fuels": {
