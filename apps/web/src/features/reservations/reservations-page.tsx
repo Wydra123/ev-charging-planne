@@ -11,6 +11,7 @@ import { useFormat } from '@/i18n/format';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
+import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { CancelReservationDialog } from './cancel-reservation-dialog';
 import { reservationTabs } from './my-reservations';
@@ -24,6 +25,7 @@ type Tab = 'upcoming' | 'past';
 /** `/reservations` according to the design `Moje`: the account's reservations, cancelling (R-FE-4). */
 export function ReservationsPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('reservations.title'));
   const format = useFormat();
   const now = useNow();
   const reservations = useReservations();

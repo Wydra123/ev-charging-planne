@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router';
 
 import { ConnectionBanner } from '@/app/connection/connection-banner';
 import { LanguageSwitch } from '@/app/layout/language-switch';
+import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { safeNextPath } from '../next-path';
 import { useMe } from '../use-me';
@@ -15,6 +16,7 @@ import { LoginHero } from './login-hero';
  */
 export function LoginPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('login.formLabel'));
   const { data: me } = useMe();
   const [searchParams] = useSearchParams();
 

@@ -129,9 +129,10 @@ function MonthButton({
     <button
       type="button"
       aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="flex size-11 items-center justify-center rounded-[10px] border border-line disabled:opacity-35"
+      // aria-disabled, not disabled: reaching the last month must not drop the focus on the page.
+      aria-disabled={disabled}
+      onClick={disabled ? undefined : onClick}
+      className="flex size-11 items-center justify-center rounded-[10px] border border-line aria-disabled:cursor-default aria-disabled:opacity-35"
     >
       {children}
     </button>

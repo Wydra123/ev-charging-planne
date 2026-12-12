@@ -23,7 +23,8 @@ import {
 const BLOCK_STYLES: Record<CalendarBlock['kind'], string> = {
   mine: 'bg-clean text-bg',
   busy: 'bg-busy text-busy-ink',
-  selected: 'border-2 border-dashed border-ink bg-cta-band text-ink',
+  // The CTA pair: ink on the half-transparent band was below 4.5:1 in the dark modes (T5.13).
+  selected: 'border-2 border-dashed border-ink bg-cta text-cta-ink',
 };
 
 const BLOCK_LABELS = {
@@ -240,7 +241,7 @@ export const AvailabilityCalendar = memo(function AvailabilityCalendar({
       <ul className="flex flex-wrap gap-x-4.5 gap-y-2 text-[13px] text-muted-foreground">
         <LegendItem swatch="bg-clean">{t('reservation.calendar.legend.mine')}</LegendItem>
         <LegendItem swatch="bg-busy">{t('reservation.calendar.legend.busy')}</LegendItem>
-        <LegendItem swatch="border-2 border-dashed border-ink">
+        <LegendItem swatch="border-2 border-dashed border-ink bg-cta">
           {t('reservation.calendar.legend.selected')}
         </LegendItem>
         <LegendItem swatch={cn('border border-line', HATCH)}>
@@ -279,9 +280,10 @@ function WeekButton({
     <button
       type="button"
       aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="flex size-11 items-center justify-center rounded-[10px] border border-line disabled:opacity-35"
+      // aria-disabled, not disabled: reaching the last week must not drop the focus on the page.
+      aria-disabled={disabled}
+      onClick={disabled ? undefined : onClick}
+      className="flex size-11 items-center justify-center rounded-[10px] border border-line aria-disabled:cursor-default aria-disabled:opacity-35"
     >
       {children}
     </button>

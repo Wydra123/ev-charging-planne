@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { PageHeader } from '@/shared/ui/page-header';
+import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { AppearanceCard } from './appearance-card';
 import { PersonalDataForm } from './personal-data-form';
@@ -13,6 +14,7 @@ import { useMe } from './use-me';
  */
 export function AccountPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('account.title'));
   // RequireSession renders this page only once the account is known.
   const { data: me } = useMe();
 

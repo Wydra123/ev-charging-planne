@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useFormat } from '@/i18n/format';
 import { ApiError, isConnectionError } from '@/lib/api/errors';
 import { PageHeader } from '@/shared/ui/page-header';
+import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { ForecastError, StaleNote } from '../forecast-states';
 import { HoursPicker } from './hours-picker';
@@ -14,6 +15,7 @@ const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' 
 /** The cleanest time to charge for 1–6 hours within the next 48 hours (R-FE-2). */
 export function WindowPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('nav.window'));
   const format = useFormat();
   const [hours, setHours] = useChargingHours();
   const query = useBestWindow(hours);

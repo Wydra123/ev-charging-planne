@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import pl from '@/i18n/pl.json';
@@ -100,5 +100,38 @@ describe('routes', () => {
 
     expect(router.state.location.pathname).toBe('/reservations');
     expect(await screen.findByRole('heading', { level: 1, name: 'Moje rezerwacje' })).toBeVisible();
+  });
+
+  it.each([
+    ['/', 'Miks energii'],
+    ['/window', 'Okno ładowania'],
+    ['/reservations/new', pl.reservation.title],
+    ['/reservations', 'Moje rezerwacje'],
+    ['/account', 'Moje konto'],
+    ['/no-such-page', 'Nie ma takiej strony'],
+  ])('names the browser tab after the page of %s', async (path, page) => {
+    signedInAs();
+    renderAppAt(path);
+    await screen.findByRole('heading', { level: 1 });
+
+    await waitFor(() => expect(document.title).toBe(`${page} · EV Charging Planner`));
+  });
+
+  it('names the browser tab of the login page', async () => {
+    renderAppAt('/login');
+    await screen.findByRole('heading', { level: 2, name: 'Zaloguj się' });
+
+    await waitFor(() => expect(document.title).toBe('Logowanie · EV Charging Planner'));
+  });
+
+  it('lets the keyboard skip the navigation, straight to the page', async () => {
+    const { user } = renderAppAt('/window');
+    await screen.findByRole('heading', { level: 1 });
+
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Przejdź do treści' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('main')).toHaveFocus();
   });
 });

@@ -1,7 +1,8 @@
 {
   "app": {
     "homeLink": "EV Charging Planner — strona główna",
-    "name": "EV Charging Planner"
+    "name": "EV Charging Planner",
+    "skipToContent": "Przejdź do treści"
   },
   "nav": {
     "label": "Główna nawigacja",

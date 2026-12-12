@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useFormat } from '@/i18n/format';
 import { isConnectionError } from '@/lib/api/errors';
 import { PageHeader } from '@/shared/ui/page-header';
+import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { ForecastError, StaleNote } from '../forecast-states';
 import { useEnergyMix } from '../use-energy-mix';
@@ -19,6 +20,7 @@ const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' 
 /** The home page: how clean UK electricity will be today, tomorrow and the day after (R-FE-1). */
 export function MixPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('nav.mix'));
   const format = useFormat();
   const mix = useEnergyMix();
 

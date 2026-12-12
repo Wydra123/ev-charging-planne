@@ -132,14 +132,24 @@ describe('NewReservationPage', () => {
     expect(screen.getByText('grudzień 2026')).toBeVisible();
     expect(screen.getByRole('button', { name: 'wtorek, 8 grudnia' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'środa, 9 grudnia (dziś)' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Poprzedni miesiąc' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Poprzedni miesiąc' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
 
     await user.click(screen.getByRole('button', { name: 'Następny miesiąc' }));
 
     expect(screen.getByText('styczeń 2027')).toBeVisible();
     expect(screen.getByRole('button', { name: 'piątek, 8 stycznia' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'sobota, 9 stycznia' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Następny miesiąc' })).toBeDisabled();
+    // The arrow keeps the focus that pressed it, though there is no month further.
+    expect(screen.getByRole('button', { name: 'Następny miesiąc' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Następny miesiąc' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: 'Następny miesiąc' }));
+    expect(screen.getByText('styczeń 2027')).toBeVisible();
   });
 
   it('offers the half-hours of the picked day in UK time, with those already begun closed', async () => {
@@ -347,13 +357,19 @@ describe('availability calendar', () => {
     const next = screen.getByRole('button', { name: 'Następny tydzień' });
 
     expect(screen.getByText('7–13 grudnia 2026')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Poprzedni tydzień' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Poprzedni tydzień' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     for (let week = 0; week < 4; week++) {
       await user.click(next);
     }
 
     expect(screen.getByText('4–10 stycznia 2027')).toBeVisible();
-    expect(next).toBeDisabled();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveFocus();
+    await user.click(next);
+    expect(screen.getByText('4–10 stycznia 2027')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Dziś' }));
     expect(screen.getByText('7–13 grudnia 2026')).toBeVisible();
