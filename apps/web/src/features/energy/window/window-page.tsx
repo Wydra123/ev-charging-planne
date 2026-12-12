@@ -6,9 +6,12 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { ForecastError, StaleNote } from '../forecast-states';
+import { useNow } from '../use-now';
+import { chargeNow } from './charge-now';
 import { ForecastChart } from './forecast-chart';
 import { HoursPicker } from './hours-picker';
 import { useBestWindow, useChargingHours } from './use-best-window';
+import { useEnergySlots } from './use-energy-slots';
 import { WindowResult } from './window-result';
 
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } as const;
@@ -20,6 +23,12 @@ export function WindowPage() {
   const format = useFormat();
   const [hours, setHours] = useChargingHours();
   const query = useBestWindow(hours);
+  const slots = useEnergySlots();
+  const now = useNow();
+  // Only against the window of the hours picked, not the last one shown while those load.
+  const best = query.isPlaceholderData ? undefined : query.data?.window;
+  const atOnce = slots.data ? chargeNow(slots.data.slots, hours, now) : null;
+  const comparison = best && atOnce ? { now: atOnce, best } : undefined;
 
   const lead = [
     t('window.lead.horizon'),
@@ -34,9 +43,13 @@ export function WindowPage() {
       <PageHeader eyebrow={t('window.eyebrow')} title={t('window.title')} lead={lead} />
       {query.data?.stale && <StaleNote generatedAt={query.data.generatedAt} />}
       <div className="flex flex-wrap items-stretch gap-6">
-        <HoursPicker hours={hours} onChange={setHours} />
+        <HoursPicker hours={hours} onChange={setHours} comparison={comparison} />
         <div className="flex min-w-0 flex-[2_1_520px] flex-col">
-          <WindowOutcome hours={hours} query={query} />
+          <WindowOutcome
+            hours={hours}
+            query={query}
+            gain={comparison && comparison.best.cleanShare - comparison.now.cleanShare}
+          />
         </div>
       </div>
       <ForecastChart chargingWindow={query.data?.window} />
@@ -48,13 +61,22 @@ export function WindowPage() {
 function WindowOutcome({
   hours,
   query,
+  gain,
 }: {
   hours: number;
   query: ReturnType<typeof useBestWindow>;
+  /** Percentage points over charging at once, when both are known. */
+  gain: number | undefined;
 }) {
   if (query.data) {
     // The window of the hours asked for, or the last one while those are loading.
-    return <WindowResult chargingWindow={query.data.window} updating={query.isPlaceholderData} />;
+    return (
+      <WindowResult
+        chargingWindow={query.data.window}
+        updating={query.isPlaceholderData}
+        gain={gain}
+      />
+    );
   }
   if (!query.isError) {
     return <WindowLoading />;

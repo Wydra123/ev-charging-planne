@@ -22,10 +22,13 @@ const DAY = { weekday: 'short', day: 'numeric', month: 'numeric' } as const;
 export function WindowResult({
   chargingWindow,
   updating,
+  gain,
 }: {
   chargingWindow: ChargingWindow;
   /** The window of the previous pick, shown dimmed while the new one loads. */
   updating: boolean;
+  /** Percentage points over charging at once (D-185), when known. */
+  gain?: number;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -66,7 +69,21 @@ export function WindowResult({
           <p className="font-display text-[64px] leading-none font-bold tracking-[-0.03em] text-hero-accent">
             {format.percent(chargingWindow.cleanShare)}
           </p>
-          <p className="mt-1 text-[15px] opacity-85">{t('window.result.cleanShare')}</p>
+          <p className="mt-1 text-[15px] opacity-85">
+            {t('window.result.cleanShare')}
+            {gain !== undefined && (
+              <>
+                <br />
+                {t('window.result.gain', {
+                  // Never below zero: the window at once is one of those the cleanest is picked from.
+                  gain: format.number(Math.max(0, gain), {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  }),
+                })}
+              </>
+            )}
+          </p>
         </div>
       </div>
 

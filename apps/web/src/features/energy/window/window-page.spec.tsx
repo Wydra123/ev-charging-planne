@@ -223,6 +223,44 @@ describe('WindowPage', () => {
     expect(screen.getByRole('group', { name: 'How many hours of charging?' })).toBeVisible();
   });
 
+  describe('charging right away', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      // The design's moment: the forecast starts at the next half-hour, 14:00.
+      vi.setSystemTime(new Date('2026-12-09T13:40:00Z'));
+    });
+
+    it('sets charging at once against the cleanest window', async () => {
+      await renderWindow();
+
+      const term = await screen.findByText('Ładowanie od razu (14:00–17:00)');
+      expect(term.nextElementSibling).toHaveTextContent('50,7%');
+      expect(screen.getByText('W najlepszym oknie').nextElementSibling).toHaveTextContent('79,2%');
+      // 79.17 − 50.7
+      expect(resultCard()).toHaveTextContent('czystej energii+28,5 pp vs od razu');
+    });
+
+    it('follows the hours picked', async () => {
+      const { user } = await renderWindow();
+      await screen.findByText('Ładowanie od razu (14:00–17:00)');
+
+      await user.click(hoursButton(1));
+
+      expect(await screen.findByText('Ładowanie od razu (14:00–15:00)')).toBeVisible();
+      expect(resultCard()).toHaveTextContent('+27,9 pp vs od razu');
+    });
+
+    it('leaves the comparison out when the forecast does not start right away', async () => {
+      vi.setSystemTime(new Date('2026-12-09T15:10:00Z'));
+
+      await renderWindow();
+      await screen.findByRole('img', { name: /^Udział czystej energii/ });
+
+      expect(screen.queryByText(/^Ładowanie od razu/)).not.toBeInTheDocument();
+      expect(resultCard()).not.toHaveTextContent('vs od razu');
+    });
+  });
+
   describe('clean energy over the next 48 hours', () => {
     const chart = () =>
       screen.findByRole('img', { name: /^Udział czystej energii w kolejnych 48 godzinach/ });

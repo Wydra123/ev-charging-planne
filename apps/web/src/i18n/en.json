@@ -118,6 +118,8 @@
       "title": "How many hours of charging?",
       "hint": "Whole hours, from 1 to 6",
       "option": "{{hours}} h",
+      "now": "Charging right away ({{from}}–{{to}})",
+      "best": "In the best window",
       "note": "A window may start one day and end the next. We average the forecast's half-hour slots."
     },
     "result": {
@@ -128,6 +130,7 @@
       "end": "End",
       "inUk": "{{day}}, {{time}} UK time",
       "cleanShare": "clean energy",
+      "gain": "+{{gain}} pp vs right away",
       "book": "Book this window",
       "otherTime": "Choose another time"
     },

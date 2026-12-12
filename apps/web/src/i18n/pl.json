@@ -118,6 +118,8 @@
       "title": "Ile godzin ładowania?",
       "hint": "Pełne godziny, od 1 do 6",
       "option": "{{hours}} h",
+      "now": "Ładowanie od razu ({{from}}–{{to}})",
+      "best": "W najlepszym oknie",
       "note": "Okno może zaczynać się jednego dnia i kończyć następnego. Liczymy średnią z półgodzinnych slotów prognozy."
     },
     "result": {
@@ -128,6 +130,7 @@
       "end": "Koniec",
       "inUk": "{{day}}, {{time}} czasu UK",
       "cleanShare": "czystej energii",
+      "gain": "+{{gain}} pp vs od razu",
       "book": "Zarezerwuj to okno",
       "otherTime": "Wybierz inny termin"
     },
