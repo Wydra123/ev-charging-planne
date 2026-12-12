@@ -199,7 +199,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T4.1** `[ręczne]` Projekt w Claude Design albo Figmie: tokeny (kolory paliw, kolor „czystej” i „brudnej” energii, typografia, odstępy, jasny/ciemny) + ekrany: miks, okno ładowania, nowa rezerwacja z kalendarzem, moje rezerwacje — mobile i desktop. Limit: 1 dzień. Wynik zapisz w `docs/design/` (zrzuty, link).
   Wynik: `docs/design/` (zaczyna się od README). Projekt dodał konta, „Moje konto”, 3 motywy, panel admina i potwierdzenie przybycia — plan i decyzje dopasowane w D-143–D-149.
 
-- [ ] **T4.2** Tokeny w kodzie według `docs/design/tokens.css`: 3 motywy (Klasyczny, Sakura, Paryż) × jasny/ciemny jako zmienne CSS w Tailwind 4 (`@theme`, przełączane atrybutami na `<html>`), czcionki (Bricolage Grotesque, Geist, Geist Mono), stała mapa kolorów paliw w `shared/ui`, inicjalizacja shadcn/ui. (D-147)
+- [x] **T4.2** Tokeny w kodzie według `docs/design/tokens.css`: 3 motywy (Klasyczny, Sakura, Paryż) × jasny/ciemny jako zmienne CSS w Tailwind 4 (`@theme`, przełączane atrybutami na `<html>`), czcionki (Bricolage Grotesque, Geist, Geist Mono), stała mapa kolorów paliw w `shared/ui`, inicjalizacja shadcn/ui. (D-147)
   Commit: `feat(web): add design tokens and ui primitives`
 
 ## Etap 5 — Frontend wymaganych funkcji

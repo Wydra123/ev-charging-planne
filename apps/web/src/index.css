@@ -1,1 +1,119 @@
 @import 'tailwindcss';
+@import './shared/ui/tokens.css';
+
+/* dark: follows the .dark class on <html>, not the OS: the mode comes from the account (D-147). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The same in every theme. Overriding --font-sans makes Geist the default font of the page. */
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --color-ring: #2456e6; /* --focus-ring in docs/design/tokens.css */
+
+  /* The radii the design uses most; shadcn components use rounded-md and rounded-lg. */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+}
+
+/*
+  Theme colours as classes: bg-surface, text-ink, border-line, bg-cta… `inline` makes a class use
+  var(--surface) itself, so changing the theme on <html> repaints the page at once.
+
+  App code uses the design's names. Two of them mean something else in shadcn/ui, so their classes
+  are renamed (the CSS variables keep the design's names):
+    design muted (secondary text)              → text-muted-foreground
+    design accent, accent-text, accent-soft    → brand, brand-text, brand-soft
+  shadcn's names (background, primary, muted, accent…) point at design colours at the end, so its
+  components work without edits.
+*/
+@theme inline {
+  --color-bg: var(--bg);
+  --color-header-bg: var(--header-bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-line: var(--line);
+  --color-chip: var(--chip);
+  --color-clean: var(--clean);
+  --color-fossil: var(--fossil);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-hatch: var(--hatch);
+  --color-sel-bg: var(--sel-bg);
+  --color-sel-ink: var(--sel-ink);
+  --color-heat-lo: var(--heat-lo);
+  --color-heat-hi: var(--heat-hi);
+  --color-sea: var(--sea);
+  --color-land: var(--land);
+  --color-land2: var(--land2);
+  --color-coast: var(--coast);
+  --color-field: var(--field);
+  --color-busy: var(--busy);
+  --color-busy-ink: var(--busy-ink);
+  --color-grid: var(--grid);
+  --color-today-col: var(--today-col);
+  --color-veil: var(--veil);
+  --color-err-bg: var(--err-bg);
+  --color-err-ink: var(--err-ink);
+  --color-err-bd: var(--err-bd);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-ink: var(--ok-ink);
+  --color-danger: var(--danger);
+  --color-today-bg: var(--today-bg);
+  --color-today-ink: var(--today-ink);
+  --color-brand: var(--accent);
+  --color-brand-text: var(--accent-text);
+  --color-brand-soft: var(--accent-soft);
+  --color-avatar: var(--avatar);
+  --color-cta: var(--cta);
+  --color-cta-ink: var(--cta-ink);
+  --color-cta-tint: var(--cta-tint);
+  --color-cta-band: var(--cta-band);
+  --color-hero: var(--hero);
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-accent: var(--hero-accent);
+  --color-mark-ink: var(--mark-ink);
+
+  /* shadcn/ui */
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  /* The design's selection colour: lime on white is too faint for a checked box or a chosen day. */
+  --color-primary: var(--sel-bg);
+  --color-primary-foreground: var(--sel-ink);
+  --color-secondary: var(--chip);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--chip);
+  --color-accent: var(--chip);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--field);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  :root.dark {
+    color-scheme: dark;
+  }
+  * {
+    @apply border-line;
+  }
+  body {
+    @apply bg-bg text-ink;
+  }
+  /* As in the design: a 3 px outline 2 px away from the control, in every theme. */
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-ring;
+  }
+}

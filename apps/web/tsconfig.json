@@ -6,6 +6,8 @@
     "jsx": "react-jsx",
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],
+    // shadcn/ui generates imports from `@/…`; Vite reads the same mapping (resolve.tsconfigPaths).
+    "paths": { "@/*": ["./src/*"] },
     "noEmit": true
   },
   "include": ["src", "vite.config.ts"]

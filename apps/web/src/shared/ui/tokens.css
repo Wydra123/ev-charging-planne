@@ -1,0 +1,312 @@
+/*
+  Colours of the three themes (classic, sakura, paris) in light and dark mode, copied
+  from docs/design/tokens.css with the same names and values (Prettier only lowercased the hex),
+  so a design change can be compared and pasted.
+  The theme is the data-palette attribute on <html>, dark mode the .dark class (T5.2 sets both).
+
+  Not here on purpose:
+  - fonts and the focus ring are the same in every theme, so they live in @theme (index.css);
+  - fuel colours live in fuel-colors.ts: charts need plain colour values (see there).
+*/
+
+/* Classic · light (the default) */
+:root,
+:root[data-palette='classic'] {
+  --bg: #f5f4ef;
+  --header-bg: rgba(245, 244, 239, 0.88);
+  --surface: #ffffff;
+  --ink: #15171c;
+  --muted: #5b5e66;
+  --line: #e2dfd6;
+  --chip: #eeede7;
+  --clean: #0b7a64;
+  --fossil: #b4541e;
+  --warn-bg: #fff0d2;
+  --warn-ink: #7a4a00;
+  --hatch: rgba(21, 23, 28, 0.1);
+  --sel-bg: #15171c;
+  --sel-ink: #f5f4ef;
+  --heat-lo: rgb(207 233 225);
+  --heat-hi: rgb(11 122 100);
+  --sea: #e9e7e0;
+  --land: #ffffff;
+  --land2: #f6f5f1;
+  --coast: #d5d1c7;
+  --field: #d5d1c7;
+  --busy: #cfcbc2;
+  --busy-ink: #2b2d33;
+  --grid: rgba(21, 23, 28, 0.06);
+  --today-col: rgba(212, 247, 90, 0.16);
+  --veil: rgba(245, 244, 239, 0.82);
+  --err-bg: #fdecea;
+  --err-ink: #8f1d14;
+  --err-bd: #f2b8b1;
+  --ok-bg: #e3f4ee;
+  --ok-ink: #0b5c4c;
+  --danger: #b3261e;
+  --today-bg: #d4f75a;
+  --today-ink: #15171c;
+  --accent: #7a5af0;
+  --accent-text: #5b3fd6;
+  --accent-soft: rgba(122, 90, 240, 0.12);
+  --avatar: #7a5af0;
+  --cta: #d4f75a;
+  --cta-ink: #15171c;
+  --cta-tint: rgba(212, 247, 90, 0.22);
+  --cta-band: rgba(212, 247, 90, 0.5);
+  --hero: #15171c;
+  --hero-ink: #f5f4ef;
+  --hero-accent: #d4f75a;
+  --mark-ink: #d4f75a;
+}
+
+/* Classic · dark */
+:root.dark,
+:root[data-palette='classic'].dark {
+  --bg: #0e1013;
+  --header-bg: rgba(14, 16, 19, 0.86);
+  --surface: #171a1f;
+  --ink: #edeff2;
+  --muted: #a2a7b0;
+  --line: #2a2e36;
+  --chip: #252a31;
+  --clean: #3fd3b0;
+  --fossil: #f0a06a;
+  --warn-bg: #3a2e14;
+  --warn-ink: #f4c46a;
+  --hatch: rgba(237, 239, 242, 0.12);
+  --sel-bg: #edeff2;
+  --sel-ink: #0e1013;
+  --heat-lo: rgb(31 58 53);
+  --heat-hi: rgb(63 211 176);
+  --sea: #101318;
+  --land: #2a2f37;
+  --land2: #1d2127;
+  --coast: #3a3f48;
+  --field: #3a3f48;
+  --busy: #3a3f48;
+  --busy-ink: #edeff2;
+  --grid: rgba(237, 239, 242, 0.06);
+  --today-col: rgba(212, 247, 90, 0.07);
+  --veil: rgba(23, 26, 31, 0.86);
+  --err-bg: #3a1a18;
+  --err-ink: #ffb4ab;
+  --err-bd: #6e2c26;
+  --ok-bg: #12302a;
+  --ok-ink: #7fe6cb;
+  --danger: #c9342b;
+  --today-bg: #d4f75a;
+  --today-ink: #15171c;
+  --accent: #9c83ff;
+  --accent-text: #b7a6ff;
+  --accent-soft: rgba(122, 90, 240, 0.12);
+  --avatar: #7a5af0;
+  --cta: #d4f75a;
+  --cta-ink: #15171c;
+  --cta-tint: rgba(212, 247, 90, 0.22);
+  --cta-band: rgba(212, 247, 90, 0.5);
+  --hero: #15171c;
+  --hero-ink: #f5f4ef;
+  --hero-accent: #d4f75a;
+  --mark-ink: #0e1013;
+}
+
+/* Sakura · light */
+:root[data-palette='sakura'] {
+  --bg: #f7eff3;
+  --header-bg: rgba(247, 239, 243, 0.88);
+  --surface: #ffffff;
+  --ink: #16131f;
+  --muted: #6a5864;
+  --line: #ebdce3;
+  --chip: #f3e4eb;
+  --clean: #0b7a64;
+  --fossil: #b4541e;
+  --warn-bg: #fff0d2;
+  --warn-ink: #7a4a00;
+  --hatch: rgba(22, 19, 31, 0.1);
+  --sel-bg: #16131f;
+  --sel-ink: #f7eff3;
+  --heat-lo: rgb(207 233 225);
+  --heat-hi: rgb(11 122 100);
+  --sea: #efe2e8;
+  --land: #ffffff;
+  --land2: #fbf6f8;
+  --coast: #c1a0ac;
+  --field: #c1a0ac;
+  --busy: #dcc8d1;
+  --busy-ink: #2a2230;
+  --grid: rgba(22, 19, 31, 0.06);
+  --today-col: rgba(193, 160, 172, 0.16);
+  --veil: rgba(247, 239, 243, 0.82);
+  --err-bg: #fdecea;
+  --err-ink: #8f1d14;
+  --err-bd: #f2b8b1;
+  --ok-bg: #e3f4ee;
+  --ok-ink: #0b5c4c;
+  --danger: #b3261e;
+  --today-bg: #c1a0ac;
+  --today-ink: #16131f;
+  --accent: #4a3f4b;
+  --accent-text: #4a3f4b;
+  --accent-soft: rgba(74, 63, 75, 0.1);
+  --avatar: #806c79;
+  --cta: #c1a0ac;
+  --cta-ink: #16131f;
+  --cta-tint: rgba(193, 160, 172, 0.24);
+  --cta-band: rgba(193, 160, 172, 0.55);
+  --hero: #16131f;
+  --hero-ink: #f7eff3;
+  --hero-accent: #f0d9e4;
+  --mark-ink: #f0d9e4;
+}
+
+/* Sakura · dark */
+:root[data-palette='sakura'].dark {
+  --bg: #16131f;
+  --header-bg: rgba(22, 19, 31, 0.86);
+  --surface: #211b29;
+  --ink: #f0d9e4;
+  --muted: #c1a0ac;
+  --line: #382e3e;
+  --chip: #30283a;
+  --clean: #3fd3b0;
+  --fossil: #f0a06a;
+  --warn-bg: #3a2e14;
+  --warn-ink: #f4c46a;
+  --hatch: rgba(240, 217, 228, 0.1);
+  --sel-bg: #f0d9e4;
+  --sel-ink: #16131f;
+  --heat-lo: rgb(31 58 53);
+  --heat-hi: rgb(63 211 176);
+  --sea: #110e18;
+  --land: #30283a;
+  --land2: #261f2e;
+  --coast: #4a3f4b;
+  --field: #4a3f4b;
+  --busy: #4a3f4b;
+  --busy-ink: #f0d9e4;
+  --grid: rgba(240, 217, 228, 0.06);
+  --today-col: rgba(193, 160, 172, 0.1);
+  --veil: rgba(33, 27, 41, 0.86);
+  --err-bg: #3a1a18;
+  --err-ink: #ffb4ab;
+  --err-bd: #6e2c26;
+  --ok-bg: #12302a;
+  --ok-ink: #7fe6cb;
+  --danger: #c9342b;
+  --today-bg: #f0d9e4;
+  --today-ink: #16131f;
+  --accent: #c1a0ac;
+  --accent-text: #f0d9e4;
+  --accent-soft: rgba(193, 160, 172, 0.16);
+  --avatar: #806c79;
+  --cta: #f0d9e4;
+  --cta-ink: #16131f;
+  --cta-tint: rgba(240, 217, 228, 0.12);
+  --cta-band: rgba(240, 217, 228, 0.45);
+  --hero: #4a3f4b;
+  --hero-ink: #ffffff;
+  --hero-accent: #f0d9e4;
+  --mark-ink: #16131f;
+}
+
+/* Paris · light */
+:root[data-palette='paris'] {
+  --bg: #eef2f5;
+  --header-bg: rgba(238, 242, 245, 0.88);
+  --surface: #ffffff;
+  --ink: #2a221c;
+  --muted: #605246;
+  --line: #d8e0e6;
+  --chip: #e2e9ee;
+  --clean: #0b7a64;
+  --fossil: #b4541e;
+  --warn-bg: #fff0d2;
+  --warn-ink: #7a4a00;
+  --hatch: rgba(42, 34, 28, 0.1);
+  --sel-bg: #2a221c;
+  --sel-ink: #eef2f5;
+  --heat-lo: rgb(207 233 225);
+  --heat-hi: rgb(11 122 100);
+  --sea: #dce6ed;
+  --land: #ffffff;
+  --land2: #f5f2ee;
+  --coast: #a1947f;
+  --field: #849aad;
+  --busy: #d2c9bc;
+  --busy-ink: #2a221c;
+  --grid: rgba(42, 34, 28, 0.06);
+  --today-col: rgba(177, 199, 212, 0.26);
+  --veil: rgba(238, 242, 245, 0.82);
+  --err-bg: #fdecea;
+  --err-ink: #8f1d14;
+  --err-bd: #f2b8b1;
+  --ok-bg: #e3f4ee;
+  --ok-ink: #0b5c4c;
+  --danger: #b3261e;
+  --today-bg: #b1c7d4;
+  --today-ink: #2a221c;
+  --accent: #5e1c23;
+  --accent-text: #5e1c23;
+  --accent-soft: rgba(94, 28, 35, 0.08);
+  --avatar: #5e1c23;
+  --cta: #b1c7d4;
+  --cta-ink: #2a221c;
+  --cta-tint: rgba(177, 199, 212, 0.3);
+  --cta-band: rgba(177, 199, 212, 0.6);
+  --hero: #605246;
+  --hero-ink: #f6f2ec;
+  --hero-accent: #b1c7d4;
+  --mark-ink: #b1c7d4;
+}
+
+/* Paris · dark */
+:root[data-palette='paris'].dark {
+  --bg: #1b1714;
+  --header-bg: rgba(27, 23, 20, 0.86);
+  --surface: #26201c;
+  --ink: #eef2f5;
+  --muted: #a1947f;
+  --line: #3a322b;
+  --chip: #342c26;
+  --clean: #3fd3b0;
+  --fossil: #f0a06a;
+  --warn-bg: #3a2e14;
+  --warn-ink: #f4c46a;
+  --hatch: rgba(238, 242, 245, 0.1);
+  --sel-bg: #b1c7d4;
+  --sel-ink: #1b1714;
+  --heat-lo: rgb(31 58 53);
+  --heat-hi: rgb(63 211 176);
+  --sea: #141110;
+  --land: #342c26;
+  --land2: #2a2420;
+  --coast: #605246;
+  --field: #605246;
+  --busy: #605246;
+  --busy-ink: #eef2f5;
+  --grid: rgba(238, 242, 245, 0.06);
+  --today-col: rgba(177, 199, 212, 0.08);
+  --veil: rgba(38, 32, 28, 0.86);
+  --err-bg: #3a1a18;
+  --err-ink: #ffb4ab;
+  --err-bd: #6e2c26;
+  --ok-bg: #12302a;
+  --ok-ink: #7fe6cb;
+  --danger: #c9342b;
+  --today-bg: #b1c7d4;
+  --today-ink: #1b1714;
+  --accent: #849aad;
+  --accent-text: #b1c7d4;
+  --accent-soft: rgba(177, 199, 212, 0.14);
+  --avatar: #5e1c23;
+  --cta: #b1c7d4;
+  --cta-ink: #1b1714;
+  --cta-tint: rgba(177, 199, 212, 0.1);
+  --cta-band: rgba(177, 199, 212, 0.45);
+  --hero: #605246;
+  --hero-ink: #f6f2ec;
+  --hero-accent: #b1c7d4;
+  --mark-ink: #1b1714;
+}
