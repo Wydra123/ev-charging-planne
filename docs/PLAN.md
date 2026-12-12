@@ -204,7 +204,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 ## Etap 5 — Frontend wymaganych funkcji
 
-- [ ] **T5.1** Szkielet aplikacji: React Router (`/` miks, `/window`, `/reservations`, `/reservations/new`, `/login`, `/account`), layout z nawigacją według projektu (poniżej 960 px menu), strona 404.
+- [x] **T5.1** Szkielet aplikacji: React Router (`/` miks, `/window`, `/reservations`, `/reservations/new`, `/login`, `/account`), layout z nawigacją według projektu (poniżej 960 px menu), strona 404.
   Commit: `feat(web): add app shell and routing`
 
 - [ ] **T5.2** Stosowanie motywu: niezalogowany → Klasyczny w trybie systemowym; zalogowany → motyw i tryb z konta (`GET /api/me`), tryb systemowy śledzi `prefers-color-scheme`. Bez przełącznika w nagłówku — wybór jest w „Moje konto” (T5.12a). (D-42, D-147)
@@ -343,3 +343,4 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - (T2.2, 2026-12-11) `nestjs-zod` (T2.9) rzuca własny `ZodValidationException` (HttpException 400). Filtr zmapuje go już teraz na `400 VALIDATION_ERROR`, ale bez listy `issues` w `details` — w T2.9 dopisać obsługę (`getZodError()`), żeby błąd walidacji DTO miał ten sam kształt co `ZodError`. → **Rozwiązane w T2.9** (filtr rozpakowuje `ZodValidationException`).
 - (T2.7, 2026-12-11) Okno 4 h z fixture ma średnią dokładnie 77,925 % (6234 dziesiątych / 80). Przy zaokrąglaniu do 2 miejsc (D-30, T2.8/T2.9) `Math.round(x * 100) / 100` daje 77.93 jak wyrocznia, a `x.toFixed(2)` daje 77.92 (binarny zapis 77.925 jest odrobinę mniejszy). Używać `Math.round`. → **Rozwiązane w T2.8** (`roundPercent` w `EnergyService`, test 77.925 → 77.93).
 - (T2.10, 2026-12-11) Lokalny `docker build` z katalogu w OneDrive kończy się błędem `invalid file request apps/api/test/fixtures/carbon-generation-2026-12-09.json`: plik jest placeholderem OneDrive (reparse point „tylko w chmurze”), a BuildKit takich nie czyta. Render buduje z gita, więc go to nie dotyczy. Obejścia: „Zawsze zachowuj na tym urządzeniu” dla folderu repo albo dopisanie `apps/*/test` do `.dockerignore` (testy i fixtures nie są potrzebne w obrazie).
+- (T5.1, 2026-12-12) Linia „API: ok · DB: ok” (`HealthStatus`) jest na razie na tymczasowej stronie `/`, bo checkpoint w `docs/DEPLOYMENT.md` (krok „7. Checkpoint”) na niej polega. W T5.6 ekran miksu zastąpi tę stronę — wtedy trzeba zmienić checkpoint (np. na „widać karty 3 dni”) albo przenieść status w inne miejsce.
