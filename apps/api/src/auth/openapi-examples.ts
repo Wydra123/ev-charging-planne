@@ -2,7 +2,13 @@
 // errors like the API does).
 import type { LoginRequest, RegisterRequest, UpdateMeRequest } from '@ev/shared';
 
-import { EmailTakenError, InvalidCredentialsError, UnauthenticatedError } from './auth.errors';
+import {
+  DemoAccountMissingError,
+  DemoAccountReadOnlyError,
+  EmailTakenError,
+  InvalidCredentialsError,
+  UnauthenticatedError,
+} from './auth.errors';
 import { RegisterRequestDto, UpdateMeRequestDto } from './auth.dto';
 
 export const REGISTER_EXAMPLE: RegisterRequest = {
@@ -36,6 +42,9 @@ export const APPEARANCE_EXAMPLE: UpdateMeRequest = { theme: 'sakura', colorMode:
 export const EMAIL_CHANGE = UpdateMeRequestDto.schema.safeParse({
   email: 'kasia.new@example.com',
 }).error;
+
+export const DEMO_READ_ONLY = new DemoAccountReadOnlyError(['firstName']);
+export const DEMO_ACCOUNT_MISSING = new DemoAccountMissingError();
 
 export const EMAIL_TAKEN = new EmailTakenError();
 export const INVALID_CREDENTIALS = new InvalidCredentialsError();

@@ -5,7 +5,14 @@ import { Injectable } from '@nestjs/common';
 
 import { Clock } from '../common/clock';
 import { PG_UNIQUE_VIOLATION, pgErrorCode } from '../database/pg-error';
-import { EmailTakenError, InvalidCredentialsError, UnauthenticatedError } from './auth.errors';
+import {
+  DemoAccountMissingError,
+  DemoAccountReadOnlyError,
+  EmailTakenError,
+  InvalidCredentialsError,
+  UnauthenticatedError,
+} from './auth.errors';
+import { DEMO_ACCOUNT, DEMO_READ_ONLY_FIELDS, DEMO_SESSION_TTL_MS } from './demo-account';
 import { hashPassword, verifyPassword } from './password';
 import { createSessionToken, hashSessionToken } from './session-token';
 import { SessionsRepository } from './sessions.repository';
@@ -82,6 +89,22 @@ export class AuthService {
     return { user: toMe(user), session: await this.createSession(user.id) };
   }
 
+  /**
+   * Signs in to the shared demo account without a password (D-146). The session lasts a day, and
+   * the expired demo sessions are removed on the way, since every visit makes one (D-157).
+   *
+   * @throws DemoAccountMissingError (404) until the seed has created the account; an ordinary
+   *   account that happens to have the demo e-mail does not count.
+   */
+  async demoLogin(): Promise<SignedIn> {
+    const user = await this.users.findByEmail(DEMO_ACCOUNT.email);
+    if (!user?.isDemo) {
+      throw new DemoAccountMissingError();
+    }
+    await this.sessions.deleteExpired(user.id, this.clock.now());
+    return { user: toMe(user), session: await this.createSession(user.id, DEMO_SESSION_TTL_MS) };
+  }
+
   /** Ends the session of `token`; without one, or for an unknown one, there is nothing to do. */
   async logout(token: string | undefined): Promise<void> {
     if (token) {
@@ -90,13 +113,21 @@ export class AuthService {
   }
 
   /**
-   * Changes the account settings of `userId` (D-147); fields left out stay as they are.
+   * Changes the account settings of `me` (D-147); fields left out stay as they are. On the demo
+   * account only the theme and the colour mode can change (D-146).
    *
+   * @throws DemoAccountReadOnlyError (403) for the demo account's personal data; nothing changes.
    * @throws UnauthenticatedError (401) when the account was deleted meanwhile, taking its
    *   sessions with it.
    */
-  async updateMe(userId: string, changes: UpdateMeRequest): Promise<Me> {
-    const user = await this.users.update(userId, changes);
+  async updateMe(me: Me, changes: UpdateMeRequest): Promise<Me> {
+    if (me.isDemo) {
+      const locked = DEMO_READ_ONLY_FIELDS.filter((field) => changes[field] !== undefined);
+      if (locked.length > 0) {
+        throw new DemoAccountReadOnlyError(locked);
+      }
+    }
+    const user = await this.users.update(me.id, changes);
     if (!user) {
       throw new UnauthenticatedError();
     }
@@ -118,9 +149,9 @@ export class AuthService {
     return user ? toMe(user) : undefined;
   }
 
-  private async createSession(userId: string): Promise<NewSession> {
+  private async createSession(userId: string, ttlMs = SESSION_TTL_MS): Promise<NewSession> {
     const token = createSessionToken();
-    const expiresAt = new Date(this.clock.now().getTime() + SESSION_TTL_MS);
+    const expiresAt = new Date(this.clock.now().getTime() + ttlMs);
     await this.sessions.insert(userId, hashSessionToken(token), expiresAt);
     return { token, expiresAt };
   }

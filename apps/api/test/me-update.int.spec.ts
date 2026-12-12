@@ -15,7 +15,7 @@ import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/tes
 import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { testClockModule } from './test-clock';
 
-describe('PATCH /api/me (D-147, D-150)', () => {
+describe('PATCH /api/me (D-146, D-147, D-150)', () => {
   const { db, close } = connectTestDatabase();
   let app: INestApplication<App>;
   let kasia: SignedInUser;
@@ -124,6 +124,39 @@ describe('PATCH /api/me (D-147, D-150)', () => {
 
       expect(ErrorResponseSchema.parse(response.body).error.code).toBe('VALIDATION_ERROR');
       expect(await stored()).toEqual(before);
+    });
+  });
+
+  describe('on the shared demo account (D-146)', () => {
+    let demo: SignedInUser;
+
+    beforeEach(async () => {
+      demo = await insertSignedInUser(db, 'demo@example.com');
+      await db.update(users).set({ isDemo: true }).where(eq(users.id, demo.id));
+    });
+
+    it.each([
+      ['the first name', { firstName: 'Anna' }, ['firstName']],
+      ['the last name', { lastName: null }, ['lastName']],
+      ['the phone', { phone: '+44 7700 900999' }, ['phone']],
+      ['the phone next to a theme', { phone: '+44 7700 900999', theme: 'paris' }, ['phone']],
+    ])('answers 403 FORBIDDEN for %s and changes nothing', async (_case, body, fields) => {
+      const before = await stored(demo);
+
+      const response = await update(body, demo).expect(403);
+
+      expect(ErrorResponseSchema.parse(response.body).error).toEqual({
+        code: 'FORBIDDEN',
+        message: 'The personal data of the demo account cannot be changed.',
+        details: { fields },
+      });
+      expect(await stored(demo)).toEqual(before);
+    });
+
+    it('still changes the theme and the colour mode', async () => {
+      const response = await update({ theme: 'sakura', colorMode: 'light' }, demo).expect(200);
+
+      expect(MeSchema.parse(response.body)).toMatchObject({ theme: 'sakura', isDemo: true });
     });
   });
 

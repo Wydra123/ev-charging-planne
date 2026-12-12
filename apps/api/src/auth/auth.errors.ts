@@ -31,3 +31,21 @@ export class UnauthenticatedError extends DomainError {
     super('Sign in to continue.');
   }
 }
+
+/** `POST /api/auth/demo` before the seed has created the demo account (D-146). */
+export class DemoAccountMissingError extends DomainError {
+  readonly code = ErrorCode.NOT_FOUND;
+
+  constructor() {
+    super('The demo account is not set up.');
+  }
+}
+
+/** A change of the demo account's personal data, which is shared by every visitor (D-146). */
+export class DemoAccountReadOnlyError extends DomainError {
+  readonly code = ErrorCode.FORBIDDEN;
+
+  constructor(fields: readonly string[]) {
+    super('The personal data of the demo account cannot be changed.', { fields });
+  }
+}

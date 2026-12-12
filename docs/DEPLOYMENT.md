@@ -101,11 +101,16 @@ Neon usypia bazę po kilku minutach bezczynności; pierwsze zapytanie po przerwi
    { "status": "ok", "db": "ok", "version": "0.0.0" }
    ```
    `"db": "error"` → sprawdź `DATABASE_URL` (patrz [Problemy](#problemy)).
-7. **Ładowarki (seed) — raz, po pierwszym wdrożeniu.** W aplikacji api otwórz **Terminal**, wybierz działający kontener i wpisz:
+7. **Ładowarki i konto demo (seed) — raz, po pierwszym wdrożeniu.** W aplikacji api otwórz **Terminal**, wybierz działający kontener i wpisz:
    ```bash
    node dist/database/seed.js
    ```
-   Wynik: `Seeded 5 chargers.` Kontener ma już `DATABASE_URL`, więc nic więcej nie trzeba podawać. Seed jest idempotentny (upsert po kodzie ładowarki, D-51): ponowne uruchomienie aktualizuje dane ładowarek i nie rusza rezerwacji. Sprawdź `https://api.ev.example.com/api/chargers` — lista 5 ładowarek.
+   Wynik:
+   ```
+   Seeded 5 chargers.
+   Seeded the demo account with 5 reservations.
+   ```
+   Kontener ma już `DATABASE_URL`, więc nic więcej nie trzeba podawać. Seed jest idempotentny (upsert po kodzie ładowarki, D-51; konto demo po e-mailu, D-157): ponowne uruchomienie aktualizuje dane ładowarek, odświeża konto demo (patrz [Konto demo](#konto-demo)) i nie rusza rezerwacji innych użytkowników. Sprawdź `https://api.ev.example.com/api/chargers` — lista 5 ładowarek.
 
 ### web
 
@@ -137,6 +142,18 @@ Otwórz `https://ev.example.com` (najlepiej w oknie incognito i na telefonie). S
 
 > **API: ok · DB: ok**
 
+## Konto demo
+
+Przycisk „Wejdź na konto demo” (ekran logowania, T5.4a) loguje na jedno wspólne konto (`POST /api/auth/demo`, D-157). Tworzy je seed z kroku 7: Kasia Dąbrowska, `kasia.demo@example.com`, hasło losowe i nikomu nieznane, 3 nadchodzące rezerwacje i 2 minione (jedna anulowana). Godziny rezerwacji liczone są od chwili uruchomienia seeda.
+
+Odwiedzający mogą anulować te rezerwacje i zmienić motyw, a z czasem nadchodzące rezerwacje stają się minionymi. Żeby przywrócić konto do stanu początkowego (np. przed oceną), uruchom seed jeszcze raz w terminalu kontenera api:
+
+```bash
+node dist/database/seed.js
+```
+
+Seed usuwa rezerwacje konta demo, tworzy je od nowa i przywraca domyślny motyw. Jeśli ktoś inny zajął już ładowarkę w tym czasie, ta jedna rezerwacja jest pomijana: wynik to wtedy np. `Seeded the demo account with 4 reservations (1 skipped: the charger was taken).`
+
 ## Migracje bazy
 
 Każdy start kontenera api to `node dist/database/migrate.js && exec node dist/main.js` (`CMD` w [`apps/api/Dockerfile`](../apps/api/Dockerfile), D-142):
@@ -165,6 +182,7 @@ Każdy start kontenera api to `node dist/database/migrate.js && exec node dist/m
 | Api nie startuje, w logach `Invalid environment configuration` | Brakuje zmiennej albo ma zły format — komunikat wymienia, której. |
 | Api nie startuje, w logach `Database migration failed: …` | Przyczyna jest w nawiasie: np. `password authentication failed` → zły `DATABASE_URL`; błąd SQL → popraw migrację w nowym commicie. Stary kontener działa dalej, baza jest bez zmian. |
 | Strona działa, ale lista ładowarek jest pusta | Nie był uruchomiony seed (krok 7 w sekcji api). |
+| „Wejdź na konto demo”: `404 NOT_FOUND`, „The demo account is not set up.” | Nie był uruchomiony seed (krok 7 w sekcji api). |
 | Coolify: wdrożenie wisi, a potem jest wycofane | Health check nie przechodzi: sprawdź port (`3000` api, `8080` web) i ścieżkę w **Health Checks**. |
 | Brak certyfikatu HTTPS / błąd certyfikatu | Rekord DNS nie wskazuje jeszcze na serwer albo port 80 jest zamknięty (Let's Encrypt go potrzebuje). |
 | Strona nie odpowiada wcale | Porty 80/443 zamknięte w panelu dostawcy (Oracle: także `iptables` w systemie, krok 1.2). |

@@ -8,6 +8,7 @@ import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
 import {
   APPEARANCE_EXAMPLE,
+  DEMO_READ_ONLY,
   EMAIL_CHANGE,
   JSON_ONLY_NOTE,
   PERSONAL_DATA_EXAMPLE,
@@ -55,7 +56,12 @@ export class MeController {
       `e-mail (D-150). ${JSON_ONLY_NOTE}`,
     EMAIL_CHANGE,
   )
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'The personal data of the shared demo account cannot change; its theme and mode can (D-146).',
+    DEMO_READ_ONLY,
+  )
   update(@CurrentUser() user: Me, @Body() body: UpdateMeRequestDto): Promise<Me> {
-    return this.auth.updateMe(user.id, body);
+    return this.auth.updateMe(user, body);
   }
 }

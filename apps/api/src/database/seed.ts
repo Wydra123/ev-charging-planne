@@ -4,9 +4,11 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { z } from 'zod';
 
+import { SystemClock } from '../common/clock';
 import { EnvSchema } from '../common/config/app-config';
 import * as schema from './schema';
 import { seedChargers } from './seed/seed-chargers';
+import { seedDemoAccount } from './seed/seed-demo-account';
 
 async function main(): Promise<void> {
   const env = EnvSchema.pick({ DATABASE_URL: true }).safeParse(process.env);
@@ -19,8 +21,13 @@ async function main(): Promise<void> {
     connectionTimeoutMillis: 5_000,
   });
   try {
-    const count = await seedChargers(drizzle(pool, { schema }));
+    const db = drizzle(pool, { schema });
+    const count = await seedChargers(db);
     console.log(`Seeded ${count} chargers.`);
+    // After the chargers, which the demo reservations point to.
+    const demo = await seedDemoAccount(db, new SystemClock().now());
+    const skipped = demo.skipped > 0 ? ` (${demo.skipped} skipped: the charger was taken)` : '';
+    console.log(`Seeded the demo account with ${demo.reservations} reservations${skipped}.`);
   } finally {
     await pool.end();
   }

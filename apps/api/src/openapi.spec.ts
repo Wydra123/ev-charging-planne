@@ -126,6 +126,7 @@ describe('OpenAPI documentation', () => {
   it('documents the health, energy, chargers and reservations endpoints', () => {
     expect(document.info.title).toBe('EV Charging Planner API');
     expect(Object.keys(document.paths).sort()).toEqual([
+      '/api/auth/demo',
       '/api/auth/login',
       '/api/auth/logout',
       '/api/auth/register',
@@ -183,6 +184,9 @@ describe('OpenAPI documentation', () => {
     ['/api/me', 'patch', '200', 'MeDto_Output'],
     ['/api/me', 'patch', '400', 'ErrorResponseDto_Output'],
     ['/api/me', 'patch', '401', 'ErrorResponseDto_Output'],
+    ['/api/me', 'patch', '403', 'ErrorResponseDto_Output'],
+    ['/api/auth/demo', 'post', '200', 'MeDto_Output'],
+    ['/api/auth/demo', 'post', '404', 'ErrorResponseDto_Output'],
   ] as const)('describes %s %s %s with the %s schema', (path, method, status, schema) => {
     expect(responseSchema(path, status, method)).toBe(`#/components/schemas/${schema}`);
   });
@@ -350,6 +354,8 @@ describe('OpenAPI documentation', () => {
       ['/api/me', 'get', '401', ['UNAUTHENTICATED']],
       ['/api/me', 'patch', '400', ['VALIDATION_ERROR']],
       ['/api/me', 'patch', '401', ['UNAUTHENTICATED']],
+      ['/api/me', 'patch', '403', ['FORBIDDEN']],
+      ['/api/auth/demo', 'post', '404', ['NOT_FOUND']],
     ] as const)('shows %s %s %s with an example per code', (path, method, status, codes) => {
       const examples = examplesOf(path, method, status);
 

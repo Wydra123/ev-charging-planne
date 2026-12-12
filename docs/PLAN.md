@@ -191,7 +191,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.21** api: `PATCH /api/me` — imię, nazwisko, telefon, motyw, tryb (e-mail niezmienny). Testy. (D-143, D-147)
   Commit: `feat(api): update account settings`
 
-- [ ] **T3.23** Konto demo: seed tworzy użytkownika demo i jego rezerwacje, `POST /api/auth/demo`, dane konta demo tylko do odczytu; opis w `docs/DEPLOYMENT.md`. Testy. (D-146)
+- [x] **T3.23** Konto demo: seed tworzy użytkownika demo i jego rezerwacje, `POST /api/auth/demo`, dane konta demo tylko do odczytu; opis w `docs/DEPLOYMENT.md`. Testy. (D-146)
   Commit: `feat(api): add demo account`
 
 ## Etap 4 — Design

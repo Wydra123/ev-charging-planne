@@ -15,6 +15,7 @@ import { LoginRequestDto, MeDto, RegisterRequestDto } from './auth.dto';
 import { type SignedIn, AuthService } from './auth.service';
 import { SESSION_COOKIE_SECURE } from './auth.tokens';
 import {
+  DEMO_ACCOUNT_MISSING,
   EMAIL_TAKEN,
   INVALID_CREDENTIALS,
   JSON_ONLY_NOTE,
@@ -72,6 +73,22 @@ export class AuthController {
     @Res({ passthrough: true }) response: ServerResponse,
   ): Promise<Me> {
     return this.signIn(await this.auth.login(body), response);
+  }
+
+  /** Signs in to the shared demo account without a password; the session lasts a day (D-146). */
+  @Post('demo')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({
+    type: MeDto.Output,
+    description: `Signed in to the demo account: the cookie is set. ${JSON_ONLY_NOTE}`,
+  })
+  @ApiErrorResponse(
+    HttpStatus.NOT_FOUND,
+    'The seed has not created the demo account yet.',
+    DEMO_ACCOUNT_MISSING,
+  )
+  async demo(@Res({ passthrough: true }) response: ServerResponse): Promise<Me> {
+    return this.signIn(await this.auth.demoLogin(), response);
   }
 
   /** Ends the session and clears the cookie; succeeds without a session too. */
