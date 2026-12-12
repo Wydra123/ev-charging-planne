@@ -65,7 +65,9 @@
         "chargers_code_unique": {
           "name": "chargers_code_unique",
           "nullsNotDistinct": false,
-          "columns": ["code"]
+          "columns": [
+            "code"
+          ]
         }
       },
       "policies": {},
@@ -163,8 +165,12 @@
           "name": "reservations_charger_id_chargers_id_fk",
           "tableFrom": "reservations",
           "tableTo": "chargers",
-          "columnsFrom": ["charger_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "charger_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
