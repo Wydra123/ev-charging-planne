@@ -38,5 +38,5 @@ class TestDatabaseModule {}
 
 /** Empties all tables, so every test starts from a clean database. */
 export async function resetDatabase(db: Database): Promise<void> {
-  await db.execute(sql`TRUNCATE reservations, chargers`);
+  await db.execute(sql`TRUNCATE reservations, chargers, sessions, users`);
 }

@@ -15,6 +15,13 @@
       "when": 1797018322331,
       "tag": "0001_add_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797039433957,
+      "tag": "0002_add_users_and_sessions",
+      "breakpoints": true
     }
   ]
 }

@@ -1,8 +1,24 @@
 // Drizzle table definitions. drizzle-kit diffs this file to generate SQL migrations
 // (`pnpm --filter api db:generate`).
-import { RESERVATION_STATUSES } from '@ev/shared';
+import {
+  COLOR_MODES,
+  DEFAULT_COLOR_MODE,
+  DEFAULT_THEME,
+  RESERVATION_STATUSES,
+  THEMES,
+  USER_ROLES,
+} from '@ev/shared';
 import { sql } from 'drizzle-orm';
-import { check, doublePrecision, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  doublePrecision,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 /** Charging stations (R-BE-3). The same limits as `ChargerSchema` are enforced by the database. */
 export const chargers = pgTable(
@@ -59,4 +75,58 @@ export const reservations = pgTable(
     ),
     index('reservations_client_id_idx').on(table.clientId),
   ],
+);
+
+/** `IN ('a', 'b')` for a CHECK, built from the same constants as the Zod schemas so they cannot drift. */
+function oneOf(values: readonly string[]) {
+  return sql.raw(`IN (${values.map((value) => `'${value}'`).join(', ')})`);
+}
+
+/**
+ * Accounts (D-143). The e-mail is the login: the API lowercases it (D-150) and the database
+ * enforces that too, so a plain UNIQUE is enough for case-insensitive uniqueness.
+ */
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: text('email').notNull().unique(),
+    firstName: text('first_name').notNull(),
+    lastName: text('last_name'),
+    phone: text('phone'),
+    /** `ADMIN` is granted by hand in the database (D-148). */
+    role: text('role', { enum: USER_ROLES }).notNull().default('USER'),
+    theme: text('theme', { enum: THEMES }).notNull().default(DEFAULT_THEME),
+    colorMode: text('color_mode', { enum: COLOR_MODES }).notNull().default(DEFAULT_COLOR_MODE),
+    /** The shared demo account, whose personal data is read-only (D-146). */
+    isDemo: boolean('is_demo').notNull().default(false),
+    /** `scrypt$N$r$p$salt$hash` (see `auth/password.ts`); never the password itself. */
+    passwordHash: text('password_hash').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('users_email_lowercase', sql`${table.email} = lower(${table.email})`),
+    check('users_role_valid', sql`${table.role} ${oneOf(USER_ROLES)}`),
+    check('users_theme_valid', sql`${table.theme} ${oneOf(THEMES)}`),
+    check('users_color_mode_valid', sql`${table.colorMode} ${oneOf(COLOR_MODES)}`),
+  ],
+);
+
+/**
+ * Signed-in sessions (D-143). Only a SHA-256 hash of the cookie token is stored, so a leaked table
+ * does not let anyone sign in. Deleting a session (logout) or the user ends it at once.
+ */
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Cascade, unlike reservations: sessions are not history worth keeping without the account.
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('sessions_user_id_idx').on(table.userId)],
 );

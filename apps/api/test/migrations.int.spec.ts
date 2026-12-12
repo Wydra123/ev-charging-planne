@@ -40,7 +40,12 @@ describe('runMigrations (run by the api container on start)', () => {
     const tables = await fresh.query<{ table_name: string }>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1",
     );
-    expect(tables.rows.map((row) => row.table_name)).toEqual(['chargers', 'reservations']);
+    expect(tables.rows.map((row) => row.table_name)).toEqual([
+      'chargers',
+      'reservations',
+      'sessions',
+      'users',
+    ]);
     const exclusion = await fresh.query(
       "SELECT 1 FROM pg_constraint WHERE conname = 'reservations_no_overlap' AND contype = 'x'",
     );

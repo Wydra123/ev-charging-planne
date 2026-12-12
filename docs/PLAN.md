@@ -171,7 +171,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T3.17** shared: schematy kont (`RegisterRequest`, `LoginRequest`, `Me`, `UpdateMeRequest` z motywem i trybem), nowe `ErrorCode` (`UNAUTHENTICATED`, `INVALID_CREDENTIALS`, `FORBIDDEN`, `EMAIL_TAKEN`) zmapowane na HTTP i kody wyjścia CLI. Testy schematów. (D-143, D-147)
   Commit: `feat(shared): add account schemas`
 
-- [ ] **T3.18** db: tabele `users` (e-mail unikalny bez względu na wielkość liter, imię, nazwisko, telefon, `role`, `theme`, `color_mode`, `password_hash`) i `sessions` (skrót tokenu, `expires_at`); haszowanie hasła `crypto.scrypt` jako mały moduł z testami. (D-143, D-147, D-148)
+- [x] **T3.18** db: tabele `users` (e-mail unikalny bez względu na wielkość liter, imię, nazwisko, telefon, `role`, `theme`, `color_mode`, `password_hash`) i `sessions` (skrót tokenu, `expires_at`); haszowanie hasła `crypto.scrypt` jako mały moduł z testami. (D-143, D-147, D-148)
   Commit: `feat(db): add users and sessions`
 
 - [ ] **T3.19** api: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/me`; ciasteczko sesji, guard i dekorator `@CurrentUser()`, CORS z `credentials`, wymóg `Content-Type: application/json` dla zmian. Testy e2e: rejestracja, zajęty e-mail, złe hasło (bez zdradzania, czy konto istnieje), wylogowanie, wygasła sesja → 401. (D-143)
