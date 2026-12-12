@@ -30,6 +30,10 @@ export const EnvSchema = z.object({
   /** Without it e-mails are only logged (D-191). */
   RESEND_API_KEY: emptyAsUnset(z.string().trim().min(1).optional()),
   MAIL_FROM: emptyAsUnset(z.string().trim().min(1).default(DEFAULT_MAIL_FROM)),
+  /** The `X-Cron-Secret` of the scheduled jobs; without it their endpoints refuse every call (D-192). */
+  CRON_SECRET: emptyAsUnset(z.string().trim().min(16, 'must be at least 16 characters').optional()),
+  /** Origin of the web app for links in e-mails; defaults to the first `CORS_ORIGIN`. */
+  APP_URL: emptyAsUnset(z.url().optional()),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;

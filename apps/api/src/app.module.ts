@@ -7,6 +7,7 @@ import { ConfigModule } from './common/config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { EnergyModule } from './energy/energy.module';
 import { HealthModule } from './health/health.module';
+import { RemindersModule } from './reminders/reminders.module';
 import { ReservationsModule } from './reservations/reservations.module';
 
 @Module({
@@ -19,6 +20,7 @@ import { ReservationsModule } from './reservations/reservations.module';
     AuthModule,
     ChargersModule,
     ReservationsModule,
+    RemindersModule,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,32 @@
+import { Module } from '@nestjs/common';
+
+import { APP_CONFIG, type AppConfig } from '../common/config/app-config';
+import { EnergyModule } from '../energy/energy.module';
+import { MailModule } from '../mail/mail.module';
+import { CronSecretGuard } from './cron-secret.guard';
+import { RemindersController } from './reminders.controller';
+import { RemindersRepository } from './reminders.repository';
+import { RemindersService } from './reminders.service';
+import { REMINDERS_CONFIG, type RemindersConfig } from './reminders.tokens';
+
+/** Reminder e-mails before reservations (D-190, D-192). */
+@Module({
+  // Energy for the clean share of the reservation's time in the e-mail.
+  imports: [MailModule, EnergyModule],
+  controllers: [RemindersController],
+  providers: [
+    {
+      provide: REMINDERS_CONFIG,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): RemindersConfig => ({
+        cronSecret: config.CRON_SECRET,
+        // The web app is the first allowed origin unless set apart.
+        appUrl: config.APP_URL ?? config.CORS_ORIGIN[0] ?? '',
+      }),
+    },
+    RemindersRepository,
+    RemindersService,
+    CronSecretGuard,
+  ],
+})
+export class RemindersModule {}

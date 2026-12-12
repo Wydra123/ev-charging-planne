@@ -306,7 +306,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Commit: `feat(db): add reminder columns`
 - [x] **T7.12** api: interfejs `Mailer` + `ResendMailer` (HTTP API, klucz z env) + `FakeMailer`; szablon maila HTML + wersja tekstowa, czas Europe/London. (D-191)
   Commit: `feat(api): add mailer`
-- [ ] **T7.13** `POST /api/internal/reminders/run` (nagłówek `X-Cron-Secret`): atomowe „zajęcie” należnych przypomnień (`UPDATE … RETURNING`), wysyłka, cofnięcie przy błędzie. Testy z `FixedClock` + `FakeMailer`: wysyła raz, dwa równoległe wywołania → bez duplikatów, pomija anulowane i już rozpoczęte.
+- [x] **T7.13** `POST /api/internal/reminders/run` (nagłówek `X-Cron-Secret`): atomowe „zajęcie” należnych przypomnień (`UPDATE … RETURNING`), wysyłka, cofnięcie przy błędzie. Testy z `FixedClock` + `FakeMailer`: wysyła raz, dwa równoległe wywołania → bez duplikatów, pomija anulowane i już rozpoczęte. (D-192)
   Commit: `feat(api): dispatch reservation reminders`
 - [ ] **T7.14** `PATCH /api/me/notifications`, pole `remind` w `CreateReservationRequest`, `PATCH /api/reservations/:id/reminder`; FE: karta Powiadomienia, checkbox w formularzu, dzwonek w Moich rezerwacjach. Testy.
   Commit: `feat: reservation email reminders`
