@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { Button } from '@/shared/ui/button';
@@ -5,15 +6,16 @@ import { PageHeader } from '@/shared/ui/page-header';
 
 /** Any unknown address. Not in the design, so it is built from the design's page heading. */
 export function NotFoundPage() {
+  const { t } = useTranslation();
   return (
     <section className="flex flex-col items-start gap-7">
       <PageHeader
-        eyebrow="Błąd 404"
-        title="Nie ma takiej strony"
-        lead="Adres mógł się zmienić albo zawiera literówkę."
+        eyebrow={t('notFound.eyebrow')}
+        title={t('notFound.title')}
+        lead={t('notFound.lead')}
       />
       <Button asChild>
-        <Link to="/">Wróć do miksu energii</Link>
+        <Link to="/">{t('notFound.back')}</Link>
       </Button>
     </section>
   );

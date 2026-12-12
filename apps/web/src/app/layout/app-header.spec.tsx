@@ -22,7 +22,8 @@ describe('AppHeader', () => {
       await user.click(menuButton());
 
       expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
-      expect(menuButton()).toHaveAttribute('aria-controls', menu().parentElement?.id);
+      const panel = document.getElementById(menuButton().getAttribute('aria-controls') ?? '');
+      expect(panel).toContainElement(menu());
       expect(
         within(menu())
           .getAllByRole('link')

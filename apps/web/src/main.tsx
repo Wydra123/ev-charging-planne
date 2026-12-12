@@ -10,6 +10,10 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from './app/app';
 import { Providers } from './app/providers';
+import { detectLanguage } from './i18n/detect-language';
+import { initI18n, savedLanguage } from './i18n/i18n';
+
+initI18n(detectLanguage(savedLanguage(), navigator.languages));
 
 const root = document.getElementById('root');
 if (!root) {

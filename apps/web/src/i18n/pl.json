@@ -1,0 +1,34 @@
+{
+  "app": {
+    "homeLink": "EV Charging Planner — strona główna"
+  },
+  "nav": {
+    "label": "Główna nawigacja",
+    "menu": "Menu",
+    "mix": "Miks energii",
+    "window": "Okno ładowania",
+    "newReservation": "Rezerwacja",
+    "reservations": "Moje rezerwacje",
+    "account": "Moje konto"
+  },
+  "language": {
+    "label": "Język"
+  },
+  "pages": {
+    "login": "Zaloguj się"
+  },
+  "notFound": {
+    "eyebrow": "Błąd 404",
+    "title": "Nie ma takiej strony",
+    "lead": "Adres mógł się zmienić albo zawiera literówkę.",
+    "back": "Wróć do miksu energii"
+  },
+  "health": {
+    "checking": "Sprawdzanie połączenia…",
+    "api": "API",
+    "db": "DB",
+    "ok": "ok",
+    "unavailable": "niedostępne",
+    "error": "błąd"
+  }
+}

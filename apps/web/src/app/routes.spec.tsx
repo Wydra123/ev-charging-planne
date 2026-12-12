@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import pl from '@/i18n/pl.json';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
@@ -60,7 +61,8 @@ describe('routes', () => {
     renderAppAt(path);
     await screen.findByRole('heading', { level: 1 });
 
-    for (const { label } of MAIN_NAV) {
+    for (const item of MAIN_NAV) {
+      const label = pl.nav[item.label];
       const link = within(mainNav()).getByRole('link', { name: label });
       if (label === current) {
         expect(link).toHaveAttribute('aria-current', 'page');

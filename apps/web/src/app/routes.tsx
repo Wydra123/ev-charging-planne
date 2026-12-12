@@ -15,15 +15,15 @@ export const routes: RouteObject[] = [
         index: true,
         element: (
           // The health line stays until T5.6: docs/DEPLOYMENT.md checks a deployment with it.
-          <PagePlaceholder title="Miks energii">
+          <PagePlaceholder title="nav.mix">
             <HealthStatus />
           </PagePlaceholder>
         ),
       },
-      { path: 'window', element: <PagePlaceholder title="Okno ładowania" /> },
-      { path: 'reservations', element: <PagePlaceholder title="Moje rezerwacje" /> },
-      { path: 'reservations/new', element: <PagePlaceholder title="Rezerwacja" /> },
-      { path: 'account', element: <PagePlaceholder title="Moje konto" /> },
+      { path: 'window', element: <PagePlaceholder title="nav.window" /> },
+      { path: 'reservations', element: <PagePlaceholder title="nav.reservations" /> },
+      { path: 'reservations/new', element: <PagePlaceholder title="nav.newReservation" /> },
+      { path: 'account', element: <PagePlaceholder title="nav.account" /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
@@ -32,7 +32,7 @@ export const routes: RouteObject[] = [
     path: 'login',
     element: (
       <main className="p-8">
-        <PagePlaceholder title="Zaloguj się" />
+        <PagePlaceholder title="pages.login" />
       </main>
     ),
   },

@@ -1,14 +1,17 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router';
 
 import { cn } from '@/lib/utils';
 import { Logo } from '@/shared/ui/logo';
 
+import { LanguageSwitch } from './language-switch';
 import { ACCOUNT_NAV, MAIN_NAV, type NavItem } from './nav-items';
 import { useScrolled } from './use-scrolled';
 
 export function AppHeader() {
+  const { t } = useTranslation();
   const scrolled = useScrolled();
   const { pathname } = useLocation();
   const menuId = useId();
@@ -43,15 +46,11 @@ export function AppHeader() {
       )}
     >
       <div className="mx-auto flex min-h-17 max-w-[1200px] items-center gap-x-6 gap-y-4 px-8 py-3">
-        <Link
-          to="/"
-          aria-label="EV Charging Planner — strona główna"
-          className="shrink-0 rounded-md"
-        >
+        <Link to="/" aria-label={t('app.homeLink')} className="shrink-0 rounded-md">
           <Logo className="block" />
         </Link>
 
-        <nav aria-label="Główna nawigacja" className="hidden flex-1 flex-wrap gap-1 desktop:flex">
+        <nav aria-label={t('nav.label')} className="hidden flex-1 flex-wrap gap-1 desktop:flex">
           {MAIN_NAV.map((item) => (
             <NavLink
               key={item.to}
@@ -66,16 +65,17 @@ export function AppHeader() {
                 )
               }
             >
-              {item.label}
+              {t(`nav.${item.label}`)}
             </NavLink>
           ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2.5">
+          <LanguageSwitch variant="short" className="hidden desktop:flex" />
           <button
             ref={menuButton}
             type="button"
-            aria-label="Menu"
+            aria-label={t('nav.menu')}
             aria-expanded={menuOpen}
             aria-controls={menuId}
             onClick={() => setMenuOpenOn(menuOpen ? null : pathname)}
@@ -96,20 +96,24 @@ export function AppHeader() {
         hidden={!menuOpen}
         className="absolute inset-x-0 top-full border-b border-line bg-surface text-ink shadow-[0_16px_32px_rgba(0,0,0,0.14)] desktop:hidden"
       >
-        <nav
-          aria-label="Menu"
-          className="mx-auto flex max-w-[1200px] flex-col gap-1 px-5 pt-3 pb-5"
-        >
-          {[...MAIN_NAV, ACCOUNT_NAV].map((item) => (
-            <MenuLink key={item.to} item={item} onClick={closeMenu} />
-          ))}
-        </nav>
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-3.5 px-5 pt-3 pb-5">
+          <nav aria-label={t('nav.menu')} className="flex flex-col gap-1">
+            {[...MAIN_NAV, ACCOUNT_NAV].map((item) => (
+              <MenuLink key={item.to} item={item} onClick={closeMenu} />
+            ))}
+          </nav>
+          <div className="flex items-center gap-2.5 border-t border-line pt-3.5">
+            <span className="w-13 text-sm font-semibold">{t('language.label')}</span>
+            <LanguageSwitch variant="full" />
+          </div>
+        </div>
       </div>
     </header>
   );
 }
 
 function MenuLink({ item, onClick }: { item: NavItem; onClick: () => void }) {
+  const { t } = useTranslation();
   const Icon = item.icon;
   return (
     <NavLink
@@ -125,7 +129,7 @@ function MenuLink({ item, onClick }: { item: NavItem; onClick: () => void }) {
       }
     >
       <Icon className="size-5" aria-hidden="true" />
-      {item.label}
+      {t(`nav.${item.label}`)}
     </NavLink>
   );
 }

@@ -1,9 +1,18 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
+import i18n from 'i18next';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
+import { initI18n, LANGUAGE_STORAGE_KEY } from '@/i18n/i18n';
+
 import { server } from './msw-server';
+
+// Tests read the Polish texts, whatever language the machine running them is in.
+initI18n('pl');
+
+// jsdom has no scrolling and prints "Not implemented" when ScrollRestoration (T5.1) calls this.
+window.scrollTo = () => {};
 
 const unhandledRequests: string[] = [];
 
@@ -17,10 +26,13 @@ beforeAll(() =>
   }),
 );
 
-afterEach(() => {
+afterEach(async () => {
   server.resetHandlers();
   // Testing Library cleans up automatically only with Vitest globals, which we do not enable.
   cleanup();
+  // A test that switched the language leaves the next one in Polish again.
+  await i18n.changeLanguage('pl');
+  localStorage.removeItem(LANGUAGE_STORAGE_KEY);
 
   // A rejected request alone may not fail the test (the UI may render its error state), so fail
   // explicitly: every request a test makes must have a handler.
