@@ -293,7 +293,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [ ] **T7.7** (opcjonalnie) Trafność prognozy: porównanie prognozy z wartością rzeczywistą dla ostatnich 24 h (`/intensity` ma `forecast` i `actual`).
   Commit: `feat: show forecast accuracy`
 
-- [ ] **T7.8** shared: `distanceKm(a, b)` (haversine) + testy (znane pary miast, ±1 km).
+- [x] **T7.8** shared: `distanceKm(a, b)` (haversine) + testy (znane pary miast, ±1 km). (D-186)
   Commit: `feat(shared): add distance helper`
 - [ ] **T7.9** `GET /api/chargers?near=<lat>,<lng>` — lista posortowana z `distanceKm`; walidacja zakresów współrzędnych; lokalizacji nie zapisujemy. Testy e2e.
   Commit: `feat(api): sort chargers by distance`
