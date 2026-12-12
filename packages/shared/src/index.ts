@@ -5,4 +5,5 @@ export * from './errors';
 export * from './geo';
 export * from './health';
 export * from './primitives';
+export * from './reservation-number';
 export * from './reservations';

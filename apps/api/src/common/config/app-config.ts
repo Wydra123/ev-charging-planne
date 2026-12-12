@@ -10,6 +10,14 @@ const OriginListSchema = z
   )
   .pipe(z.array(z.url()).min(1, 'at least one origin is required'));
 
+/** A variable left empty in a hosting panel means "not set", so its default applies. */
+function emptyAsUnset<T extends z.ZodType>(schema: T) {
+  return z.preprocess((value) => (value === '' ? undefined : value), schema);
+}
+
+/** Resend's shared test sender: works without an own domain, but delivers only to the account owner. */
+export const DEFAULT_MAIL_FROM = 'EV Charging Planner <onboarding@resend.dev>';
+
 export const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -19,6 +27,9 @@ export const EnvSchema = z.object({
   }),
   /** Comma-separated list in the environment, e.g. `https://app.example.com,http://localhost:5173`. */
   CORS_ORIGIN: OriginListSchema,
+  /** Without it e-mails are only logged (D-191). */
+  RESEND_API_KEY: emptyAsUnset(z.string().trim().min(1).optional()),
+  MAIL_FROM: emptyAsUnset(z.string().trim().min(1).default(DEFAULT_MAIL_FROM)),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;

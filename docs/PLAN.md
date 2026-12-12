@@ -304,7 +304,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - [x] **T7.11** db: `users.remind_lead_min` (null = wyłączone, domyślnie 60), `reservations.remind_at`, `reminder_sent_at` + indeks częściowy po `remind_at` (status ACTIVE, nie wysłane). `remind_at` liczony przy tworzeniu rezerwacji i przeliczany przy zmianie ustawień (tylko niewysłane). (D-190; przeliczanie przy zmianie ustawień razem z ich endpointem w T7.14)
   Commit: `feat(db): add reminder columns`
-- [ ] **T7.12** api: interfejs `Mailer` + `ResendMailer` (HTTP API, klucz z env) + `FakeMailer`; szablon maila HTML + wersja tekstowa, czas Europe/London.
+- [x] **T7.12** api: interfejs `Mailer` + `ResendMailer` (HTTP API, klucz z env) + `FakeMailer`; szablon maila HTML + wersja tekstowa, czas Europe/London. (D-191)
   Commit: `feat(api): add mailer`
 - [ ] **T7.13** `POST /api/internal/reminders/run` (nagłówek `X-Cron-Secret`): atomowe „zajęcie” należnych przypomnień (`UPDATE … RETURNING`), wysyłka, cofnięcie przy błędzie. Testy z `FixedClock` + `FakeMailer`: wysyła raz, dwa równoległe wywołania → bez duplikatów, pomija anulowane i już rozpoczęte.
   Commit: `feat(api): dispatch reservation reminders`
@@ -322,7 +322,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [ ] **T7.18** api: nieobecności — po 15 min od startu bez potwierdzenia status `NO_SHOW` (ładowarka wolna), blokada rezerwacji według reguły rozstrzygniętej przy zadaniu; uruchamiane jak przypomnienia (endpoint z sekretem + cron). Testy. (D-149)
   Commit: `feat(api): mark no-shows`
 
-- [ ] **T7.19** web: ekran „Potwierdź przybycie” według projektu + przycisk w Moich rezerwacjach; strona „ekran ładowarki” z kodem dla dema. Testy. (D-149)
+- [ ] **T7.19** web: ekran „Potwierdź przybycie” według projektu + przycisk w Moich rezerwacjach; strona „ekran ładowarki” z kodem dla dema. Testy. (D-149) Razem z tym blok „Na miejscu potwierdź przybycie w aplikacji — między … a …” w mailu przypomnienia (D-191).
   Commit: `feat(web): add arrival check-in`
 
 - [ ] **T7.20** api: rola admina (nadawana w bazie, opis w `docs/DEPLOYMENT.md`), guard 403, dziennik zdarzeń (`audit_log`) i licznik ruchu API per godzina. Testy. (D-148)

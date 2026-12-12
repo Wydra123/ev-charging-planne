@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { InvalidConfigError, parseEnv } from './app-config';
+import { DEFAULT_MAIL_FROM, InvalidConfigError, parseEnv } from './app-config';
 
 const validEnv = {
   DATABASE_URL: 'postgres://ev:ev@localhost:5432/ev',
@@ -35,5 +35,12 @@ describe('parseEnv', () => {
     });
 
     expect(config.CORS_ORIGIN).toEqual(['https://app.example.com', 'http://localhost:5173']);
+  });
+
+  it('treats empty mail variables as not set', () => {
+    const config = parseEnv({ ...validEnv, RESEND_API_KEY: '', MAIL_FROM: '' });
+
+    expect(config.RESEND_API_KEY).toBeUndefined();
+    expect(config.MAIL_FROM).toBe(DEFAULT_MAIL_FROM);
   });
 });
