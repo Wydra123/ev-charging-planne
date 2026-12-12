@@ -1,4 +1,5 @@
 import type { Reservation } from '@ev/shared';
+import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
@@ -24,8 +25,8 @@ const STATUS_STYLES: Record<ReservationState, string> = {
 const CELL = 'border-b border-line px-4 py-3.5 text-left align-middle';
 
 /**
- * The reservations of one tab as the design's table: term, charger, length, status and the cancel
- * button. Narrower screens scroll the table in its own box (the page never scrolls sideways).
+ * The reservations of one tab as the design's table: term, charger, length, status, the .ics of a
+ * reservation still ahead and the cancel button. Narrower screens scroll the table in its own box (the page never scrolls sideways).
  */
 export function ReservationTable({
   label,
@@ -33,6 +34,7 @@ export function ReservationTable({
   powerOf,
   now,
   onCancel,
+  onSaveIcs,
 }: {
   /** The table's accessible name, after its tab. */
   label: string;
@@ -41,6 +43,8 @@ export function ReservationTable({
   powerOf: (chargerId: string) => number | undefined;
   now: number;
   onCancel: (reservation: Reservation) => void;
+  /** Saves the reservation as an .ics file. */
+  onSaveIcs: (reservation: Reservation) => void;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -119,20 +123,33 @@ export function ReservationTable({
                   </span>
                 </td>
                 <td className={cn(CELL, 'text-right')}>
-                  {canCancel(reservation, now) && (
-                    <button
-                      type="button"
-                      aria-label={t('reservations.cancel.actionLabel', {
-                        ...term,
-                        day,
-                        charger: reservation.charger.code,
-                      })}
-                      onClick={() => onCancel(reservation)}
-                      className="min-h-11 rounded-md border border-err-bd px-3.5 text-sm font-semibold text-err-ink transition-colors hover:bg-err-bg"
-                    >
-                      {t('reservations.cancel.action')}
-                    </button>
-                  )}
+                  <span className="inline-flex gap-2">
+                    {state !== 'finished' && state !== 'cancelled' && (
+                      <button
+                        type="button"
+                        aria-label={t('reservations.export.row', { ...term, day })}
+                        title={t('reservations.export.row', { ...term, day })}
+                        onClick={() => onSaveIcs(reservation)}
+                        className="inline-flex size-11 items-center justify-center rounded-md border border-line transition-colors hover:bg-chip"
+                      >
+                        <CalendarDays aria-hidden className="size-4.5" />
+                      </button>
+                    )}
+                    {canCancel(reservation, now) && (
+                      <button
+                        type="button"
+                        aria-label={t('reservations.cancel.actionLabel', {
+                          ...term,
+                          day,
+                          charger: reservation.charger.code,
+                        })}
+                        onClick={() => onCancel(reservation)}
+                        className="min-h-11 rounded-md border border-err-bd px-3.5 text-sm font-semibold text-err-ink transition-colors hover:bg-err-bg"
+                      >
+                        {t('reservations.cancel.action')}
+                      </button>
+                    )}
+                  </span>
                 </td>
               </tr>
             );

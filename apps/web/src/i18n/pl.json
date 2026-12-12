@@ -280,6 +280,28 @@
     "title": "Moje rezerwacje",
     "lead": "Rezerwacje Twojego konta · godziny w czasie UK",
     "new": "Nowa rezerwacja",
+    "export": {
+      "ics": "Eksport do kalendarza (.ics)",
+      "csv": "CSV",
+      "csvLabel": "Pobierz CSV z listą rezerwacji",
+      "row": "Pobierz .ics: {{day}}, {{from}}–{{to}}",
+      "summary": "Ładowanie EV · {{code}}",
+      "location": "{{name}}, {{address}}",
+      "description": "Rezerwacja ładowarki {{code}} ({{city}}, {{name}}) w EV Charging Planner: {{from}}–{{to}} czasu UK.",
+      "csvSeparator": ";",
+      "columns": {
+        "date": "Data (UK)",
+        "from": "Od (UK)",
+        "to": "Do (UK)",
+        "hours": "Godziny",
+        "charger": "Ładowarka",
+        "city": "Miasto",
+        "place": "Miejsce",
+        "status": "Status",
+        "startUtc": "Start (UTC)",
+        "endUtc": "Koniec (UTC)"
+      }
+    },
     "tabs": {
       "label": "Rodzaj rezerwacji",
       "upcoming": "Nadchodzące ({{count}})",

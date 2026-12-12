@@ -1,5 +1,5 @@
 import type { Reservation } from '@ev/shared';
-import { Plus } from 'lucide-react';
+import { CalendarDays, Download, Plus } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 import { useNow } from '@/features/energy/use-now';
 import { useFormat } from '@/i18n/format';
+import { downloadFile } from '@/lib/download';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
@@ -15,12 +16,22 @@ import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { CancelReservationDialog } from './cancel-reservation-dialog';
 import { reservationTabs } from './my-reservations';
+import {
+  type ExportContext,
+  type ExportFile,
+  reservationsCsv,
+  reservationsIcs,
+} from './reservation-export';
 import { ReservationTable } from './reservation-table';
 import { termIn } from './term-in';
 import { useChargers } from './use-chargers';
 import { useCancelReservation, useReservations } from './use-reservations';
 
 type Tab = 'upcoming' | 'past';
+
+function saveFile(file: ExportFile) {
+  downloadFile(file.name, file.content, file.type);
+}
 
 /** `/reservations` according to the design `Moje`: the account's reservations, cancelling (R-FE-4). */
 export function ReservationsPage() {
@@ -40,9 +51,16 @@ export function ReservationsPage() {
     () => reservationTabs(reservations.data ?? [], now),
     [reservations.data, now],
   );
-  const powerOf = useCallback(
-    (chargerId: string) => chargers.data?.find((charger) => charger.id === chargerId)?.powerKw,
+  const chargerOf = useCallback(
+    (chargerId: string) => chargers.data?.find((charger) => charger.id === chargerId),
     [chargers.data],
+  );
+  const powerOf = useCallback((chargerId: string) => chargerOf(chargerId)?.powerKw, [chargerOf]);
+  const exportContext: ExportContext = { t, format, chargerOf };
+  const saveIcs = useCallback(
+    (reservation: Reservation) =>
+      saveFile(reservationsIcs([reservation], now, { t, format, chargerOf })),
+    [now, t, format, chargerOf],
   );
 
   const ask = (reservation: Reservation) => {
@@ -71,12 +89,36 @@ export function ReservationsPage() {
           title={t('reservations.title')}
           lead={t('reservations.lead')}
         />
-        <Button asChild variant="primary" size="sm">
-          <Link to="/reservations/new">
-            <Plus aria-hidden />
-            {t('reservations.new')}
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2.5">
+          {/* Not in the design while nothing is there to export: the buttons wait, disabled. */}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={tabs.upcoming.length === 0}
+            onClick={() => saveFile(reservationsIcs(tabs.upcoming, now, exportContext))}
+            className="bg-surface"
+          >
+            <CalendarDays aria-hidden />
+            {t('reservations.export.ics')}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!reservations.data?.length}
+            aria-label={t('reservations.export.csvLabel')}
+            onClick={() => saveFile(reservationsCsv(reservations.data ?? [], now, exportContext))}
+            className="bg-surface"
+          >
+            <Download aria-hidden />
+            {t('reservations.export.csv')}
+          </Button>
+          <Button asChild variant="primary" size="sm">
+            <Link to="/reservations/new">
+              <Plus aria-hidden />
+              {t('reservations.new')}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-[18px] border border-line bg-surface">
@@ -123,6 +165,7 @@ export function ReservationsPage() {
                     powerOf={powerOf}
                     now={now}
                     onCancel={ask}
+                    onSaveIcs={saveIcs}
                   />
                 )}
               </TabsContent>

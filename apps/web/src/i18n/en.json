@@ -280,6 +280,28 @@
     "title": "My reservations",
     "lead": "Reservations of your account · times in UK time",
     "new": "New reservation",
+    "export": {
+      "ics": "Export to calendar (.ics)",
+      "csv": "CSV",
+      "csvLabel": "Download the reservations as CSV",
+      "row": "Download .ics: {{day}}, {{from}}–{{to}}",
+      "summary": "EV charging · {{code}}",
+      "location": "{{name}}, {{address}}",
+      "description": "Charger {{code}} ({{city}}, {{name}}) booked in EV Charging Planner: {{from}}–{{to}} UK time.",
+      "csvSeparator": ",",
+      "columns": {
+        "date": "Date (UK)",
+        "from": "From (UK)",
+        "to": "To (UK)",
+        "hours": "Hours",
+        "charger": "Charger",
+        "city": "City",
+        "place": "Place",
+        "status": "Status",
+        "startUtc": "Start (UTC)",
+        "endUtc": "End (UTC)"
+      }
+    },
     "tabs": {
       "label": "Kind of reservations",
       "upcoming": "Upcoming ({{count}})",

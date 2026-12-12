@@ -278,7 +278,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.2** Heatmapa 48 h: `GET /api/energy/slots` (udział czystej energii per slot); w FE pasek slotów pokolorowany wg udziału, suwak 1–6 h przesuwa podświetlone najlepsze okno na żywo. → Wykres „Czysta energia w kolejnych 48 h” z projektu `Okno`; długość wybierają przyciski 1–6 h (D-183).
   Commit: `feat: add 48h clean energy heatmap`
 
-- [ ] **T7.3** Eksport: plik `.ics` dla jednej rezerwacji i wszystkich nadchodzących + CSV listy. Generowanie jako czyste funkcje z testami.
+- [x] **T7.3** Eksport: plik `.ics` dla jednej rezerwacji i wszystkich nadchodzących + CSV listy. Generowanie jako czyste funkcje z testami. (D-184)
   Commit: `feat(web): export reservations to ics and csv`
 
 - [ ] **T7.4** Szacunek CO₂: endpoint `/intensity` (gCO₂/kWh) z tego samego API; użytkownik podaje energię do naładowania (kWh), aplikacja pokazuje kg CO₂ w najlepszym oknie i przy ładowaniu od razu oraz różnicę.

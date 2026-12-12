@@ -3,11 +3,15 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { downloadFile } from '@/lib/download';
 import { signedInAs } from '@/test/accounts';
 import { CHARGERS } from '@/test/chargers';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 import { restoreDeviceZone, visitorIn } from '@/test/time-zone';
+
+// Files are not saved in tests; the export's content is checked on the way out.
+vi.mock('@/lib/download', () => ({ downloadFile: vi.fn() }));
 
 /** Wednesday 9 December 2026, 13:40 UK time: the design's moment. */
 const NOW = new Date('2026-12-09T13:40:00Z');
@@ -300,5 +304,80 @@ describe('ReservationsPage', () => {
     await user.click(screen.getByRole('link', { name: 'Nowa rezerwacja' }));
 
     expect(router.state.location.pathname).toBe('/reservations/new');
+  });
+});
+
+describe('export', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    visitorIn('Europe/London');
+    vi.mocked(downloadFile).mockClear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    restoreDeviceZone();
+  });
+
+  /** Name and content of each file saved so far. */
+  const saved = () =>
+    vi.mocked(downloadFile).mock.calls.map(([name, content]) => ({ name, content }));
+
+  it('saves the reservations still ahead to one calendar file', async () => {
+    serveReservations(() => ALL);
+    const { user } = await renderList();
+    await screen.findByRole('tab', { name: 'Nadchodzące (4)' });
+
+    await user.click(screen.getByRole('button', { name: 'Eksport do kalendarza (.ics)' }));
+
+    const [file] = saved();
+    expect(file?.name).toBe('ev-reservations.ics');
+    expect(file?.content.match(/^DTSTART:.*$/gm)).toEqual([
+      'DTSTART:20261209T130000Z',
+      'DTSTART:20261209T190000Z',
+      'DTSTART:20261211T070000Z',
+      'DTSTART:20261212T160000Z',
+    ]);
+  });
+
+  it('saves one reservation from its row', async () => {
+    serveReservations(() => ALL);
+    const { user } = await renderList();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Pobierz .ics: pt., 11 grudnia, 07:00–09:00' }),
+    );
+
+    const [file] = saved();
+    expect(file?.name).toBe('ev-reservation-LDN-01-2026-12-11.ics');
+    expect(file?.content).toContain('DTSTART:20261211T070000Z\r\n');
+    expect(file?.content.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+  });
+
+  it('saves the whole list as CSV, past reservations too', async () => {
+    serveReservations(() => ALL);
+    const { user } = await renderList();
+    await screen.findByRole('tab', { name: 'Nadchodzące (4)' });
+
+    await user.click(screen.getByRole('button', { name: 'Pobierz CSV z listą rezerwacji' }));
+
+    const [file] = saved();
+    expect(file?.name).toBe('ev-reservations.csv');
+    // The header and the six reservations, by start.
+    const lines = file?.content.trimEnd().split('\r\n') ?? [];
+    expect(lines).toHaveLength(7);
+    expect(lines[1]).toBe(
+      '2026-12-03;08:00;09:00;1;EDI-01;Edinburgh;Waverley Market Street;Anulowana;2026-12-03T08:00:00.000Z;2026-12-03T09:00:00.000Z',
+    );
+  });
+
+  it('has nothing to export without reservations', async () => {
+    serveReservations(() => []);
+    await renderList();
+    await screen.findByText('Brak nadchodzących rezerwacji');
+
+    expect(screen.getByRole('button', { name: 'Eksport do kalendarza (.ics)' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pobierz CSV z listą rezerwacji' })).toBeDisabled();
   });
 });
