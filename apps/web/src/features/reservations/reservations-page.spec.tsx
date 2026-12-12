@@ -171,6 +171,16 @@ describe('ReservationsPage', () => {
     ).toBeVisible();
   });
 
+  it('offers to confirm arrival on the day of a reservation, from when it opens', async () => {
+    serveReservations(() => ALL);
+    await renderList();
+
+    const link = await screen.findByRole('link', { name: 'Potwierdź przybycie (od 18:45)' });
+    expect(link).toHaveAttribute('href', `/reservations/${TONIGHT.id}/check-in`);
+    // Friday's reservation is not today, and the one in progress is past its window.
+    expect(screen.getAllByRole('link', { name: /Potwierdź przybycie/ })).toHaveLength(1);
+  });
+
   it('shows finished and cancelled reservations in the past tab, latest first, without cancelling', async () => {
     serveReservations(() => ALL);
     const { user } = await renderList();

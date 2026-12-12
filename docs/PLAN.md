@@ -327,7 +327,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [ ] **T7.19** web: ekran „Potwierdź przybycie” według projektu + przycisk w Moich rezerwacjach; strona „ekran ładowarki” z kodem dla dema. Testy. (D-149) Razem z tym blok „Na miejscu potwierdź przybycie w aplikacji — między … a …” w mailu przypomnienia (D-191).
   Podział (ponad ~300 linii i trzy obszary):
   - [x] **T7.19a** api: `GET /api/chargers/:id/screen` — kod z ekranu ładowarki dla dema i kiedy się zmieni. Testy. (D-199)
-  - [ ] **T7.19b** web: ekran `/reservations/:id/check-in` (lokalizacja albo kod, stany z projektu, zasady) + link „Potwierdź przybycie” w Moich rezerwacjach. Testy.
+  - [x] **T7.19b** web: ekran `/reservations/:id/check-in` (lokalizacja albo kod, stany z projektu, zasady) + link „Potwierdź przybycie” w Moich rezerwacjach. Testy. (D-200)
   - [ ] **T7.19c** web: strona „ekran ładowarki” z kodem i odliczaniem do zmiany, link do niej z kroku „kod”. Testy.
   - [ ] **T7.19d** api: blok z oknem potwierdzenia w mailu przypomnienia (D-191). Testy.
   Commit: `feat(web): add arrival check-in`

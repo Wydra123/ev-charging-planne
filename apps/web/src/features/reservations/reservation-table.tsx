@@ -1,11 +1,13 @@
 import type { Me, Reservation } from '@ev/shared';
-import { Bell, BellOff, CalendarDays } from 'lucide-react';
+import { Bell, BellOff, CalendarDays, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 import { type Format, useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 
+import { checkInPrompt } from './check-in';
 import {
   canCancel,
   type ReservationState,
@@ -28,7 +30,8 @@ const CELL = 'border-b border-line px-4 py-3.5 text-left align-middle';
 
 /**
  * The reservations of one tab as the design's table: term, charger, length, status with the
- * reminder, the reminder's bell and the .ics of a reservation still ahead, and the cancel button. Narrower screens scroll the table in its own box (the page never scrolls sideways).
+ * reminder and, on its day, the way to confirm arrival (D-149), the reminder's bell and the .ics
+ * of a reservation still ahead, and the cancel button. Narrower screens scroll the table in its own box (the page never scrolls sideways).
  */
 export function ReservationTable({
   label,
@@ -97,6 +100,7 @@ export function ReservationTable({
             const power = powerOf(reservation.charger.id);
             const reminder = reminderStatus(reservation, me, now);
             const reminderText = reminderLine(reminder, now, format, t);
+            const checkIn = checkInPrompt(reservation, now);
             return (
               <tr key={reservation.id}>
                 <th scope="row" className={cn(CELL, 'font-normal')}>
@@ -142,6 +146,23 @@ export function ReservationTable({
                     >
                       {reminderText}
                     </span>
+                  )}
+                  {checkIn && (
+                    <Link
+                      to={`/reservations/${reservation.id}/check-in`}
+                      className="mt-1.5 flex w-fit items-center gap-1 text-xs font-bold whitespace-nowrap text-ink hover:underline"
+                    >
+                      {checkIn.open
+                        ? t('reservations.checkIn.open')
+                        : t('reservations.checkIn.from', {
+                            time: format.dateTime(new Date(checkIn.opensAt), {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              timeZone: UK_TIME_ZONE,
+                            }),
+                          })}
+                      <ChevronRight aria-hidden className="size-3" strokeWidth={2.4} />
+                    </Link>
                   )}
                 </td>
                 <td className={cn(CELL, 'text-right')}>

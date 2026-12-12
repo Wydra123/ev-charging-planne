@@ -35,6 +35,9 @@
   /* The reservation's confirmation (T7.16): rings around the sun and the plug, the car's glow. */
   --animate-ring: ring 1.2s ease-out infinite;
   --animate-breathe: breathe 2.4s ease-in-out infinite;
+  /* Arrival check-in (T7.19): an outcome appears, a wrong code shakes the field. */
+  --animate-appear: appear 0.3s ease-out;
+  --animate-shake: shake 0.45s ease-in-out;
 
   /* The mix (T5.6): the donut pops in with a quarter turn, the fuel bars grow from the left. */
   --animate-pop: pop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -87,6 +90,22 @@
   @keyframes breathe {
     50% {
       opacity: 0.12;
+    }
+  }
+  @keyframes appear {
+    from {
+      transform: scale(0.96);
+      opacity: 0;
+    }
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+    40%,
+    80% {
+      transform: translateX(6px);
     }
   }
   @keyframes ripple {

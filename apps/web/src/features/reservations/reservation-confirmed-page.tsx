@@ -2,7 +2,7 @@ import { type Reservation, reservationNumber } from '@ev/shared';
 import { CalendarDays } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link } from 'react-router';
 
 import { chargeNow } from '@/features/energy/window/charge-now';
 import { useEnergySlots } from '@/features/energy/window/use-energy-slots';
@@ -20,9 +20,9 @@ import { type ConfirmedState, confirmedState } from './confirmed-state';
 import { reservationHours } from './my-reservations';
 import { PLUGGED_IN, PlugInScene, usePlugInPhase } from './plug-in-scene';
 import { reservationsIcs } from './reservation-export';
+import { ReservationGate } from './reservation-gate';
 import { termIn } from './term-in';
 import { useChargers } from './use-chargers';
-import { useReservations } from './use-reservations';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -34,44 +34,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function ReservationConfirmedPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('confirmed.title'));
-  const { id } = useParams();
-  const reservations = useReservations();
-
-  if (reservations.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        {t('confirmed.loading')}
-      </p>
-    );
-  }
-  if (reservations.isError) {
-    return (
-      <div
-        role="alert"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-err-bd bg-err-bg px-4 py-3 font-semibold text-err-ink"
-      >
-        {t('confirmed.error')}
-        <Button variant="outline" size="sm" onClick={() => void reservations.refetch()}>
-          {t('confirmed.retry')}
-        </Button>
-      </div>
-    );
-  }
-  const reservation = reservations.data.find((item) => item.id === id);
-  if (!reservation) {
-    return (
-      <section className="flex max-w-xl flex-col items-start gap-3">
-        <h1 className="font-display text-[38px] leading-[1.1] font-semibold tracking-[-0.02em]">
-          {t('confirmed.notFound.title')}
-        </h1>
-        <p className="text-muted-foreground">{t('confirmed.notFound.text')}</p>
-        <Button asChild variant="outline">
-          <Link to="/reservations">{t('confirmed.list')}</Link>
-        </Button>
-      </section>
-    );
-  }
-  return <Confirmed reservation={reservation} />;
+  return (
+    <ReservationGate>{(reservation) => <Confirmed reservation={reservation} />}</ReservationGate>
+  );
 }
 
 function Confirmed({ reservation }: { reservation: Reservation }) {

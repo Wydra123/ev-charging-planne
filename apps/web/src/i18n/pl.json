@@ -425,17 +425,14 @@
       "turnOn": "Włącz przypomnienie e-mail ({{when}})",
       "turnOff": "Wyłącz przypomnienie e-mail ({{when}})",
       "error": "Nie udało się zmienić przypomnienia. Spróbuj ponownie."
+    },
+    "checkIn": {
+      "open": "Potwierdź przybycie",
+      "from": "Potwierdź przybycie (od {{time}})"
     }
   },
   "confirmed": {
     "title": "Rezerwacja potwierdzona",
-    "loading": "Wczytujemy rezerwację…",
-    "error": "Nie udało się wczytać rezerwacji.",
-    "retry": "Spróbuj ponownie",
-    "notFound": {
-      "title": "Nie ma takiej rezerwacji",
-      "text": "Tej rezerwacji nie ma na Twoim koncie. Wszystkie Twoje rezerwacje są w Moich rezerwacjach."
-    },
     "badge": {
       "confirmed": "Rezerwacja potwierdzona",
       "cancelled": "Rezerwacja anulowana",
@@ -487,6 +484,114 @@
       "waiting": "Oczekiwanie…",
       "connected": "Połączono",
       "ready": "Gotowe do ładowania"
+    }
+  },
+  "reservationPage": {
+    "loading": "Wczytujemy rezerwację…",
+    "error": "Nie udało się wczytać rezerwacji.",
+    "retry": "Spróbuj ponownie",
+    "notFound": {
+      "title": "Nie ma takiej rezerwacji",
+      "text": "Tej rezerwacji nie ma na Twoim koncie. Wszystkie Twoje rezerwacje są w Moich rezerwacjach."
+    },
+    "list": "Moje rezerwacje"
+  },
+  "checkIn": {
+    "title": "Potwierdź przybycie",
+    "back": "Moje rezerwacje",
+    "now": "Dziś · {{time}} czasu UK",
+    "intro": "Potwierdź, że jesteś przy ładowarce — wtedy rezerwacja jest Twoja do końca. Masz na to czas od {{minutes}} minut przed startem do {{minutes}} minut po nim.",
+    "reservation": "Twoja rezerwacja",
+    "panel": "Potwierdzenie",
+    "time": "{{from}}–{{to}}",
+    "charger": "Ładowarka",
+    "chargerValue": "{{city}} · {{name}}",
+    "chargerDetails": "({{code}}, {{power}} kW)",
+    "chargerDetailsNoPower": "({{code}})",
+    "day": "Dzień",
+    "number": "Rezerwacja",
+    "status": {
+      "pending": "Czeka na potwierdzenie",
+      "done": "Przybycie potwierdzone",
+      "closed": "Czas minął",
+      "noShow": "Nieobecność",
+      "cancelled": "Anulowana"
+    },
+    "window": {
+      "from": "Check-in od {{time}}",
+      "to": "do {{time}}",
+      "early": "Potwierdzenie otworzy się o {{time}}.",
+      "open": "Na potwierdzenie zostało {{minutes}} min.",
+      "done": "Potwierdzone o {{time}} — nic więcej nie musisz robić.",
+      "over": "Czas na potwierdzenie minął o {{time}}."
+    },
+    "idle": {
+      "title": "Jesteś już na miejscu?",
+      "locate": "Jestem na miejscu",
+      "note": "Jednorazowo sprawdzimy Twoją lokalizację — musisz być do {{meters}} m od ładowarki.",
+      "or": "albo",
+      "toCode": "Wpisz kod z ekranu ładowarki"
+    },
+    "locating": "Sprawdzam lokalizację…",
+    "far": {
+      "title": "Jesteś {{distance}} od ładowarki",
+      "titleUnknown": "Jesteś za daleko od ładowarki",
+      "text": "Podjedź bliżej i spróbuj ponownie albo wpisz kod wyświetlany na ekranie ładowarki.",
+      "toCode": "Wpisz kod z ładowarki",
+      "retry": "Sprawdź lokalizację jeszcze raz"
+    },
+    "distance": {
+      "m": "{{value}} m",
+      "km": "{{value}} km"
+    },
+    "code": {
+      "hint": "Na ekranie ładowarki <strong>{{code}}</strong> widać 4-cyfrowy kod. Zmienia się co 5 minut, więc działa tylko na miejscu.",
+      "label": "Kod z ładowarki",
+      "submit": "Potwierdź",
+      "back": "Wróć do lokalizacji"
+    },
+    "problem": {
+      "wrongCode": "Kod się nie zgadza — sprawdź ekran ładowarki (kod mógł się właśnie zmienić).",
+      "wrongCodeLeft": "Kod się nie zgadza — sprawdź ekran ładowarki (kod mógł się właśnie zmienić). Pozostałe próby: {{attemptsLeft}}.",
+      "tooManyAttempts": "Za dużo błędnych kodów dla tej rezerwacji. Potwierdź przybycie lokalizacją.",
+      "locationDenied": "Bez dostępu do lokalizacji nie sprawdzimy, czy jesteś przy ładowarce. Zezwól na nią w przeglądarce albo wpisz kod z ekranu ładowarki.",
+      "locationUnavailable": "Nie udało się ustalić lokalizacji. Spróbuj jeszcze raz albo wpisz kod z ekranu ładowarki.",
+      "notOpen": "Potwierdzenie jeszcze się nie otworzyło — sprawdź zegar urządzenia i spróbuj za chwilę.",
+      "outdated": "Ta rezerwacja zmieniła się w międzyczasie — pokazujemy jej aktualny stan.",
+      "connection": "Brak połączenia z serwerem. Spróbuj ponownie za chwilę.",
+      "generic": "Nie udało się potwierdzić przybycia. Spróbuj ponownie."
+    },
+    "ok": {
+      "title": "Przybycie potwierdzone",
+      "location": "{{time}} · lokalizacja ({{distance}} od ładowarki). Możesz podłączyć auto — ładowarka czeka na Ciebie do {{until}}.",
+      "locationNoDistance": "{{time}} · lokalizacja. Możesz podłączyć auto — ładowarka czeka na Ciebie do {{until}}.",
+      "code": "{{time}} · kod z ładowarki. Możesz podłączyć auto — ładowarka czeka na Ciebie do {{until}}.",
+      "earlier": "Potwierdzone o {{time}}. Możesz podłączyć auto — ładowarka czeka na Ciebie do {{until}}.",
+      "plugIn": "Podłączam auto"
+    },
+    "outcome": {
+      "early": {
+        "title": "Potwierdzisz od {{opens}}",
+        "text": "Okno potwierdzenia otwiera się {{minutes}} minut przed startem. Ta strona odświeży się sama."
+      },
+      "closed": {
+        "title": "Czas na potwierdzenie minął",
+        "text": "Przybycia nie potwierdzono do {{closes}}, więc rezerwacja zostanie oznaczona jako nieobecność, a ładowarka wróci do puli."
+      },
+      "noShow": {
+        "title": "Nieobecność",
+        "text": "Przybycia nie potwierdzono do {{closes}}, więc ładowarka wróciła do puli dla innych."
+      },
+      "cancelled": {
+        "title": "Ta rezerwacja jest anulowana",
+        "text": "Anulowanej rezerwacji nie trzeba potwierdzać."
+      },
+      "book": "Zarezerwuj inny termin"
+    },
+    "rules": {
+      "title": "Dlaczego trzeba potwierdzić?",
+      "closing": "Bez potwierdzenia do <strong>{{time}}</strong> rezerwacja zostanie oznaczona jako nieobecność, a ładowarka wróci do puli dla innych.",
+      "limit": "<strong>{{limit}} nieobecności w {{period}} dni</strong> blokują nowe rezerwacje na {{block}} dni. Nie dasz rady przyjechać? Anuluj wcześniej w Moich rezerwacjach."
     }
   },
   "fuels": {

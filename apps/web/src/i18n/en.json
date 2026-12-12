@@ -425,17 +425,14 @@
       "turnOn": "Turn on the e-mail reminder ({{when}})",
       "turnOff": "Turn off the e-mail reminder ({{when}})",
       "error": "The reminder couldn’t be changed. Please try again."
+    },
+    "checkIn": {
+      "open": "Confirm arrival",
+      "from": "Confirm arrival (from {{time}})"
     }
   },
   "confirmed": {
     "title": "Reservation confirmed",
-    "loading": "Loading the reservation…",
-    "error": "We could not load the reservation.",
-    "retry": "Try again",
-    "notFound": {
-      "title": "No such reservation",
-      "text": "This reservation is not on your account. All your reservations are in My reservations."
-    },
     "badge": {
       "confirmed": "Reservation confirmed",
       "cancelled": "Reservation cancelled",
@@ -487,6 +484,114 @@
       "waiting": "Waiting…",
       "connected": "Connected",
       "ready": "Ready to charge"
+    }
+  },
+  "reservationPage": {
+    "loading": "Loading the reservation…",
+    "error": "We could not load the reservation.",
+    "retry": "Try again",
+    "notFound": {
+      "title": "No such reservation",
+      "text": "This reservation is not on your account. All your reservations are in My reservations."
+    },
+    "list": "My reservations"
+  },
+  "checkIn": {
+    "title": "Confirm arrival",
+    "back": "My reservations",
+    "now": "Today · {{time}} UK time",
+    "intro": "Confirm that you are at the charger — then the reservation is yours until it ends. You can do it from {{minutes}} minutes before the start to {{minutes}} minutes after it.",
+    "reservation": "Your reservation",
+    "panel": "Confirmation",
+    "time": "{{from}}–{{to}}",
+    "charger": "Charger",
+    "chargerValue": "{{city}} · {{name}}",
+    "chargerDetails": "({{code}}, {{power}} kW)",
+    "chargerDetailsNoPower": "({{code}})",
+    "day": "Day",
+    "number": "Reservation",
+    "status": {
+      "pending": "Waiting for confirmation",
+      "done": "Arrival confirmed",
+      "closed": "Time is up",
+      "noShow": "No-show",
+      "cancelled": "Cancelled"
+    },
+    "window": {
+      "from": "Check-in from {{time}}",
+      "to": "until {{time}}",
+      "early": "Confirmation opens at {{time}}.",
+      "open": "{{minutes}} min left to confirm.",
+      "done": "Confirmed at {{time}} — nothing else to do.",
+      "over": "The time to confirm ran out at {{time}}."
+    },
+    "idle": {
+      "title": "Already there?",
+      "locate": "I’m here",
+      "note": "We will check your location once — you need to be within {{meters}} m of the charger.",
+      "or": "or",
+      "toCode": "Enter the code from the charger’s screen"
+    },
+    "locating": "Checking your location…",
+    "far": {
+      "title": "You are {{distance}} from the charger",
+      "titleUnknown": "You are too far from the charger",
+      "text": "Get closer and try again, or enter the code shown on the charger’s screen.",
+      "toCode": "Enter the charger’s code",
+      "retry": "Check the location again"
+    },
+    "distance": {
+      "m": "{{value}} m",
+      "km": "{{value}} km"
+    },
+    "code": {
+      "hint": "The screen of charger <strong>{{code}}</strong> shows a 4-digit code. It changes every 5 minutes, so it only works on site.",
+      "label": "Code from the charger",
+      "submit": "Confirm",
+      "back": "Back to the location"
+    },
+    "problem": {
+      "wrongCode": "The code does not match — check the charger’s screen (the code may have just changed).",
+      "wrongCodeLeft": "The code does not match — check the charger’s screen (the code may have just changed). Attempts left: {{attemptsLeft}}.",
+      "tooManyAttempts": "Too many wrong codes for this reservation. Confirm arrival with your location.",
+      "locationDenied": "Without your location we cannot check that you are at the charger. Allow it in the browser or enter the code from the charger’s screen.",
+      "locationUnavailable": "Your location could not be found. Try again or enter the code from the charger’s screen.",
+      "notOpen": "Confirmation has not opened yet — check your device’s clock and try again shortly.",
+      "outdated": "This reservation changed in the meantime — here is where it stands now.",
+      "connection": "No connection to the server. Try again in a moment.",
+      "generic": "Arrival could not be confirmed. Try again."
+    },
+    "ok": {
+      "title": "Arrival confirmed",
+      "location": "{{time}} · location ({{distance}} from the charger). You can plug in — the charger is yours until {{until}}.",
+      "locationNoDistance": "{{time}} · location. You can plug in — the charger is yours until {{until}}.",
+      "code": "{{time}} · charger code. You can plug in — the charger is yours until {{until}}.",
+      "earlier": "Confirmed at {{time}}. You can plug in — the charger is yours until {{until}}.",
+      "plugIn": "Plugging in"
+    },
+    "outcome": {
+      "early": {
+        "title": "You can confirm from {{opens}}",
+        "text": "Confirmation opens {{minutes}} minutes before the start. This page updates by itself."
+      },
+      "closed": {
+        "title": "The time to confirm is up",
+        "text": "Arrival was not confirmed by {{closes}}, so the reservation will be marked as a no-show and the charger goes back to the pool."
+      },
+      "noShow": {
+        "title": "No-show",
+        "text": "Arrival was not confirmed by {{closes}}, so the charger went back to the pool for others."
+      },
+      "cancelled": {
+        "title": "This reservation is cancelled",
+        "text": "A cancelled reservation needs no confirmation."
+      },
+      "book": "Book another time"
+    },
+    "rules": {
+      "title": "Why confirm?",
+      "closing": "Without confirmation by <strong>{{time}}</strong> the reservation will be marked as a no-show and the charger goes back to the pool for others.",
+      "limit": "<strong>{{limit}} no-shows in {{period}} days</strong> block new reservations for {{block}} days. Can’t make it? Cancel early in My reservations."
     }
   },
   "fuels": {

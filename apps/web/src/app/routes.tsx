@@ -18,6 +18,7 @@ export const pageLoaders = {
   newReservation: () => import('@/features/reservations/new-reservation-page'),
   reservations: () => import('@/features/reservations/reservations-page'),
   reservationConfirmed: () => import('@/features/reservations/reservation-confirmed-page'),
+  checkIn: () => import('@/features/reservations/check-in-page'),
   account: () => import('@/features/account/account-page'),
 };
 
@@ -36,6 +37,9 @@ const ReservationConfirmedPage = lazy(() =>
   pageLoaders
     .reservationConfirmed()
     .then((module) => ({ default: module.ReservationConfirmedPage })),
+);
+const CheckInPage = lazy(() =>
+  pageLoaders.checkIn().then((module) => ({ default: module.CheckInPage })),
 );
 const AccountPage = lazy(() =>
   pageLoaders.account().then((module) => ({ default: module.AccountPage })),
@@ -59,6 +63,7 @@ export const routes: RouteObject[] = [
           { path: 'reservations', element: <ReservationsPage /> },
           { path: 'reservations/new', element: <NewReservationPage /> },
           { path: 'reservations/:id/confirmed', element: <ReservationConfirmedPage /> },
+          { path: 'reservations/:id/check-in', element: <CheckInPage /> },
           { path: 'account', element: <AccountPage /> },
         ],
       },
