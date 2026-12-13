@@ -299,7 +299,7 @@
         "title": "Rezerwacje są chwilowo zablokowane",
         "text": "Po 3 nieobecnościach w 30 dni nowe rezerwacje są na 7 dni zablokowane.",
         "until": "Po 3 nieobecnościach w 30 dni nowe rezerwacje są zablokowane do {{day}}, {{time}} czasu UK. Wcześniejsze rezerwacje zostają.",
-        "admin": "Nowe rezerwacje na tym koncie zablokował administrator. Wcześniejsze rezerwacje zostają i możesz je anulować."
+        "admin": "To konto zablokował administrator, więc nie można na nim rezerwować."
       },
       "connection": {
         "title": "Brak połączenia z serwerem",
@@ -917,6 +917,7 @@
         "adminAttendedUnblocked": "Korekta obecności {{reservation}} → obecność · blokada zdjęta",
         "adminCancel": "Anulowanie {{reservation}} · {{charger}} · {{user}}",
         "adminBlock": "Blokada konta {{user}}",
+        "adminBlockCancelled": "Blokada konta {{user}} · anulowane rezerwacje: {{cancelled}}",
         "adminUnblock": "Odblokowanie konta {{user}}"
       }
     },
@@ -1039,13 +1040,13 @@
         "admin": "przez admina",
         "noShows": "do {{date}} · nieobecności"
       },
-      "note": "Zasada: {{limit}} nieobecności w ciągu {{days}} dni blokują nowe rezerwacje na {{blockDays}} dni. Blokada nałożona przez admina wylogowuje konto i nie pozwala się zalogować do odblokowania. Konta admina nie da się zablokować z panelu.",
+      "note": "Zasada: {{limit}} nieobecności w ciągu {{days}} dni blokują nowe rezerwacje na {{blockDays}} dni. Blokada nałożona przez admina wylogowuje konto, anuluje jego przyszłe rezerwacje i nie pozwala się zalogować do odblokowania. Konta admina nie da się zablokować z panelu.",
       "you": "To Ty",
       "block": "Zablokuj",
       "unblock": "Odblokuj",
       "blockFor": "Zablokuj konto: {{name}}",
       "unblockFor": "Odblokuj konto: {{name}}",
-      "blocked": "Zablokowano konto: {{name}}. Zostało wylogowane i nie zaloguje się do odblokowania.",
+      "blocked": "Zablokowano konto: {{name}}. Zostało wylogowane, a jego przyszłe rezerwacje anulowane.",
       "unblocked": "Odblokowano konto: {{name}}.",
       "refusal": {
         "FORBIDDEN": "Konta admina nie da się zablokować.",

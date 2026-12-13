@@ -142,8 +142,8 @@ describe('AdminUsersPage', () => {
     expect(
       await screen.findByText(
         'Zasada: 3 nieobecności w ciągu 30 dni blokują nowe rezerwacje na 7 dni. Blokada nałożona ' +
-          'przez admina wylogowuje konto i nie pozwala się zalogować do odblokowania. Konta admina ' +
-          'nie da się zablokować z panelu.',
+          'przez admina wylogowuje konto, anuluje jego przyszłe rezerwacje i nie pozwala się ' +
+          'zalogować do odblokowania. Konta admina nie da się zablokować z panelu.',
       ),
     ).toBeVisible();
   });
@@ -192,7 +192,7 @@ describe('AdminUsersPage', () => {
 
       expect(
         await screen.findByText(
-          'Zablokowano konto: Marek Lis. Zostało wylogowane i nie zaloguje się do odblokowania.',
+          'Zablokowano konto: Marek Lis. Zostało wylogowane, a jego przyszłe rezerwacje anulowane.',
         ),
       ).toBeVisible();
       expect(asked).toBe(marek.id);

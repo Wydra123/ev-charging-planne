@@ -323,7 +323,7 @@ describe('NewReservationPage', () => {
     await user.click(submitButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Nowe rezerwacje na tym koncie zablokował administrator.',
+      'To konto zablokował administrator, więc nie można na nim rezerwować.',
     );
   });
 

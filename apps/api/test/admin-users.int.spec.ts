@@ -201,7 +201,7 @@ describe('admin users (D-208)', () => {
       const entries = await db.select().from(auditLog).where(eq(auditLog.source, 'ADMIN'));
       expect(entries.map((entry) => [entry.action, entry.actor, entry.details])).toEqual(
         expect.arrayContaining([
-          ['admin.block', admin.email, { user: kasia.email }],
+          ['admin.block', admin.email, { user: kasia.email, cancelled: 0 }],
           ['admin.unblock', admin.email, { user: kasia.email }],
         ]),
       );
@@ -224,6 +224,69 @@ describe('admin users (D-208)', () => {
       await block(kasia.id).expect(200);
 
       await http().get('/api/admin/users').set('Cookie', admin.cookie).expect(200);
+    });
+
+    it('cancels the reservations that have not started, and only those (D-222)', async () => {
+      await reserve('2026-12-11T10:00:00.000Z');
+      await reserve('2026-12-12T10:00:00.000Z');
+      // Started half an hour ago: it runs to its end.
+      await reserve('2026-12-10T12:00:00.000Z');
+      await reserve('2026-12-09T10:00:00.000Z');
+      await reserve('2026-12-13T10:00:00.000Z', { userId: admin.id });
+
+      const response = await block(kasia.id).expect(200);
+
+      expect(AdminUserSchema.parse(response.body).reservations).toBe(2);
+      const rows = await db
+        .select({
+          start: reservations.startAt,
+          userId: reservations.userId,
+          status: reservations.status,
+          cancelledAt: reservations.cancelledAt,
+          cancelledBy: reservations.cancelledBy,
+        })
+        .from(reservations)
+        .orderBy(reservations.startAt);
+      expect(rows).toEqual([
+        {
+          start: new Date('2026-12-09T10:00:00.000Z'),
+          userId: kasia.id,
+          status: 'ACTIVE',
+          cancelledAt: null,
+          cancelledBy: null,
+        },
+        {
+          start: new Date('2026-12-10T12:00:00.000Z'),
+          userId: kasia.id,
+          status: 'ACTIVE',
+          cancelledAt: null,
+          cancelledBy: null,
+        },
+        {
+          start: new Date('2026-12-11T10:00:00.000Z'),
+          userId: kasia.id,
+          status: 'CANCELLED',
+          cancelledAt: new Date(NOW),
+          cancelledBy: 'ADMIN',
+        },
+        {
+          start: new Date('2026-12-12T10:00:00.000Z'),
+          userId: kasia.id,
+          status: 'CANCELLED',
+          cancelledAt: new Date(NOW),
+          cancelledBy: 'ADMIN',
+        },
+        {
+          start: new Date('2026-12-13T10:00:00.000Z'),
+          userId: admin.id,
+          status: 'ACTIVE',
+          cancelledAt: null,
+          cancelledBy: null,
+        },
+      ]);
+      const [entry] = await db.select().from(auditLog).where(eq(auditLog.action, 'admin.block'));
+      expect(entry?.details).toEqual({ user: kasia.email, cancelled: 2 });
+      expect(mailer.sent).toEqual([]);
     });
 
     it('keeps the first time when blocking a blocked account', async () => {

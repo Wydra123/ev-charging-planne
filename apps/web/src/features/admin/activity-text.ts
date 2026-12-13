@@ -22,6 +22,7 @@ export type ActivityEventKey =
   | 'adminAttendedUnblocked'
   | 'adminCancel'
   | 'adminBlock'
+  | 'adminBlockCancelled'
   | 'adminUnblock';
 
 /** Actions worded the same whether they went well; the rest have a „…Failed” wording too. */
@@ -35,7 +36,6 @@ const KEYS: Record<string, ActivityEventKey> = {
   'cron.noShows': 'cronNoShows',
   'db.slotTaken': 'dbSlotTaken',
   'admin.cancel': 'adminCancel',
-  'admin.block': 'adminBlock',
   'admin.unblock': 'adminUnblock',
 };
 
@@ -53,6 +53,11 @@ export function activityEvent(entry: ActivityEntry): ActivityEvent {
     }
     case 'auth.register':
       return { key: entry.ok ? 'authRegister' : 'authRegisterFailed', values };
+    case 'admin.block': {
+      // A block cancels the account's upcoming reservations (D-222); most have none to cancel.
+      const cancelled = typeof values.cancelled === 'number' && values.cancelled > 0;
+      return { key: cancelled ? 'adminBlockCancelled' : 'adminBlock', values };
+    }
     case 'admin.attended':
       return { key: values.unblocked ? 'adminAttendedUnblocked' : 'adminAttended', values };
     default: {

@@ -28,8 +28,8 @@ export class AdminUsersService {
 
   /**
    * Blocks the account until an admin unblocks it (D-209): it is signed out at once and cannot sign
-   * in (D-221). Its reservations so far stay; an admin cancels them if need be. Blocking a blocked
-   * account keeps the first time.
+   * in (D-221), and its reservations that have not started are cancelled, without e-mails (D-222).
+   * A started one runs to its end. Blocking a blocked account keeps the first time.
    *
    * @throws UserNotFoundError when no account has this id.
    * @throws AdminNotBlockableError for an admin, the caller included.
@@ -39,12 +39,12 @@ export class AdminUsersService {
     if (user.role === 'ADMIN') {
       throw new AdminNotBlockableError();
     }
-    await this.repository.block(id, this.clock.now());
+    const cancelled = await this.repository.block(id, this.clock.now());
     await this.activity.record({
       source: 'ADMIN',
       action: 'admin.block',
       actor: admin.email,
-      details: { user: user.email },
+      details: { user: user.email, cancelled },
     });
     return toAdminUser(await this.find(id));
   }

@@ -299,7 +299,7 @@
         "title": "Booking is blocked for now",
         "text": "After 3 no-shows in 30 days, new reservations are blocked for 7 days.",
         "until": "After 3 no-shows in 30 days, new reservations are blocked until {{day}}, {{time}} UK time. Earlier reservations stay.",
-        "admin": "An admin has blocked new reservations on this account. Your earlier reservations stay, and you can cancel them."
+        "admin": "An admin has blocked this account, so it cannot book."
       },
       "connection": {
         "title": "No connection to the server",
@@ -917,6 +917,7 @@
         "adminAttendedUnblocked": "Attendance corrected {{reservation}} → attended · block lifted",
         "adminCancel": "Cancelled {{reservation}} · {{charger}} · {{user}}",
         "adminBlock": "Account blocked {{user}}",
+        "adminBlockCancelled": "Account blocked {{user}} · reservations cancelled: {{cancelled}}",
         "adminUnblock": "Account unblocked {{user}}"
       }
     },
@@ -1039,13 +1040,13 @@
         "admin": "by an admin",
         "noShows": "until {{date}} · no-shows"
       },
-      "note": "Rule: {{limit}} no-shows within {{days}} days block new reservations for {{blockDays}} days. A block by an admin signs the account out and keeps it out until it is lifted. Admin accounts cannot be blocked from the panel.",
+      "note": "Rule: {{limit}} no-shows within {{days}} days block new reservations for {{blockDays}} days. A block by an admin signs the account out, cancels its upcoming reservations and keeps it out until it is lifted. Admin accounts cannot be blocked from the panel.",
       "you": "You",
       "block": "Block",
       "unblock": "Unblock",
       "blockFor": "Block account: {{name}}",
       "unblockFor": "Unblock account: {{name}}",
-      "blocked": "Blocked account: {{name}}. Signed out and cannot sign in until unblocked.",
+      "blocked": "Blocked account: {{name}}. Signed out, and its upcoming reservations cancelled.",
       "unblocked": "Unblocked account: {{name}}.",
       "refusal": {
         "FORBIDDEN": "Admin accounts cannot be blocked.",

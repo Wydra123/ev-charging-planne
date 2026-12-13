@@ -31,6 +31,18 @@ describe('activityEvent', () => {
     expect(activityEvent(entry({ ok: false, details: { reason: 'blocked' } }))).toMatchObject({
       key: 'authLoginBlocked',
     });
+  });
+
+  it('says how many reservations a block cancelled, when it cancelled any', () => {
+    const block = (details: ActivityEntry['details']) =>
+      activityEvent(entry({ source: 'ADMIN', action: 'admin.block', details }));
+
+    expect(block({ user: 'kasia@example.com', cancelled: 2 })).toMatchObject({
+      key: 'adminBlockCancelled',
+    });
+    expect(block({ user: 'kasia@example.com', cancelled: 0 })).toMatchObject({ key: 'adminBlock' });
+    // Logged before blocks cancelled reservations.
+    expect(block({ user: 'kasia@example.com' })).toMatchObject({ key: 'adminBlock' });
     expect(
       activityEvent(
         entry({ source: 'ADMIN', action: 'admin.attended', details: { unblocked: true } }),

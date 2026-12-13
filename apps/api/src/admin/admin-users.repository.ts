@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, isNull, max, type SQL, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNull, max, type SQL, sql } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { reservations, sessions, users } from '../database/schema';
@@ -37,16 +37,30 @@ export class AdminUsersRepository {
   }
 
   /**
-   * Blocks the account from `at`, keeping an earlier block (D-209), and signs it out everywhere by
-   * deleting its sessions (D-221).
+   * Blocks the account from `at`, keeping an earlier block (D-209), signs it out everywhere by
+   * deleting its sessions (D-221) and cancels its reservations that have not started (D-222), all
+   * or nothing.
+   * @returns how many reservations were cancelled.
    */
-  async block(id: string, at: Date): Promise<void> {
-    await this.db.transaction(async (tx) => {
+  async block(id: string, at: Date): Promise<number> {
+    return this.db.transaction(async (tx) => {
       await tx
         .update(users)
         .set({ blockedAt: at })
         .where(and(eq(users.id, id), isNull(users.blockedAt)));
       await tx.delete(sessions).where(eq(sessions.userId, id));
+      const cancelled = await tx
+        .update(reservations)
+        .set({ status: 'CANCELLED', cancelledAt: at, cancelledBy: 'ADMIN' })
+        .where(
+          and(
+            eq(reservations.userId, id),
+            eq(reservations.status, 'ACTIVE'),
+            gt(reservations.startAt, at),
+          ),
+        )
+        .returning({ id: reservations.id });
+      return cancelled.length;
     });
   }
 
