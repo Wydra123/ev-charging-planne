@@ -760,5 +760,75 @@
         "1440": "24 h"
       }
     }
+  },
+  "admin": {
+    "eyebrow": "Admin panel",
+    "clock": "{{day}} · {{time}} UTC",
+    "ms": "{{ms}} ms",
+    "megabytes": "{{size}} MB",
+    "loadError": "The panel's data could not be loaded.",
+    "retry": "Try again",
+    "nav": {
+      "label": "Admin panel",
+      "overview": "Overview and activity"
+    },
+    "side": {
+      "role": "Admin",
+      "back": "Back to the app",
+      "logout": "Sign out"
+    },
+    "denied": {
+      "title": "Admins only",
+      "lead": "The admin panel is open only to accounts with the admin role."
+    },
+    "entry": {
+      "title": "Admin panel",
+      "description": "API traffic, service status, reservations and user accounts.",
+      "open": "Open the admin panel"
+    },
+    "overview": {
+      "title": "Overview and activity",
+      "lead": "The state of the API, the database and external services, live.",
+      "kpi": {
+        "requests": "API requests · 24 h",
+        "requestsSub": "{{share}} without errors · {{ms}} ms on average",
+        "requestsNone": "no requests in the last day",
+        "database": "Database (Neon)",
+        "databaseSub": "ping · connections: {{connections}} · {{size}}",
+        "databaseDown": "the database does not answer",
+        "reservations": "Reservations today",
+        "reservationsSub": "ongoing: {{ongoing}} · no-shows: {{noShows}}",
+        "mail": "E-mails today",
+        "mailSub": "daily limit of Resend's free plan",
+        "mailFailed": "failed: {{count}} · Resend's daily limit",
+        "mailLogOnly": "without a Resend key, e-mails only go to the log"
+      },
+      "services": {
+        "title": "Services",
+        "state": {
+          "ok": "up",
+          "warn": "attention",
+          "error": "down",
+          "unknown": "no data"
+        },
+        "api": "API (Docker container on Render)",
+        "apiDetail": "v{{version}} · started {{at}}",
+        "database": "Database (Neon Postgres)",
+        "databaseDetail": "ping {{ms}} ms · migrations: {{migrations}}",
+        "databaseDown": "does not answer queries",
+        "carbon": "Carbon Intensity API",
+        "carbonOk": "last fetch {{at}} · cached for 10 min",
+        "carbonFailed": "last try failed {{at}}",
+        "carbonNone": "no fetch since the API started",
+        "reminders": "Reminders (scheduled)",
+        "remindersDetail": "last run {{at}} · sent: {{sent}}, failed: {{failed}}",
+        "noShows": "No-shows (scheduled)",
+        "noShowsDetail": "last run {{at}} · marked: {{marked}}, blocks: {{blocked}}",
+        "jobNever": "has not run yet",
+        "mail": "Mail (Resend)",
+        "mailDetail": "{{sent}}/{{limit}} of the daily limit",
+        "mailLogOnly": "log only — no RESEND_API_KEY"
+      }
+    }
   }
 }

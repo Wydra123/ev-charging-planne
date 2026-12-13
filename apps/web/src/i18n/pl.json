@@ -760,5 +760,75 @@
         "1440": "24 h"
       }
     }
+  },
+  "admin": {
+    "eyebrow": "Panel admina",
+    "clock": "{{day}} · {{time}} UTC",
+    "ms": "{{ms}} ms",
+    "megabytes": "{{size}} MB",
+    "loadError": "Nie udało się wczytać danych panelu.",
+    "retry": "Spróbuj ponownie",
+    "nav": {
+      "label": "Panel admina",
+      "overview": "Przegląd i aktywność"
+    },
+    "side": {
+      "role": "Admin",
+      "back": "Wróć do aplikacji",
+      "logout": "Wyloguj"
+    },
+    "denied": {
+      "title": "Tylko dla administratorów",
+      "lead": "Panel admina jest dostępny tylko dla kont z rolą administratora."
+    },
+    "entry": {
+      "title": "Panel admina",
+      "description": "Ruch API, stan usług, rezerwacje i konta użytkowników.",
+      "open": "Otwórz panel admina"
+    },
+    "overview": {
+      "title": "Przegląd i aktywność",
+      "lead": "Stan API, bazy danych i usług zewnętrznych, na żywo.",
+      "kpi": {
+        "requests": "Zapytania API · 24 h",
+        "requestsSub": "{{share}} bez błędów · średnio {{ms}} ms",
+        "requestsNone": "brak zapytań w ciągu doby",
+        "database": "Baza danych (Neon)",
+        "databaseSub": "ping · połączenia: {{connections}} · {{size}}",
+        "databaseDown": "baza nie odpowiada",
+        "reservations": "Rezerwacje dziś",
+        "reservationsSub": "trwa teraz: {{ongoing}} · nieobecności: {{noShows}}",
+        "mail": "E-maile dziś",
+        "mailSub": "dzienny limit darmowego planu Resend",
+        "mailFailed": "nieudane: {{count}} · dzienny limit Resend",
+        "mailLogOnly": "bez klucza Resend e-maile trafiają tylko do logu"
+      },
+      "services": {
+        "title": "Usługi",
+        "state": {
+          "ok": "działa",
+          "warn": "uwaga",
+          "error": "awaria",
+          "unknown": "brak danych"
+        },
+        "api": "API (kontener Docker na Renderze)",
+        "apiDetail": "v{{version}} · uruchomione {{at}}",
+        "database": "Baza danych (Neon Postgres)",
+        "databaseDetail": "ping {{ms}} ms · migracje: {{migrations}}",
+        "databaseDown": "nie odpowiada na zapytania",
+        "carbon": "Carbon Intensity API",
+        "carbonOk": "ostatnie pobranie {{at}} · cache 10 min",
+        "carbonFailed": "ostatnia próba nieudana {{at}}",
+        "carbonNone": "bez pobrania od startu API",
+        "reminders": "Przypomnienia (harmonogram)",
+        "remindersDetail": "ostatnie uruchomienie {{at}} · wysłane: {{sent}}, błędy: {{failed}}",
+        "noShows": "Nieobecności (harmonogram)",
+        "noShowsDetail": "ostatnie uruchomienie {{at}} · oznaczone: {{marked}}, blokady: {{blocked}}",
+        "jobNever": "jeszcze się nie uruchomiło",
+        "mail": "Poczta (Resend)",
+        "mailDetail": "{{sent}}/{{limit}} dziennego limitu",
+        "mailLogOnly": "tylko log — brak klucza RESEND_API_KEY"
+      }
+    }
   }
 }

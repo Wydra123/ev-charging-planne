@@ -2,6 +2,8 @@ import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
 
 import { RequireSession } from '@/features/account/require-session';
+import { AdminLayout } from '@/features/admin/admin-layout';
+import { RequireAdmin } from '@/features/admin/require-admin';
 import { DataSourceFooter } from '@/features/energy/mix/data-source-footer';
 
 import { AppLayout, type PageHandle } from './layout/app-layout';
@@ -21,6 +23,7 @@ export const pageLoaders = {
   checkIn: () => import('@/features/reservations/check-in-page'),
   chargerScreen: () => import('@/features/reservations/charger-screen-page'),
   account: () => import('@/features/account/account-page'),
+  adminOverview: () => import('@/features/admin/admin-overview-page'),
 };
 
 const MixPage = lazy(() => pageLoaders.mix().then((module) => ({ default: module.MixPage })));
@@ -47,6 +50,9 @@ const ChargerScreenPage = lazy(() =>
 );
 const AccountPage = lazy(() =>
   pageLoaders.account().then((module) => ({ default: module.AccountPage })),
+);
+const AdminOverviewPage = lazy(() =>
+  pageLoaders.adminOverview().then((module) => ({ default: module.AdminOverviewPage })),
 );
 
 /** All pages of the app. Exported apart from the router, so tests render them in memory. */
@@ -79,4 +85,12 @@ export const routes: RouteObject[] = [
   { path: 'login', element: <LoginPage /> },
   // The charger's screen for the demo (D-199): public, without the header, like the one on site.
   { path: 'chargers/:id/screen', element: <ChargerScreenPage /> },
+  // The admin panel (D-148): a frame of its own in the design, with a sidebar instead of the header.
+  {
+    path: 'admin',
+    element: <RequireAdmin />,
+    children: [
+      { element: <AdminLayout />, children: [{ index: true, element: <AdminOverviewPage /> }] },
+    ],
+  },
 ];

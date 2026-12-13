@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { AdminEntry } from '@/features/admin/admin-entry';
 import { PageHeader } from '@/shared/ui/page-header';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
@@ -33,6 +34,7 @@ export function AccountPage() {
           <div className="flex min-w-0 flex-[2_1_380px] flex-col gap-6">
             <AppearanceCard me={me} />
             <NotificationsCard me={me} />
+            {me.role === 'ADMIN' && <AdminEntry />}
             <SessionCard />
           </div>
         </div>

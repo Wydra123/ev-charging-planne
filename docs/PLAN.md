@@ -349,6 +349,12 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Commit: `feat(api): add admin endpoints`
 
 - [ ] **T7.22** web: panel admina (`/admin`, `/admin/reservations`, `/admin/users`) według projektu; trasy tylko dla roli admin. Testy. (D-148)
+  Podział (pięć części panelu, każda z testami):
+  - [x] **T7.22a** web: rama panelu (pasek boczny, `RequireAdmin`, wejście z „Moje konto”), przegląd — kafelki i usługi. Testy. (D-211)
+  - [ ] **T7.22b** web: wykres ruchu 24 h i dziennik aktywności na żywo (filtry źródeł, wstrzymanie). Testy.
+  - [ ] **T7.22c** web: rezerwacje w panelu (wyszukiwanie, ładowarka, zakładki, „był(a) na miejscu”, anulowanie). Testy.
+  - [ ] **T7.22d** web: użytkownicy w panelu (wyszukiwanie, zakładki, blokada). Testy.
+  - [ ] **T7.22e** web: okno „Wyślij e-mail” z szablonami (z rezerwacji i kont). Testy.
   Commit: `feat(web): add admin panel`
 
 - [ ] **T7.23** (odłożone, do decyzji) 2FA dla admina: TOTP + kody zapasowe, ekran `AdminLogin`. (D-148)
