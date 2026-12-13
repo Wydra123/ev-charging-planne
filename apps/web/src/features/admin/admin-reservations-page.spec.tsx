@@ -220,7 +220,9 @@ describe('AdminReservationsPage', () => {
       ).toBeVisible();
       const row = region.getByText('R-FGJY').closest('tr');
       expect(row).toHaveTextContent('—anulowana przez admina');
-      expect(within(row as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
+      expect(
+        within(row as HTMLElement).queryByRole('button', { name: 'Anuluj rezerwację R-FGJY' }),
+      ).not.toBeInTheDocument();
     });
 
     it('explains a refusal and fetches the list again', async () => {

@@ -6,6 +6,7 @@ import { termIn } from '@/features/reservations/term-in';
 import { useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 
+import type { MailRequest } from './admin-mail-dialog';
 import { AdminReservationActions } from './admin-reservation-actions';
 import {
   type AdminReservationState,
@@ -36,9 +37,12 @@ const PRESENCE_LOOK: Record<Presence['kind'], { ink: string; dot: string }> = {
 export function AdminReservationRow({
   reservation,
   now,
+  onMail,
 }: {
   reservation: AdminReservation;
   now: number;
+  /** Opens „Wyślij e-mail” to the client. */
+  onMail: (request: MailRequest) => void;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -102,6 +106,12 @@ export function AdminReservationRow({
           reservation={reservation}
           canMarkAttended={state === 'noShow'}
           canCancel={state === 'upcoming'}
+          onMail={() =>
+            onMail({
+              recipient: reservation.user,
+              template: state === 'noShow' ? 'noShow' : 'custom',
+            })
+          }
         />
       </td>
     </tr>

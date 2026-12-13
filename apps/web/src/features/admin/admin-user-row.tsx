@@ -6,6 +6,7 @@ import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 import { useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 
+import type { MailRequest } from './admin-mail-dialog';
 import { fullName } from './admin-reservations';
 import { AdminUserActions } from './admin-user-actions';
 import { avatarColor, isBlocked, lastActiveDay, NO_SHOW_WARNING, noShowShare } from './admin-users';
@@ -15,11 +16,14 @@ export function AdminUserRow({
   user,
   now,
   isMe,
+  onMail,
 }: {
   user: AdminUser;
   now: number;
   /** The row of the admin looking at the list. */
   isMe: boolean;
+  /** Opens „Wyślij e-mail” to the account. */
+  onMail: (request: MailRequest) => void;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -113,7 +117,17 @@ export function AdminUserRow({
         )}
       </td>
       <td className="px-3 py-3 text-right whitespace-nowrap">
-        <AdminUserActions user={user} blocked={blocked} isMe={isMe} />
+        <AdminUserActions
+          user={user}
+          blocked={blocked}
+          isMe={isMe}
+          onMail={() =>
+            onMail({
+              recipient: user,
+              template: user.noShows >= NO_SHOW_WARNING ? 'noShow' : 'custom',
+            })
+          }
+        />
       </td>
     </tr>
   );

@@ -1025,6 +1025,38 @@
         "NOT_FOUND": "Konta {{name}} już nie ma.",
         "other": "Nie udało się zmienić blokady konta {{name}}. Spróbuj ponownie."
       }
+    },
+    "mail": {
+      "title": "Wyślij e-mail",
+      "openFor": "Wyślij e-mail do: {{name}}",
+      "to": "Do:",
+      "template": "Szablon",
+      "subject": "Temat",
+      "body": "Treść",
+      "hint": "Akapity oddziel pustą linią. Wiadomość wyjdzie z adresu aplikacji, a wysyłka trafi do dziennika aktywności.",
+      "cancel": "Anuluj",
+      "send": "Wyślij",
+      "sent": "Wysłano e-mail do: {{name}} („{{subject}}”).",
+      "refusal": {
+        "UPSTREAM_UNAVAILABLE": "Nie udało się wysłać e-maila — usługa poczty nie odpowiada. Spróbuj ponownie za chwilę.",
+        "NOT_FOUND": "Tego konta już nie ma.",
+        "other": "Nie udało się wysłać e-maila. Spróbuj ponownie."
+      },
+      "templates": {
+        "custom": {
+          "label": "Własna wiadomość"
+        },
+        "noShow": {
+          "label": "Nieobecność na rezerwacji",
+          "subject": "Nieobecność na rezerwacji ładowarki",
+          "body": "Dzień dobry,\n\nnie potwierdzono przybycia na Twoją rezerwację, więc ładowarka została zwolniona. Jeśli nie możesz przyjechać, anuluj rezerwację wcześniej — zwolnisz miejsce innym.\n\nPo {{limit}} nieobecnościach w {{days}} dni rezerwacje zostaną na {{blockDays}} dni zablokowane.\n\nZespół EV Charging Planner"
+        },
+        "outage": {
+          "label": "Awaria ładowarki",
+          "subject": "Awaria ładowarki — zmiana rezerwacji",
+          "body": "Dzień dobry,\n\nładowarka z Twojej rezerwacji jest chwilowo niedostępna. Wybierz inny termin albo inną ładowarkę — Twoja rezerwacja nie zostanie policzona jako nieobecność.\n\nPrzepraszamy za kłopot,\nZespół EV Charging Planner"
+        }
+      }
     }
   }
 }

@@ -1025,6 +1025,38 @@
         "NOT_FOUND": "The account of {{name}} no longer exists.",
         "other": "The block of {{name}} could not be changed. Try again."
       }
+    },
+    "mail": {
+      "title": "Send e-mail",
+      "openFor": "Send e-mail to: {{name}}",
+      "to": "To:",
+      "template": "Template",
+      "subject": "Subject",
+      "body": "Message",
+      "hint": "Separate paragraphs with a blank line. The message goes out from the app's address, and sending it goes to the activity log.",
+      "cancel": "Cancel",
+      "send": "Send",
+      "sent": "E-mail sent to: {{name}} (“{{subject}}”).",
+      "refusal": {
+        "UPSTREAM_UNAVAILABLE": "The e-mail could not be sent — the mail service is not answering. Try again in a moment.",
+        "NOT_FOUND": "This account no longer exists.",
+        "other": "The e-mail could not be sent. Try again."
+      },
+      "templates": {
+        "custom": {
+          "label": "Own message"
+        },
+        "noShow": {
+          "label": "Missed reservation",
+          "subject": "Missed charger reservation",
+          "body": "Hello,\n\nyour arrival for your reservation was not confirmed, so the charger was released. If you cannot come, cancel the reservation earlier — the slot goes to someone else.\n\nAfter {{limit}} no-shows within {{days}} days, reservations are blocked for {{blockDays}} days.\n\nThe EV Charging Planner team"
+        },
+        "outage": {
+          "label": "Charger out of order",
+          "subject": "Charger out of order — change of reservation",
+          "body": "Hello,\n\nthe charger of your reservation is temporarily unavailable. Pick another time or another charger — your reservation will not count as a no-show.\n\nSorry for the trouble,\nThe EV Charging Planner team"
+        }
+      }
     }
   }
 }

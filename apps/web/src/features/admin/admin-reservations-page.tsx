@@ -6,6 +6,7 @@ import { useChargers } from '@/features/reservations/use-chargers';
 import { Button } from '@/shared/ui/button';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
+import { AdminMailDialog, type MailRequest } from './admin-mail-dialog';
 import { AdminPageHeader } from './admin-page-header';
 import { AdminReservationRow } from './admin-reservation-row';
 import {
@@ -33,6 +34,7 @@ export function AdminReservationsPage() {
   const now = useNow();
   const [filter, setFilter] = useState<AdminReservationFilter>({ query: '', chargerId: '' });
   const [tab, setTab] = useState<AdminReservationTab>('all');
+  const [mail, setMail] = useState<MailRequest | null>(null);
   const matching = filterReservations(reservations.data ?? [], filter);
   const shown = matching.filter((reservation) => inTab(tab, reservation, now));
 
@@ -114,7 +116,12 @@ export function AdminReservationsPage() {
                 </thead>
                 <tbody>
                   {shown.map((reservation) => (
-                    <AdminReservationRow key={reservation.id} reservation={reservation} now={now} />
+                    <AdminReservationRow
+                      key={reservation.id}
+                      reservation={reservation}
+                      now={now}
+                      onMail={setMail}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -123,6 +130,7 @@ export function AdminReservationsPage() {
         )}
       </section>
       <p className="text-[13px] text-muted-foreground">{t('admin.reservations.note')}</p>
+      <AdminMailDialog request={mail} onClose={() => setMail(null)} />
     </>
   );
 }

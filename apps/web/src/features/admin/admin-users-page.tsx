@@ -7,6 +7,7 @@ import { useNow } from '@/features/energy/use-now';
 import { Button } from '@/shared/ui/button';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
+import { AdminMailDialog, type MailRequest } from './admin-mail-dialog';
 import { AdminPageHeader } from './admin-page-header';
 import { AdminUserRow } from './admin-user-row';
 import { ADMIN_USER_TABS, type AdminUserTab, filterUsers, inUserTab } from './admin-users';
@@ -28,6 +29,7 @@ export function AdminUsersPage() {
   const now = useNow();
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<AdminUserTab>('all');
+  const [mail, setMail] = useState<MailRequest | null>(null);
   const matching = filterUsers(users.data ?? [], query);
   const shown = matching.filter((user) => inUserTab(tab, user, now));
 
@@ -90,7 +92,13 @@ export function AdminUsersPage() {
                 </thead>
                 <tbody>
                   {shown.map((user) => (
-                    <AdminUserRow key={user.id} user={user} now={now} isMe={user.id === me?.id} />
+                    <AdminUserRow
+                      key={user.id}
+                      user={user}
+                      now={now}
+                      isMe={user.id === me?.id}
+                      onMail={setMail}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -105,6 +113,7 @@ export function AdminUsersPage() {
           blockDays: NO_SHOW_BLOCK_DAYS,
         })}
       </p>
+      <AdminMailDialog request={mail} onClose={() => setMail(null)} />
     </>
   );
 }

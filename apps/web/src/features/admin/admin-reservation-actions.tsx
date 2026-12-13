@@ -3,23 +3,27 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { fullName } from './admin-reservations';
+import { MailButton } from './mail-button';
 import { actionRefusal, useAdminCancel, useMarkAttended } from './use-admin-reservation-actions';
 
 const ACTION =
   'min-h-9.5 rounded-[10px] border bg-transparent px-3 text-[13px] font-semibold aria-disabled:opacity-60';
 
 /**
- * Column „Akcje” (design `AdminRezerwacje`): „Był(a) na miejscu” corrects a no-show, „Anuluj”
- * cancels a reservation that has not started; each says how it went in a toast.
+ * Column „Akcje” (design `AdminRezerwacje`): the envelope opens „Wyślij e-mail”, „Był(a) na
+ * miejscu” corrects a no-show, „Anuluj” cancels a reservation that has not started; each change
+ * says how it went in a toast.
  */
 export function AdminReservationActions({
   reservation,
   canMarkAttended,
   canCancel,
+  onMail,
 }: {
   reservation: AdminReservation;
   canMarkAttended: boolean;
   canCancel: boolean;
+  onMail: () => void;
 }) {
   const { t } = useTranslation();
   const markAttended = useMarkAttended();
@@ -31,6 +35,7 @@ export function AdminReservationActions({
 
   return (
     <span className="inline-flex gap-1.5">
+      <MailButton name={fullName(reservation.user)} onClick={onMail} />
       {canMarkAttended && (
         <button
           type="button"

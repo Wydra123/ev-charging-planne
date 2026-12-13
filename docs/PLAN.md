@@ -348,7 +348,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   - [x] **T7.21f** api: e-mail od admina do użytkownika (szablony w web); wpis w dzienniku. Testy. (D-210)
   Commit: `feat(api): add admin endpoints`
 
-- [ ] **T7.22** web: panel admina (`/admin`, `/admin/reservations`, `/admin/users`) według projektu; trasy tylko dla roli admin. Testy. (D-148)
+- [x] **T7.22** web: panel admina (`/admin`, `/admin/reservations`, `/admin/users`) według projektu; trasy tylko dla roli admin. Testy. (D-148)
   Podział (pięć części panelu, każda z testami):
   - [x] **T7.22a** web: rama panelu (pasek boczny, `RequireAdmin`, wejście z „Moje konto”), przegląd — kafelki i usługi. Testy. (D-211)
   - [x] **T7.22b** web: wykres ruchu 24 h. Testy. (D-212)
@@ -357,7 +357,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   - [x] **T7.22e** web: akcje na rezerwacjach — „Był(a) na miejscu” i anulowanie. Testy. (D-215)
   - [x] **T7.22f** web: użytkownicy w panelu — lista (wyszukiwanie, zakładki, nieobecności, stan blokady). Testy. (D-216)
   - [x] **T7.22g** web: blokowanie i odblokowanie kont z panelu. Testy. (D-217)
-  - [ ] **T7.22h** web: okno „Wyślij e-mail” z szablonami (z rezerwacji i kont). Testy.
+  - [x] **T7.22h** web: okno „Wyślij e-mail” z szablonami (z rezerwacji i kont). Testy. (D-218)
   Commit: `feat(web): add admin panel`
 
 - [ ] **T7.23** (odłożone, do decyzji) 2FA dla admina: TOTP + kody zapasowe, ekran `AdminLogin`. (D-148)
