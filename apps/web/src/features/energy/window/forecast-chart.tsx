@@ -1,5 +1,6 @@
 import type { ChargingWindow } from '@ev/shared';
 import { useId } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { type Format, useFormat } from '@/i18n/format';
@@ -141,7 +142,7 @@ export function ForecastChart({ chargingWindow }: { chargingWindow: ChargingWind
 }
 
 /** „czw., 10.12 · 00:00–24:00”, „śr., 9.12 · od 14:00” or „pt., 11.12 · do 13:30”. */
-function dayLabel(t: ReturnType<typeof useTranslation>['t'], format: Format, day: ForecastDay) {
+function dayLabel(t: TFunction, format: Format, day: ForecastDay) {
   const values = {
     day: format.dateTime(day.from, {
       weekday: 'short',

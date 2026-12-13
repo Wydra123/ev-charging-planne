@@ -770,7 +770,10 @@
     "retry": "Try again",
     "nav": {
       "label": "Admin panel",
-      "overview": "Overview and activity"
+      "overview": "Overview and activity",
+      "reservations": "Reservations",
+      "noShows": "No-shows",
+      "withBadge": "{{label}} ({{badge}}: {{n}})"
     },
     "side": {
       "role": "Admin",
@@ -888,6 +891,65 @@
         "adminBlock": "Account blocked {{user}}",
         "adminUnblock": "Account unblocked {{user}}"
       }
+    },
+    "reservations": {
+      "title": "Reservations",
+      "lead": "All reservations, arrivals and no-shows. UK time.",
+      "list": "Reservation list",
+      "search": "Search reservations",
+      "searchPlaceholder": "Search: code, person, e-mail",
+      "charger": "Charger",
+      "allChargers": "All chargers",
+      "chargerOption": "{{code}} · {{city}}",
+      "tabs": "Status filter",
+      "tab": {
+        "all": "All ({{n}})",
+        "today": "Today ({{n}})",
+        "upcoming": "Upcoming ({{n}})",
+        "noShow": "No-shows ({{n}})",
+        "cancelled": "Cancelled ({{n}})"
+      },
+      "empty": "No reservations match these filters.",
+      "columns": {
+        "reservation": "Reservation",
+        "user": "User",
+        "charger": "Charger",
+        "term": "Time (UK)",
+        "presence": "Arrival",
+        "status": "Status"
+      },
+      "hours": "{{from}}–{{to}}",
+      "status": {
+        "upcoming": "Upcoming",
+        "inProgress": "In progress",
+        "finished": "Finished",
+        "noShow": "No-show",
+        "cancelled": "Cancelled"
+      },
+      "presence": {
+        "waiting": "Waiting",
+        "confirmed": "Confirmed",
+        "unconfirmed": "Not confirmed",
+        "absent": "Did not come",
+        "cancelled": "—"
+      },
+      "detail": {
+        "checkInFrom": "check-in from {{time}}",
+        "checkInUntil": "check-in until {{time}}",
+        "confirmed": "{{time}} · {{method}}",
+        "absent": "no check-in by {{time}}",
+        "cancelledBy": {
+          "USER": "cancelled by the user",
+          "ADMIN": "cancelled by an admin",
+          "unknown": "cancelled"
+        }
+      },
+      "method": {
+        "LOCATION": "location",
+        "CODE": "charger code",
+        "ADMIN": "admin correction"
+      },
+      "note": "No-show: arrival not confirmed within 15 min of the start — the system marks it automatically and frees the charger. An admin can correct it (“Was there”). Every action goes to the log."
     }
   }
 }

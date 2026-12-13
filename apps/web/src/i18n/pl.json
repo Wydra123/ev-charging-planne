@@ -770,7 +770,10 @@
     "retry": "Spróbuj ponownie",
     "nav": {
       "label": "Panel admina",
-      "overview": "Przegląd i aktywność"
+      "overview": "Przegląd i aktywność",
+      "reservations": "Rezerwacje",
+      "noShows": "Nieobecności",
+      "withBadge": "{{label}} ({{badge}}: {{n}})"
     },
     "side": {
       "role": "Admin",
@@ -888,6 +891,65 @@
         "adminBlock": "Blokada konta {{user}}",
         "adminUnblock": "Odblokowanie konta {{user}}"
       }
+    },
+    "reservations": {
+      "title": "Rezerwacje",
+      "lead": "Wszystkie rezerwacje, obecność i nieobecności. Czas UK.",
+      "list": "Lista rezerwacji",
+      "search": "Szukaj rezerwacji",
+      "searchPlaceholder": "Szukaj: kod, osoba, e-mail",
+      "charger": "Ładowarka",
+      "allChargers": "Wszystkie ładowarki",
+      "chargerOption": "{{code}} · {{city}}",
+      "tabs": "Filtr statusu",
+      "tab": {
+        "all": "Wszystkie ({{n}})",
+        "today": "Dziś ({{n}})",
+        "upcoming": "Nadchodzące ({{n}})",
+        "noShow": "Nieobecności ({{n}})",
+        "cancelled": "Anulowane ({{n}})"
+      },
+      "empty": "Brak rezerwacji dla tych filtrów.",
+      "columns": {
+        "reservation": "Rezerwacja",
+        "user": "Użytkownik",
+        "charger": "Ładowarka",
+        "term": "Termin (UK)",
+        "presence": "Obecność",
+        "status": "Status"
+      },
+      "hours": "{{from}}–{{to}}",
+      "status": {
+        "upcoming": "Nadchodząca",
+        "inProgress": "Trwa",
+        "finished": "Zakończona",
+        "noShow": "Nieobecność",
+        "cancelled": "Anulowana"
+      },
+      "presence": {
+        "waiting": "Czeka",
+        "confirmed": "Potwierdzona",
+        "unconfirmed": "Bez potwierdzenia",
+        "absent": "Nie przyszedł/-ła",
+        "cancelled": "—"
+      },
+      "detail": {
+        "checkInFrom": "check-in od {{time}}",
+        "checkInUntil": "check-in do {{time}}",
+        "confirmed": "{{time}} · {{method}}",
+        "absent": "brak check-in do {{time}}",
+        "cancelledBy": {
+          "USER": "anulowana przez użytkownika",
+          "ADMIN": "anulowana przez admina",
+          "unknown": "anulowana"
+        }
+      },
+      "method": {
+        "LOCATION": "lokalizacja",
+        "CODE": "kod z ładowarki",
+        "ADMIN": "korekta admina"
+      },
+      "note": "Nieobecność: brak potwierdzenia przybycia do 15 min po starcie — system oznacza ją automatycznie i zwalnia ładowarkę. Admin może to poprawić („Był(a) na miejscu”). Każda akcja trafia do dziennika."
     }
   }
 }

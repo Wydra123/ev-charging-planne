@@ -1,5 +1,6 @@
 import type { Me, Reservation } from '@ev/shared';
 import { Bell, BellOff, CalendarDays, ChevronRight } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -216,7 +217,7 @@ export function ReservationTable({
   );
 }
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 /** „dziś 18:00”, or „pt., 11.12, 06:00” on another day; UK time, like the rest of the table. */
 function whenText(instant: Date | string, now: number, format: Format, t: Translate): string {

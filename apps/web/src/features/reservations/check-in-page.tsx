@@ -12,6 +12,7 @@ import {
 } from '@ev/shared';
 import { Check, ChevronLeft, MapPin, Zap } from 'lucide-react';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -31,7 +32,7 @@ import { useChargers } from './use-chargers';
 
 const CODE_LENGTH = 4;
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 /** How arrival was confirmed on this screen, for the line under „Przybycie potwierdzone”. */
 type How = { kind: 'location'; distanceM: number | null } | { kind: 'code' };

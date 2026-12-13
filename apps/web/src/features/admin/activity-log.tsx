@@ -6,6 +6,7 @@ import { useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 import { Button } from '@/shared/ui/button';
 
+import { FilterChip } from './filter-chip';
 import { activityActor, activityEvent, activityResult } from './activity-text';
 import { ACTIVITY_FILTERS, type ActivityFilter, useActivity } from './use-activity';
 
@@ -25,12 +26,6 @@ const RESULT_INK = {
   error: 'text-err-ink',
   failed: 'text-err-ink',
 } as const;
-
-const chip = (pressed: boolean) =>
-  cn(
-    'min-h-8.5 rounded-full border px-3 text-[13px] font-semibold',
-    pressed ? 'border-sel-bg bg-sel-bg text-sel-ink' : 'border-line hover:border-ink',
-  );
 
 /**
  * „Dziennik aktywności — API i baza danych” (design `Admin`): the latest events and API requests,
@@ -57,15 +52,13 @@ export function ActivityLog() {
         <div className="flex flex-wrap items-center gap-1.5">
           <div role="group" aria-label={t('admin.log.filter')} className="contents">
             {ACTIVITY_FILTERS.map((option) => (
-              <button
+              <FilterChip
                 key={option}
-                type="button"
-                aria-pressed={filter === option}
+                pressed={filter === option}
                 onClick={() => setFilter(option)}
-                className={chip(filter === option)}
               >
                 {t(`admin.log.filters.${option}`)}
-              </button>
+              </FilterChip>
             ))}
           </div>
           <button

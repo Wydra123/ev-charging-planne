@@ -1,5 +1,5 @@
 import type { Charger, Reservation } from '@ev/shared';
-import type { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 import type { Format } from '@/i18n/format';
@@ -9,7 +9,7 @@ import { type CalendarEvent, icsCalendar } from '@/lib/ics';
 import { reservationHours, reservationState } from './my-reservations';
 import { ukDate } from './start-slots';
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 /** What the export needs to write a reservation in the interface's language. */
 export interface ExportContext {

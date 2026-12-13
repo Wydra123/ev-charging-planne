@@ -1,7 +1,8 @@
-import type { ActivityEntry, AdminOverview, Me } from '@ev/shared';
+import type { ActivityEntry, AdminOverview, AdminReservation, Me } from '@ev/shared';
 import { http, HttpResponse } from 'msw';
 
 import { KASIA } from './accounts';
+import { CHARGERS } from './chargers';
 import { apiUrl, server } from './msw-server';
 
 /** The admin of the design (design `Admin`). */
@@ -116,4 +117,77 @@ export function serveActivity(entries: ActivityEntry[] = ACTIVITY): string[] {
     }),
   );
   return asked;
+}
+
+const CLIENTS = {
+  kasia: { id: '6c1e2a40-1b2c-4d3e-8f4a-5b6c7d8e9f01', firstName: 'Kasia', lastName: 'Dąbrowska' },
+  tomek: { id: '6c1e2a40-1b2c-4d3e-8f4a-5b6c7d8e9f02', firstName: 'Tomek', lastName: 'Wiśniewski' },
+  ola: { id: '6c1e2a40-1b2c-4d3e-8f4a-5b6c7d8e9f03', firstName: 'Ola', lastName: 'Zielińska' },
+  piotr: { id: '6c1e2a40-1b2c-4d3e-8f4a-5b6c7d8e9f04', firstName: 'Piotr', lastName: null },
+  marek: { id: '6c1e2a40-1b2c-4d3e-8f4a-5b6c7d8e9f05', firstName: 'Marek', lastName: 'Lis' },
+} as const;
+
+function charger(code: string): AdminReservation['charger'] {
+  const found = CHARGERS.find((each) => each.code === code);
+  if (!found) {
+    throw new Error(`No sample charger ${code}`);
+  }
+  return { id: found.id, code: found.code, name: found.name, city: found.city };
+}
+
+function reservation(
+  id: string,
+  client: keyof typeof CLIENTS,
+  chargerCode: string,
+  [start, end]: [string, string],
+  values: Partial<AdminReservation> = {},
+): AdminReservation {
+  return {
+    id,
+    charger: charger(chargerCode),
+    start: `2026-12-${start}:00.000Z`,
+    end: `2026-12-${end}:00.000Z`,
+    status: 'ACTIVE',
+    createdAt: '2026-12-01T10:00:00.000Z',
+    cancelledAt: null,
+    checkedInAt: null,
+    user: { ...CLIENTS[client], email: `${client}@example.com` },
+    checkInMethod: null,
+    cancelledBy: null,
+    ...values,
+  };
+}
+
+/** The reservations of the design at 13:41 UTC on 9 Dec, the latest start first as the API sends them. */
+export const RESERVATIONS: AdminReservation[] = [
+  reservation('3f9a2c7e-0000-4000-8000-000000000001', 'ola', 'LDN-01', ['11T07:00', '11T09:00']),
+  reservation('b41d8e02-0000-4000-8000-000000000002', 'tomek', 'EDI-01', ['10T12:00', '10T15:00']),
+  reservation('7c25e9a1-0000-4000-8000-000000000003', 'kasia', 'LDN-01', ['09T19:00', '09T21:00']),
+  reservation('e8136b4f-0000-4000-8000-000000000004', 'marek', 'BRS-01', ['09T12:30', '09T14:30'], {
+    checkedInAt: '2026-12-09T12:41:00.000Z',
+    checkInMethod: 'CODE',
+  }),
+  reservation('52ad07c3-0000-4000-8000-000000000005', 'tomek', 'LDN-01', ['09T10:00', '09T12:00'], {
+    status: 'NO_SHOW',
+  }),
+  reservation('a9f4316d-0000-4000-8000-000000000006', 'ola', 'MAN-01', ['09T08:00', '09T10:00'], {
+    checkedInAt: '2026-12-09T07:56:00.000Z',
+    checkInMethod: 'LOCATION',
+  }),
+  reservation('1d7be850-0000-4000-8000-000000000007', 'tomek', 'BRS-01', ['08T09:00', '08T10:00'], {
+    status: 'CANCELLED',
+    cancelledAt: '2026-12-07T20:00:00.000Z',
+    cancelledBy: 'USER',
+  }),
+  reservation('c6024f9b-0000-4000-8000-000000000008', 'piotr', 'MAN-01', ['07T18:00', '07T20:00'], {
+    status: 'NO_SHOW',
+  }),
+  reservation('8e5a1d27-0000-4000-8000-000000000009', 'tomek', 'MAN-01', ['04T17:00', '04T18:00'], {
+    status: 'NO_SHOW',
+  }),
+];
+
+/** Serves `GET /api/admin/reservations` with `reservations`. */
+export function serveReservations(reservations: AdminReservation[] = RESERVATIONS) {
+  server.use(http.get(apiUrl('/api/admin/reservations'), () => HttpResponse.json(reservations)));
 }

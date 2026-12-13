@@ -1,4 +1,4 @@
-import { Activity, ChevronLeft, LogOut, ShieldCheck } from 'lucide-react';
+import { Activity, CalendarDays, ChevronLeft, LogOut, ShieldCheck } from 'lucide-react';
 import { type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
@@ -8,6 +8,8 @@ import { useLogout } from '@/features/account/use-session';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/shared/ui/logo';
 import { Toaster } from '@/shared/ui/toaster';
+
+import { useAdminReservations } from './use-admin-reservations';
 
 /** A view of the panel in the sidebar. */
 interface AdminNavItem {
@@ -24,8 +26,17 @@ interface AdminNavItem {
  */
 export function AdminLayout() {
   const { t } = useTranslation();
+  const reservations = useAdminReservations();
+  const noShows =
+    reservations.data?.filter((reservation) => reservation.status === 'NO_SHOW').length ?? 0;
   const nav: AdminNavItem[] = [
     { to: '/admin', label: t('admin.nav.overview'), icon: <Activity aria-hidden="true" /> },
+    {
+      to: '/admin/reservations',
+      label: t('admin.nav.reservations'),
+      icon: <CalendarDays aria-hidden="true" />,
+      badge: { count: noShows, label: t('admin.nav.noShows') },
+    },
   ];
 
   return (
@@ -50,6 +61,15 @@ export function AdminLayout() {
                 key={item.to}
                 to={item.to}
                 end
+                aria-label={
+                  item.badge && item.badge.count > 0
+                    ? t('admin.nav.withBadge', {
+                        label: item.label,
+                        badge: item.badge.label,
+                        n: item.badge.count,
+                      })
+                    : undefined
+                }
                 className={({ isActive }) =>
                   cn(
                     'flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm font-semibold hover:bg-white/10 [&_svg]:size-4.5',
@@ -61,10 +81,10 @@ export function AdminLayout() {
                 {item.label}
                 {item.badge && item.badge.count > 0 && (
                   <span
+                    aria-hidden="true"
                     title={item.badge.label}
                     className="ml-auto rounded-full bg-[#FFB4AB] px-2 text-xs font-bold text-[#3A1A18]"
                   >
-                    <span className="sr-only">{item.badge.label}: </span>
                     {item.badge.count}
                   </span>
                 )}

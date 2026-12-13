@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { signedInAs } from '@/test/accounts';
-import { ANNA, OVERVIEW, serveActivity } from '@/test/admin';
+import { ANNA, OVERVIEW, serveActivity, serveReservations } from '@/test/admin';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
@@ -29,6 +29,7 @@ describe('ActivityLog', () => {
   beforeEach(() => {
     signedInAs(ANNA);
     server.use(http.get(apiUrl('/api/admin/overview'), () => HttpResponse.json(OVERVIEW)));
+    serveReservations();
   });
 
   it('words the latest events with their source, result and who did them', async () => {

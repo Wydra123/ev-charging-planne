@@ -3,14 +3,15 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { KASIA, signedInAs } from '@/test/accounts';
-import { ANNA, OVERVIEW, serveActivity } from '@/test/admin';
+import { ANNA, OVERVIEW, serveActivity, serveReservations } from '@/test/admin';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
-/** The overview, and the log below it, which loads on its own. */
+/** The overview, the log below it and the reservations the sidebar counts the no-shows of. */
 function serveOverview(answer: Response = HttpResponse.json(OVERVIEW)) {
   server.use(http.get(apiUrl('/api/admin/overview'), () => answer.clone()));
   serveActivity();
+  serveReservations();
 }
 
 describe('AdminOverviewPage', () => {
