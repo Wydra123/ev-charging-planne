@@ -62,7 +62,9 @@ export function AdminUserRow({
                 </span>
               )}
             </span>
-            <span className="block text-[13px] break-all text-muted-foreground">{user.email}</span>
+            <span className="block text-[13px] whitespace-nowrap text-muted-foreground">
+              {user.email}
+            </span>
           </span>
         </span>
       </td>

@@ -60,7 +60,7 @@ export function AdminReservationRow({
       </td>
       <td className="px-3 py-3">
         <span className="block font-semibold whitespace-nowrap">{name}</span>
-        <span className="block text-[13px] break-all text-muted-foreground">
+        <span className="block text-[13px] whitespace-nowrap text-muted-foreground">
           {reservation.user.email}
         </span>
       </td>
