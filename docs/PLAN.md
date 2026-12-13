@@ -354,7 +354,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   - [x] **T7.22b** web: wykres ruchu 24 h. Testy. (D-212)
   - [x] **T7.22c** web: dziennik aktywności na żywo (filtry źródeł, wstrzymanie). Testy. (D-213)
   - [x] **T7.22d** web: rezerwacje w panelu — lista (wyszukiwanie, ładowarka, zakładki ze stanami, obecność), licznik nieobecności w pasku bocznym. Testy. (D-214)
-  - [ ] **T7.22e** web: akcje na rezerwacjach — „Był(a) na miejscu” i anulowanie. Testy.
+  - [x] **T7.22e** web: akcje na rezerwacjach — „Był(a) na miejscu” i anulowanie. Testy. (D-215)
   - [ ] **T7.22f** web: użytkownicy w panelu (wyszukiwanie, zakładki, blokada). Testy.
   - [ ] **T7.22g** web: okno „Wyślij e-mail” z szablonami (z rezerwacji i kont). Testy.
   Commit: `feat(web): add admin panel`

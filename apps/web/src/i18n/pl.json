@@ -916,7 +916,8 @@
         "charger": "Ładowarka",
         "term": "Termin (UK)",
         "presence": "Obecność",
-        "status": "Status"
+        "status": "Status",
+        "actions": "Akcje"
       },
       "hours": "{{from}}–{{to}}",
       "status": {
@@ -949,7 +950,22 @@
         "CODE": "kod z ładowarki",
         "ADMIN": "korekta admina"
       },
-      "note": "Nieobecność: brak potwierdzenia przybycia do 15 min po starcie — system oznacza ją automatycznie i zwalnia ładowarkę. Admin może to poprawić („Był(a) na miejscu”). Każda akcja trafia do dziennika."
+      "note": "Nieobecność: brak potwierdzenia przybycia do 15 min po starcie — system oznacza ją automatycznie i zwalnia ładowarkę. Admin może to poprawić („Był(a) na miejscu”). Każda akcja trafia do dziennika.",
+      "attended": "Był(a) na miejscu",
+      "attendedFor": "Był(a) na miejscu: {{code}}",
+      "attendedDone": "{{code}}: oznaczono obecność. Nieobecność nie liczy się do limitu.",
+      "cancel": "Anuluj",
+      "cancelFor": "Anuluj rezerwację {{code}}",
+      "cancelDone": "Anulowano {{code}} ({{name}}). Użytkownik dostanie e-mail.",
+      "cancelDoneNoEmail": "Anulowano {{code}} ({{name}}), ale e-maila nie udało się wysłać.",
+      "refusal": {
+        "SLOT_TAKEN": "{{code}}: ładowarka ma już w tym czasie inną rezerwację, więc obecności nie da się przywrócić.",
+        "NOT_A_NO_SHOW": "{{code}} nie jest już nieobecnością — lista jest odświeżona.",
+        "RESERVATION_CANCELLED": "{{code}} jest już anulowana.",
+        "RESERVATION_STARTED": "{{code}} już się zaczęła, więc nie można jej anulować.",
+        "NOT_FOUND": "Rezerwacji {{code}} już nie ma.",
+        "other": "Nie udało się zmienić {{code}}. Spróbuj ponownie."
+      }
     }
   }
 }

@@ -115,6 +115,12 @@ export function AdminReservationsPage() {
                         {t(`admin.reservations.columns.${column}`)}
                       </th>
                     ))}
+                    <th
+                      scope="col"
+                      className="border-b border-line px-3 py-2.5 text-right font-semibold"
+                    >
+                      {t('admin.reservations.columns.actions')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

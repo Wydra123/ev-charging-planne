@@ -916,7 +916,8 @@
         "charger": "Charger",
         "term": "Time (UK)",
         "presence": "Arrival",
-        "status": "Status"
+        "status": "Status",
+        "actions": "Actions"
       },
       "hours": "{{from}}–{{to}}",
       "status": {
@@ -949,7 +950,22 @@
         "CODE": "charger code",
         "ADMIN": "admin correction"
       },
-      "note": "No-show: arrival not confirmed within 15 min of the start — the system marks it automatically and frees the charger. An admin can correct it (“Was there”). Every action goes to the log."
+      "note": "No-show: arrival not confirmed within 15 min of the start — the system marks it automatically and frees the charger. An admin can correct it (“Was there”). Every action goes to the log.",
+      "attended": "Was there",
+      "attendedFor": "Was there: {{code}}",
+      "attendedDone": "{{code}}: marked as attended. The no-show does not count towards the limit.",
+      "cancel": "Cancel",
+      "cancelFor": "Cancel reservation {{code}}",
+      "cancelDone": "Cancelled {{code}} ({{name}}). The user will get an e-mail.",
+      "cancelDoneNoEmail": "Cancelled {{code}} ({{name}}), but the e-mail could not be sent.",
+      "refusal": {
+        "SLOT_TAKEN": "{{code}}: the charger has another reservation at that time, so the arrival cannot be restored.",
+        "NOT_A_NO_SHOW": "{{code}} is no longer a no-show — the list is refreshed.",
+        "RESERVATION_CANCELLED": "{{code}} is already cancelled.",
+        "RESERVATION_STARTED": "{{code}} has already started, so it cannot be cancelled.",
+        "NOT_FOUND": "Reservation {{code}} no longer exists.",
+        "other": "{{code}} could not be changed. Try again."
+      }
     }
   }
 }

@@ -50,6 +50,7 @@ describe('AdminReservationsPage', () => {
         'śr., 9.1219:00–21:00',
         'Czekacheck-in od 18:45',
         'Nadchodząca',
+        'Anuluj',
       ],
       [
         'R-X09P',
@@ -58,6 +59,7 @@ describe('AdminReservationsPage', () => {
         'śr., 9.1212:30–14:30',
         'Potwierdzona12:41 · kod z ładowarki',
         'Trwa',
+        '',
       ],
       [
         'R-AAPG',
@@ -66,6 +68,7 @@ describe('AdminReservationsPage', () => {
         'śr., 9.1210:00–12:00',
         'Nie przyszedł/-łabrak check-in do 10:15',
         'Nieobecność',
+        'Był(a) na miejscu',
       ],
       [
         'R-N7T3',
@@ -74,6 +77,7 @@ describe('AdminReservationsPage', () => {
         'śr., 9.1208:00–10:00',
         'Potwierdzona07:56 · lokalizacja',
         'Zakończona',
+        '',
       ],
       [
         'R-3NXY',
@@ -82,6 +86,7 @@ describe('AdminReservationsPage', () => {
         'wt., 8.1209:00–10:00',
         '—anulowana przez użytkownika',
         'Anulowana',
+        '',
       ],
     ]);
     expect(document.title).toBe('Rezerwacje · EV Charging Planner');
@@ -155,5 +160,91 @@ describe('AdminReservationsPage', () => {
     await user.click(region.getByRole('button', { name: 'Spróbuj ponownie' }));
 
     expect(await region.findByText('R-7YD2')).toBeVisible();
+  });
+
+  describe('actions', () => {
+    const noShow = RESERVATIONS[4];
+    const upcoming = RESERVATIONS[2];
+
+    it('corrects a no-show and says it no longer counts', async () => {
+      serveReservations();
+      let asked = '';
+      server.use(
+        http.post(apiUrl('/api/admin/reservations/:id/attended'), ({ params }) => {
+          asked = String(params.id);
+          return HttpResponse.json({
+            ...noShow,
+            status: 'ACTIVE',
+            checkedInAt: '2026-12-09T13:41:07.000Z',
+            checkInMethod: 'ADMIN',
+          });
+        }),
+      );
+      const { user } = renderAppAt('/admin/reservations');
+
+      const region = await list();
+      await user.click(await region.findByRole('button', { name: 'Był(a) na miejscu: R-AAPG' }));
+
+      expect(
+        await screen.findByText('R-AAPG: oznaczono obecność. Nieobecność nie liczy się do limitu.'),
+      ).toBeVisible();
+      expect(asked).toBe(noShow?.id);
+      const row = region.getByText('R-AAPG').closest('tr');
+      expect(row).toHaveTextContent('Potwierdzona13:41 · korekta admina');
+      expect(row).toHaveTextContent('Zakończona');
+      expect(screen.getByRole('link', { name: 'Rezerwacje (Nieobecności: 2)' })).toBeVisible();
+    });
+
+    it('cancels an upcoming reservation and says the client will be e-mailed', async () => {
+      serveReservations();
+      server.use(
+        http.post(apiUrl('/api/admin/reservations/:id/cancel'), () =>
+          HttpResponse.json({
+            reservation: {
+              ...upcoming,
+              status: 'CANCELLED',
+              cancelledAt: '2026-12-09T13:41:07.000Z',
+              cancelledBy: 'ADMIN',
+            },
+            emailed: true,
+          }),
+        ),
+      );
+      const { user } = renderAppAt('/admin/reservations');
+
+      const region = await list();
+      await user.click(await region.findByRole('button', { name: 'Anuluj rezerwację R-FGJY' }));
+
+      expect(
+        await screen.findByText('Anulowano R-FGJY (Kasia Dąbrowska). Użytkownik dostanie e-mail.'),
+      ).toBeVisible();
+      const row = region.getByText('R-FGJY').closest('tr');
+      expect(row).toHaveTextContent('—anulowana przez admina');
+      expect(within(row as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('explains a refusal and fetches the list again', async () => {
+      let lists = 0;
+      server.use(
+        http.get(apiUrl('/api/admin/reservations'), () => {
+          lists += 1;
+          return HttpResponse.json(RESERVATIONS);
+        }),
+        http.post(apiUrl('/api/admin/reservations/:id/attended'), () =>
+          HttpResponse.json({ error: { code: 'SLOT_TAKEN', message: 'Taken.' } }, { status: 409 }),
+        ),
+      );
+      const { user } = renderAppAt('/admin/reservations');
+
+      const region = await list();
+      await user.click(await region.findByRole('button', { name: 'Był(a) na miejscu: R-AAPG' }));
+
+      expect(
+        await screen.findByText(
+          'R-AAPG: ładowarka ma już w tym czasie inną rezerwację, więc obecności nie da się przywrócić.',
+        ),
+      ).toBeVisible();
+      await waitFor(() => expect(lists).toBe(2));
+    });
   });
 });

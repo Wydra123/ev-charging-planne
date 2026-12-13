@@ -6,6 +6,7 @@ import { termIn } from '@/features/reservations/term-in';
 import { useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 
+import { AdminReservationActions } from './admin-reservation-actions';
 import {
   type AdminReservationState,
   adminReservationState,
@@ -95,6 +96,13 @@ export function AdminReservationRow({
         >
           {t(`admin.reservations.status.${state}`)}
         </span>
+      </td>
+      <td className="px-3 py-3 text-right whitespace-nowrap">
+        <AdminReservationActions
+          reservation={reservation}
+          canMarkAttended={state === 'noShow'}
+          canCancel={state === 'upcoming'}
+        />
       </td>
     </tr>
   );
