@@ -23,7 +23,7 @@ import {
 const BLOCK_STYLES: Record<CalendarBlock['kind'], string> = {
   mine: 'bg-clean text-bg',
   busy: 'bg-busy text-busy-ink',
-  // The CTA pair: ink on the half-transparent band was below 4.5:1 in the dark modes (T5.13).
+  // The CTA pair: ink on the half-transparent band was below 4.5:1 in the dark modes.
   selected: 'border-2 border-dashed border-ink bg-cta text-cta-ink',
 };
 

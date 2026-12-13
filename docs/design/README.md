@@ -1,6 +1,6 @@
 # Projekt ekranów — EV Charging Planner
 
-Eksport projektu z Claude Design, stan na 12.12.2026. To wzór wyglądu i zachowania interfejsu. **Zakres i kolejność prac wyznacza `docs/PLAN.md`.** Jeśli projekt i plan się różnią, nie zgaduj: wypisz różnicę i zapytaj.
+Eksport projektu z Claude Design, stan na 12.12.2026. To wzór wyglądu i zachowania interfejsu, który aplikacja odtwarza. Jedyne świadomie pominięte miejsce to drugi składnik logowania (2FA) w panelu admina — patrz `docs/DECISIONS.md`.
 
 ## Co jest w tym folderze
 
@@ -16,7 +16,7 @@ Kolejność czytania przy jednym ekranie: zrzut ekranu → prototyp (jak działa
 
 ## Ekrany
 
-Trasy są zgodne z `docs/PLAN.md` (T5.1, T5.4a, T5.12a, T7.16–T7.22). Ekrany spoza wymagań zadania są dodatkami z etapu 7 planu.
+Trasy są takie same jak w aplikacji. Ekrany spoza wymagań zadania to dodatki opisane w głównym `README.md` (sekcja „Dodatki ponad wymagania”).
 
 | Plik w `source/` | Ekran | Trasa | Zrzuty |
 |---|---|---|---|

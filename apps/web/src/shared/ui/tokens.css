@@ -2,7 +2,7 @@
   Colours of the three themes (classic, sakura, paris) in light and dark mode, copied
   from docs/design/tokens.css with the same names and values (Prettier only lowercased the hex),
   so a design change can be compared and pasted.
-  The theme is the data-palette attribute on <html>, dark mode the .dark class (T5.2 sets both).
+  The theme is the data-palette attribute on <html>, dark mode the .dark class (the account's theme sets both).
 
   Not here on purpose:
   - fonts and the focus ring are the same in every theme, so they live in @theme (index.css);

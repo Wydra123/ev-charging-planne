@@ -1,4 +1,4 @@
-# Render Blueprint for the API (docs/DEPLOYMENT.md, D-168). Secrets are entered in the Render
+# Render Blueprint for the API (README.md, section Wdrożenie; D-168). Secrets are entered in the Render
 # dashboard when the Blueprint is created; nothing secret lives in this file.
 services:
   - type: web
@@ -40,7 +40,7 @@ services:
       # The web app's Vercel address, e.g. https://<project>.vercel.app
       - key: CORS_ORIGIN
         sync: false
-      # E-mail reminders (docs/DEPLOYMENT.md, step 6). Without RESEND_API_KEY e-mails are only
+      # E-mails and reminders (README.md, section Wdrożenie). Without RESEND_API_KEY e-mails are only
       # logged; without CRON_SECRET the reminders endpoint refuses every call.
       - key: RESEND_API_KEY
         sync: false

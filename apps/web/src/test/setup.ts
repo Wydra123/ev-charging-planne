@@ -17,7 +17,7 @@ initI18n('pl');
 // only a little later.
 configure({ asyncUtilTimeout: 5000 });
 
-// jsdom has no scrolling and prints "Not implemented" when ScrollRestoration (T5.1) calls this.
+// jsdom has no scrolling and prints "Not implemented" when ScrollRestoration calls this.
 window.scrollTo = () => {};
 
 // jsdom has no pointer capture; toasts (sonner) capture the pointer to be swiped away.

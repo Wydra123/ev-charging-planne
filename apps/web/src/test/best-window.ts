@@ -4,7 +4,7 @@ import { MIX } from './energy-mix';
 
 /**
  * The cleanest windows for 1–6 hours in the API's fixture at 13:40 UK on 9 December 2026, the
- * design's moment: the oracle of T2.7 in docs/PLAN.md.
+ * design's moment: the oracle in README.md, section Testy.
  */
 const WINDOWS: Record<number, ChargingWindow> = {
   1: { start: '2026-12-10T04:00:00Z', end: '2026-12-10T05:00:00Z', hours: 1, cleanShare: 80.7 },

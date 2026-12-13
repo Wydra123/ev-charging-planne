@@ -6,7 +6,7 @@ import { type NoShowRun, NoShowsService } from './no-shows.service';
 
 /**
  * Called by the scheduled job with the reminders (D-198), not by people, so it is left out of the
- * API documentation; `docs/DEPLOYMENT.md` describes it.
+ * API documentation; README.md (section Wdrożenie) describes it.
  */
 @ApiExcludeController()
 @Controller('internal/no-shows')

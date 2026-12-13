@@ -3,7 +3,7 @@ import { z } from 'zod';
 const EnvSchema = z.object({
   /**
    * Origin of the API without the `/api` prefix, only for setups where the API has an origin of its
-   * own on the same site (the Docker images, D-131). Left out, the app calls `/api` on the page's
+   * own on the same site, e.g. the API's Docker image run locally on port 3100. Left out, the app calls `/api` on the page's
    * own origin: Vercel passes it on to Render, the Vite dev server to the local API (D-181).
    */
   VITE_API_ORIGIN: z.preprocess(

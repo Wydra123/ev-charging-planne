@@ -1,5 +1,5 @@
-# Sends the due reservation reminders (D-192) and marks no-shows (D-198); docs/DEPLOYMENT.md,
-# step 6. The API has no scheduler of its own: on Render's free plan it sleeps when idle, so the
+# Sends the due reservation reminders (D-192) and marks no-shows (D-198); README.md, section
+# Wdrożenie. The API has no scheduler of its own: on Render's free plan it sleeps when idle, so the
 # timer lives here and wakes it.
 name: Reminders
 
@@ -30,7 +30,7 @@ jobs:
       - name: Call the internal endpoints
         run: |
           if [ -z "$CRON_SECRET" ]; then
-            echo "::notice::The CRON_SECRET secret is not set, so nothing is run (docs/DEPLOYMENT.md, step 6)."
+            echo "::notice::The CRON_SECRET secret is not set, so nothing is run (README.md, section Wdrożenie)."
             exit 0
           fi
           # Retries cover a sleeping service that times out or answers 502/503 while it wakes up

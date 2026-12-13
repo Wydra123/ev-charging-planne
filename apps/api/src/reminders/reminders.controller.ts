@@ -6,7 +6,7 @@ import { type ReminderRun, RemindersService } from './reminders.service';
 
 /**
  * Called by the scheduled job (D-192), not by people, so it is left out of the API documentation;
- * `docs/DEPLOYMENT.md` describes it.
+ * README.md (section Wdrożenie) describes it.
  */
 @ApiExcludeController()
 @Controller('internal/reminders')
