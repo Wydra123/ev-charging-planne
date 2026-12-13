@@ -352,7 +352,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   Podział (pięć części panelu, każda z testami):
   - [x] **T7.22a** web: rama panelu (pasek boczny, `RequireAdmin`, wejście z „Moje konto”), przegląd — kafelki i usługi. Testy. (D-211)
   - [x] **T7.22b** web: wykres ruchu 24 h. Testy. (D-212)
-  - [ ] **T7.22c** web: dziennik aktywności na żywo (filtry źródeł, wstrzymanie). Testy.
+  - [x] **T7.22c** web: dziennik aktywności na żywo (filtry źródeł, wstrzymanie). Testy. (D-213)
   - [ ] **T7.22d** web: rezerwacje w panelu (wyszukiwanie, ładowarka, zakładki, „był(a) na miejscu”, anulowanie). Testy.
   - [ ] **T7.22e** web: użytkownicy w panelu (wyszukiwanie, zakładki, blokada). Testy.
   - [ ] **T7.22f** web: okno „Wyślij e-mail” z szablonami (z rezerwacji i kont). Testy.

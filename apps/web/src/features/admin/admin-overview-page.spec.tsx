@@ -3,12 +3,14 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { KASIA, signedInAs } from '@/test/accounts';
-import { ANNA, OVERVIEW } from '@/test/admin';
+import { ANNA, OVERVIEW, serveActivity } from '@/test/admin';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
+/** The overview, and the log below it, which loads on its own. */
 function serveOverview(answer: Response = HttpResponse.json(OVERVIEW)) {
   server.use(http.get(apiUrl('/api/admin/overview'), () => answer.clone()));
+  serveActivity();
 }
 
 describe('AdminOverviewPage', () => {

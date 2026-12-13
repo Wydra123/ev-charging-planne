@@ -1,6 +1,8 @@
-import type { AdminOverview, Me } from '@ev/shared';
+import type { ActivityEntry, AdminOverview, Me } from '@ev/shared';
+import { http, HttpResponse } from 'msw';
 
 import { KASIA } from './accounts';
+import { apiUrl, server } from './msw-server';
 
 /** The admin of the design (design `Admin`). */
 export const ANNA: Me = {
@@ -37,3 +39,81 @@ export const OVERVIEW: AdminOverview = {
     noShows: null,
   },
 };
+
+/** The log of the design at 13:41 UTC on 9 Dec, newest first. */
+export const ACTIVITY: ActivityEntry[] = [
+  {
+    at: '2026-12-09T13:41:06.000Z',
+    source: 'API',
+    action: 'api.request',
+    ok: true,
+    actor: null,
+    details: { method: 'GET', path: '/api/energy/best-window', status: 200, ms: 18 },
+  },
+  {
+    at: '2026-12-09T13:41:02.000Z',
+    source: 'DB',
+    action: 'db.slotTaken',
+    ok: false,
+    actor: 'kasia.nowak@example.com',
+    details: { charger: 'B-02' },
+  },
+  {
+    at: '2026-12-09T13:40:58.000Z',
+    source: 'API',
+    action: 'api.request',
+    ok: false,
+    actor: 'kasia.nowak@example.com',
+    details: { method: 'POST', path: '/api/reservations', status: 409, ms: 31 },
+  },
+  {
+    at: '2026-12-09T13:40:40.000Z',
+    source: 'AUTH',
+    action: 'auth.login',
+    ok: true,
+    actor: 'kasia.nowak@example.com',
+    details: {},
+  },
+  {
+    at: '2026-12-09T13:30:02.000Z',
+    source: 'CRON',
+    action: 'cron.reminders',
+    ok: true,
+    actor: null,
+    details: { sent: 3, failed: 0 },
+  },
+  {
+    at: '2026-12-09T13:30:01.000Z',
+    source: 'MAIL',
+    action: 'mail.reminder',
+    ok: true,
+    actor: 'tomek.wisniewski@example.com',
+    details: { reservation: 'R-7KQ2M', charger: 'A-01' },
+  },
+  {
+    at: '2026-12-09T13:12:00.000Z',
+    source: 'ADMIN',
+    action: 'admin.block',
+    ok: true,
+    actor: 'anna.admin@example.com',
+    details: { user: 'marek.zielinski@example.com' },
+  },
+];
+
+/**
+ * Serves `GET /api/admin/activity` from `entries`, filtered by the `source` asked for, and returns
+ * the sources asked for, in order (`'all'` for no source).
+ */
+export function serveActivity(entries: ActivityEntry[] = ACTIVITY): string[] {
+  const asked: string[] = [];
+  server.use(
+    http.get(apiUrl('/api/admin/activity'), ({ request }) => {
+      const source = new URL(request.url).searchParams.get('source');
+      asked.push(source ?? 'all');
+      return HttpResponse.json({
+        entries: entries.filter((entry) => source === null || entry.source === source),
+      });
+    }),
+  );
+  return asked;
+}

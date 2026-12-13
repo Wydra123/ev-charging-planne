@@ -839,6 +839,55 @@
       "quiet": "No requests.",
       "mostErrors": "Most errors ({{errors}}) at {{hour}}.",
       "bar": "{{hour}} · requests: {{requests}} · errors: {{errors}}"
+    },
+    "log": {
+      "title": "Activity log — API and database",
+      "filter": "Event source",
+      "filters": {
+        "all": "All",
+        "API": "API",
+        "DB": "Database",
+        "AUTH": "Auth",
+        "MAIL": "Mail",
+        "ADMIN": "Admin"
+      },
+      "pause": "Pause",
+      "resume": "Live",
+      "error": "The log could not be loaded.",
+      "empty": "No events for this filter.",
+      "columns": {
+        "time": "Time",
+        "source": "Source",
+        "event": "Event",
+        "result": "Result",
+        "who": "Who"
+      },
+      "guest": "guest",
+      "system": "system",
+      "result": {
+        "request": "{{status}} · {{ms}} ms",
+        "ok": "OK",
+        "failed": "failed"
+      },
+      "event": {
+        "request": "{{method}} {{path}}",
+        "authLogin": "Sign-in",
+        "authLoginFailed": "Sign-in · wrong e-mail or password",
+        "authRegister": "New account",
+        "authRegisterFailed": "New account · e-mail taken",
+        "authDemo": "Demo account sign-in",
+        "mailReminder": "Reminder · {{reservation}} · {{charger}}",
+        "mailCancelled": "Cancellation → {{user}} · {{reservation}}",
+        "mailAdmin": "Message from an admin → {{user}}: “{{subject}}”",
+        "cronReminders": "Reminders: sent {{sent}}, failed {{failed}}",
+        "cronNoShows": "No-shows: marked {{marked}}, blocks {{blocked}}",
+        "dbSlotTaken": "INSERT reservations → 23P01 (conflict) · {{charger}}",
+        "adminAttended": "Attendance corrected {{reservation}} → attended",
+        "adminAttendedUnblocked": "Attendance corrected {{reservation}} → attended · block lifted",
+        "adminCancel": "Cancelled {{reservation}} · {{charger}} · {{user}}",
+        "adminBlock": "Account blocked {{user}}",
+        "adminUnblock": "Account unblocked {{user}}"
+      }
     }
   }
 }

@@ -839,6 +839,55 @@
       "quiet": "Brak zapytań.",
       "mostErrors": "Najwięcej błędów ({{errors}}) o {{hour}}.",
       "bar": "{{hour}} · zapytania: {{requests}} · błędy: {{errors}}"
+    },
+    "log": {
+      "title": "Dziennik aktywności — API i baza danych",
+      "filter": "Źródło zdarzeń",
+      "filters": {
+        "all": "Wszystko",
+        "API": "API",
+        "DB": "Baza",
+        "AUTH": "Auth",
+        "MAIL": "Poczta",
+        "ADMIN": "Admin"
+      },
+      "pause": "Wstrzymaj",
+      "resume": "Na żywo",
+      "error": "Nie udało się wczytać dziennika.",
+      "empty": "Brak zdarzeń dla tego filtra.",
+      "columns": {
+        "time": "Czas",
+        "source": "Źródło",
+        "event": "Zdarzenie",
+        "result": "Wynik",
+        "who": "Kto"
+      },
+      "guest": "gość",
+      "system": "system",
+      "result": {
+        "request": "{{status}} · {{ms}} ms",
+        "ok": "OK",
+        "failed": "błąd"
+      },
+      "event": {
+        "request": "{{method}} {{path}}",
+        "authLogin": "Logowanie",
+        "authLoginFailed": "Logowanie · błędny e-mail lub hasło",
+        "authRegister": "Rejestracja konta",
+        "authRegisterFailed": "Rejestracja · e-mail zajęty",
+        "authDemo": "Wejście na konto demo",
+        "mailReminder": "Przypomnienie · {{reservation}} · {{charger}}",
+        "mailCancelled": "Anulowanie → {{user}} · {{reservation}}",
+        "mailAdmin": "Wiadomość od admina → {{user}}: „{{subject}}”",
+        "cronReminders": "Przypomnienia: wysłane {{sent}}, błędy {{failed}}",
+        "cronNoShows": "Nieobecności: oznaczone {{marked}}, blokady {{blocked}}",
+        "dbSlotTaken": "INSERT reservations → 23P01 (konflikt) · {{charger}}",
+        "adminAttended": "Korekta obecności {{reservation}} → obecność",
+        "adminAttendedUnblocked": "Korekta obecności {{reservation}} → obecność · blokada zdjęta",
+        "adminCancel": "Anulowanie {{reservation}} · {{charger}} · {{user}}",
+        "adminBlock": "Blokada konta {{user}}",
+        "adminUnblock": "Odblokowanie konta {{user}}"
+      }
     }
   }
 }

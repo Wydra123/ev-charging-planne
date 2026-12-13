@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/button';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
+import { ActivityLog } from './activity-log';
 import { AdminPageHeader } from './admin-page-header';
 import { OverviewKpis } from './overview-kpis';
 import { OverviewServices } from './overview-services';
@@ -39,6 +40,7 @@ export function AdminOverviewPage() {
           </div>
         )
       )}
+      <ActivityLog />
     </>
   );
 }
