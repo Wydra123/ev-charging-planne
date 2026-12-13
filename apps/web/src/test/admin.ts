@@ -1,4 +1,4 @@
-import type { ActivityEntry, AdminOverview, AdminReservation, Me } from '@ev/shared';
+import type { ActivityEntry, AdminOverview, AdminReservation, AdminUser, Me } from '@ev/shared';
 import { http, HttpResponse } from 'msw';
 
 import { KASIA } from './accounts';
@@ -190,4 +190,75 @@ export const RESERVATIONS: AdminReservation[] = [
 /** Serves `GET /api/admin/reservations` with `reservations`. */
 export function serveReservations(reservations: AdminReservation[] = RESERVATIONS) {
   server.use(http.get(apiUrl('/api/admin/reservations'), () => HttpResponse.json(reservations)));
+}
+
+function account(
+  client: keyof typeof CLIENTS,
+  values: Partial<AdminUser> & Pick<AdminUser, 'createdAt' | 'lastActiveAt'>,
+): AdminUser {
+  return {
+    ...CLIENTS[client],
+    email: `${client}@example.com`,
+    role: 'USER',
+    isDemo: false,
+    reservations: 0,
+    noShows: 0,
+    reservationsBlockedUntil: null,
+    blockedAt: null,
+    ...values,
+  };
+}
+
+/** The accounts of the design at 13:41 UTC on 9 Dec, the newest first as the API sends them. */
+export const USERS: AdminUser[] = [
+  account('kasia', {
+    isDemo: true,
+    createdAt: '2026-12-01T09:00:00.000Z',
+    lastActiveAt: '2026-12-09T13:38:00.000Z',
+    reservations: 9,
+  }),
+  account('marek', {
+    createdAt: '2026-11-28T09:00:00.000Z',
+    lastActiveAt: '2026-12-07T18:00:00.000Z',
+    reservations: 4,
+  }),
+  account('piotr', {
+    createdAt: '2026-11-20T09:00:00.000Z',
+    lastActiveAt: '2026-12-05T10:00:00.000Z',
+    reservations: 2,
+    noShows: 2,
+    blockedAt: '2026-12-08T09:30:00.000Z',
+  }),
+  account('tomek', {
+    createdAt: '2026-11-12T09:00:00.000Z',
+    lastActiveAt: '2026-12-08T21:04:00.000Z',
+    reservations: 6,
+    noShows: 3,
+    reservationsBlockedUntil: '2026-12-16T10:15:00.000Z',
+  }),
+  account('ola', {
+    createdAt: '2026-11-03T09:00:00.000Z',
+    lastActiveAt: '2026-12-09T09:12:00.000Z',
+    reservations: 14,
+    noShows: 1,
+  }),
+  {
+    id: ANNA.id,
+    email: ANNA.email,
+    firstName: ANNA.firstName,
+    lastName: ANNA.lastName,
+    role: 'ADMIN',
+    isDemo: false,
+    createdAt: '2026-10-01T09:00:00.000Z',
+    lastActiveAt: '2026-12-09T13:39:00.000Z',
+    reservations: 0,
+    noShows: 0,
+    reservationsBlockedUntil: null,
+    blockedAt: null,
+  },
+];
+
+/** Serves `GET /api/admin/users` with `users`. */
+export function serveUsers(users: AdminUser[] = USERS) {
+  server.use(http.get(apiUrl('/api/admin/users'), () => HttpResponse.json(users)));
 }

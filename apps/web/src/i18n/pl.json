@@ -773,7 +773,8 @@
       "overview": "Przegląd i aktywność",
       "reservations": "Rezerwacje",
       "noShows": "Nieobecności",
-      "withBadge": "{{label}} ({{badge}}: {{n}})"
+      "withBadge": "{{label}} ({{badge}}: {{n}})",
+      "users": "Użytkownicy"
     },
     "side": {
       "role": "Admin",
@@ -966,6 +967,51 @@
         "NOT_FOUND": "Rezerwacji {{code}} już nie ma.",
         "other": "Nie udało się zmienić {{code}}. Spróbuj ponownie."
       }
+    },
+    "users": {
+      "title": "Użytkownicy",
+      "lead": "Konta, role i historia nieobecności.",
+      "list": "Konta użytkowników",
+      "search": "Szukaj użytkownika",
+      "searchPlaceholder": "Szukaj: imię, e-mail",
+      "tabs": "Filtr kont",
+      "tab": {
+        "all": "Wszyscy ({{n}})",
+        "admins": "Admini ({{n}})",
+        "noShows": "Z nieobecnościami ({{n}})",
+        "blocked": "Zablokowani ({{n}})"
+      },
+      "empty": "Brak kont dla tych filtrów.",
+      "columns": {
+        "user": "Użytkownik",
+        "role": "Rola",
+        "reservations": "Rezerwacje",
+        "noShows": "Nieobecności",
+        "lastActive": "Ostatnio",
+        "status": "Status"
+      },
+      "role": {
+        "ADMIN": "Admin",
+        "USER": "Użytkownik"
+      },
+      "demo": "demo",
+      "noShowShare": "{{n}} z {{total}} · {{percent}}%",
+      "none": "—",
+      "warning": "Uwaga",
+      "lastActive": {
+        "today": "dziś {{time}}",
+        "yesterday": "wczoraj {{time}}",
+        "earlier": "{{date}}"
+      },
+      "status": {
+        "active": "Aktywne",
+        "blocked": "Zablokowane"
+      },
+      "blockedBy": {
+        "admin": "przez admina",
+        "noShows": "do {{date}} · nieobecności"
+      },
+      "note": "Zasada: {{limit}} nieobecności w ciągu {{days}} dni blokują nowe rezerwacje na {{blockDays}} dni. Blokada nałożona przez admina trwa do odblokowania. Konta admina nie da się zablokować z panelu."
     }
   }
 }

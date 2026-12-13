@@ -1,4 +1,4 @@
-import { Activity, CalendarDays, ChevronLeft, LogOut, ShieldCheck } from 'lucide-react';
+import { Activity, CalendarDays, ChevronLeft, LogOut, ShieldCheck, Users } from 'lucide-react';
 import { type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
@@ -37,6 +37,7 @@ export function AdminLayout() {
       icon: <CalendarDays aria-hidden="true" />,
       badge: { count: noShows, label: t('admin.nav.noShows') },
     },
+    { to: '/admin/users', label: t('admin.nav.users'), icon: <Users aria-hidden="true" /> },
   ];
 
   return (

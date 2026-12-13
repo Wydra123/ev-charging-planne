@@ -773,7 +773,8 @@
       "overview": "Overview and activity",
       "reservations": "Reservations",
       "noShows": "No-shows",
-      "withBadge": "{{label}} ({{badge}}: {{n}})"
+      "withBadge": "{{label}} ({{badge}}: {{n}})",
+      "users": "Users"
     },
     "side": {
       "role": "Admin",
@@ -966,6 +967,51 @@
         "NOT_FOUND": "Reservation {{code}} no longer exists.",
         "other": "{{code}} could not be changed. Try again."
       }
+    },
+    "users": {
+      "title": "Users",
+      "lead": "Accounts, roles and no-show history.",
+      "list": "User accounts",
+      "search": "Search users",
+      "searchPlaceholder": "Search: name, e-mail",
+      "tabs": "Account filter",
+      "tab": {
+        "all": "All ({{n}})",
+        "admins": "Admins ({{n}})",
+        "noShows": "With no-shows ({{n}})",
+        "blocked": "Blocked ({{n}})"
+      },
+      "empty": "No accounts match these filters.",
+      "columns": {
+        "user": "User",
+        "role": "Role",
+        "reservations": "Reservations",
+        "noShows": "No-shows",
+        "lastActive": "Last seen",
+        "status": "Status"
+      },
+      "role": {
+        "ADMIN": "Admin",
+        "USER": "User"
+      },
+      "demo": "demo",
+      "noShowShare": "{{n}} of {{total}} · {{percent}}%",
+      "none": "—",
+      "warning": "Warning",
+      "lastActive": {
+        "today": "today {{time}}",
+        "yesterday": "yesterday {{time}}",
+        "earlier": "{{date}}"
+      },
+      "status": {
+        "active": "Active",
+        "blocked": "Blocked"
+      },
+      "blockedBy": {
+        "admin": "by an admin",
+        "noShows": "until {{date}} · no-shows"
+      },
+      "note": "Rule: {{limit}} no-shows within {{days}} days block new reservations for {{blockDays}} days. A block by an admin lasts until it is lifted. Admin accounts cannot be blocked from the panel."
     }
   }
 }

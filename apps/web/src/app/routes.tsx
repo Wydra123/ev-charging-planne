@@ -25,6 +25,7 @@ export const pageLoaders = {
   account: () => import('@/features/account/account-page'),
   adminOverview: () => import('@/features/admin/admin-overview-page'),
   adminReservations: () => import('@/features/admin/admin-reservations-page'),
+  adminUsers: () => import('@/features/admin/admin-users-page'),
 };
 
 const MixPage = lazy(() => pageLoaders.mix().then((module) => ({ default: module.MixPage })));
@@ -57,6 +58,9 @@ const AdminOverviewPage = lazy(() =>
 );
 const AdminReservationsPage = lazy(() =>
   pageLoaders.adminReservations().then((module) => ({ default: module.AdminReservationsPage })),
+);
+const AdminUsersPage = lazy(() =>
+  pageLoaders.adminUsers().then((module) => ({ default: module.AdminUsersPage })),
 );
 
 /** All pages of the app. Exported apart from the router, so tests render them in memory. */
@@ -99,6 +103,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <AdminOverviewPage /> },
           { path: 'reservations', element: <AdminReservationsPage /> },
+          { path: 'users', element: <AdminUsersPage /> },
         ],
       },
     ],

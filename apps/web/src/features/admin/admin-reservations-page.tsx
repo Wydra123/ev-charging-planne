@@ -1,4 +1,3 @@
-import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,10 +16,8 @@ import {
   inTab,
 } from './admin-reservations';
 import { FilterChip } from './filter-chip';
+import { SearchField } from './search-field';
 import { useAdminReservations } from './use-admin-reservations';
-
-const FIELD =
-  'min-h-11 rounded-[10px] border border-input bg-surface text-[15px] text-ink placeholder:text-muted-foreground';
 
 const COLUMNS = ['reservation', 'user', 'charger', 'term', 'presence', 'status'] as const;
 
@@ -47,25 +44,17 @@ export function AdminReservationsPage() {
         className="overflow-hidden rounded-2xl border border-line bg-surface"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-line px-5 py-4">
-          <label className="relative block min-w-0 flex-[1_1_260px]">
-            <Search
-              aria-hidden="true"
-              className="absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              type="search"
-              value={filter.query}
-              onChange={(event) => setFilter({ ...filter, query: event.target.value })}
-              placeholder={t('admin.reservations.searchPlaceholder')}
-              aria-label={t('admin.reservations.search')}
-              className={`${FIELD} w-full pr-3 pl-10`}
-            />
-          </label>
+          <SearchField
+            value={filter.query}
+            onChange={(query) => setFilter({ ...filter, query })}
+            label={t('admin.reservations.search')}
+            placeholder={t('admin.reservations.searchPlaceholder')}
+          />
           <select
             value={filter.chargerId}
             onChange={(event) => setFilter({ ...filter, chargerId: event.target.value })}
             aria-label={t('admin.reservations.charger')}
-            className={`${FIELD} px-2.5 font-medium`}
+            className="min-h-11 rounded-[10px] border border-input bg-surface px-2.5 text-[15px] font-medium text-ink"
           >
             <option value="">{t('admin.reservations.allChargers')}</option>
             {chargers.data?.map((charger) => (
