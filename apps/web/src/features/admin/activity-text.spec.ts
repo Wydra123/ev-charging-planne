@@ -50,6 +50,15 @@ describe('activityEvent', () => {
     ).toMatchObject({ key: 'adminAttendedUnblocked' });
   });
 
+  it('words the e-mail sent right after booking (D-225)', () => {
+    const details = { reservation: 'R-7YD2', user: 'kasia@example.com', charger: 'LDN-01' };
+
+    expect(activityEvent(entry({ source: 'MAIL', action: 'mail.booked', details }))).toEqual({
+      key: 'mailBooked',
+      values: details,
+    });
+  });
+
   it('shows an action it does not know by its name', () => {
     expect(activityEvent(entry({ action: 'auth.passkey' }))).toEqual({ raw: 'auth.passkey' });
   });

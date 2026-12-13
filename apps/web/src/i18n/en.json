@@ -909,6 +909,7 @@
         "authDemo": "Demo account sign-in",
         "mailReminder": "Reminder · {{reservation}} · {{charger}}",
         "mailCancelled": "Cancellation → {{user}} · {{reservation}}",
+        "mailBooked": "Booking confirmation → {{user}} · {{reservation}}",
         "mailAdmin": "Message from an admin → {{user}}: “{{subject}}”",
         "cronReminders": "Reminders: sent {{sent}}, failed {{failed}}",
         "cronNoShows": "No-shows: marked {{marked}}, blocks {{blocked}}",

@@ -14,6 +14,7 @@ export type ActivityEventKey =
   | 'authDemo'
   | 'mailReminder'
   | 'mailCancelled'
+  | 'mailBooked'
   | 'mailAdmin'
   | 'cronReminders'
   | 'cronNoShows'
@@ -31,6 +32,7 @@ const KEYS: Record<string, ActivityEventKey> = {
   'auth.demo': 'authDemo',
   'mail.reminder': 'mailReminder',
   'mail.cancelled': 'mailCancelled',
+  'mail.booked': 'mailBooked',
   'mail.admin': 'mailAdmin',
   'cron.reminders': 'cronReminders',
   'cron.noShows': 'cronNoShows',

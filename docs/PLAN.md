@@ -369,6 +369,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.26** api, web: blokada konta anuluje jego rezerwacje, które się jeszcze nie zaczęły (decyzja użytkownika). Liczba anulowanych w dzienniku. Testy. (D-222)
 - [x] **T7.27** web: w menu na telefonie przełącznik języka „PL / EN” jak w nagłówku, bez napisu „Język” (prośba użytkownika). Testy. (D-223)
 - [x] **T7.28** web: e-mail w formularzu rejestracji sprawdzany od razu po wyjściu z pola, nie dopiero po wysłaniu (prośba użytkownika). Testy. (D-224)
+- [x] **T7.29** api, web: e-mail od razu po rezerwacji z oknem potwierdzenia przybycia i linkiem do niego; przypomnienie przed startem zostaje (decyzja użytkownika). Wpis w dzienniku. Testy. (D-225)
 
 ## Etap 8 — Szlif i oddanie
 

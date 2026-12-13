@@ -36,7 +36,10 @@ export const ACTIVITY_ACTIONS = [
    * `charger` (code).
    */
   'admin.cancel',
-  /** An admin blocked an account's new reservations (D-209). Details: `user` (e-mail). */
+  /**
+   * An admin blocked an account (D-209, D-221), cancelling its upcoming reservations (D-222).
+   * Details: `user` (e-mail), `cancelled` (how many reservations).
+   */
   'admin.block',
   /** An admin lifted every block of an account (D-209). Details: `user` (e-mail). */
   'admin.unblock',
@@ -44,6 +47,11 @@ export const ACTIVITY_ACTIONS = [
   'mail.cancelled',
   /** An e-mail an admin wrote to a user (D-210). Details: `user` (e-mail), `subject`. */
   'mail.admin',
+  /**
+   * The e-mail sent right after booking, with when to confirm arrival (D-225). Details:
+   * `reservation` (number), `user` (e-mail), `charger` (code).
+   */
+  'mail.booked',
   /**
    * An answered API request, kept in memory only (D-204). Details: `method`, `path`, `status`,
    * `ms`.

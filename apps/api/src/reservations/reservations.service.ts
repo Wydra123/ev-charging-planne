@@ -7,8 +7,9 @@ import {
   type CreateReservationRequest,
   MAX_CHARGER_CODE_ATTEMPTS,
   type Reservation,
+  reservationNumber,
 } from '@ev/shared';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { ChargersService } from '../chargers/chargers.service';
 import { ActivityLog } from '../activity/activity-log';
@@ -16,6 +17,7 @@ import { Clock } from '../common/clock';
 import { PG_EXCLUSION_VIOLATION, pgErrorCode } from '../database/pg-error';
 import { WINDOW_HORIZON_HOURS } from '../energy/domain/best-window';
 import { EnergyService } from '../energy/energy.service';
+import { Mailer } from '../mail/mailer';
 import { isChargerCode } from './domain/charger-code';
 import { assertCheckInOpen, assertNearCharger } from './domain/check-in';
 import {
@@ -25,22 +27,32 @@ import {
 } from './domain/check-in.errors';
 import { remindAt } from './domain/remind-at';
 import { validateReservation } from './domain/validate-reservation';
+import { reservationBookedEmail } from './reservation-booked-email';
 import { ReservationNotFoundError } from './reservation-not-found.error';
 import { ReservationStartedError } from './reservation-started.error';
 import { ReservationsBlockedError } from './reservations-blocked.error';
-import { ReservationsRepository, type ReservationRow } from './reservations.repository';
+import {
+  type Booker,
+  ReservationsRepository,
+  type ReservationRow,
+} from './reservations.repository';
+import { RESERVATIONS_CONFIG, type ReservationsConfig } from './reservations.tokens';
 import { SlotTakenError } from './slot-taken.error';
 
 const HOUR_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class ReservationsService {
+  private readonly logger = new Logger(ReservationsService.name);
+
   constructor(
     private readonly repository: ReservationsRepository,
     private readonly chargersService: ChargersService,
     private readonly energyService: EnergyService,
     private readonly clock: Clock,
     private readonly activity: ActivityLog,
+    private readonly mailer: Mailer,
+    @Inject(RESERVATIONS_CONFIG) private readonly config: ReservationsConfig,
   ) {}
 
   /**
@@ -54,17 +66,18 @@ export class ReservationsService {
       { start: new Date(request.start), hours: request.hours },
       now,
     );
-    const blocks = await this.repository.findBlocks(userId);
-    if (blocks?.blockedAt) {
+    const booker = await this.repository.findBooker(userId);
+    if (booker?.blockedAt) {
       throw new ReservationsBlockedError(null);
     }
-    if (blocks?.until && blocks.until > now) {
-      throw new ReservationsBlockedError(blocks.until);
+    if (booker?.until && booker.until > now) {
+      throw new ReservationsBlockedError(booker.until);
     }
     const charger = await this.chargersService.get(request.chargerId);
     // Left out, the reminder is on, as the form's checkbox starts (D-193).
     const remind = request.remind ?? true;
 
+    let reservation: Reservation;
     try {
       const row = await this.repository.insert({
         chargerId: charger.id,
@@ -74,7 +87,7 @@ export class ReservationsService {
         createdAt: now,
         remindAt: remind ? await this.reminderTime(userId, start, now) : null,
       });
-      return toReservation(row, charger);
+      reservation = toReservation(row, charger);
     } catch (error) {
       if (pgErrorCode(error) === PG_EXCLUSION_VIOLATION) {
         // The database, not the API, caught the overlap: the panel shows it as a DB event (D-203).
@@ -88,6 +101,11 @@ export class ReservationsService {
       }
       throw error;
     }
+    // The demo account's address is not real (D-146).
+    if (booker && !booker.isDemo) {
+      await this.emailBooked(booker, reservation);
+    }
+    return reservation;
   }
 
   /** All reservations of `userId`, upcoming, past and cancelled, ordered by start (R-BE-4). */
@@ -219,6 +237,46 @@ export class ReservationsService {
    * the reservation still gets a time, by the default lead: turning them on again reminds of it
    * (D-190).
    */
+  /**
+   * E-mails the new reservation with when to confirm arrival (D-225). The reservation stands when
+   * the e-mail fails; the activity log says so. Nothing is logged where no e-mail goes out at all
+   * (no `RESEND_API_KEY`, the CLI), as nothing was sent.
+   */
+  private async emailBooked(booker: Booker, reservation: Reservation): Promise<void> {
+    let sent = true;
+    try {
+      await this.mailer.send({
+        to: booker.email,
+        ...reservationBookedEmail({
+          firstName: booker.firstName,
+          reservationId: reservation.id,
+          start: new Date(reservation.start),
+          end: new Date(reservation.end),
+          charger: reservation.charger,
+          appUrl: this.config.appUrl,
+        }),
+      });
+    } catch (error) {
+      sent = false;
+      this.logger.warn(
+        `Booking e-mail not sent: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    if (this.mailer.delivers) {
+      await this.activity.record({
+        source: 'MAIL',
+        action: 'mail.booked',
+        ok: sent,
+        actor: booker.email,
+        details: {
+          reservation: reservationNumber(reservation.id),
+          user: booker.email,
+          charger: reservation.charger.code,
+        },
+      });
+    }
+  }
+
   private async reminderTime(userId: string, start: Date, now: Date): Promise<Date | null> {
     const lead = (await this.repository.findRemindLead(userId)) ?? DEFAULT_REMIND_LEAD_MIN;
     return remindAt(start, lead, now);
