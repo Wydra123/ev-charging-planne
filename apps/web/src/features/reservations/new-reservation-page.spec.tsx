@@ -521,8 +521,69 @@ describe('availability calendar', () => {
     await user.click(await screen.findByRole('radio', { name: /Temple Meads/ }));
     await user.click(screen.getByRole('button', { name: 'czwartek, 10 grudnia' }));
 
-    expect(await screen.findByText('Twoja')).toBeVisible();
+    expect(await screen.findByText('03:00–06:00')).toBeVisible();
     expect(block('03:00–06:00')).toHaveTextContent('Twoja');
+  });
+});
+
+describe('free hours on a phone', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    visitorIn('Europe/London');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    restoreDeviceZone();
+  });
+
+  const card = () => within(screen.getByRole('region', { name: 'Wolne godziny' }));
+
+  it('asks for a charger, then for a day', async () => {
+    const { user } = await renderForm();
+
+    expect(card().getByText('Najpierw wybierz ładowarkę.')).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+
+    expect(
+      card().getByText('Wybierz dzień w kalendarzu, żeby zobaczyć zajętość ładowarki.'),
+    ).toBeVisible();
+  });
+
+  it('shows the picked day of the charger as one bar with its reservations and the term', async () => {
+    serveBookings(() => [
+      { start: '2026-12-10T15:00:00Z', end: '2026-12-10T17:00:00Z', mine: false },
+      { start: '2026-12-10T19:00:00Z', end: '2026-12-10T21:00:00Z', mine: true },
+    ]);
+    const { user } = await renderForm();
+
+    await fillIn(user);
+
+    expect(card().getByText('czwartek, 10 grudnia · BRS-01')).toBeVisible();
+    const bar = await card().findByRole('img', {
+      name:
+        'Zajętość BRS-01, czwartek, 10 grudnia: Zajęte 15:00–17:00, Twoja 19:00–21:00, ' +
+        'Wybrany 03:00–06:00',
+    });
+    expect(Array.from(bar.children, (block) => (block as HTMLElement).style.left)).toEqual([
+      '62.5%',
+      '79.1667%',
+      '12.5%',
+    ]);
+  });
+
+  it('hatches the hours of today that are over', async () => {
+    const { user } = await renderForm();
+
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+    await user.click(screen.getByRole('button', { name: 'środa, 9 grudnia (dziś)' }));
+
+    const bar = await card().findByRole('img', {
+      name: 'Zajętość BRS-01, środa, 9 grudnia: brak rezerwacji',
+    });
+    // 13:40 of 24 h.
+    expect((bar.firstElementChild as HTMLElement).style.width).toBe('56.9444%');
   });
 });
 

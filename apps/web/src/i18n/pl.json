@@ -329,6 +329,21 @@
       "noTerm": "{{lead}} przed startem, na {{email}}. Wyprzedzenie zmienisz w Moim koncie.",
       "tooLate": "Start jest za mniej niż {{lead}}, więc przypomnienie nie wyjdzie — dostaniesz tylko potwierdzenie.",
       "at": "Wyślemy {{lead}} przed startem: {{when}} czasu UK, na {{email}}."
+    },
+    "freeHours": {
+      "title": "Wolne godziny",
+      "empty": "Tu zobaczysz wolne i zajęte godziny wybranego dnia",
+      "of": "{{day}} · {{code}}",
+      "pickCharger": "Najpierw wybierz ładowarkę.",
+      "pickDay": "Wybierz dzień w kalendarzu, żeby zobaczyć zajętość ładowarki.",
+      "bar": "Zajętość {{code}}, {{day}}: {{blocks}}",
+      "none": "brak rezerwacji",
+      "block": "{{label}} {{from}}–{{to}}",
+      "legend": {
+        "mine": "Twoja",
+        "busy": "Zajęte",
+        "selected": "Wybrane"
+      }
     }
   },
   "reservations": {

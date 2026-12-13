@@ -26,6 +26,7 @@ import { ChargerFinder } from './charger-finder';
 import { ChargerList } from './charger-list';
 import { ChargerMap } from './charger-map';
 import { DayCalendar } from './day-calendar';
+import { FreeHours } from './free-hours';
 import { ReservationAlert } from './reservation-alert';
 import { prefillFrom } from './reservation-link';
 import { reservationProblem } from './reservation-problem';
@@ -307,6 +308,8 @@ export function ReservationForm() {
             </Fieldset>
           )}
         />
+
+        <FreeHours charger={charger} date={date} selected={selected} now={now} />
 
         <Controller
           control={control}

@@ -329,6 +329,21 @@
       "noTerm": "{{lead}} before the start, to {{email}}. You can change how early in My account.",
       "tooLate": "The start is less than {{lead}} away, so no reminder will go out — you’ll only get the confirmation.",
       "at": "We’ll send it {{lead}} before the start: {{when}} UK time, to {{email}}."
+    },
+    "freeHours": {
+      "title": "Free hours",
+      "empty": "Here you will see the free and busy hours of the picked day",
+      "of": "{{day}} · {{code}}",
+      "pickCharger": "Pick a charger first.",
+      "pickDay": "Pick a day in the calendar to see when the charger is busy.",
+      "bar": "Bookings of {{code}}, {{day}}: {{blocks}}",
+      "none": "none",
+      "block": "{{label}} {{from}}–{{to}}",
+      "legend": {
+        "mine": "Yours",
+        "busy": "Busy",
+        "selected": "Picked"
+      }
     }
   },
   "reservations": {

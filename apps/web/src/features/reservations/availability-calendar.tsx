@@ -38,7 +38,8 @@ const HATCH = 'bg-[image:repeating-linear-gradient(135deg,transparent_0_6px,var(
 /**
  * „Zajętość”: a week of the picked charger in UK time (D-41), its reservations as blocks (the
  * visitor's own in green), the term picked in the form, and free hours that a click turns into
- * the form's start. Weeks go from this one to the one of the last bookable day.
+ * the form's start. Weeks go from this one to the one of the last bookable day. Below 760 px the
+ * design shows the picked day as a bar in the form instead (`FreeHours`).
  */
 const NO_BOOKINGS: readonly Booking[] = [];
 
@@ -90,7 +91,7 @@ export const AvailabilityCalendar = memo(function AvailabilityCalendar({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex min-w-0 flex-[2_1_560px] flex-col gap-4 rounded-[18px] border border-line bg-surface p-6"
+      className="flex min-w-0 flex-[2_1_560px] flex-col gap-4 rounded-[18px] border border-line bg-surface p-6 max-[760px]:hidden"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
