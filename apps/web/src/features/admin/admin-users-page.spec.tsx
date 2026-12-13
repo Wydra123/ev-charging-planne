@@ -52,8 +52,17 @@ describe('AdminUsersPage', () => {
         '0 z 9 · 0%',
         'dziś 13:38',
         'Aktywne',
+        'Zablokuj',
       ],
-      ['MLMarek Lismarek@example.com', 'Użytkownik', '4', '0 z 4 · 0%', 'pon., 7.12', 'Aktywne'],
+      [
+        'MLMarek Lismarek@example.com',
+        'Użytkownik',
+        '4',
+        '0 z 4 · 0%',
+        'pon., 7.12',
+        'Aktywne',
+        'Zablokuj',
+      ],
       [
         'PPiotrpiotr@example.com',
         'Użytkownik',
@@ -61,6 +70,7 @@ describe('AdminUsersPage', () => {
         '2 z 2 · 100%Uwaga',
         'sob., 5.12',
         'Zablokowaneprzez admina',
+        'Odblokuj',
       ],
       [
         'TWTomek Wiśniewskitomek@example.com',
@@ -69,6 +79,7 @@ describe('AdminUsersPage', () => {
         '3 z 6 · 50%Uwaga',
         'wczoraj 21:04',
         'Zablokowanedo śr., 16.12 · nieobecności',
+        'Odblokuj',
       ],
       [
         'OZOla Zielińskaola@example.com',
@@ -77,8 +88,17 @@ describe('AdminUsersPage', () => {
         '1 z 14 · 7%',
         'dziś 09:12',
         'Aktywne',
+        'Zablokuj',
       ],
-      ['AKAnna Kowalczykanna.admin@example.com', 'Admin', '0', '—', 'dziś 13:39', 'Aktywne'],
+      [
+        'AKAnna Kowalczykanna.admin@example.com',
+        'Admin',
+        '0',
+        '—',
+        'dziś 13:39',
+        'Aktywne',
+        'To Ty',
+      ],
     ]);
     expect(document.title).toBe('Użytkownicy · EV Charging Planner');
     expect(screen.getByRole('link', { name: 'Użytkownicy' })).toHaveAttribute(
@@ -143,5 +163,80 @@ describe('AdminUsersPage', () => {
     await user.click(region.getByRole('button', { name: 'Spróbuj ponownie' }));
 
     expect(await region.findByText('kasia@example.com')).toBeVisible();
+  });
+
+  describe('blocking', () => {
+    function account(email: string) {
+      const found = USERS.find((each) => each.email === email);
+      if (!found) {
+        throw new Error(`No fixture ${email}`);
+      }
+      return found;
+    }
+
+    it('blocks a client until unblocked', async () => {
+      serveUsers();
+      const marek = account('marek@example.com');
+      let asked = '';
+      server.use(
+        http.post(apiUrl('/api/admin/users/:id/block'), ({ params }) => {
+          asked = String(params.id);
+          return HttpResponse.json({ ...marek, blockedAt: '2026-12-09T13:41:07.000Z' });
+        }),
+      );
+      const { user } = renderAppAt('/admin/users');
+
+      const region = await list();
+      await user.click(await region.findByRole('button', { name: 'Zablokuj konto: Marek Lis' }));
+
+      expect(
+        await screen.findByText(
+          'Zablokowano konto: Marek Lis. Nie zrobi nowych rezerwacji do odblokowania.',
+        ),
+      ).toBeVisible();
+      expect(asked).toBe(marek.id);
+      const row = region.getByText('marek@example.com').closest('tr');
+      expect(row).toHaveTextContent('Zablokowaneprzez admina');
+      expect(region.getByRole('button', { name: 'Odblokuj konto: Marek Lis' })).toBeVisible();
+    });
+
+    it('lifts a block after no-shows', async () => {
+      serveUsers();
+      const tomek = account('tomek@example.com');
+      server.use(
+        http.post(apiUrl('/api/admin/users/:id/unblock'), () =>
+          HttpResponse.json({ ...tomek, reservationsBlockedUntil: null }),
+        ),
+      );
+      const { user } = renderAppAt('/admin/users');
+
+      const region = await list();
+      await user.click(
+        await region.findByRole('button', { name: 'Odblokuj konto: Tomek Wiśniewski' }),
+      );
+
+      expect(await screen.findByText('Odblokowano konto: Tomek Wiśniewski.')).toBeVisible();
+      expect(region.getByText('tomek@example.com').closest('tr')).toHaveTextContent('Aktywne');
+    });
+
+    it('explains a refusal', async () => {
+      serveUsers();
+      server.use(
+        http.post(apiUrl('/api/admin/users/:id/block'), () =>
+          HttpResponse.json(
+            { error: { code: 'FORBIDDEN', message: 'Admins cannot be blocked.' } },
+            { status: 403 },
+          ),
+        ),
+      );
+      const { user } = renderAppAt('/admin/users');
+
+      const region = await list();
+      await user.click(
+        await region.findByRole('button', { name: 'Zablokuj konto: Ola Zielińska' }),
+      );
+
+      expect(await screen.findByText('Konta admina nie da się zablokować.')).toBeVisible();
+    });
   });
 });

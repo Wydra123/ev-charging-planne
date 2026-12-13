@@ -988,7 +988,8 @@
         "reservations": "Rezerwacje",
         "noShows": "Nieobecności",
         "lastActive": "Ostatnio",
-        "status": "Status"
+        "status": "Status",
+        "actions": "Akcje"
       },
       "role": {
         "ADMIN": "Admin",
@@ -1011,7 +1012,19 @@
         "admin": "przez admina",
         "noShows": "do {{date}} · nieobecności"
       },
-      "note": "Zasada: {{limit}} nieobecności w ciągu {{days}} dni blokują nowe rezerwacje na {{blockDays}} dni. Blokada nałożona przez admina trwa do odblokowania. Konta admina nie da się zablokować z panelu."
+      "note": "Zasada: {{limit}} nieobecności w ciągu {{days}} dni blokują nowe rezerwacje na {{blockDays}} dni. Blokada nałożona przez admina trwa do odblokowania. Konta admina nie da się zablokować z panelu.",
+      "you": "To Ty",
+      "block": "Zablokuj",
+      "unblock": "Odblokuj",
+      "blockFor": "Zablokuj konto: {{name}}",
+      "unblockFor": "Odblokuj konto: {{name}}",
+      "blocked": "Zablokowano konto: {{name}}. Nie zrobi nowych rezerwacji do odblokowania.",
+      "unblocked": "Odblokowano konto: {{name}}.",
+      "refusal": {
+        "FORBIDDEN": "Konta admina nie da się zablokować.",
+        "NOT_FOUND": "Konta {{name}} już nie ma.",
+        "other": "Nie udało się zmienić blokady konta {{name}}. Spróbuj ponownie."
+      }
     }
   }
 }

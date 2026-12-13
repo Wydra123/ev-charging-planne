@@ -2,6 +2,7 @@ import { NO_SHOW_BLOCK_DAYS, NO_SHOW_LIMIT, NO_SHOW_PERIOD_DAYS } from '@ev/shar
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useMe } from '@/features/account/use-me';
 import { useNow } from '@/features/energy/use-now';
 import { Button } from '@/shared/ui/button';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
@@ -23,6 +24,7 @@ export function AdminUsersPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('admin.users.title'));
   const users = useAdminUsers();
+  const { data: me } = useMe();
   const now = useNow();
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<AdminUserTab>('all');
@@ -78,11 +80,17 @@ export function AdminUsersPage() {
                         {t(`admin.users.columns.${column}`)}
                       </th>
                     ))}
+                    <th
+                      scope="col"
+                      className="border-b border-line px-3 py-2.5 text-right font-semibold"
+                    >
+                      {t('admin.users.columns.actions')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {shown.map((user) => (
-                    <AdminUserRow key={user.id} user={user} now={now} />
+                    <AdminUserRow key={user.id} user={user} now={now} isMe={user.id === me?.id} />
                   ))}
                 </tbody>
               </table>

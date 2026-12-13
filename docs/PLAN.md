@@ -356,7 +356,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
   - [x] **T7.22d** web: rezerwacje w panelu — lista (wyszukiwanie, ładowarka, zakładki ze stanami, obecność), licznik nieobecności w pasku bocznym. Testy. (D-214)
   - [x] **T7.22e** web: akcje na rezerwacjach — „Był(a) na miejscu” i anulowanie. Testy. (D-215)
   - [x] **T7.22f** web: użytkownicy w panelu — lista (wyszukiwanie, zakładki, nieobecności, stan blokady). Testy. (D-216)
-  - [ ] **T7.22g** web: blokowanie i odblokowanie kont z panelu. Testy.
+  - [x] **T7.22g** web: blokowanie i odblokowanie kont z panelu. Testy. (D-217)
   - [ ] **T7.22h** web: okno „Wyślij e-mail” z szablonami (z rezerwacji i kont). Testy.
   Commit: `feat(web): add admin panel`
 

@@ -988,7 +988,8 @@
         "reservations": "Reservations",
         "noShows": "No-shows",
         "lastActive": "Last seen",
-        "status": "Status"
+        "status": "Status",
+        "actions": "Actions"
       },
       "role": {
         "ADMIN": "Admin",
@@ -1011,7 +1012,19 @@
         "admin": "by an admin",
         "noShows": "until {{date}} · no-shows"
       },
-      "note": "Rule: {{limit}} no-shows within {{days}} days block new reservations for {{blockDays}} days. A block by an admin lasts until it is lifted. Admin accounts cannot be blocked from the panel."
+      "note": "Rule: {{limit}} no-shows within {{days}} days block new reservations for {{blockDays}} days. A block by an admin lasts until it is lifted. Admin accounts cannot be blocked from the panel.",
+      "you": "You",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blockFor": "Block account: {{name}}",
+      "unblockFor": "Unblock account: {{name}}",
+      "blocked": "Blocked account: {{name}}. No new reservations until unblocked.",
+      "unblocked": "Unblocked account: {{name}}.",
+      "refusal": {
+        "FORBIDDEN": "Admin accounts cannot be blocked.",
+        "NOT_FOUND": "The account of {{name}} no longer exists.",
+        "other": "The block of {{name}} could not be changed. Try again."
+      }
     }
   }
 }

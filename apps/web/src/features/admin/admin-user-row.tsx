@@ -7,10 +7,20 @@ import { useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 
 import { fullName } from './admin-reservations';
+import { AdminUserActions } from './admin-user-actions';
 import { avatarColor, isBlocked, lastActiveDay, NO_SHOW_WARNING, noShowShare } from './admin-users';
 
 /** One account of the panel's list (design `AdminUzytkownicy`), its times in the UK. */
-export function AdminUserRow({ user, now }: { user: AdminUser; now: number }) {
+export function AdminUserRow({
+  user,
+  now,
+  isMe,
+}: {
+  user: AdminUser;
+  now: number;
+  /** The row of the admin looking at the list. */
+  isMe: boolean;
+}) {
   const { t } = useTranslation();
   const format = useFormat();
   const share = noShowShare(user);
@@ -101,6 +111,9 @@ export function AdminUserRow({ user, now }: { user: AdminUser; now: number }) {
               : t('admin.users.blockedBy.noShows', { date: day(user.reservationsBlockedUntil) })}
           </span>
         )}
+      </td>
+      <td className="px-3 py-3 text-right whitespace-nowrap">
+        <AdminUserActions user={user} blocked={blocked} isMe={isMe} />
       </td>
     </tr>
   );
