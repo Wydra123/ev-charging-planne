@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { apiFetch } from '@/lib/api/client';
 
-import { weekRange } from './week-calendar';
+import { type Interval, weekRange } from './week-calendar';
 
 /** Every week of a charger's busy intervals, e.g. to refresh them after a new reservation. */
 export function bookingsQueryKey(chargerId: string) {
@@ -15,13 +15,13 @@ export function bookingsQueryKey(chargerId: string) {
 const BookingListSchema = z.array(BookingSchema);
 
 /**
- * The busy intervals of a charger in the week of `monday`, with the visitor's own marked `mine`
- * (D-25, D-144). Nothing is asked until a charger is picked.
+ * The busy intervals of a charger in `range`, with the visitor's own marked `mine` (D-25, D-144).
+ * Nothing is asked until a charger is picked.
  */
-export function useBookings(chargerId: string | undefined, monday: string) {
-  const { start, end } = weekRange(monday);
+export function useBookingsIn(chargerId: string | undefined, { start, end }: Interval) {
   return useQuery({
-    queryKey: [...bookingsQueryKey(chargerId ?? ''), start],
+    // The end too: a month and a week may start on the same midnight.
+    queryKey: [...bookingsQueryKey(chargerId ?? ''), start, end],
     queryFn: ({ signal }) => {
       const params = new URLSearchParams({ from: start, to: end });
       // Runs only with a charger (`enabled`).
@@ -32,4 +32,9 @@ export function useBookings(chargerId: string | undefined, monday: string) {
     },
     enabled: chargerId !== undefined,
   });
+}
+
+/** The busy intervals of a charger in the week of `monday`. */
+export function useBookings(chargerId: string | undefined, monday: string) {
+  return useBookingsIn(chargerId, weekRange(monday));
 }

@@ -362,9 +362,9 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 
 - [ ] **T7.23** (odłożone, do decyzji) 2FA dla admina: TOTP + kody zapasowe, ekran `AdminLogin`. (D-148)
 
-- [ ] **T7.24** web: wybór dnia w rezerwacji według projektu `Rezerwacja` (zgłoszone przez użytkownika: na telefonie kalendarz nie był taki jak w projekcie).
+- [x] **T7.24** web: wybór dnia w rezerwacji według projektu `Rezerwacja` (zgłoszone przez użytkownika: na telefonie kalendarz nie był taki jak w projekcie).
   - [x] **T7.24a** web: poniżej 760 px karta „Wolne godziny” (pasek doby wybranego dnia) zamiast tygodniowego kalendarza zajętości. Testy. (D-219)
-  - [ ] **T7.24b** web: przełącznik „Miesiąc / Tydzień” w wyborze dnia (tydzień z paskami zajętości) i kropki przy dniach z rezerwacjami. Testy.
+  - [x] **T7.24b** web: przełącznik „Miesiąc / Tydzień” w wyborze dnia (tydzień z paskami zajętości) i kropki przy dniach z rezerwacjami. Testy. (D-220)
 
 ## Etap 8 — Szlif i oddanie
 

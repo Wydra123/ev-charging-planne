@@ -197,7 +197,17 @@
       "previous": "Previous month",
       "next": "Next month",
       "today": "{{day}} (today)",
-      "hint": "Greyed-out days are unavailable (in the past or more than 30 days ahead)."
+      "hint": "Greyed-out days are unavailable (in the past or more than 30 days ahead). A dot: the picked charger has bookings that day.",
+      "view": "Calendar view",
+      "views": {
+        "month": "Month",
+        "week": "Week"
+      },
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "booked": "{{day}}, has bookings",
+      "weekHint": "The bar under a day is the day from 00:00 (top) to 24:00 (bottom): grey — busy, green — yours, lime — the picked time.",
+      "weekHintNoCharger": "Pick a charger to see when it is busy under each day."
     },
     "hours": {
       "legend": "Duration",

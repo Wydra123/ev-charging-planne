@@ -197,7 +197,17 @@
       "previous": "Poprzedni miesiąc",
       "next": "Następny miesiąc",
       "today": "{{day}} (dziś)",
-      "hint": "Wyszarzone dni są niedostępne (przeszłość albo ponad 30 dni)."
+      "hint": "Wyszarzone dni są niedostępne (przeszłość albo ponad 30 dni). Kropka: wybrana ładowarka ma tego dnia rezerwacje.",
+      "view": "Widok kalendarza",
+      "views": {
+        "month": "Miesiąc",
+        "week": "Tydzień"
+      },
+      "previousWeek": "Poprzedni tydzień",
+      "nextWeek": "Następny tydzień",
+      "booked": "{{day}}, są rezerwacje",
+      "weekHint": "Pasek pod dniem to doba od 00:00 (góra) do 24:00 (dół): szare — zajęte, zielone — Twoje, limonka — wybrany termin.",
+      "weekHintNoCharger": "Wybierz ładowarkę, a pod każdym dniem zobaczysz jej zajętość w ciągu doby."
     },
     "hours": {
       "legend": "Czas trwania",

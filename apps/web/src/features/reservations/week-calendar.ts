@@ -3,7 +3,7 @@ import type { Booking } from '@ev/shared';
 
 import { UK_TIME_ZONE } from '@/features/energy/uk-zone';
 
-import { addDays } from './calendar-month';
+import { addDays, addMonths } from './calendar-month';
 import { bookableDays, latestStart, ukDate, ukMidnight } from './start-slots';
 
 const DAY_MINUTES = 24 * 60;
@@ -61,6 +61,36 @@ export function weekRange(monday: string): Interval {
     start: new Date(ukMidnight(monday)).toISOString(),
     end: new Date(ukMidnight(monday, 7)).toISOString(),
   };
+}
+
+/**
+ * The month `YYYY-MM` from its UK midnight to the next month's: at most 31 days, so one request of
+ * `GET /api/chargers/:id/bookings` covers it (D-138).
+ */
+export function monthRange(month: string): Interval {
+  return {
+    start: new Date(ukMidnight(`${month}-01`)).toISOString(),
+    end: new Date(ukMidnight(`${addMonths(month, 1)}-01`)).toISOString(),
+  };
+}
+
+/**
+ * The UK days on which the charger has reservations: `mine` when one of them is the visitor's
+ * own, else `busy`. A reservation over midnight counts on both days.
+ */
+export function bookedDays(bookings: readonly Booking[]): Map<string, 'mine' | 'busy'> {
+  const days = new Map<string, 'mine' | 'busy'>();
+  for (const booking of bookings) {
+    const last = ukDate(Date.parse(booking.end) - 1);
+    for (let day = ukDate(booking.start); day <= last; day = addDays(day, 1)) {
+      if (booking.mine) {
+        days.set(day, 'mine');
+      } else if (!days.has(day)) {
+        days.set(day, 'busy');
+      }
+    }
+  }
+  return days;
 }
 
 /** Minutes since midnight on the UK clock. */

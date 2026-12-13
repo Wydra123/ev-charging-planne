@@ -449,10 +449,13 @@ describe('availability calendar', () => {
     expect(block('09:00–11:00')).toHaveTextContent('Twoja');
     expect(screen.getByRole('button', { name: thursday('15:00') })).toBeDisabled();
     expect(requests[0]?.pathname).toBe(`/api/chargers/${BRISTOL.id}/bookings`);
-    expect(Object.fromEntries(requests[0]?.searchParams ?? [])).toEqual({
-      from: '2026-12-07T00:00:00.000Z',
-      to: '2026-12-14T00:00:00.000Z',
-    });
+    // The week of the calendar, and the month of the day picker's dots.
+    expect(requests.map((request) => Object.fromEntries(request.searchParams))).toEqual(
+      expect.arrayContaining([
+        { from: '2026-12-07T00:00:00.000Z', to: '2026-12-14T00:00:00.000Z' },
+        { from: '2026-12-01T00:00:00.000Z', to: '2027-01-01T00:00:00.000Z' },
+      ]) as unknown,
+    );
   });
 
   it('moves between weeks, from this one to the one of the last bookable day', async () => {
@@ -519,10 +522,80 @@ describe('availability calendar', () => {
     await confirmation();
     await act(() => router.navigate(-1));
     await user.click(await screen.findByRole('radio', { name: /Temple Meads/ }));
-    await user.click(screen.getByRole('button', { name: 'czwartek, 10 grudnia' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'czwartek, 10 grudnia, są rezerwacje' }),
+    );
 
     expect(await screen.findByText('03:00–06:00')).toBeVisible();
     expect(block('03:00–06:00')).toHaveTextContent('Twoja');
+  });
+});
+
+describe('day picker', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    visitorIn('Europe/London');
+    serveBookings(() => [
+      { start: '2026-12-10T15:00:00Z', end: '2026-12-10T17:00:00Z', mine: false },
+      { start: '2026-12-11T23:00:00Z', end: '2026-12-12T01:00:00Z', mine: true },
+    ]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    restoreDeviceZone();
+  });
+
+  const picker = () => within(screen.getByRole('group', { name: 'Dzień' }));
+  const dot = (day: HTMLElement) => day.lastElementChild;
+
+  it('marks the days the picked charger has reservations, the visitor’s own in green', async () => {
+    const { user } = await renderForm();
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+
+    const thursday = await picker().findByRole('button', {
+      name: 'czwartek, 10 grudnia, są rezerwacje',
+    });
+    expect(dot(thursday)).toHaveClass('bg-muted-foreground');
+    // Over midnight: both days.
+    expect(
+      dot(picker().getByRole('button', { name: 'piątek, 11 grudnia, są rezerwacje' })),
+    ).toHaveClass('bg-clean');
+    expect(
+      picker().getByRole('button', { name: 'sobota, 12 grudnia, są rezerwacje' }),
+    ).toBeVisible();
+    expect(picker().getByRole('button', { name: 'niedziela, 13 grudnia' })).toBeVisible();
+  });
+
+  it('shows a week of days with their bookings, moving with the availability calendar', async () => {
+    const { user } = await renderForm();
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+
+    await user.click(picker().getByRole('button', { name: 'Tydzień' }));
+
+    expect(picker().getByRole('button', { name: 'Tydzień' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(picker().getByText('7–13 grudnia')).toBeVisible();
+    expect(picker().getByRole('button', { name: 'poniedziałek, 7 grudnia' })).toBeDisabled();
+    await user.click(
+      await picker().findByRole('button', { name: 'czwartek, 10 grudnia, są rezerwacje' }),
+    );
+    expect(
+      picker().getByRole('button', { name: 'czwartek, 10 grudnia, są rezerwacje' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(picker().getByRole('button', { name: 'Następny tydzień' }));
+    expect(picker().getByText('14–20 grudnia')).toBeVisible();
+    expect(screen.getByText('14–20 grudnia 2026')).toBeVisible();
+
+    await user.click(picker().getByRole('button', { name: 'Miesiąc' }));
+    expect(picker().getByText('grudzień 2026')).toBeVisible();
+    expect(
+      picker().getByRole('button', { name: 'czwartek, 10 grudnia, są rezerwacje' }),
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 });
 
@@ -558,7 +631,10 @@ describe('free hours on a phone', () => {
     ]);
     const { user } = await renderForm();
 
-    await fillIn(user);
+    // The dot comes with the month's bookings.
+    await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
+    await screen.findByRole('button', { name: 'czwartek, 10 grudnia, są rezerwacje' });
+    await fillIn(user, { day: 'czwartek, 10 grudnia, są rezerwacje' });
 
     expect(card().getByText('czwartek, 10 grudnia · BRS-01')).toBeVisible();
     const bar = await card().findByRole('img', {

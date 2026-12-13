@@ -300,10 +300,14 @@ export function ReservationForm() {
             >
               <DayCalendar
                 value={field.value}
-                today={ukDate(now)}
                 bookable={bookable}
                 onSelect={pickDate}
                 focusRef={field.ref}
+                chargerId={charger?.id}
+                week={week}
+                onWeekChange={setWeek}
+                selected={selected}
+                now={now}
               />
             </Fieldset>
           )}
