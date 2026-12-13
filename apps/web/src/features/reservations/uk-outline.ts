@@ -1,10 +1,5 @@
-// The coastline drawn in the design (docs/design/source/Rezerwacja.dc.html), in its 647 × 1000
-// box: Mercator, 7.5° W – 2.2° E and 58.7° N – 50° N (see `project` in map-view.ts).
-
-/** Width and height of the outline's box. */
 export const OUTLINE_BOX = { width: 647, height: 1000 };
 
-/** Ireland, drawn paler than Great Britain. */
 // prettier-ignore
 export const IRELAND = [
   'M19 441L8 448L7 451L4 463L3 466L-0 472L-3 478L-7 481L-13 483L-16 485L-20 484L-25 484L-27 486',
@@ -35,7 +30,6 @@ export const IRELAND = [
   'L23 416L29 420L36 424L29 431L22 436L19 441Z',
 ].join('');
 
-/** Great Britain. */
 // prettier-ignore
 export const GREAT_BRITAIN = [
   'M322 829L317 833L301 838L295 842L283 853L263 851L249 838L241 832L237 831L234 833L226 835',

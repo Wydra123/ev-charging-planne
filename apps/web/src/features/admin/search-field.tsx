@@ -1,6 +1,5 @@
 import { Search } from 'lucide-react';
 
-/** The search box above a list of the panel (design `Admin`), with a magnifier inside. */
 export function SearchField({
   value,
   onChange,

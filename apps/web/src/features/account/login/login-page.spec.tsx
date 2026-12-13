@@ -27,10 +27,6 @@ function apiError(status: number, code: ErrorCode, message: string): Response {
   return HttpResponse.json({ error: { code, message } }, { status });
 }
 
-/**
- * A stand-in for the API's sessions: signing in (any way) opens one, and `GET /api/me` answers
- * with the account from then on. Returns what the app sent.
- */
 function fakeAuthApi(account: Me = OLA): { path: AuthPath; body: unknown }[] {
   let session: Me | null = null;
   const sent: { path: AuthPath; body: unknown }[] = [];
@@ -54,7 +50,6 @@ function fakeAuthApi(account: Me = OLA): { path: AuthPath; body: unknown }[] {
 
 type User = ReturnType<typeof renderAppAt>['user'];
 
-/** Fills a field in one go: typing key by key is slow, and no test here is about single keys. */
 async function fill(user: User, label: string, value: string): Promise<void> {
   await user.click(screen.getByLabelText(label));
   await user.paste(value);
@@ -79,7 +74,6 @@ describe('LoginPage', () => {
         await screen.findByRole('heading', { level: 1, name: 'Moje rezerwacje' }),
       ).toBeVisible();
       expect(router.state.location.pathname).toBe('/reservations');
-      // The shared schema trims and lowercases the e-mail before it is sent.
       expect(sent).toEqual([
         { path: '/api/auth/login', body: { email: 'ola@example.com', password: 'Zielone1!' } },
       ]);
@@ -165,7 +159,6 @@ describe('LoginPage', () => {
     });
 
     it('checks the fields before sending anything', async () => {
-      // No handler for the sign-in: a request would fail the test (test/setup.ts).
       const { user } = renderAppAt('/login');
 
       await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
@@ -244,7 +237,6 @@ describe('LoginPage', () => {
       await openRegistration(user);
       const email = screen.getByLabelText('E-mail');
 
-      // Passing through an empty field is not a mistake yet.
       await user.click(email);
       await user.tab();
       expect(email).not.toHaveAttribute('aria-invalid');
@@ -262,7 +254,6 @@ describe('LoginPage', () => {
     });
 
     it('does not send a password that breaks a rule', async () => {
-      // No handler for the sign-up: a request would fail the test (test/setup.ts).
       const { user } = renderAppAt('/login');
       await openRegistration(user);
 
@@ -273,7 +264,6 @@ describe('LoginPage', () => {
 
       const password = screen.getByLabelText('Hasło');
       expect(password).toHaveAttribute('aria-invalid', 'true');
-      // The description also reads out the checklist, so only a part of it is checked.
       expect(password).toHaveAccessibleDescription(
         /Hasło nie spełnia jeszcze wszystkich wymagań\./,
       );
@@ -328,8 +318,6 @@ describe('LoginPage', () => {
   });
 
   describe('live figures', () => {
-    // The design's moment: 13:40 UK time on 9 December 2026. Only the date is fake, so timers of
-    // user-event and MSW keep running.
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(MIX.generatedAt);
@@ -375,7 +363,6 @@ describe('LoginPage', () => {
       );
 
       const { queryClient } = renderAppAt('/login');
-      // Both answers have come back, so nothing more is on its way to the panel.
       await waitFor(() => {
         expect(queryClient.getQueryState(ENERGY_MIX_QUERY_KEY)?.status).toBe('error');
         expect(queryClient.getQueryState(bestWindowQueryKey(3))?.status).toBe('error');

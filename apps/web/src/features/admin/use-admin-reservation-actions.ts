@@ -11,10 +11,6 @@ import { ApiError } from '@/lib/api/errors';
 
 import { ADMIN_RESERVATIONS_QUERY_KEY } from './use-admin-reservations';
 
-/**
- * Puts the API's answer in the list at once and has the rest of the panel fetched again: the
- * overview's counts, the log with the new entry, the accounts' no-shows.
- */
 function settle(queryClient: QueryClient, updated: AdminReservation) {
   queryClient.setQueryData<AdminReservation[]>(ADMIN_RESERVATIONS_QUERY_KEY, (list) =>
     list?.map((reservation) => (reservation.id === updated.id ? updated : reservation)),
@@ -24,14 +20,12 @@ function settle(queryClient: QueryClient, updated: AdminReservation) {
   });
 }
 
-/** A refusal means the row was out of date (another admin, the no-show job): fetch the list. */
 function refreshOnRefusal(queryClient: QueryClient, error: Error) {
   if (error instanceof ApiError) {
     void queryClient.invalidateQueries({ queryKey: ADMIN_RESERVATIONS_QUERY_KEY });
   }
 }
 
-/** `POST /api/admin/reservations/:id/attended` (D-206): „Był(a) na miejscu” on a no-show. */
 export function useMarkAttended() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -45,7 +39,6 @@ export function useMarkAttended() {
   });
 }
 
-/** `POST /api/admin/reservations/:id/cancel` (D-207): cancels and e-mails the client. */
 export function useAdminCancel() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -59,7 +52,6 @@ export function useAdminCancel() {
   });
 }
 
-/** Refusals the panel explains; anything else gets the general „try again”. */
 export const ACTION_REFUSALS = [
   'SLOT_TAKEN',
   'NOT_A_NO_SHOW',
@@ -69,7 +61,6 @@ export const ACTION_REFUSALS = [
 ] as const satisfies readonly ErrorCode[];
 export type ActionRefusal = (typeof ACTION_REFUSALS)[number] | 'other';
 
-/** Which explanation an action's error gets. */
 export function actionRefusal(error: unknown): ActionRefusal {
   const code = error instanceof ApiError ? error.code : undefined;
   return ACTION_REFUSALS.find((refusal) => refusal === code) ?? 'other';

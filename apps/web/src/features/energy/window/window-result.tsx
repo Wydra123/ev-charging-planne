@@ -13,21 +13,13 @@ import { differsFromUk, UK_TIME_ZONE, ukZoneName, visitorTimeZone, zoneName } fr
 const TIME = { hour: '2-digit', minute: '2-digit' } as const;
 const DAY = { weekday: 'short', day: 'numeric', month: 'numeric' } as const;
 
-/**
- * The design's dark card with the cleanest window: its length, start, end and clean share, and the
- * way on to book it. Times are the visitor's; when their clock differs from the UK's, each end
- * adds the UK time (D-32).
- * The card is a live region, so a screen reader hears the new window after another pick.
- */
 export function WindowResult({
   chargingWindow,
   updating,
   gain,
 }: {
   chargingWindow: ChargingWindow;
-  /** The window of the previous pick, shown dimmed while the new one loads. */
   updating: boolean;
-  /** Percentage points over charging at once (D-185), when known. */
   gain?: number;
 }) {
   const { t } = useTranslation();
@@ -75,7 +67,6 @@ export function WindowResult({
               <>
                 <br />
                 {t('window.result.gain', {
-                  // Never below zero: the window at once is one of those the cleanest is picked from.
                   gain: format.number(Math.max(0, gain), {
                     minimumFractionDigits: 1,
                     maximumFractionDigits: 1,
@@ -94,7 +85,6 @@ export function WindowResult({
             <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
-        {/* Keeps the length picked here; the day and the hour are the visitor's to choose. */}
         <Button
           asChild
           variant="outline"

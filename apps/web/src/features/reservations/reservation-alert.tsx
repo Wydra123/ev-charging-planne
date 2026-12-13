@@ -7,13 +7,11 @@ import { useFormat } from '@/i18n/format';
 import type { ReservationProblem } from './reservation-problem';
 import { termIn } from './term-in';
 
-/** Why the reservation was not made, read out as soon as it appears (R-FE-6). */
 export function ReservationAlert({
   problem,
   chargerCode,
 }: {
   problem: ReservationProblem;
-  /** The charger that was asked for; the taken slot's message names it. */
   chargerCode: string | undefined;
 }) {
   const { t } = useTranslation();

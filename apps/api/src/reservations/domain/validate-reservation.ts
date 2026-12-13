@@ -7,10 +7,8 @@ import {
   ReservationTooFarError,
 } from './reservation-rule.errors';
 
-/** Reservations start on a slot boundary, the same half hours as the energy data (D-21). */
 export const RESERVATION_SLOT_MINUTES = 30;
 
-/** The latest allowed start is this many days (of 24 h) after `now` (D-21). */
 export const MAX_DAYS_AHEAD = 30;
 
 const MINUTE_MS = 60 * 1000;
@@ -24,24 +22,9 @@ export interface ReservationRequest {
 
 export interface ReservationTime {
   start: Date;
-  /** Exclusive end, `start + hours` (D-20). */
   end: Date;
 }
 
-/**
- * Checks the booking rules of D-21 and returns the reserved range `[start, end)`.
- *
- * Rules, checked in this order (the first broken one is reported):
- * 1. `hours` is a whole number from 1 to 6;
- * 2. `start` is on a 30-minute boundary (UTC; UK offsets are whole hours, so the same in UK time);
- * 3. `start` is not before `now` (`start == now` is allowed);
- * 4. `start` is at most 30 × 24 h after `now` (inclusive).
- *
- * Works on UTC instants only, so a UK clock change inside the range does not change its length.
- *
- * @throws InvalidDurationError, InvalidStartAlignmentError, ReservationInPastError or
- *   ReservationTooFarError.
- */
 export function validateReservation(request: ReservationRequest, now: Date): ReservationTime {
   const { start, hours } = request;
 

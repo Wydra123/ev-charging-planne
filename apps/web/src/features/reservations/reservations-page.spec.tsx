@@ -10,10 +10,8 @@ import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 import { restoreDeviceZone, visitorIn } from '@/test/time-zone';
 
-// Files are not saved in tests; the export's content is checked on the way out.
 vi.mock('@/lib/download', () => ({ downloadFile: vi.fn() }));
 
-/** Wednesday 9 December 2026, 13:40 UK time: the design's moment. */
 const NOW = new Date('2026-12-09T13:40:00Z');
 
 let nextId = 0;
@@ -48,7 +46,6 @@ function cancelled(reservation: Reservation): Reservation {
   return { ...reservation, status: 'CANCELLED', cancelledAt: NOW.toISOString() };
 }
 
-// The design's reservations, plus one in progress, in the API's order (by start, D-136).
 const LAST_WEEK = cancelled(
   reservationAt('EDI-01', '2026-12-03T08:00:00Z', '2026-12-03T09:00:00Z'),
 );
@@ -63,7 +60,6 @@ const FRIDAY = reservationAt('LDN-01', '2026-12-11T07:00:00Z', '2026-12-11T09:00
 const SATURDAY = reservationAt('BRS-01', '2026-12-12T16:00:00Z', '2026-12-12T18:00:00Z');
 const ALL = [LAST_WEEK, MONDAY, NOW_ON, TONIGHT, FRIDAY, SATURDAY];
 
-/** Answers `GET /api/reservations` with what `reservations()` gives now; counts the requests. */
 function serveReservations(reservations: () => Reservation[] | Response) {
   const requests = { count: 0 };
   server.use(
@@ -76,7 +72,6 @@ function serveReservations(reservations: () => Reservation[] | Response) {
   return requests;
 }
 
-/** Answers `DELETE /api/reservations/:id` (204 unless told otherwise) and keeps the ids. */
 function serveCancel(answer?: () => Response): string[] {
   const ids: string[] = [];
   server.use(
@@ -99,13 +94,11 @@ async function renderList(me = KASIA) {
   return view;
 }
 
-/** A cell's text; its lines (the day and the hours, the charger and its code) apart. */
 function cellText(cell: Element): string {
   const lines = [...cell.querySelectorAll(':scope > span')].map((line) => line.textContent);
   return lines.length > 1 ? lines.join(' | ') : (cell.textContent ?? '');
 }
 
-/** The text of each body row of the table, cell by cell. */
 function rowsOf(tableName: RegExp): string[][] {
   const table = screen.getByRole('table', { name: tableName });
   return within(table)
@@ -177,7 +170,6 @@ describe('ReservationsPage', () => {
 
     const link = await screen.findByRole('link', { name: 'Potwierdź przybycie (od 18:45)' });
     expect(link).toHaveAttribute('href', `/reservations/${TONIGHT.id}/check-in`);
-    // Friday's reservation is not today, and the one in progress is past its window.
     expect(screen.getAllByRole('link', { name: /Potwierdź przybycie/ })).toHaveLength(1);
   });
 
@@ -223,7 +215,6 @@ describe('ReservationsPage', () => {
     expect(dialog).toHaveAccessibleDescription(
       'Termin wróci do puli i ktoś inny będzie mógł go zarezerwować. Tej operacji nie można cofnąć.',
     );
-    // Enter on the first focused button must not cancel anything.
     expect(within(dialog).getByRole('button', { name: 'Wróć' })).toHaveFocus();
 
     await user.click(within(dialog).getByRole('button', { name: 'Anuluj rezerwację' }));
@@ -234,7 +225,6 @@ describe('ReservationsPage', () => {
     ).toBeVisible();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(ids).toEqual([FRIDAY.id]);
-    // The row and its button are gone; the focus waits on the tab it was in.
     expect(screen.getByRole('tab', { name: 'Nadchodzące (3)' })).toHaveFocus();
     expect(screen.queryByRole('button', { name: FRIDAY_CANCEL })).not.toBeInTheDocument();
 
@@ -336,7 +326,6 @@ describe('reminders (D-193)', () => {
     restoreDeviceZone();
   });
 
-  /** Answers `PATCH /api/reservations/:id/reminder` like the API (1 h lead); keeps the bodies. */
   function serveReminderChanges(answer?: () => Response): unknown[] {
     const bodies: unknown[] = [];
     server.use(
@@ -434,7 +423,6 @@ describe('export', () => {
     restoreDeviceZone();
   });
 
-  /** Name and content of each file saved so far. */
   const saved = () =>
     vi.mocked(downloadFile).mock.calls.map(([name, content]) => ({ name, content }));
 
@@ -478,7 +466,6 @@ describe('export', () => {
 
     const [file] = saved();
     expect(file?.name).toBe('ev-reservations.csv');
-    // The header and the six reservations, by start.
     const lines = file?.content.trimEnd().split('\r\n') ?? [];
     expect(lines).toHaveLength(7);
     expect(lines[1]).toBe(

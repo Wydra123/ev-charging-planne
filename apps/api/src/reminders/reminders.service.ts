@@ -11,18 +11,15 @@ import { reminderEmail } from './reminder-email';
 import { type DueReminder, RemindersRepository } from './reminders.repository';
 import { REMINDERS_CONFIG, type RemindersConfig } from './reminders.tokens';
 
-/** How many reminders one run sends at most; the rest wait for the next run. */
 export const REMINDER_BATCH_SIZE = 50;
 
 const MINUTE_MS = 60 * 1000;
 
-/** What one run did. */
 export interface ReminderRun {
   sent: number;
   failed: number;
 }
 
-/** Sends the reminder e-mails that are due (D-192). */
 @Injectable()
 export class RemindersService {
   private readonly logger = new Logger(RemindersService.name);
@@ -36,10 +33,6 @@ export class RemindersService {
     private readonly activity: ActivityLog,
   ) {}
 
-  /**
-   * Claims the due reminders and e-mails them one by one. A reminder whose e-mail fails is given
-   * back, so the next run tries again until the reservation starts.
-   */
   async runDue(): Promise<ReminderRun> {
     const now = this.clock.now();
     const due = await this.repository.claimDue(now, REMINDER_BATCH_SIZE);
@@ -70,7 +63,6 @@ export class RemindersService {
         }
       }
     }
-    // Every run, also an empty one: the panel shows when the job last ran (D-203).
     await this.activity.record({
       source: 'CRON',
       action: 'cron.reminders',
@@ -80,12 +72,6 @@ export class RemindersService {
     return run;
   }
 
-  /**
-   * Sets the reminder lead of `me` (D-193): `null` turns reminders off; a lead also moves the
-   * reminders of upcoming reservations that have not gone out.
-   *
-   * @throws UnauthenticatedError (401) when the account was deleted meanwhile.
-   */
   async updateNotifications(me: Me, request: UpdateNotificationsRequest): Promise<Me> {
     if (!(await this.repository.updateLead(me.id, request.remindLeadMin, this.clock.now()))) {
       throw new UnauthenticatedError();
@@ -106,7 +92,6 @@ export class RemindersService {
     });
   }
 
-  /** The clean share forecast, or none when it cannot be had: reminders go out without it. */
   private async forecast(): Promise<ForecastSlot[]> {
     try {
       const { slots } = await this.energyService.getCleanShareForecast();

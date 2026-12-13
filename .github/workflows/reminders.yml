@@ -1,16 +1,10 @@
-# Sends the due reservation reminders (D-192) and marks no-shows (D-198); README.md, section
-# Wdrożenie. The API has no scheduler of its own: on Render's free plan it sleeps when idle, so the
-# timer lives here and wakes it.
 name: Reminders
 
 on:
   schedule:
-    # GitHub starts scheduled runs late at busy times, so a reminder can come up to ~15 minutes
-    # (plus that delay) after its time; the run sends everything that is due by then.
     - cron: '*/15 * * * *'
   workflow_dispatch:
 
-# A run that is still waiting for Render to wake up is not doubled by the next one.
 concurrency:
   group: reminders
   cancel-in-progress: false
@@ -24,7 +18,6 @@ jobs:
     timeout-minutes: 15
     env:
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
-      # The Render service's own address: the job needs no session, so it skips Vercel's proxy.
       API_ORIGIN: ${{ vars.API_ORIGIN || 'https://ev-charging-planne.onrender.com' }}
     steps:
       - name: Call the internal endpoints
@@ -33,9 +26,6 @@ jobs:
             echo "::notice::The CRON_SECRET secret is not set, so nothing is run (README.md, section Wdrożenie)."
             exit 0
           fi
-          # Retries cover a sleeping service that times out or answers 502/503 while it wakes up
-          # (a 401 is not retried). A repeated call does no harm: a reminder is claimed in the
-          # database before it goes out, and a reservation is marked as a no-show only once.
           call() {
             if ! body=$(curl --silent --show-error --fail-with-body \
               --retry 4 --retry-connrefused --retry-delay 20 --max-time 90 \

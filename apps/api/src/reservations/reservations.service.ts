@@ -55,11 +55,6 @@ export class ReservationsService {
     @Inject(RESERVATIONS_CONFIG) private readonly config: ReservationsConfig,
   ) {}
 
-  /**
-   * Books a charger for `userId` (R-BE-4). Checks, in order: the booking rules (422, no database
-   * access), a block after no-shows (403, D-198), the charger (404), and overlaps with other
-   * reservations (409, decided by the database).
-   */
   async create(userId: string, request: CreateReservationRequest): Promise<Reservation> {
     const now = this.clock.now();
     const { start, end } = validateReservation(
@@ -74,7 +69,6 @@ export class ReservationsService {
       throw new ReservationsBlockedError(booker.until);
     }
     const charger = await this.chargersService.get(request.chargerId);
-    // Left out, the reminder is on, as the form's checkbox starts (D-193).
     const remind = request.remind ?? true;
 
     let reservation: Reservation;
@@ -90,7 +84,6 @@ export class ReservationsService {
       reservation = toReservation(row, charger);
     } catch (error) {
       if (pgErrorCode(error) === PG_EXCLUSION_VIOLATION) {
-        // The database, not the API, caught the overlap: the panel shows it as a DB event (D-203).
         await this.activity.record({
           source: 'DB',
           action: 'db.slotTaken',
@@ -101,25 +94,17 @@ export class ReservationsService {
       }
       throw error;
     }
-    // The demo account's address is not real (D-146).
     if (booker && !booker.isDemo) {
       await this.emailBooked(booker, reservation);
     }
     return reservation;
   }
 
-  /** All reservations of `userId`, upcoming, past and cancelled, ordered by start (R-BE-4). */
   async list(userId: string): Promise<Reservation[]> {
     const rows = await this.repository.findByUser(userId);
     return rows.map(({ reservation, charger }) => toReservation(reservation, charger));
   }
 
-  /**
-   * Busy time ranges of a charger within `[from, to)`, for the calendar (D-25). `mine` is true for
-   * reservations of `userId`; for someone not signed in every range is someone else's.
-   *
-   * @throws ChargerNotFoundError when no charger has this id.
-   */
   async listBookings(
     chargerId: string,
     query: BookingsQuery,
@@ -139,13 +124,6 @@ export class ReservationsService {
     }));
   }
 
-  /**
-   * Cleanest window of `hours` in the next 48 hours when the charger is free: windows that overlap
-   * its active reservations are skipped (D-182).
-   *
-   * @throws ChargerNotFoundError when no charger has this id.
-   * @throws InsufficientDataError when no free window of `hours` fits the forecast.
-   */
   async bestFreeWindow(chargerId: string, hours: number): Promise<BestWindowResponse> {
     const charger = await this.chargersService.get(chargerId);
     const now = this.clock.now();
@@ -154,13 +132,6 @@ export class ReservationsService {
     return this.energyService.getBestWindow(hours, busy);
   }
 
-  /**
-   * Turns the reminder of a reservation of `userId` on or off (D-193). A reminder that has gone
-   * out stays as it is, and so does one that is due too soon to be sent, which then stays off.
-   *
-   * @throws ReservationNotFoundError for an unknown id or another user's reservation.
-   * @throws ReservationStartedError when the reservation has started (`start <= now`).
-   */
   async setReminder(userId: string, id: string, remind: boolean): Promise<Reservation> {
     const now = this.clock.now();
     const found = await this.repository.findOwnWithCharger(id, userId);
@@ -176,7 +147,6 @@ export class ReservationsService {
     }
 
     const time = remind ? await this.reminderTime(userId, reservation.startAt, now) : null;
-    // The dispatch may have sent the reminder in the meantime; the answer then shows that.
     await this.repository.setRemindAt(id, userId, time, now);
     const updated = await this.repository.findOwnWithCharger(id, userId);
     if (!updated) {
@@ -185,17 +155,6 @@ export class ReservationsService {
     return toReservation(updated.reservation, updated.charger);
   }
 
-  /**
-   * Confirms that the client of `userId` is at the charger of their reservation (D-149): by a
-   * location within 150 m, which is not stored, or by the code on the charger's screen. A repeated
-   * confirmation changes nothing and succeeds.
-   *
-   * @throws ReservationNotFoundError for an unknown id or another user's reservation.
-   * @throws ReservationCancelledError for a cancelled reservation.
-   * @throws CheckInNotOpenError / CheckInClosedError outside 15 minutes around the start.
-   * @throws TooFarFromChargerError for a location further than 150 m.
-   * @throws InvalidChargerCodeError for a wrong code; TooManyCodeAttemptsError after 5 of them.
-   */
   async checkIn(userId: string, id: string, request: CheckInRequest): Promise<Reservation> {
     const now = this.clock.now();
     const target = await this.repository.findCheckInTarget(id, userId);
@@ -211,7 +170,6 @@ export class ReservationsService {
     }
     assertCheckInOpen(reservation.startAt, now);
 
-    // The request schema lets through exactly one of the two.
     if (request.location) {
       assertNearCharger(request.location, place);
     } else {
@@ -232,16 +190,6 @@ export class ReservationsService {
     return toReservation(updated.reservation, updated.charger);
   }
 
-  /**
-   * When to remind of a reservation starting at `start`. With reminders turned off in the account
-   * the reservation still gets a time, by the default lead: turning them on again reminds of it
-   * (D-190).
-   */
-  /**
-   * E-mails the new reservation with when to confirm arrival (D-225). The reservation stands when
-   * the e-mail fails; the activity log says so. Nothing is logged where no e-mail goes out at all
-   * (no `RESEND_API_KEY`, the CLI), as nothing was sent.
-   */
   private async emailBooked(booker: Booker, reservation: Reservation): Promise<void> {
     let sent = true;
     try {
@@ -282,20 +230,12 @@ export class ReservationsService {
     return remindAt(start, lead, now);
   }
 
-  /**
-   * Cancels a reservation of `userId` before it starts (D-23). Cancelling an already cancelled
-   * reservation changes nothing and succeeds, so a repeated request is harmless.
-   *
-   * @throws ReservationNotFoundError for an unknown id or another user's reservation.
-   * @throws ReservationStartedError when the reservation has started (`start <= now`).
-   */
   async cancel(userId: string, id: string): Promise<void> {
     const now = this.clock.now();
     if (await this.repository.cancel(id, userId, now)) {
       return;
     }
 
-    // Nothing was cancelled; find out why.
     const reservation = await this.repository.findOwn(id, userId);
     if (!reservation) {
       throw new ReservationNotFoundError(id);

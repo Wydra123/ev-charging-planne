@@ -4,17 +4,11 @@ import { cn } from '@/lib/utils';
 import { LANGUAGES, type Language } from '@/i18n/detect-language';
 import { chooseLanguage } from '@/i18n/i18n';
 
-// Each language named in itself, whatever the interface language is: a visitor looks for their own.
 const NAMES: Record<Language, { short: string; full: string }> = {
   pl: { short: 'PL', full: 'Polski' },
   en: { short: 'EN', full: 'English' },
 };
 
-/**
- * „PL / EN” everywhere: in the header, on the sign-in page and in the phone menu. The menu once
- * had „Język: Polski / English” as in the design; the user asked for the same switch as elsewhere.
- * `large` gives the menu a finger-sized target.
- */
 export function LanguageSwitch({
   large = false,
   className,
@@ -38,7 +32,6 @@ export function LanguageSwitch({
             type="button"
             lang={language}
             aria-pressed={current}
-            // „PL” alone reads poorly with a screen reader; the full name does not.
             aria-label={NAMES[language].full}
             onClick={() => chooseLanguage(language)}
             className={cn(

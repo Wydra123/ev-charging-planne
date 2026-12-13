@@ -17,10 +17,6 @@ import { useAdminUsers } from './use-admin-users';
 
 const COLUMNS = ['user', 'role', 'reservations', 'noShows', 'lastActive', 'status'] as const;
 
-/**
- * „Użytkownicy” of the panel (design `AdminUzytkownicy`, without 2FA): every account with its
- * role, reservations, no-shows and whether it can book.
- */
 export function AdminUsersPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('admin.users.title'));

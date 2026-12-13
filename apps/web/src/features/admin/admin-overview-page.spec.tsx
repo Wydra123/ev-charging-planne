@@ -7,7 +7,6 @@ import { ANNA, OVERVIEW, serveActivity, serveReservations } from '@/test/admin';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
-/** The overview, the log below it and the reservations the sidebar counts the no-shows of. */
 function serveOverview(answer: Response = HttpResponse.json(OVERVIEW)) {
   server.use(http.get(apiUrl('/api/admin/overview'), () => answer.clone()));
   serveActivity();

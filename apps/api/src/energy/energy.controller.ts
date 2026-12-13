@@ -28,7 +28,6 @@ import { EnergyService } from './energy.service';
 export class EnergyController {
   constructor(private readonly energyService: EnergyService) {}
 
-  /** Generation mix for today, tomorrow and the day after in the UK (R-BE-1). */
   @Get('mix')
   @ApiOkResponse({ type: EnergyMixResponseDto.Output })
   @ApiServiceUnavailableResponse({
@@ -39,7 +38,6 @@ export class EnergyController {
     return this.energyService.getMix();
   }
 
-  /** Clean share of every half-hour in the next 48 hours, for the forecast chart (D-183). */
   @Get('slots')
   @ApiOkResponse({ type: EnergySlotsResponseDto.Output })
   @ApiServiceUnavailableResponse({
@@ -50,9 +48,7 @@ export class EnergyController {
     return this.energyService.getCleanShareForecast();
   }
 
-  /** Cleanest charging window of `hours` within the next 48 hours (R-BE-2). */
   @Get('best-window')
-  // The DTO schema coerces the query string first, so the generated docs would only say "number".
   @ApiQuery({
     name: 'hours',
     schema: { type: 'integer', minimum: MIN_CHARGING_HOURS, maximum: MAX_CHARGING_HOURS },

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 import { calendarWeek, mondayOf, weekRange } from './week-calendar';
 
-/** Wednesday 9 December 2026, 13:40 UK time (GMT). */
 const NOW = Date.parse('2026-12-09T13:40:00Z');
 const WEEK = '2026-12-07';
 

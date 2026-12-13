@@ -20,11 +20,6 @@ interface ReserveOptions extends Partial<ReserveInput> {
 
 const INPUT_KEYS = ['charger', 'start', 'hours'] as const;
 
-/**
- * `ev reserve --charger <code> --start "<YYYY-MM-DD HH:mm>" --hours <n>`: the same as
- * `POST /api/reservations` for the signed-in user, with the start in UK time (D-141).
- * Missing options are asked for in a terminal.
- */
 @Command({ name: 'reserve', description: 'Reserve a charger (asks for missing options)' })
 export class ReserveCommand extends CommandRunner {
   constructor(
@@ -40,7 +35,6 @@ export class ReserveCommand extends CommandRunner {
 
   async run(_params: string[], options: ReserveOptions = {}): Promise<void> {
     try {
-      // Before the wizard, so it does not ask four questions only to say "sign in" at the end.
       const user = await this.session.user();
       const input = await this.collectInput(options);
       if (!input) {
@@ -48,8 +42,6 @@ export class ReserveCommand extends CommandRunner {
         return;
       }
       const charger = await this.findCharger(input.charger);
-      // The same schema as the HTTP body, then the same service: the booking rules and their
-      // errors (exit 1) are the API's (D-31).
       const request = CreateReservationRequestSchema.parse({
         chargerId: charger.id,
         start: parseUkTime(input.start).toISOString(),
@@ -69,7 +61,6 @@ export class ReserveCommand extends CommandRunner {
     }
   }
 
-  /** The options, completed by the wizard if some are missing; `undefined` if not confirmed. */
   private async collectInput(options: ReserveOptions): Promise<ReserveInput | undefined> {
     const { charger, start, hours } = options;
     if (charger !== undefined && start !== undefined && hours !== undefined) {
@@ -86,7 +77,6 @@ export class ReserveCommand extends CommandRunner {
     return answers.confirm === true ? answers : undefined;
   }
 
-  /** Charger codes are matched case-insensitively (`ldn-01` is `LDN-01`). */
   private async findCharger(code: string): Promise<Charger> {
     const chargers = await this.chargers.list();
     const wanted = code.trim().toUpperCase();

@@ -10,10 +10,6 @@ import { HealthService } from './health.service';
 export class HealthController {
   constructor(private readonly health: HealthService) {}
 
-  /**
-   * Always 200 while the process is alive (D-110): the hosting health check must not restart
-   * the API because of a database outage. The database state is reported in the body.
-   */
   @Get()
   @ApiOkResponse({
     type: HealthResponseDto.Output,
@@ -23,10 +19,6 @@ export class HealthController {
     return this.health.check();
   }
 
-  /**
-   * Liveness for the container health check and uptime monitoring (D-130): answers without
-   * touching the database, so a slow or unreachable database never marks the API as dead.
-   */
   @Get('live')
   @ApiOkResponse({ type: LivenessResponseDto.Output })
   live(): LivenessResponse {

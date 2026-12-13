@@ -9,7 +9,6 @@ import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 import { restoreDeviceZone, visitorIn } from '@/test/time-zone';
 
-/** Wednesday 9 December 2026, 18:52 UK time: the design's moment, 23 minutes before 19:15. */
 const NOW = new Date('2026-12-09T18:52:00Z');
 
 const LONDON = CHARGERS.find((charger) => charger.code === 'LDN-01');
@@ -19,7 +18,6 @@ if (!LONDON) {
 
 const ID = '9d2e7c1a-4b3f-4a5e-8c6d-0e1f2a3b4c5d';
 
-/** London tonight 19:00–21:00 UK time, as in the design. */
 const TONIGHT: Reservation = {
   id: ID,
   charger: { id: LONDON.id, code: LONDON.code, name: LONDON.name, city: LONDON.city },
@@ -33,17 +31,12 @@ const TONIGHT: Reservation = {
   checkedInAt: null,
 };
 
-/** 0.00036° of latitude north of the charger: 40 m away. */
 const NEARBY = { latitude: LONDON.lat + 0.00036, longitude: LONDON.lng };
 
 function apiError(status: number, code: ErrorCode, details?: Record<string, unknown>): Response {
   return HttpResponse.json({ error: { code, message: 'Refused.', details } }, { status });
 }
 
-/**
- * Answers `POST /api/reservations/:id/check-in` with `answer(body)`, or with the reservation
- * confirmed now; keeps the bodies.
- */
 function serveCheckIn(answer?: (body: CheckInRequest) => Response | undefined): CheckInRequest[] {
   const bodies: CheckInRequest[] = [];
   server.use(
@@ -56,7 +49,6 @@ function serveCheckIn(answer?: (body: CheckInRequest) => Response | undefined): 
   return bodies;
 }
 
-/** The browser answers each request for the location with `answer`, a moment later. */
 function locationAnswers(answer: { latitude: number; longitude: number } | { code: number }) {
   const options: (PositionOptions | undefined)[] = [];
   Object.defineProperty(navigator, 'geolocation', {
@@ -107,7 +99,6 @@ describe('CheckInPage', () => {
     expect(within(card()).getByRole('status')).toHaveTextContent('Czeka na potwierdzenie');
     expect(await within(card()).findByText('(LDN-01, 150 kW)')).toBeVisible();
     expect(within(card()).getByText('środa, 9 grudnia')).toBeVisible();
-    // Crockford Base32 of the id's first 20 bits, 0x9d2e7 (D-191).
     expect(within(card()).getByText('R-KMQ7')).toBeVisible();
     expect(within(card()).getByText('Check-in od 18:45')).toBeVisible();
     expect(within(card()).getByText('do 19:15')).toBeVisible();
@@ -124,7 +115,6 @@ describe('CheckInPage', () => {
     const options = locationAnswers(NEARBY);
     const bodies = serveCheckIn();
     const { user } = await renderCheckIn();
-    // The distance comes from the list of chargers.
     await within(card()).findByText('(LDN-01, 150 kW)');
 
     await user.click(screen.getByRole('button', { name: 'Jestem na miejscu' }));
@@ -170,12 +160,10 @@ describe('CheckInPage', () => {
     await user.click(screen.getByRole('button', { name: 'Wpisz kod z ekranu ładowarki' }));
     const field = screen.getByRole('textbox', { name: 'Kod z ładowarki' });
     expect(within(panel()).getByText('LDN-01')).toBeVisible();
-    // The demo has no real chargers: their screens open in the app (D-199).
     expect(screen.getByRole('link', { name: 'ekran ładowarki LDN-01' })).toHaveAttribute(
       'href',
       `/chargers/${LONDON.id}/screen`,
     );
-    // Only digits get in, at most four of them.
     await user.type(field, '12a345');
     expect(field).toHaveValue('1234');
     await user.click(screen.getByRole('button', { name: 'Potwierdź' }));

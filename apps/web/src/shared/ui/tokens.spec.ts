@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import indexCss from '../../index.css?raw';
 import tokensCss from './tokens.css?raw';
 
-/** The custom properties each rule of a flat stylesheet declares, keyed by its selector. */
 function declaredBySelector(css: string): Map<string, Set<string>> {
   const withoutComments = css.replaceAll(/\/\*[\s\S]*?\*\//g, '');
   const rules = new Map<string, Set<string>>();
@@ -19,7 +18,6 @@ function customProperties(css: string, pattern: RegExp): Set<string> {
 }
 
 function lightSelector(theme: string): string {
-  // Classic is also the default, when <html> has no data-palette at all.
   return theme === 'classic'
     ? ":root, :root[data-palette='classic']"
     : `:root[data-palette='${theme}']`;

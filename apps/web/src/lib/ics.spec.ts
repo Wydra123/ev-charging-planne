@@ -51,7 +51,6 @@ describe('icsCalendar', () => {
   });
 
   it('folds lines longer than 75 octets without splitting a character', () => {
-    // 80 two-octet letters: 160 octets in all.
     const ics = icsCalendar([{ ...EVENT, summary: 'ł'.repeat(80) }], STAMP);
     const folded = ics
       .split('\r\n')

@@ -12,8 +12,6 @@ import * as schema from './schema';
     {
       provide: PG_POOL,
       inject: [DATABASE_CONFIG],
-      // The pool connects lazily, on the first query. Without a connection timeout pg waits
-      // forever, so an unreachable database would hang requests (e.g. the health check).
       useFactory: (config: DatabaseConfig) =>
         new Pool({ connectionString: config.DATABASE_URL, connectionTimeoutMillis: 5_000 }),
     },
@@ -28,7 +26,6 @@ import * as schema from './schema';
 export class DatabaseModule implements OnApplicationShutdown {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
 
-  // Closing the pool lets the process (server, CLI, tests) exit without hanging connections.
   async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
   }

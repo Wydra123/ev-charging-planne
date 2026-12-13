@@ -5,10 +5,6 @@ import { Global, Module } from '@nestjs/common';
 import { DATABASE_CONFIG, parseDatabaseEnv } from '../common/config/app-config';
 import { CLI_CONFIG_PATH, CLI_INTERACTIVE, CLI_PASSWORD, cliConfigPath } from './cli-config';
 
-/**
- * Reads `process.env` and whether stdin is a terminal, for the CLI. It needs only the database,
- * not the HTTP settings such as `CORS_ORIGIN`, so it does not use the app's `ConfigModule` (D-140).
- */
 @Global()
 @Module({
   providers: [

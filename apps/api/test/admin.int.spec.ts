@@ -27,10 +27,8 @@ import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { loadGenerationFixture } from './fixtures/generation-fixture';
 import { testClockModule } from './test-clock';
 
-// Midday in London (GMT in December), so the UK day is the UTC day.
 const STARTED = '2026-12-10T12:00:00.000Z';
 const NOW = '2026-12-10T12:30:00.000Z';
-// Every migration of the journal is applied by the global setup.
 const MIGRATIONS = z
   .object({ entries: z.array(z.unknown()) })
   .parse(JSON.parse(readFileSync(join(MIGRATIONS_FOLDER, 'meta', '_journal.json'), 'utf8')))
@@ -46,7 +44,6 @@ describe('admin overview and activity (D-205)', () => {
   let london: string;
   const http = () => request(app.getHttpServer());
 
-  /** A reservation of Kasia's at London, between two UTC times. */
   async function reserve(
     start: string,
     end: string,
@@ -79,7 +76,6 @@ describe('admin overview and activity (D-205)', () => {
 
   beforeEach(async () => {
     clock.set(NOW);
-    // Counts of an earlier test must not land in this one's empty table.
     await recorder.flush();
     await resetDatabase(db);
     await seedChargers(db);
@@ -127,7 +123,6 @@ describe('admin overview and activity (D-205)', () => {
       { ...mail, at: new Date('2026-12-10T07:00:00Z') },
       { ...mail, at: new Date('2026-12-10T08:00:00Z') },
       { ...mail, at: new Date('2026-12-10T09:00:00Z'), ok: false },
-      // Yesterday, before UTC midnight: not today's.
       { ...mail, at: new Date('2026-12-09T23:59:00Z') },
       {
         source: 'CRON',
@@ -149,7 +144,6 @@ describe('admin overview and activity (D-205)', () => {
     expect(response.headers['cache-control']).toBe('no-store');
     const overview = AdminOverviewSchema.parse(response.body);
     expect(overview.generatedAt).toBe(NOW);
-    // The requests of the last minute were still in memory; the overview saves them first.
     expect(overview.traffic).toMatchObject({ requests: 3, clientErrors: 1, serverErrors: 0 });
     expect(overview.traffic.hours.at(-1)).toMatchObject({
       hour: '2026-12-10T12:00:00.000Z',

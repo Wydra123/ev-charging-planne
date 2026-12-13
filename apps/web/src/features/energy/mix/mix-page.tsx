@@ -17,7 +17,6 @@ import { useDayNames } from './use-day-names';
 
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } as const;
 
-/** The home page: how clean UK electricity will be today, tomorrow and the day after (R-FE-1). */
 export function MixPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('nav.mix'));
@@ -36,12 +35,10 @@ export function MixPage() {
     <div className="flex flex-col gap-7">
       <PageHeader eyebrow={t('mix.eyebrow')} title={t('mix.title')} lead={lead} />
       {mix.data ? (
-        // Data that has arrived stays on screen even when a later refresh fails.
         <MixView mix={mix.data} />
       ) : !mix.isError ? (
         <MixLoading />
       ) : isConnectionError(mix.error) ? null : (
-        // Without a connection the banner above the page explains and retries (D-163).
         <ForecastError
           error={mix.error}
           retrying={mix.isFetching}
@@ -88,7 +85,6 @@ function hasData(day: DayMix): day is DayMix & { cleanShare: number } {
   return day.cleanShare !== null;
 }
 
-/** Not in the design: the shapes of the page in a pulsing chip colour until the data arrives. */
 function MixLoading() {
   const { t } = useTranslation();
 

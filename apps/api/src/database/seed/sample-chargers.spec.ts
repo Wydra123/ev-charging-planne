@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 import { SAMPLE_CHARGERS } from './sample-chargers';
 
-// Rough bounding box of Great Britain and Northern Ireland.
 const UK = { minLat: 49.9, maxLat: 60.9, minLng: -8.2, maxLng: 1.8 };
 
 describe('SAMPLE_CHARGERS', () => {

@@ -13,7 +13,6 @@ import {
 
 const VALID_PASSWORD = 'Charge#2026';
 
-/** The issues for `password`, in order: our rule messages, Zod's own checks by code. */
 const passwordIssues = (password: string) => {
   const result = PasswordSchema.safeParse(password);
   return result.success
@@ -85,7 +84,6 @@ describe('RegisterRequestSchema', () => {
 });
 
 describe('LoginRequestSchema', () => {
-  // Rules apply to new passwords; a wrong one is INVALID_CREDENTIALS from the API, not a 400.
   it('accepts a password that would not pass the registration rules', () => {
     expect(LoginRequestSchema.safeParse({ email: 'k@example.com', password: 'x' }).success).toBe(
       true,
@@ -133,7 +131,6 @@ describe('UpdateMeRequestSchema', () => {
     ]);
   });
 
-  // The e-mail is the login and cannot be changed (D-143); silently ignoring it would hide that.
   it('rejects a change of the e-mail', () => {
     expect(
       UpdateMeRequestSchema.safeParse({ firstName: 'Kasia', email: 'new@example.com' }).success,

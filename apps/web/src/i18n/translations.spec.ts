@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import en from './en.json';
 import pl from './pl.json';
 
-/** Every text of a translation file, keyed by its dotted path, e.g. `nav.mix`. */
 function texts(tree: Record<string, unknown>, prefix = ''): Map<string, unknown> {
   const result = new Map<string, unknown>();
   for (const [key, value] of Object.entries(tree)) {

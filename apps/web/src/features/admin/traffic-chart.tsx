@@ -6,14 +6,8 @@ import { cn } from '@/lib/utils';
 
 import { trafficBars, trafficPeaks } from './traffic-bars';
 
-/** Hours labelled under the chart: the first, every sixth and the current one. */
 const LABELLED = [0, 6, 12, 18, 23];
 
-/**
- * „Ruch API — ostatnie 24 h” (design `Admin`): requests per UTC hour with their errors on top,
- * 20 times taller; the current hour is drawn apart. Each bar has a tooltip, the whole chart a text
- * alternative with its peaks.
- */
 export function TrafficChart({ hours }: { hours: readonly TrafficHour[] }) {
   const { t } = useTranslation();
   const format = useFormat();

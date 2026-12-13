@@ -4,10 +4,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 
-/**
- * `POST /api/admin/users/:id/email` (D-210). The overview's count of today's e-mails and the log
- * change with it, so both are fetched again.
- */
 export function useSendEmail() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -21,7 +17,6 @@ export function useSendEmail() {
   });
 }
 
-/** Which explanation a message that did not go out gets. */
 export function sendRefusal(error: unknown): 'UPSTREAM_UNAVAILABLE' | 'NOT_FOUND' | 'other' {
   const code = error instanceof ApiError ? error.code : undefined;
   return code === 'UPSTREAM_UNAVAILABLE' || code === 'NOT_FOUND' ? code : 'other';

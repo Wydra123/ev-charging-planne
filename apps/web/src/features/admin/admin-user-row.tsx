@@ -11,7 +11,6 @@ import { fullName } from './admin-reservations';
 import { AdminUserActions } from './admin-user-actions';
 import { avatarColor, isBlocked, lastActiveDay, NO_SHOW_WARNING, noShowShare } from './admin-users';
 
-/** One account of the panel's list (design `AdminUzytkownicy`), its times in the UK. */
 export function AdminUserRow({
   user,
   now,
@@ -20,9 +19,7 @@ export function AdminUserRow({
 }: {
   user: AdminUser;
   now: number;
-  /** The row of the admin looking at the list. */
   isMe: boolean;
-  /** Opens „Wyślij e-mail” to the account. */
   onMail: (request: MailRequest) => void;
 }) {
   const { t } = useTranslation();

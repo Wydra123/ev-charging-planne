@@ -8,7 +8,6 @@ const { slots } = ENERGY_SLOTS;
 
 describe('windowShare', () => {
   it('averages the half-hours of the window in whole tenths', () => {
-    // 77.7, 79.2, 80.5, 80.9, 78.5, 78.2: the design's 79.2%.
     expect(windowShare(slots, '2026-12-10T03:00:00.000Z', '2026-12-10T06:00:00.000Z')).toBeCloseTo(
       79.1667,
       4,

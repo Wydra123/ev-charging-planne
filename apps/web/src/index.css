@@ -1,48 +1,35 @@
 @import 'tailwindcss';
 @import './shared/ui/tokens.css';
 
-/* dark: follows the .dark class on <html>, not the OS: the mode comes from the account (D-147). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* The same in every theme. Overriding --font-sans makes Geist the default font of the page. */
 @theme {
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
-  --color-ring: #2456e6; /* --focus-ring in docs/design/tokens.css */
-
-  /* desktop: = 961 px and wider. At 960 px and below the design folds the navigation into a menu
-     and puts layouts in one column. */
+  --color-ring: #2456e6;
   --breakpoint-desktop: 60.0625rem;
 
-  /* max-w-page: pages and their footer are 1200 px of content plus 32 px margins, as in every screen
-     of the design. The header is narrower (1136 px of content), also as in the design. */
   --container-page: 79rem;
 
-  /* The radii the design uses most; shadcn components use rounded-md and rounded-lg. */
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
 
-  /* The sign-in screen's picture: turbines, the flow of energy, the charger, the sun. */
   --animate-turbine: turbine 3s linear infinite;
   --animate-flow: flow 1s linear infinite;
   --animate-glow: glow 2.4s ease-in-out infinite;
   --animate-ripple: ripple 2.4s ease-out infinite;
-  /* The reservation's confirmation: rings around the sun and the plug, the car's glow. */
   --animate-ring: ring 1.2s ease-out infinite;
   --animate-breathe: breathe 2.4s ease-in-out infinite;
-  /* Arrival check-in: an outcome appears, a wrong code shakes the field. */
   --animate-appear: appear 0.3s ease-out;
   --animate-shake: shake 0.45s ease-in-out;
 
-  /* The mix: the donut pops in with a quarter turn, the fuel bars grow from the left. */
   --animate-pop: pop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-grow: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  /* The intraday chart: the half-hours' bars rise from the bottom, one after another. */
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
   @keyframes pop {
@@ -120,17 +107,6 @@
   }
 }
 
-/*
-  Theme colours as classes: bg-surface, text-ink, border-line, bg-cta… `inline` makes a class use
-  var(--surface) itself, so changing the theme on <html> repaints the page at once.
-
-  App code uses the design's names. Two of them mean something else in shadcn/ui, so their classes
-  are renamed (the CSS variables keep the design's names):
-    design muted (secondary text)              → text-muted-foreground
-    design accent, accent-text, accent-soft    → brand, brand-text, brand-soft
-  shadcn's names (background, primary, muted, accent…) point at design colours at the end, so its
-  components work without edits.
-*/
 @theme inline {
   --color-bg: var(--bg);
   --color-header-bg: var(--header-bg);
@@ -179,14 +155,12 @@
   --color-hero-accent: var(--hero-accent);
   --color-mark-ink: var(--mark-ink);
 
-  /* shadcn/ui */
   --color-background: var(--bg);
   --color-foreground: var(--ink);
   --color-card: var(--surface);
   --color-card-foreground: var(--ink);
   --color-popover: var(--surface);
   --color-popover-foreground: var(--ink);
-  /* The design's selection colour: lime on white is too faint for a checked box or a chosen day. */
   --color-primary: var(--sel-bg);
   --color-primary-foreground: var(--sel-ink);
   --color-secondary: var(--chip);
@@ -212,11 +186,9 @@
   body {
     @apply bg-bg text-ink;
   }
-  /* As in the design: a 3 px outline 2 px away from the control, in every theme. */
   :focus-visible {
     @apply outline-3 outline-offset-2 outline-ring;
   }
-  /* As in the design: no animations for those who ask their system for less motion. */
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

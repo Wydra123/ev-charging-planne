@@ -15,11 +15,6 @@ interface LoginOptions {
   email?: string;
 }
 
-/**
- * `ev login [--email <e-mail>]`: signs in with the same service as `POST /api/auth/login` and keeps
- * the session token in the CLI config file (D-145, D-153). The password comes from `EV_PASSWORD`
- * or a hidden prompt.
- */
 @Command({ name: 'login', description: 'Sign in (password from EV_PASSWORD or a prompt)' })
 export class LoginCommand extends CommandRunner {
   constructor(
@@ -35,12 +30,10 @@ export class LoginCommand extends CommandRunner {
 
   async run(_params: string[], options: LoginOptions = {}): Promise<void> {
     try {
-      // The API's schema: the e-mail is normalised the same way, a wrong shape exits with 1.
       const credentials = LoginRequestSchema.parse(await this.collectCredentials(options));
       const previous = await this.sessions.read();
       const { user, session } = await this.auth.login(credentials);
       await this.sessions.save(session.token);
-      // Signing in again replaces the session, so the old one should not stay valid for 30 days.
       if (previous && previous !== session.token) {
         await this.auth.logout(previous);
       }

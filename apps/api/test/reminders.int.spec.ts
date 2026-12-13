@@ -26,8 +26,6 @@ const SECRET = 'the-secret-of-the-reminder-job';
 const CONFIG: RemindersConfig = { cronSecret: SECRET, appUrl: 'https://ev.example.com' };
 const RunSchema = z.object({ sent: z.number(), failed: z.number() });
 
-// Oracle (computed independently from the fixture, as for the best window): 03:00–06:00 UTC on
-// 10 Dec has 79.17 % clean energy on average.
 describe('POST /api/internal/reminders/run', () => {
   const { db, close } = connectTestDatabase();
   const clock = new FixedClock(NOW);
@@ -43,7 +41,6 @@ describe('POST /api/internal/reminders/run', () => {
       .set('X-Cron-Secret', secret)
       .send({});
 
-  /** A reservation of 3 h from `start` (UTC time on 10 Dec), with its reminder due at `remindAt`. */
   async function reserve(
     start: string,
     remindAt: string | null,

@@ -2,7 +2,6 @@ import { ErrorCode } from '@ev/shared';
 
 import { DomainError } from '../common/errors/domain-error';
 
-/** `ev login` lacks the e-mail or the password and cannot ask, because there is no terminal. */
 export class MissingLoginInputError extends DomainError {
   readonly code = ErrorCode.VALIDATION_ERROR;
 

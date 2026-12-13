@@ -9,10 +9,6 @@ import { useUpdateAppearance } from './use-update-me';
 
 const HINT = 'text-[13px] text-muted-foreground';
 
-/**
- * The design's „Personalizacja”: the mode and the theme of the account (D-147), each saved as soon
- * as it is picked. Below 560 px the cards keep only their pictures; the names stay for readers.
- */
 export function AppearanceCard({ me }: { me: Me }) {
   const { t } = useTranslation();
   const update = useUpdateAppearance();
@@ -69,7 +65,6 @@ export function AppearanceCard({ me }: { me: Me }) {
   );
 }
 
-/** A picture with a radio button under it; the whole card picks the option. */
 function OptionCard({
   name,
   checked,
@@ -107,10 +102,6 @@ function OptionCard({
   );
 }
 
-/**
- * A small page in the mode, drawn in the account's theme: „Systemowy” is half light, half dark.
- * Its colours are data (another mode than the page's own), so they come as inline styles.
- */
 function ModePreview({ mode, theme }: { mode: ColorMode; theme: Theme }) {
   const { light, dark } = THEME_COLORS[theme];
   const page = mode === 'dark' ? dark : light;

@@ -6,10 +6,6 @@ import { Logo } from '@/shared/ui/logo';
 import { ChargingScene } from './charging-scene';
 import { LiveFigures } from './live-figures';
 
-/**
- * The dark half of the sign-in screen: what the app is for, with two live figures from the
- * forecast under the text.
- */
 export function LoginHero() {
   const { t } = useTranslation();
 

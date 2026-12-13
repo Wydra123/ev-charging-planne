@@ -1,6 +1,5 @@
 import type { Charger } from '@ev/shared';
 
-/** The API's sample chargers (`SAMPLE_CHARGERS` of the seed), ordered by code as the API sends them. */
 export const CHARGERS: Charger[] = [
   {
     id: '3b0f6a8e-2c1d-4e5f-9a7b-1c2d3e4f5a01',

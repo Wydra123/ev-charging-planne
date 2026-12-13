@@ -22,7 +22,6 @@ const EDINBURGH = charger('EDI-01', 55.9521, -3.1895);
 
 describe('byDistance', () => {
   it('orders the chargers from the nearest, with distances rounded to 0.1 km', () => {
-    // Birmingham: Manchester ~114 km, London ~163 km, Edinburgh ~401 km.
     const sorted = byDistance([EDINBURGH, LONDON, MANCHESTER], { lat: 52.4862, lng: -1.8904 });
 
     expect(sorted.map((item) => item.code)).toEqual(['MAN-01', 'LDN-01', 'EDI-01']);

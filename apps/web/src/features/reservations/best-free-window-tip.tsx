@@ -8,11 +8,6 @@ import { useFormat } from '@/i18n/format';
 import { termIn } from './term-in';
 import { useBestFreeWindow } from './use-best-free-window';
 
-/**
- * „Najczystsze wolne okno” under the form: the cleanest window of the picked length when the
- * picked charger is free (D-182). „Użyj” puts its start in the form. A hint only: while it loads,
- * or when the API has no window, nothing is shown.
- */
 export function BestFreeWindowTip({
   chargerId,
   hours,
@@ -20,7 +15,6 @@ export function BestFreeWindowTip({
 }: {
   chargerId: string | undefined;
   hours: number | undefined;
-  /** Gets the window's start, ISO 8601 UTC. */
   onUse: (start: string) => void;
 }) {
   const { t } = useTranslation();

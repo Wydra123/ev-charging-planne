@@ -58,7 +58,6 @@ describe('admin users (D-208)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      // Reservations too: a block must stop the account's new reservations, also past the sign-in.
       imports: [testDatabaseModule(db), testClockModule(clock), AdminModule, ReservationsModule],
     })
       .overrideProvider(Mailer)
@@ -96,7 +95,6 @@ describe('admin users (D-208)', () => {
       .update(users)
       .set({ createdAt: new Date('2026-11-20T10:00:00Z'), lastName: 'Dąbrowska' })
       .where(eq(users.id, kasia.id));
-    // Signed out since: only her reservations tell when she was last active.
     await db.delete(sessions).where(eq(sessions.userId, kasia.id));
   });
 
@@ -178,7 +176,6 @@ describe('admin users (D-208)', () => {
         .send({ chargerId: london, start, hours: 1 });
 
     beforeEach(async () => {
-      // Signed in again, to book.
       const token = createSessionToken();
       await db.insert(sessions).values({
         userId: kasia.id,
@@ -229,7 +226,6 @@ describe('admin users (D-208)', () => {
     it('cancels the reservations that have not started, and only those (D-222)', async () => {
       await reserve('2026-12-11T10:00:00.000Z');
       await reserve('2026-12-12T10:00:00.000Z');
-      // Started half an hour ago: it runs to its end.
       await reserve('2026-12-10T12:00:00.000Z');
       await reserve('2026-12-09T10:00:00.000Z');
       await reserve('2026-12-13T10:00:00.000Z', { userId: admin.id });

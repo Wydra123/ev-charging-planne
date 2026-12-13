@@ -25,7 +25,6 @@ describe('seedChargers (D-51)', () => {
     expect(rows.map(({ id: _id, codeSecret: _secret, ...charger }) => charger)).toEqual(
       [...SAMPLE_CHARGERS].sort((a, b) => a.code.localeCompare(b.code)),
     );
-    // Each charger gets its own key for the check-in code from the database (D-197).
     expect(new Set(rows.map((row) => row.codeSecret)).size).toBe(SAMPLE_CHARGERS.length);
   });
 

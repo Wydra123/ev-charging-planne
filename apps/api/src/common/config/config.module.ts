@@ -8,10 +8,6 @@ import {
   parseEnv,
 } from './app-config';
 
-/**
- * Reads `process.env` for the HTTP app; everything else injects {@link APP_CONFIG} or
- * {@link DATABASE_CONFIG}. The CLI has its own `CliConfigModule`.
- */
 @Global()
 @Module({
   providers: [

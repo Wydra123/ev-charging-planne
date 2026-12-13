@@ -7,7 +7,6 @@ import { Button } from '@/shared/ui/button';
 
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } as const;
 
-/** The API serves its last forecast while Carbon Intensity API is down (D-16); say how old it is. */
 export function StaleNote({ generatedAt }: { generatedAt: string }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -27,10 +26,6 @@ export function StaleNote({ generatedAt }: { generatedAt: string }) {
   );
 }
 
-/**
- * Not in the design: a card in the pages' style saying why the forecast is missing, with a new try.
- * An outage of Carbon Intensity API has its own words; a lost connection is the banner's (D-163).
- */
 export function ForecastError({
   error,
   retrying,
@@ -53,7 +48,6 @@ export function ForecastError({
           {upstream ? t('energy.error.upstream') : t('energy.error.generic')}
         </p>
       </div>
-      {/* aria-disabled, not disabled: a disabled button would drop the focus of whoever clicked. */}
       <Button
         variant="outline"
         size="sm"

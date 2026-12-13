@@ -28,7 +28,6 @@ describe('verifyPassword', () => {
     expect(await verifyPassword('', stored)).toBe(false);
   });
 
-  // The parameters travel with the hash, so raising the cost later keeps old passwords working.
   it('verifies a hash made with other parameters and key length', async () => {
     const salt = Buffer.from('fixed-salt-16byt');
     const key = scryptSync(PASSWORD, salt, 32, { N: 1024, r: 8, p: 1 });

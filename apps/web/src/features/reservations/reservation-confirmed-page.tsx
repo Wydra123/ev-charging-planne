@@ -26,11 +26,6 @@ import { useChargers } from './use-chargers';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * `/reservations/:id/confirmed` according to the design `Ladowanie` (D-196): where „Zarezerwuj i
- * podłącz” leads. The reservation comes from the account's list, which the booking has just
- * updated, so the screen opens at once and also works when its address is opened again later.
- */
 export function ReservationConfirmedPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('confirmed.title'));
@@ -44,14 +39,12 @@ function Confirmed({ reservation }: { reservation: Reservation }) {
   const format = useFormat();
   const now = useNow();
   const reducedMotion = useReducedMotion();
-  // Only for the power after the charger's name; the screen works without it.
   const chargers = useChargers();
   const slots = useEnergySlots();
 
   const state = confirmedState(reservation, now);
   const active = state.kind === 'upcoming' || state.kind === 'ongoing';
   const playing = active && !reducedMotion;
-  // A cancelled or missed reservation never got plugged in.
   const missed = state.kind === 'cancelled' || state.kind === 'noShow';
   const phase = usePlugInPhase(playing, missed ? 0 : PLUGGED_IN);
 
@@ -62,7 +55,6 @@ function Confirmed({ reservation }: { reservation: Reservation }) {
 
   const finalStatus = {
     upcoming: t('confirmed.status.upcoming', {
-      // Within a day the hour is enough, as in the design; further ahead the day comes too.
       when:
         Date.parse(reservation.start) - now < DAY_MS
           ? t('confirmed.status.at', { time: term.from })
@@ -88,7 +80,6 @@ function Confirmed({ reservation }: { reservation: Reservation }) {
       : undefined;
   const atOnce = slots.data && chargeNow(slots.data.slots, hours, now);
   const gain = share != null && atOnce ? share - atOnce.cleanShare : undefined;
-  // The badge comes in once the car is connected, as in the design.
   const badgeShown = phase >= 2 || !playing;
 
   const saveIcs = () => {
@@ -201,7 +192,6 @@ function Confirmed({ reservation }: { reservation: Reservation }) {
   );
 }
 
-/** „Start za 13 h 20 min”, or until when charging lasts; nothing once it is over. */
 function When({ state, until }: { state: ConfirmedState; until: string }) {
   const { t } = useTranslation();
   if (state.kind === 'ongoing') {

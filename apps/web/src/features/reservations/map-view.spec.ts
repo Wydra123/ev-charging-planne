@@ -13,12 +13,10 @@ import {
   zoomTo,
 } from './map-view';
 
-/** The test chargers as map items, by code. */
 const ITEMS = CHARGERS.map((charger) => ({ id: charger.code, point: project(charger) }));
 
 describe('project', () => {
   it('places London and Edinburgh where the design drew them', () => {
-    // The design's pins: King's Cross at 76.02 %, 83.86 %; Leith at 44.62 %, 33.68 %.
     const london = project({ lat: 51.5309, lng: -0.1233 });
     const edinburgh = project({ lat: 55.9758, lng: -3.17 });
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { bookableDays, endOf, startSlots, ukDate } from './start-slots';
 
-/** Wednesday 9 December 2026, 13:40 UK time (GMT): the design's moment. */
 const NOW = Date.parse('2026-12-09T13:40:00Z');
 
 describe('startSlots', () => {
@@ -86,7 +85,6 @@ describe('bookableDays', () => {
   });
 
   it('ends on the day of the latest start, counted in UK time', () => {
-    // 30 days after 23:10 UTC on 1 June is 23:00 UTC on 1 July, already 2 July in the UK (BST).
     expect(bookableDays(Date.parse('2026-06-01T23:10:00Z'))).toEqual({
       first: '2026-06-02',
       last: '2026-07-02',

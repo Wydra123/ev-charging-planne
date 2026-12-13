@@ -29,11 +29,6 @@ const STATUS_STYLES: Record<ReservationState, string> = {
 
 const CELL = 'border-b border-line px-4 py-3.5 text-left align-middle';
 
-/**
- * The reservations of one tab as the design's table: term, charger, length, status with the
- * reminder and, on its day, the way to confirm arrival (D-149), the reminder's bell and the .ics
- * of a reservation still ahead, and the cancel button. Narrower screens scroll the table in its own box (the page never scrolls sideways).
- */
 export function ReservationTable({
   label,
   reservations,
@@ -45,19 +40,14 @@ export function ReservationTable({
   onSetReminder,
   reminderPendingId,
 }: {
-  /** The table's accessible name, after its tab. */
   label: string;
   reservations: Reservation[];
-  /** The charger's power, when the list of chargers knows it; the reservation does not carry it. */
   powerOf: (chargerId: string) => number | undefined;
   now: number;
   onCancel: (reservation: Reservation) => void;
-  /** Saves the reservation as an .ics file. */
   onSaveIcs: (reservation: Reservation) => void;
-  /** The signed-in account: its reminder lead and whether reminders are on (D-193). */
   me: Me;
   onSetReminder: (reservation: Reservation, remind: boolean) => void;
-  /** The reservation whose reminder is being changed, if any. */
   reminderPendingId: string | undefined;
 }) {
   const { t } = useTranslation();
@@ -219,7 +209,6 @@ export function ReservationTable({
 
 type Translate = TFunction;
 
-/** „dziś 18:00”, or „pt., 11.12, 06:00” on another day; UK time, like the rest of the table. */
 function whenText(instant: Date | string, now: number, format: Format, t: Translate): string {
   const time = format.dateTime(instant, {
     hour: '2-digit',
@@ -238,7 +227,6 @@ function whenText(instant: Date | string, now: number, format: Format, t: Transl
   return t('reservations.reminder.day', { day, time });
 }
 
-/** The line under the status (design `Moje`), or nothing for a row without a reminder to tell. */
 function reminderLine(
   reminder: ReminderStatus,
   now: number,
@@ -259,7 +247,6 @@ function reminderLine(
   }
 }
 
-/** The bell of a row: turns the reservation's reminder on or off (D-193). */
 function ReminderBell({
   on,
   when,
@@ -267,7 +254,6 @@ function ReminderBell({
   onPress,
 }: {
   on: boolean;
-  /** When the reminder is, or would be, due. */
   when: string;
   pending: boolean;
   onPress: () => void;
@@ -277,7 +263,6 @@ function ReminderBell({
     ? t('reservations.reminder.turnOff', { when })
     : t('reservations.reminder.turnOn', { when });
   return (
-    // aria-disabled while saving: the focus stays on the bell that was pressed.
     <button
       type="button"
       aria-pressed={on}

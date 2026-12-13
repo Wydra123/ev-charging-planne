@@ -44,7 +44,6 @@ function dayTab(name: 'Dziś' | 'Jutro' | 'Pojutrze'): HTMLElement {
   return screen.getByRole('tab', { name: new RegExp(`^${name}`) });
 }
 
-/** The panel of the chosen day; the others are hidden from screen readers and the keyboard. */
 function shownPanel(): HTMLElement {
   return screen.getByRole('tabpanel');
 }
@@ -65,7 +64,6 @@ function sharesTable(): HTMLElement {
   return screen.getByRole('table', { name: 'Średni udział źródeł (%)' });
 }
 
-/** The values of a table row, e.g. the shares of wind on the three days. */
 function rowValues(name: RegExp): (string | null)[] {
   return within(within(sharesTable()).getByRole('row', { name }))
     .getAllByRole('cell')
@@ -73,8 +71,6 @@ function rowValues(name: RegExp): (string | null)[] {
 }
 
 describe('MixPage', () => {
-  // The moment the forecast of the design was fetched: 13:40 UK time on its first day. Only the
-  // date is fake, so timers of user-event and MSW keep running.
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(MIX.generatedAt);
@@ -378,7 +374,6 @@ describe('MixPage', () => {
 
   it('switches the day with a swipe, but not with a small slip of the finger', async () => {
     await renderMix();
-    // The track around the panels takes the swipe, as in the design.
     const track = shownPanel().parentElement?.parentElement as HTMLElement;
 
     fireEvent.pointerDown(track, { clientX: 300 });

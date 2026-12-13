@@ -1,4 +1,3 @@
-# Local development database. Credentials match apps/api/.env.example.
 services:
   db:
     image: postgres:17-alpine

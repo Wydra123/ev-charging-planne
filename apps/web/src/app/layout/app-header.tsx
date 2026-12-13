@@ -21,12 +21,9 @@ export function AppHeader() {
   const menuId = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
 
-  // The menu remembers the page it was opened on, so any change of page closes it: a link in the
-  // menu, but also the browser's back and forward buttons.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const menuOpen = menuOpenOn === pathname;
   const closeMenu = () => setMenuOpenOn(null);
-  // The menu ends with the account, or with signing in for a guest; nothing until it is known.
   const accountItem =
     me === null ? { ...SIGN_IN_NAV, to: loginPath(`${pathname}${search}`) } : me && ACCOUNT_NAV;
 
@@ -97,8 +94,6 @@ export function AppHeader() {
         </div>
       </div>
 
-      {/* Always in the DOM, so aria-controls points at something; hidden on wide screens too, in
-          case the window grows while the menu is open. */}
       <div
         id={menuId}
         hidden={!menuOpen}
@@ -126,7 +121,6 @@ function MenuLink({ item, onClick }: { item: NavItem; onClick: () => void }) {
     <NavLink
       to={item.to}
       end={item.end}
-      // Also closes the menu when the link is the page already open.
       onClick={onClick}
       className={({ isActive }) =>
         cn(

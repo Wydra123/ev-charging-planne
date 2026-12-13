@@ -8,20 +8,13 @@ import { z } from 'zod';
 import { CLI_CONFIG_PATH } from './cli-config';
 import { InvalidCliConfigError } from './invalid-cli-config.error';
 
-// Unknown keys are dropped, so the `clientId` of older versions disappears on the next write
-// (D-155) instead of making the file invalid.
 const ConfigFileSchema = z.object({ sessionToken: z.string().min(1).optional() });
 type ConfigFile = z.infer<typeof ConfigFileSchema>;
 
-/**
- * The token of the CLI's session (D-145), kept in the CLI config file. The file is written with
- * mode 0600, because the token signs in as its user.
- */
 @Injectable()
 export class CliSessionStore {
   constructor(@Inject(CLI_CONFIG_PATH) readonly path: string) {}
 
-  /** The saved token, or `undefined` when not signed in (also when there is no file yet). */
   async read(): Promise<string | undefined> {
     return (await this.load()).sessionToken;
   }
@@ -35,7 +28,6 @@ export class CliSessionStore {
     await this.write(rest);
   }
 
-  /** The file's contents; an empty config when there is no file yet. */
   private async load(): Promise<ConfigFile> {
     const text = await readFile(this.path, 'utf8').catch((error: unknown) => {
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
@@ -46,7 +38,6 @@ export class CliSessionStore {
     return text === undefined ? {} : this.parse(text);
   }
 
-  /** @throws InvalidCliConfigError for a broken file, which is left as it is (D-140). */
   private parse(text: string): ConfigFile {
     let json: unknown;
     try {
@@ -61,7 +52,6 @@ export class CliSessionStore {
     return config.data;
   }
 
-  /** Writes a temporary file and renames it over the config, so a crash never leaves half a file. */
   private async write(config: ConfigFile): Promise<void> {
     await mkdir(dirname(this.path), { recursive: true });
     const temporary = `${this.path}.${randomUUID()}.tmp`;

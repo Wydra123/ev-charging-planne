@@ -7,7 +7,6 @@ import { chargers, reservations, sessions, users } from '../src/database/schema'
 import { seedChargers } from '../src/database/seed/seed-chargers';
 import { connectTestDatabase, resetDatabase } from './db/test-database';
 
-/** Name of the constraint a failed query broke; Drizzle keeps the `pg` error in `cause`. */
 async function violatedConstraint(query: Promise<unknown>): Promise<string | undefined> {
   try {
     await query;
@@ -62,7 +61,6 @@ describe('users and sessions tables (D-143, D-151)', () => {
   });
 
   it('accepts only the reminder leads of the account, or none', async () => {
-    // Past the types on purpose: the database must refuse it on its own, e.g. for manual SQL.
     const notALead = 45 as RemindLead;
     expect(await violatedConstraint(insertUser({ remindLeadMin: notALead }))).toBe(
       'users_remind_lead_min_valid',
@@ -77,7 +75,6 @@ describe('users and sessions tables (D-143, D-151)', () => {
     expect(await violatedConstraint(insertUser({ firstName: 'Other' }))).toBe('users_email_unique');
   });
 
-  // Together with UNIQUE this makes the e-mail unique regardless of case, even for manual SQL.
   it('rejects an e-mail that is not lowercase', async () => {
     expect(await violatedConstraint(insertUser({ email: 'Kasia@example.com' }))).toBe(
       'users_email_lowercase',
@@ -89,7 +86,6 @@ describe('users and sessions tables (D-143, D-151)', () => {
     ['theme', { theme: 'neon' }, 'users_theme_valid'],
     ['colour mode', { colorMode: 'sepia' }, 'users_color_mode_valid'],
   ] as const)('rejects an unknown %s', async (_field, values, constraint) => {
-    // The values are outside the TypeScript types on purpose: the database must refuse them too.
     expect(
       await violatedConstraint(insertUser(values as unknown as Partial<typeof users.$inferInsert>)),
     ).toBe(constraint);

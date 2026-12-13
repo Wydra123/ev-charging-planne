@@ -9,20 +9,13 @@ import { type IntradayBar, intradayChart, type ShareScale } from './intraday-bar
 
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } as const;
 
-/** Each bar starts to rise this long after the one before it, as in the design. */
 const RISE_STEP_MS = 10;
 
-/**
- * „W ciągu dnia”: a bar per half-hour of the UK day, taller and greener the cleaner it is, the
- * cleanest one in ink, half-hours without a forecast hatched and a „teraz” line on today. Plain
- * boxes rather than a chart library, like the donut (D-165).
- */
 export function IntradayChart({ day, scale }: { day: DayMix; scale: ShareScale }) {
   const { t } = useTranslation();
   const format = useFormat();
   const chart = intradayChart(day, scale, useNow());
 
-  // A day without data has no chart; the panel says why instead.
   if (chart.best === null) {
     return null;
   }
@@ -82,7 +75,6 @@ export function IntradayChart({ day, scale }: { day: DayMix; scale: ShareScale }
             key={label}
             className={cn(
               'absolute top-0',
-              // The first and the last label stay inside the chart's edges, the others centre.
               position === 0 ? '' : position === 1 ? '-translate-x-full' : '-translate-x-1/2',
             )}
             style={{ left: `${position * 100}%` }}
@@ -117,7 +109,6 @@ function Bar({ bar, index }: { bar: IntradayBar; index: number }) {
       style={{
         ...rise,
         height: `${bar.height * 100}%`,
-        // The design's heat scale; both ends change with dark mode, not with the theme.
         backgroundColor: bar.best
           ? undefined
           : `color-mix(in srgb, var(--heat-hi) ${Math.round(bar.intensity * 100)}%, var(--heat-lo))`,

@@ -9,10 +9,6 @@ import { donutGradient, turbineSeconds } from './mix-shares';
 
 const BLADE = 'M0 0 L-2.4 -25 Q0 -29 2.4 -25 Z';
 
-/**
- * The day's mix as a ring of fuels with a wind turbine inside, turning faster the windier the day.
- * A CSS gradient rather than a chart library: one static ring needs no axes or tooltips.
- */
 export function MixDonut({ day }: { day: DayMix }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -56,7 +52,6 @@ export function MixDonut({ day }: { day: DayMix }) {
             )}
             style={{ animationDuration: `${turbineSeconds(wind)}s` }}
           >
-            {/* Keeps the blades' box square, so they turn around the hub. */}
             <circle r="29" fill="none" />
             <path d={BLADE} />
             <path d={BLADE} transform="rotate(120)" />

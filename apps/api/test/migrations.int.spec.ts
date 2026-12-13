@@ -8,7 +8,6 @@ import { runMigrations } from '../src/database/run-migrations';
 import { MIGRATIONS_FOLDER } from './db/migrations-folder';
 
 describe('runMigrations (run by the api container on start)', () => {
-  // A database of its own: the shared one is already migrated by the global setup.
   const name = `migrate_${randomBytes(4).toString('hex')}`;
   const admin = new Pool({ connectionString: inject('databaseUrl') });
   const url = new URL(inject('databaseUrl'));

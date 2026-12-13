@@ -9,10 +9,8 @@ const [TODAY, TOMORROW, DAY_AFTER] = MIX.days as [DayMix, DayMix, DayMix];
 const SCALE = shareScale(MIX.days);
 const HALF_HOUR_MS = 30 * 60 * 1000;
 const MIN_HEIGHT = 10 / 104;
-// The moment of the design: 13:40 in the UK (GMT) on the first day of the fixture.
 const DESIGN_NOW = new Date('2026-12-09T13:40:00Z');
 
-/** A day of `slotsExpected` half-hours starting at `start`, with data where `shares` has a value. */
 function syntheticDay(
   date: string,
   start: string,
@@ -152,7 +150,6 @@ describe('intradayChart', () => {
     it('is left out on other days', () => {
       expect(intradayChart(TOMORROW, SCALE, DESIGN_NOW).now).toBeNull();
       expect(intradayChart(TODAY, SCALE, new Date('2026-12-08T23:59:00Z')).now).toBeNull();
-      // Midnight ending the day belongs to the next one.
       expect(intradayChart(TODAY, SCALE, new Date('2026-12-10T00:00:00Z')).now).toBeNull();
     });
   });
@@ -169,7 +166,6 @@ describe('intradayChart', () => {
     });
 
     it('follows UK hours on the day the clocks go forward (46 half-hours)', () => {
-      // 06:00 BST is 05:00 UTC, the 11th half-hour after midnight GMT.
       const day = syntheticDay('2027-03-28', '2027-03-28T00:00:00Z', 46, { 10: 70 });
 
       const chart = intradayChart(day, SCALE, DESIGN_NOW);
@@ -186,7 +182,6 @@ describe('intradayChart', () => {
     });
 
     it('follows UK hours on the day the clocks go back (50 half-hours)', () => {
-      // The day starts at midnight BST, 23:00 UTC the day before; 06:00 GMT is 7 hours later.
       const day = syntheticDay('2026-10-25', '2026-10-24T23:00:00Z', 50, { 0: 70 });
 
       const chart = intradayChart(day, SCALE, DESIGN_NOW);

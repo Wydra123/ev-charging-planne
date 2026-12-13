@@ -7,10 +7,8 @@ import { KASIA, signedInAs } from '@/test/accounts';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
-/** Kasia with an account of her own: the demo account's details are read-only (D-146). */
 const OWN: Me = { ...KASIA, isDemo: false };
 
-/** Answers `PATCH /api/me` like the API (D-156), or with `answer`; keeps the bodies. */
 function serveUpdates(account: Me, answer?: () => Response): unknown[] {
   const bodies: unknown[] = [];
   server.use(
@@ -172,7 +170,6 @@ describe('AccountPage', () => {
   });
 
   describe('notifications (D-193)', () => {
-    /** Answers `PATCH /api/me/notifications` like the API, or with `answer`; keeps the bodies. */
     function serveNotifications(account: Me, answer?: () => Response): unknown[] {
       const bodies: unknown[] = [];
       server.use(

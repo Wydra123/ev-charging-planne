@@ -5,19 +5,9 @@ const HALF_HOUR_MS = 30 * 60 * 1000;
 export interface ChargeNow {
   start: string;
   end: string;
-  /** Average clean share of the window's half-hours, in percent. */
   cleanShare: number;
 }
 
-/**
- * „Ładowanie od razu” (D-185): `hours` of charging from the forecast's first whole half-hour, the
- * earliest window the API could pick (D-14), to set against the cleanest one. Shares are averaged
- * in whole tenths, as the API averages a window (D-15).
- *
- * @param slots the half-hours of `GET /api/energy/slots`, in time order.
- * @returns `null` when the forecast does not start within half an hour of `now` or has a gap in
- *   the window.
- */
 export function chargeNow(
   slots: readonly CleanShareSlot[],
   hours: number,

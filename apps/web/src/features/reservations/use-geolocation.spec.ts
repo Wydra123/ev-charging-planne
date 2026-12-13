@@ -6,7 +6,6 @@ import { useGeolocation } from './use-geolocation';
 type Success = (position: { coords: { latitude: number; longitude: number } }) => void;
 type Failure = (error: { code: number }) => void;
 
-/** Stands in for the browser's geolocation; the test answers the requests it keeps. */
 function fakeGeolocation() {
   const requests: { success: Success; failure: Failure }[] = [];
   const getCurrentPosition = vi.fn(
@@ -53,7 +52,6 @@ describe('useGeolocation', () => {
       position: { lat: 52.4862, lng: -1.8904 },
       inUk: true,
     });
-    // A coarse, recent fix is enough.
     expect(geolocation.getCurrentPosition.mock.calls[0]?.[2]).toMatchObject({
       enableHighAccuracy: false,
     });

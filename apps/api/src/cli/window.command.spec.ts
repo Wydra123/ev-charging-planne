@@ -11,7 +11,6 @@ describe('ev window', () => {
     expect(output.stdout).toContain('Cleanest 3-hour window: ');
     expect(output.stdout).toContain('2026-12-10 03:00–06:00 UTC');
     expect(output.stdout).toContain('79.2 %');
-    // 48 hourly bars from 14:00 on 9 Dec to 14:00 on 11 Dec.
     expect(output.stdout).toContain('2026-12-09 14:00 UTC → 2026-12-11 14:00 UTC');
     expect(output.stdout).toMatch(/[▁▂▃▄▅▆▇█]/);
     expect(output.stderr).toBe('');

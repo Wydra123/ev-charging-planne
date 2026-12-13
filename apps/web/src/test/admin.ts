@@ -5,7 +5,6 @@ import { KASIA } from './accounts';
 import { CHARGERS } from './chargers';
 import { apiUrl, server } from './msw-server';
 
-/** The admin of the design (design `Admin`). */
 export const ANNA: Me = {
   ...KASIA,
   id: '2d7f3a10-4b5c-4e6f-8a9b-0c1d2e3f4a5b',
@@ -16,7 +15,6 @@ export const ANNA: Me = {
   isDemo: false,
 };
 
-/** 24 hours of traffic ending at 13:00 UTC on 9 Dec, the last hour still going. */
 function hours(): AdminOverview['traffic']['hours'] {
   return Array.from({ length: 24 }, (_, index) => ({
     hour: new Date(Date.UTC(2026, 11, 8, 14 + index)).toISOString(),
@@ -26,7 +24,6 @@ function hours(): AdminOverview['traffic']['hours'] {
   }));
 }
 
-/** The overview of the design at 13:41 UTC on 9 Dec. */
 export const OVERVIEW: AdminOverview = {
   generatedAt: '2026-12-09T13:41:07.000Z',
   traffic: { hours: hours(), requests: 18432, clientErrors: 60, serverErrors: 14, averageMs: 21 },
@@ -41,7 +38,6 @@ export const OVERVIEW: AdminOverview = {
   },
 };
 
-/** The log of the design at 13:41 UTC on 9 Dec, newest first. */
 export const ACTIVITY: ActivityEntry[] = [
   {
     at: '2026-12-09T13:41:06.000Z',
@@ -101,10 +97,6 @@ export const ACTIVITY: ActivityEntry[] = [
   },
 ];
 
-/**
- * Serves `GET /api/admin/activity` from `entries`, filtered by the `source` asked for, and returns
- * the sources asked for, in order (`'all'` for no source).
- */
 export function serveActivity(entries: ActivityEntry[] = ACTIVITY): string[] {
   const asked: string[] = [];
   server.use(
@@ -158,7 +150,6 @@ function reservation(
   };
 }
 
-/** The reservations of the design at 13:41 UTC on 9 Dec, the latest start first as the API sends them. */
 export const RESERVATIONS: AdminReservation[] = [
   reservation('3f9a2c7e-0000-4000-8000-000000000001', 'ola', 'LDN-01', ['11T07:00', '11T09:00']),
   reservation('b41d8e02-0000-4000-8000-000000000002', 'tomek', 'EDI-01', ['10T12:00', '10T15:00']),
@@ -187,7 +178,6 @@ export const RESERVATIONS: AdminReservation[] = [
   }),
 ];
 
-/** Serves `GET /api/admin/reservations` with `reservations`. */
 export function serveReservations(reservations: AdminReservation[] = RESERVATIONS) {
   server.use(http.get(apiUrl('/api/admin/reservations'), () => HttpResponse.json(reservations)));
 }
@@ -209,7 +199,6 @@ function account(
   };
 }
 
-/** The accounts of the design at 13:41 UTC on 9 Dec, the newest first as the API sends them. */
 export const USERS: AdminUser[] = [
   account('kasia', {
     isDemo: true,
@@ -258,7 +247,6 @@ export const USERS: AdminUser[] = [
   },
 ];
 
-/** Serves `GET /api/admin/users` with `users`. */
 export function serveUsers(users: AdminUser[] = USERS) {
   server.use(http.get(apiUrl('/api/admin/users'), () => HttpResponse.json(users)));
 }

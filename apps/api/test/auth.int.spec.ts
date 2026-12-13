@@ -19,7 +19,6 @@ import { testClockModule } from './test-clock';
 const NOW = '2027-01-10T08:00:00.000Z';
 const KASIA = { firstName: 'Kasia', email: 'kasia@example.com', password: 'Charge#2026' };
 
-/** `name=value` of the session cookie a response sets, for the next request's `Cookie` header. */
 function sessionCookieOf(response: Response): string {
   const header = response.headers['set-cookie'] as unknown as string[] | undefined;
   const cookie = header?.find((value) => value.startsWith('ev_session='));

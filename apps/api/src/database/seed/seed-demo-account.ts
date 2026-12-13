@@ -12,17 +12,10 @@ import { demoReservations } from './demo-reservations';
 
 export interface DemoSeedResult {
   reservations: number;
-  /** Reservations left out because someone else had reserved the charger at that time. */
   skipped: number;
 }
 
-/**
- * Creates the demo account, or resets it by e-mail, and replaces its reservations with fresh ones
- * around `now` (D-146). Running it again restores what visitors cancelled or changed. Expects the
- * sample chargers to be there (`seedChargers`).
- */
 export async function seedDemoAccount(db: Database, now: Date): Promise<DemoSeedResult> {
-  // A password nobody knows: the account is entered only through `POST /api/auth/demo`.
   const passwordHash = await hashPassword(randomUUID());
   const account = {
     ...DEMO_ACCOUNT,
@@ -41,7 +34,6 @@ export async function seedDemoAccount(db: Database, now: Date): Promise<DemoSeed
     throw new Error('INSERT … RETURNING returned no row.');
   }
 
-  // Deleted, not cancelled: the demo's history is sample data, not worth keeping.
   await db.delete(reservations).where(eq(reservations.userId, user.id));
 
   const chargerIds = new Map(
@@ -51,7 +43,6 @@ export async function seedDemoAccount(db: Database, now: Date): Promise<DemoSeed
     ]),
   );
   const result: DemoSeedResult = { reservations: 0, skipped: 0 };
-  // One by one, so a time taken by a real reservation skips only that one (D-157).
   for (const reservation of demoReservations(now)) {
     const chargerId = chargerIds.get(reservation.chargerCode);
     if (!chargerId) {

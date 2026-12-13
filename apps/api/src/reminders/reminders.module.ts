@@ -12,9 +12,7 @@ import { RemindersRepository } from './reminders.repository';
 import { RemindersService } from './reminders.service';
 import { REMINDERS_CONFIG, type RemindersConfig } from './reminders.tokens';
 
-/** Reminder e-mails before reservations (D-190, D-192). */
 @Module({
-  // Energy for the clean share of the reservation's time in the e-mail; auth for the settings.
   imports: [MailModule, EnergyModule, AuthCoreModule, ActivityModule],
   controllers: [RemindersController, NotificationsController],
   providers: [
@@ -23,7 +21,6 @@ import { REMINDERS_CONFIG, type RemindersConfig } from './reminders.tokens';
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig): RemindersConfig => ({
         cronSecret: config.CRON_SECRET,
-        // The web app is the first allowed origin unless set apart.
         appUrl: config.APP_URL ?? config.CORS_ORIGIN[0] ?? '',
       }),
     },
@@ -31,7 +28,6 @@ import { REMINDERS_CONFIG, type RemindersConfig } from './reminders.tokens';
     RemindersService,
     CronSecretGuard,
   ],
-  // The no-show job is guarded by the same secret (D-198).
   exports: [CronSecretGuard, REMINDERS_CONFIG],
 })
 export class RemindersModule {}

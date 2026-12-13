@@ -11,7 +11,6 @@ import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 import { restoreDeviceZone, visitorIn } from '@/test/time-zone';
 
-/** Wednesday 9 December 2026, 13:40 UK time: the design's moment. */
 const NOW = new Date('2026-12-09T13:40:00Z');
 
 function chargerByCode(code: string) {
@@ -44,10 +43,6 @@ function reservationOf(body: { chargerId: string; start: string; hours: number }
   };
 }
 
-/**
- * Answers `POST /api/reservations` and keeps the bodies it got; `GET` lists what was made, for the
- * confirmation the form leads to.
- */
 function serveReservations(answer?: () => Response): unknown[] {
   const bodies: unknown[] = [];
   const made: Reservation[] = [];
@@ -70,10 +65,8 @@ function serveReservations(answer?: () => Response): unknown[] {
 
 const submitButton = () => screen.getByRole('button', { name: /^Zarezerwuj/ });
 
-/** What the confirmation after booking says first. */
 const confirmation = () => screen.findByRole('heading', { name: 'Ładowarka czeka na Ciebie' });
 
-/** Answers `GET /api/chargers/:id/bookings` with what `bookings()` gives now; keeps the URLs. */
 function serveBookings(bookings: () => Booking[]): URL[] {
   const requests: URL[] = [];
   server.use(
@@ -85,7 +78,6 @@ function serveBookings(bookings: () => Booking[]): URL[] {
   return requests;
 }
 
-/** The block of the calendar that shows `time`, e.g. „15:00–17:00”. */
 function block(time: string): HTMLElement {
   const label = screen.getByText(time);
   if (!label.parentElement) {
@@ -105,7 +97,6 @@ function startSelect(): HTMLSelectElement {
   return screen.getByRole('combobox', { name: 'Godzina rozpoczęcia (czas UK)' });
 }
 
-/** Bristol, Thursday 10 December, 3 h from 03:00 UK time, unless told otherwise. */
 async function fillIn(
   user: UserEvent,
   { charger = /Temple Meads/, day = 'czwartek, 10 grudnia', hours = '3 h', start = '03:00' } = {},
@@ -174,7 +165,6 @@ describe('NewReservationPage', () => {
     expect(screen.getByText('styczeń 2027')).toBeVisible();
     expect(screen.getByRole('button', { name: 'piątek, 8 stycznia' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'sobota, 9 stycznia' })).toBeDisabled();
-    // The arrow keeps the focus that pressed it, though there is no month further.
     expect(screen.getByRole('button', { name: 'Następny miesiąc' })).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Następny miesiąc' })).toHaveAttribute(
       'aria-disabled',
@@ -273,7 +263,6 @@ describe('NewReservationPage', () => {
     expect(alert).toHaveTextContent(
       'BRS-01 ma już rezerwację czw., 10.12, 04:00–06:00 czasu UK. Wybierz inną godzinę albo inną ładowarkę.',
     );
-    // The car stays away from the charger until another term is picked.
     expect(screen.getByText('Ten termin nie jest dostępny')).toBeVisible();
     expect(submitButton()).toHaveAccessibleName('Zarezerwuj');
 
@@ -449,7 +438,6 @@ describe('availability calendar', () => {
     expect(block('09:00–11:00')).toHaveTextContent('Twoja');
     expect(screen.getByRole('button', { name: thursday('15:00') })).toBeDisabled();
     expect(requests[0]?.pathname).toBe(`/api/chargers/${BRISTOL.id}/bookings`);
-    // The week of the calendar, and the month of the day picker's dots.
     expect(requests.map((request) => Object.fromEntries(request.searchParams))).toEqual(
       expect.arrayContaining([
         { from: '2026-12-07T00:00:00.000Z', to: '2026-12-14T00:00:00.000Z' },
@@ -558,7 +546,6 @@ describe('day picker', () => {
       name: 'czwartek, 10 grudnia, są rezerwacje',
     });
     expect(dot(thursday)).toHaveClass('bg-muted-foreground');
-    // Over midnight: both days.
     expect(
       dot(picker().getByRole('button', { name: 'piątek, 11 grudnia, są rezerwacje' })),
     ).toHaveClass('bg-clean');
@@ -631,7 +618,6 @@ describe('free hours on a phone', () => {
     ]);
     const { user } = await renderForm();
 
-    // The dot comes with the month's bookings.
     await user.click(screen.getByRole('radio', { name: /Temple Meads/ }));
     await screen.findByRole('button', { name: 'czwartek, 10 grudnia, są rezerwacje' });
     await fillIn(user, { day: 'czwartek, 10 grudnia, są rezerwacje' });
@@ -658,7 +644,6 @@ describe('free hours on a phone', () => {
     const bar = await card().findByRole('img', {
       name: 'Zajętość BRS-01, środa, 9 grudnia: brak rezerwacji',
     });
-    // 13:40 of 24 h.
     expect((bar.firstElementChild as HTMLElement).style.width).toBe('56.9444%');
   });
 });
@@ -675,7 +660,6 @@ describe('cleanest free window', () => {
     restoreDeviceZone();
   });
 
-  /** Answers `GET /api/chargers/:id/best-window` with what `answer()` gives now; keeps the URLs. */
   function serveFreeWindow(answer: () => BestWindowResponse | undefined): URL[] {
     const requests: URL[] = [];
     server.use(
@@ -781,7 +765,6 @@ describe('nearest charger', () => {
     Reflect.deleteProperty(navigator, 'geolocation');
   });
 
-  /** The browser answers the next request for the location with `answer`, a moment later. */
   function locationAnswers(
     answer: { latitude: number; longitude: number } | { code: number },
   ): void {

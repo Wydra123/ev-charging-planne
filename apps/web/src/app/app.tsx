@@ -9,7 +9,6 @@ const router = createBrowserRouter(routes);
 export function App() {
   return (
     <>
-      {/* Outside the routes, so every page is themed, /login included. */}
       <ThemeSync />
       <RouterProvider router={router} />
     </>

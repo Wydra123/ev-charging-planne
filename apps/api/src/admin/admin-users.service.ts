@@ -8,7 +8,6 @@ import { adminEmail } from './admin-email';
 import { AdminNotBlockableError, EmailNotSentError, UserNotFoundError } from './admin-users.errors';
 import { type AdminUserRow, AdminUsersRepository } from './admin-users.repository';
 
-/** The accounts of the admin panel (D-208). */
 @Injectable()
 export class AdminUsersService {
   private readonly logger = new Logger(AdminUsersService.name);
@@ -20,20 +19,11 @@ export class AdminUsersService {
     private readonly clock: Clock,
   ) {}
 
-  /** Every account with its reservation history, the newest first. */
   async list(): Promise<AdminUser[]> {
     const rows = await this.repository.findAll();
     return rows.map(toAdminUser);
   }
 
-  /**
-   * Blocks the account until an admin unblocks it (D-209): it is signed out at once and cannot sign
-   * in (D-221), and its reservations that have not started are cancelled, without e-mails (D-222).
-   * A started one runs to its end. Blocking a blocked account keeps the first time.
-   *
-   * @throws UserNotFoundError when no account has this id.
-   * @throws AdminNotBlockableError for an admin, the caller included.
-   */
   async block(admin: Me, id: string): Promise<AdminUser> {
     const user = await this.find(id);
     if (user.role === 'ADMIN') {
@@ -49,11 +39,6 @@ export class AdminUsersService {
     return toAdminUser(await this.find(id));
   }
 
-  /**
-   * Lifts every block of the account: the admin's and the one after no-shows (D-209).
-   *
-   * @throws UserNotFoundError when no account has this id.
-   */
   async unblock(admin: Me, id: string): Promise<AdminUser> {
     const user = await this.find(id);
     await this.repository.unblock(id);
@@ -66,12 +51,6 @@ export class AdminUsersService {
     return toAdminUser(await this.find(id));
   }
 
-  /**
-   * Sends the user an e-mail the admin wrote (D-210), logged with its subject either way.
-   *
-   * @throws UserNotFoundError when no account has this id.
-   * @throws EmailNotSentError when the mail service did not take it.
-   */
   async email(admin: Me, id: string, message: AdminEmailRequest): Promise<void> {
     const user = await this.find(id);
     let sent = true;
@@ -105,7 +84,6 @@ export class AdminUsersService {
 }
 
 function toAdminUser(row: AdminUserRow): AdminUser {
-  // Sessions end at sign-out, so the latest sign-in is known only while it lasts.
   const lastActive = [row.createdAt, row.lastReservationAt, row.lastSessionAt].reduce<Date>(
     (latest, at) => (at && at > latest ? at : latest),
     row.createdAt,

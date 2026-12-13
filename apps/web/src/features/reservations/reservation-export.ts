@@ -11,11 +11,9 @@ import { ukDate } from './start-slots';
 
 type Translate = TFunction;
 
-/** What the export needs to write a reservation in the interface's language. */
 export interface ExportContext {
   t: Translate;
   format: Format;
-  /** The charger's details, when the list of chargers knows them; a reservation has a summary. */
   chargerOf: (chargerId: string) => Charger | undefined;
 }
 
@@ -27,10 +25,6 @@ export interface ExportFile {
 
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: UK_TIME_ZONE } as const;
 
-/**
- * Reservations as an iCalendar file (D-184): one event each, in UTC, with the charger as the place.
- * The reservation's id makes the event's UID, so importing the file again updates the events.
- */
 export function reservationsIcs(
   reservations: readonly Reservation[],
   now: number,
@@ -51,10 +45,6 @@ export function reservationsIcs(
   };
 }
 
-/**
- * All the reservations as a CSV file (D-184), by start: the day and hours in UK time as the list
- * shows them, then the exact instants in UTC for other programs. Polish spreadsheets get `;`.
- */
 export function reservationsCsv(
   reservations: readonly Reservation[],
   now: number,

@@ -39,7 +39,6 @@ describe('admin reservations (D-206)', () => {
   let london: string;
   const http = () => request(app.getHttpServer());
 
-  /** A reservation of Kasia's at London, `hours` long from `start`. */
   async function reserve(
     start: string,
     values: Partial<typeof reservations.$inferInsert> = {},

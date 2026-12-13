@@ -12,7 +12,6 @@ async function bootstrap(): Promise<void> {
   const app = configureApp(await NestFactory.create(AppModule));
   const config = app.get<AppConfig>(APP_CONFIG);
 
-  // `credentials` lets the web app send the session cookie; only the listed origins may (D-143).
   app.enableCors({ origin: config.CORS_ORIGIN, credentials: true });
   app.enableShutdownHooks();
   setupOpenApi(app);
@@ -21,8 +20,6 @@ async function bootstrap(): Promise<void> {
   Logger.log(`API listening on http://localhost:${config.PORT}/api`, 'Bootstrap');
 }
 
-// Errors while building the module graph (e.g. invalid config) are logged by Nest itself;
-// this catches the rest, such as a port that is already in use.
 bootstrap().catch((error: unknown) => {
   Logger.error(
     error instanceof Error ? (error.stack ?? error.message) : String(error),

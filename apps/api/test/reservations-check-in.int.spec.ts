@@ -16,14 +16,11 @@ import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/tes
 import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { testClockModule } from './test-clock';
 
-/** Ten minutes before the start of Alice's reservation. */
 const NOW = '2027-01-10T18:50:00.000Z';
 const START = '2027-01-10T19:00:00.000Z';
 
-// King's Cross Rapid (LDN-01) in the seed, and a point 111 m north of it.
 const AT_CHARGER = { lat: 51.5354, lng: -0.1245 };
 const NEARBY = { lat: 51.5364, lng: -0.1245 };
-// About 2.3 km away, like the design's example.
 const FAR = { lat: 51.5154, lng: -0.1145 };
 
 describe('POST /api/reservations/:id/check-in (D-149)', () => {
@@ -140,7 +137,6 @@ describe('POST /api/reservations/:id/check-in (D-149)', () => {
     const blocked = await checkIn({ code: right }).expect(429);
 
     expect(errorOf(blocked.body).code).toBe('TOO_MANY_ATTEMPTS');
-    // The location still works.
     await checkIn({ location: AT_CHARGER }).expect(200);
   });
 

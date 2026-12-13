@@ -2,8 +2,6 @@ import { ErrorCode, MAX_CHARGING_HOURS, MIN_CHARGING_HOURS } from '@ev/shared';
 
 import { DomainError } from '../../common/errors/domain-error';
 
-// Broken booking rules (D-21). All map to 422: the request is well-formed, the time is not allowed.
-
 export class InvalidDurationError extends DomainError {
   readonly code = ErrorCode.INVALID_DURATION;
 

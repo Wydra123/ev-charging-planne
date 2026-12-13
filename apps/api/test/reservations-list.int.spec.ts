@@ -41,7 +41,6 @@ describe('GET /api/reservations', () => {
     const rows = await db.select({ id: chargers.id, code: chargers.code }).from(chargers);
     const idOf = (code: string) => rows.find((row) => row.code === code)?.id ?? '';
 
-    // Inserted directly (and out of order): past reservations cannot be made through the API.
     await db.insert(reservations).values([
       {
         chargerId: idOf('LDN-01'),
@@ -117,7 +116,6 @@ describe('GET /api/reservations', () => {
     async (_case, createdAts) => {
       await db.delete(reservations);
       const [charger] = await db.select({ id: chargers.id }).from(chargers).limit(1);
-      // Both cancelled, so the overlap constraint allows the same time twice.
       await db.insert(reservations).values(
         createdAts.map((createdAt) => ({
           chargerId: charger?.id ?? '',

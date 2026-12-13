@@ -29,7 +29,6 @@ describe('PATCH /api/me/notifications (D-193)', () => {
   const update = (body: object, cookie = alice.cookie) =>
     request(app.getHttpServer()).patch('/api/me/notifications').set('Cookie', cookie).send(body);
 
-  /** Alice's reservation of 1 h from `start` (ISO), with the given values. */
   async function insertReservation(
     start: string,
     values: Partial<typeof reservations.$inferInsert>,

@@ -40,7 +40,6 @@ describe('SessionCard', () => {
     expect(await screen.findByRole('heading', { level: 1, name: pl.mix.title })).toBeVisible();
     expect(router.state.location.pathname).toBe('/');
     expect(await screen.findByRole('link', { name: 'Zaloguj się' })).toBeVisible();
-    // The API's guard against forms of other sites wants JSON even without a body (D-152).
     expect(contentType).toBe('application/json');
   });
 

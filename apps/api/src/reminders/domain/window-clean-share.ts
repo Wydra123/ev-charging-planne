@@ -3,15 +3,9 @@ const SLOT_MS = 30 * 60 * 1000;
 export interface ForecastSlot {
   from: Date;
   to: Date;
-  /** 0–100. */
   cleanShare: number;
 }
 
-/**
- * Average clean share of `[start, end)` from half-hour forecast slots (sorted, without
- * duplicates), or `undefined` when the forecast misses any half-hour of it: a share of part of the
- * reservation would say more than the forecast knows.
- */
 export function windowCleanShare(
   slots: readonly ForecastSlot[],
   start: Date,

@@ -37,7 +37,6 @@ describe('reservations_no_overlap (D-22)', () => {
     await close();
   });
 
-  /** Books `charger` on 2027-01-10 from `from` to `to` (hours, UTC). */
   const book = (charger: string, from: string, to: string) =>
     db
       .insert(reservations)
@@ -49,7 +48,6 @@ describe('reservations_no_overlap (D-22)', () => {
       })
       .returning({ id: reservations.id });
 
-  /** The error code the insert fails with, or `undefined` when it succeeds. */
   const failureOf = async (insert: Promise<unknown>) => {
     try {
       await insert;

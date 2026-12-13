@@ -7,11 +7,6 @@ import { cn } from '@/lib/utils';
 
 import type { GeolocationState } from './use-geolocation';
 
-/**
- * The box above the charger list in the design: the visitor's location (asked for only on the
- * button, D-188), what it found, the map (D-189) and the promise that the location stays in the
- * browser.
- */
 export function ChargerFinder({
   location,
   nearest,
@@ -20,7 +15,6 @@ export function ChargerFinder({
   map,
 }: {
   location: GeolocationState;
-  /** The nearest charger's city and distance, once the location is known. */
   nearest: { city: string; km: number } | undefined;
   onLocate: () => void;
   onTurnOff: () => void;
@@ -53,7 +47,6 @@ export function ChargerFinder({
         >
           {text}
         </p>
-        {/* aria-disabled while asking: the focus stays on the button that was pressed. */}
         <button
           type="button"
           aria-disabled={asking}

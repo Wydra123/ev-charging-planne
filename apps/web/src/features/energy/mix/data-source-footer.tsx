@@ -3,10 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { ukZoneName } from '../uk-zone';
 import { useEnergyMix } from '../use-energy-mix';
 
-/**
- * The design's footer of the mix page: where the data comes from and the time zone of its hours.
- * Reads the page's query, so the zone (GMT or BST) is the one of the data on screen.
- */
 export function DataSourceFooter() {
   const { t } = useTranslation();
   const { data } = useEnergyMix();

@@ -11,11 +11,9 @@ interface Kpi {
   value: string;
   sub: string;
   subClass: string;
-  /** The bar under the figure, 0–100, with its colour; none for a figure without a scale. */
   bar?: { value: number; className: string };
 }
 
-/** The overview's four figures (design `Admin`): requests, database, reservations, e-mails. */
 export function OverviewKpis({ overview }: { overview: AdminOverview }) {
   const { t } = useTranslation();
   const format = useFormat();

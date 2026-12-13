@@ -10,15 +10,8 @@ import { type ForecastDay, forecastBars } from './forecast-bars';
 import { useEnergySlots } from './use-energy-slots';
 
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: UK_TIME_ZONE } as const;
-/** Bars rise one after another, as in the design. */
 const RISE_STEP_MS = 7;
 
-/**
- * „Czysta energia w kolejnych 48 h” (D-183): a bar per half-hour of the forecast, coloured and
- * sized by its clean share, with a band over the picked window that slides to the next one. UK
- * time, like the forecast's days. Without the forecast the card above already says why, so the
- * chart then shows nothing.
- */
 export function ForecastChart({ chargingWindow }: { chargingWindow: ChargingWindow | undefined }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -114,7 +107,6 @@ export function ForecastChart({ chargingWindow }: { chargingWindow: ChargingWind
                     style={{
                       height: `${bar.height * 100}%`,
                       animationDelay: `${index * RISE_STEP_MS}ms`,
-                      // The design's heat scale, as on the mix page's day chart.
                       backgroundColor: bar.inWindow
                         ? undefined
                         : `color-mix(in srgb, var(--heat-hi) ${Math.round(bar.intensity * 100)}%, var(--heat-lo))`,
@@ -141,7 +133,6 @@ export function ForecastChart({ chargingWindow }: { chargingWindow: ChargingWind
   );
 }
 
-/** „czw., 10.12 · 00:00–24:00”, „śr., 9.12 · od 14:00” or „pt., 11.12 · do 13:30”. */
 function dayLabel(t: TFunction, format: Format, day: ForecastDay) {
   const values = {
     day: format.dateTime(day.from, {

@@ -19,12 +19,6 @@ const FUEL_LABELS: Record<Fuel, string> = {
 const CLEAN = new Set<Fuel>(CLEAN_FUELS);
 const NO_DATA = '—';
 
-/**
- * Renders the energy mix as a table: one column per UK day, one row per fuel, with the clean share
- * on top. Marks the cleanest day (★) and days with incomplete data (⚠).
- *
- * @param colors picocolors instance; tests pass `createColors(false)` to compare plain text.
- */
 export function formatMix(mix: EnergyMixResponse, colors: Colors): string {
   const percent = (value: number | null | undefined) =>
     value === null || value === undefined ? colors.dim(NO_DATA) : `${value.toFixed(1)} %`;
@@ -37,9 +31,7 @@ export function formatMix(mix: EnergyMixResponse, colors: Colors): string {
       ),
     ],
     colAligns: ['left', 'right', 'right', 'right'],
-    // No lines between rows, to keep the 11 rows readable in one screen.
     chars: { mid: '', 'left-mid': '', 'mid-mid': '', 'right-mid': '' },
-    // Colors come from picocolors only, so they can be switched off in one place.
     style: { head: [], border: [] },
   });
 

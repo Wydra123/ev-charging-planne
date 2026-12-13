@@ -5,10 +5,8 @@ import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/com
 
 import { DomainError } from '../errors/domain-error';
 
-/** Methods an HTML form or another site could send with the session cookie (D-143). */
 const BODY_METHODS = new Set(['POST', 'PUT', 'PATCH']);
 
-/** A request that changes data, sent without `Content-Type: application/json`. */
 export class JsonRequiredError extends DomainError {
   readonly code = ErrorCode.VALIDATION_ERROR;
 
@@ -17,11 +15,6 @@ export class JsonRequiredError extends DomainError {
   }
 }
 
-/**
- * Requires `Content-Type: application/json` on requests that change data, also without a body.
- * A form on another site cannot send that type without a CORS preflight, which the API refuses
- * for unknown origins, so the session cookie cannot be used for cross-site requests (D-152).
- */
 @Injectable()
 export class JsonOnlyGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {

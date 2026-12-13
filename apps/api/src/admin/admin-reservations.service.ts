@@ -27,7 +27,6 @@ import { reservationCancelledEmail } from './reservation-cancelled-email';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The reservations of the admin panel (D-206). */
 @Injectable()
 export class AdminReservationsService {
   private readonly logger = new Logger(AdminReservationsService.name);
@@ -40,22 +39,12 @@ export class AdminReservationsService {
     @Inject(ADMIN_CONFIG) private readonly config: AdminConfig,
   ) {}
 
-  /** Every reservation from {@link ADMIN_RESERVATIONS_DAYS} days ago on, the latest start first. */
   async list(): Promise<AdminReservation[]> {
     const since = new Date(this.clock.now().getTime() - ADMIN_RESERVATIONS_DAYS * DAY_MS);
     const rows = await this.repository.findStartingSince(since);
     return rows.map(toAdminReservation);
   }
 
-  /**
-   * Corrects a no-show: the client was there after all (D-206). The reservation is ACTIVE again,
-   * its arrival confirmed by the admin, and it no longer counts towards the no-show limit — a block
-   * it caused is lifted.
-   *
-   * @throws ReservationNotFoundError when no reservation has this id.
-   * @throws NotANoShowError when the reservation is not a no-show.
-   * @throws SlotTakenError when someone else booked the freed charger for that time.
-   */
   async markAttended(admin: Me, id: string): Promise<AdminReservation> {
     const now = this.clock.now();
     const found = await this.repository.findById(id);
@@ -79,7 +68,6 @@ export class AdminReservationsService {
       throw error;
     }
     if (!changed) {
-      // Read again: the status may have changed since the first read.
       const current = await this.repository.findById(id);
       throw new NotANoShowError(current?.reservation.status ?? reservation.status);
     }
@@ -108,14 +96,6 @@ export class AdminReservationsService {
     return toAdminReservation(updated);
   }
 
-  /**
-   * Cancels a reservation that has not started, on behalf of an admin, and e-mails its client
-   * (D-207). The cancellation stands when the e-mail fails; `emailed` says whether it went out.
-   *
-   * @throws ReservationNotFoundError when no reservation has this id.
-   * @throws ReservationCancelledError when it is cancelled already.
-   * @throws ReservationStartedError when it has started (a no-show included).
-   */
   async cancel(admin: Me, id: string): Promise<AdminCancelResult> {
     const now = this.clock.now();
     if (!(await this.repository.cancel(id, now))) {

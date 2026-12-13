@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 
 import { Input } from '@/shared/ui/input';
 
-/** A password field with the design's „Pokaż / Ukryj” button inside it. */
 export function PasswordInput(props: Omit<ComponentProps<'input'>, 'type'>) {
   const { t } = useTranslation();
   const [shown, setShown] = useState(false);
@@ -11,7 +10,6 @@ export function PasswordInput(props: Omit<ComponentProps<'input'>, 'type'>) {
   return (
     <div className="relative">
       <Input {...props} type={shown ? 'text' : 'password'} className="pr-24" />
-      {/* The name says what the button does to the password; its text alone („Pokaż”) would not. */}
       <button
         type="button"
         onClick={() => setShown(!shown)}

@@ -15,7 +15,6 @@ import { ConnectionBanner } from './connection-banner';
 
 const TITLE = 'Nie możemy połączyć się z serwerem';
 
-/** Stand-ins for screens: each keeps one query on screen. */
 function MixScreen() {
   useEnergyMix();
   return null;
@@ -41,7 +40,6 @@ function Page({
   );
 }
 
-/** Without retries unless a client is given, so a failed try is final at once. */
 function renderPage(
   page = <Page />,
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
@@ -142,7 +140,6 @@ describe('ConnectionBanner', () => {
       }),
     );
 
-    // The app's own client: it retries a lost connection, the next try after a second.
     renderPage(<Page />, createQueryClient());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(TITLE);
@@ -169,7 +166,6 @@ describe('ConnectionBanner', () => {
 
     const button = await screen.findByRole('button', { name: 'Łączenie…' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
-    // The focus stays with the person who clicked.
     expect(button).toHaveFocus();
     answer.resolve();
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
@@ -187,7 +183,6 @@ describe('ConnectionBanner', () => {
 
     renderPage();
 
-    // Offline, TanStack Query holds the request back instead of sending it.
     expect(await screen.findByRole('alert')).toHaveTextContent(TITLE);
     expect(requests).toBe(0);
 

@@ -5,10 +5,6 @@ import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { SESSION_COOKIE_NAME } from './auth/session-cookie';
 import { APP_VERSION } from './common/app-version';
 
-/**
- * Serves Swagger UI at `/api/docs` and the OpenAPI JSON at `/api/docs-json` (D-30).
- * Request and response schemas are generated from the shared Zod schemas through the DTOs.
- */
 export function setupOpenApi(app: INestApplication): void {
   const config = new DocumentBuilder()
     .setTitle('EV Charging Planner API')
@@ -35,6 +31,5 @@ export function setupOpenApi(app: INestApplication): void {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  // Required by nestjs-zod: turns the Zod-generated schemas into valid OpenAPI.
   SwaggerModule.setup('docs', app, cleanupOpenApiDoc(document), { useGlobalPrefix: true });
 }

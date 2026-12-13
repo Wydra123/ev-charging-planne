@@ -9,10 +9,6 @@ import type { ChargeNow } from './charge-now';
 const HOUR_OPTIONS = [1, 2, 3, 4, 5, 6] as const;
 const TIME = { hour: '2-digit', minute: '2-digit' } as const;
 
-/**
- * „Ile godzin ładowania?”: whole hours from 1 to 6 as a row of pressed / not pressed buttons, and
- * below them charging at once against the cleanest window, when both are known (D-185).
- */
 export function HoursPicker({
   hours,
   onChange,

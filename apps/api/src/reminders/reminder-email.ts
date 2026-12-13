@@ -11,18 +11,14 @@ import {
 } from '../mail/email-style';
 import type { MailMessage } from '../mail/mailer';
 
-/** What the reminder of one reservation says (design `Email`). */
 export interface ReminderEmailInput {
   firstName: string;
   reservationId: string;
   start: Date;
   end: Date;
-  /** How long before the start the reminder was due, in minutes: the lead it was scheduled with. */
   leadMin: number;
   charger: { code: string; name: string; city: string; powerKw: number };
-  /** Average clean share of the reservation's time in the forecast, 0–100; left out when unknown. */
   cleanShare: number | undefined;
-  /** Origin of the web app, for the links, e.g. `https://ev.example.com`. */
   appUrl: string;
 }
 
@@ -31,11 +27,6 @@ const { time, longDay, shortWeekday, dayMonth, decimal } = UK_FORMAT;
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 
-/**
- * The reminder e-mail of a reservation (design `Email`), as HTML and as plain text (D-191), with
- * when to confirm arrival (D-149). Every value from the database is escaped: the first name is
- * whatever the visitor typed.
- */
 export function reminderEmail(input: ReminderEmailInput): Omit<MailMessage, 'to'> {
   const start = time.format(input.start);
   const range = `${start}–${time.format(input.end)}`;
@@ -53,7 +44,6 @@ export function reminderEmail(input: ReminderEmailInput): Omit<MailMessage, 'to'
   const reservationsUrl = `${appUrl}/reservations`;
   const accountUrl = `${appUrl}/account`;
   const checkInUrl = `${appUrl}/reservations/${input.reservationId}/check-in`;
-  // Arrival is confirmed from 15 min before the start to 15 min after it (D-149).
   const checkInFrom = time.format(input.start.getTime() - CHECK_IN_WINDOW_MIN * MINUTE_MS);
   const checkInTo = time.format(input.start.getTime() + CHECK_IN_WINDOW_MIN * MINUTE_MS);
   const checkInWhen = `między ${checkInFrom} a ${checkInTo}`;
@@ -179,7 +169,6 @@ Nie dasz rady? <a href="${e(reservationsUrl)}" style="color:${COLOR.ink};font-we
   return { subject, html, text };
 }
 
-/** „30 minut”, „1 godzinę”, „2 godziny”, „24 godziny” — after „za”. */
 function durationIn(minutes: number): string {
   if (minutes % 60 !== 0) {
     return `${minutes} ${polishPlural(minutes, 'minutę', 'minuty', 'minut')}`;
@@ -188,12 +177,10 @@ function durationIn(minutes: number): string {
   return `${hours} ${polishPlural(hours, 'godzinę', 'godziny', 'godzin')}`;
 }
 
-/** The lead as the account names it: „30 min”, „1 h”, „24 h”. */
 function leadLabel(minutes: number): string {
   return minutes % 60 === 0 ? `${minutes / 60} h` : `${minutes} min`;
 }
 
-/** Polish plural forms: 1 godzinę, 2–4 (but not 12–14) godziny, otherwise godzin. */
 function polishPlural(count: number, one: string, few: string, many: string): string {
   if (count === 1) {
     return one;

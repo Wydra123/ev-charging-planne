@@ -10,10 +10,6 @@ import { useMe } from '../use-me';
 import { AuthCard } from './auth-card';
 import { LoginHero } from './login-hero';
 
-/**
- * `/login` (D-143): signing in, signing up or the demo account, then back to the page that asked
- * (`?next=`). A visitor who is signed in already, or just signed in, goes straight there.
- */
 export function LoginPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('login.formLabel'));

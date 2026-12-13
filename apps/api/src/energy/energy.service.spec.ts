@@ -65,7 +65,6 @@ describe('EnergyService', () => {
         wind: 40.35,
       });
       expect(mix.days[2]).toMatchObject({ slotsAvailable: 30, isComplete: false });
-      // Unrounded, the first two are 77.80000000000001 and 77.69999999999999.
       expect(mix.days[0]?.slots.slice(7, 10)).toEqual([
         { from: '2026-12-09T03:30:00.000Z', cleanShare: 77.8 },
         { from: '2026-12-09T04:00:00.000Z', cleanShare: 77.7 },
@@ -116,7 +115,6 @@ describe('EnergyService', () => {
     const inWindow = forecast.slots.filter(
       (slot) => slot.from >= window.window.start && slot.to <= window.window.end,
     );
-    // The two half-hours of the best 1-hour window average 80.7 %.
     expect(inWindow).toHaveLength(2);
     expect((inWindow[0]?.cleanShare ?? 0) + (inWindow[1]?.cleanShare ?? 0)).toBeCloseTo(161.4, 1);
   });

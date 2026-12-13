@@ -27,7 +27,6 @@ import {
 import { clearedSessionCookie, sessionCookie } from './session-cookie';
 import { sessionTokenOf } from './session.guard';
 
-/** Sign-up, sign-in and sign-out; the session travels in an `HttpOnly` cookie (D-143). */
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -36,7 +35,6 @@ export class AuthController {
     @Inject(SESSION_COOKIE_SECURE) private readonly secureCookie: boolean,
   ) {}
 
-  /** Creates an account and signs it in. */
   @Post('register')
   @ApiBody({
     type: RegisterRequestDto,
@@ -56,7 +54,6 @@ export class AuthController {
     return this.signIn(await this.auth.register(body), response);
   }
 
-  /** Signs in with e-mail and password. */
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiBody({
@@ -81,7 +78,6 @@ export class AuthController {
     return this.signIn(await this.auth.login(body), response);
   }
 
-  /** Signs in to the shared demo account without a password; the session lasts a day (D-146). */
   @Post('demo')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({
@@ -98,7 +94,6 @@ export class AuthController {
     return this.signIn(await this.auth.demoLogin(), response);
   }
 
-  /** Ends the session and clears the cookie; succeeds without a session too. */
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse({ description: `Signed out. ${JSON_ONLY_NOTE}` })

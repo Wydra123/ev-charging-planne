@@ -1,16 +1,11 @@
 import { type ReactNode, useId } from 'react';
 
-/** What the control of a field needs to be tied to its label, hint and error. */
 export interface FieldControlProps {
   id: string;
   'aria-invalid': true | undefined;
   'aria-describedby': string | undefined;
 }
 
-/**
- * A labelled form field: the label above the control, then a hint and the error, both read out
- * with the control. The control comes from `children`, so any input fits.
- */
 export function Field({
   label,
   hint,

@@ -7,7 +7,6 @@ import { normalizeSlots } from './normalize-slots';
 
 const HALF_HOUR_MS = 30 * 60 * 1000;
 
-/** Half-hour slot starting at `from`; `wind` tells otherwise identical slots apart. */
 function slot(from: string, wind = 50): GenerationSlot {
   const start = new Date(from);
   const fuels: Record<Fuel, number> = {

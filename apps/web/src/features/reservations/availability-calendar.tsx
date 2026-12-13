@@ -23,7 +23,6 @@ import {
 const BLOCK_STYLES: Record<CalendarBlock['kind'], string> = {
   mine: 'bg-clean text-bg',
   busy: 'bg-busy text-busy-ink',
-  // The CTA pair: ink on the half-transparent band was below 4.5:1 in the dark modes.
   selected: 'border-2 border-dashed border-ink bg-cta text-cta-ink',
 };
 
@@ -35,12 +34,6 @@ const BLOCK_LABELS = {
 
 const HATCH = 'bg-[image:repeating-linear-gradient(135deg,transparent_0_6px,var(--hatch)_6px_8px)]';
 
-/**
- * „Zajętość”: a week of the picked charger in UK time (D-41), its reservations as blocks (the
- * visitor's own in green), the term picked in the form, and free hours that a click turns into
- * the form's start. Weeks go from this one to the one of the last bookable day. Below 760 px the
- * design shows the picked day as a bar in the form instead (`FreeHours`).
- */
 const NO_BOOKINGS: readonly Booking[] = [];
 
 export const AvailabilityCalendar = memo(function AvailabilityCalendar({
@@ -52,12 +45,10 @@ export const AvailabilityCalendar = memo(function AvailabilityCalendar({
   onPick,
 }: {
   charger: Charger | undefined;
-  /** The Monday of the week shown, `YYYY-MM-DD`. */
   week: string;
   onWeekChange: (monday: string) => void;
   now: number;
   selected: Interval | undefined;
-  /** A free hour was clicked: its start instant. */
   onPick: (start: string) => void;
 }) {
   const { t } = useTranslation();
@@ -140,7 +131,6 @@ export const AvailabilityCalendar = memo(function AvailabilityCalendar({
         </div>
       </div>
 
-      {/* A wide table scrolls in its own box, so the page never scrolls sideways. */}
       <div className="overflow-x-auto">
         <div className="relative min-w-155">
           <div aria-hidden className="mb-1.5 flex pl-12">
@@ -184,7 +174,6 @@ export const AvailabilityCalendar = memo(function AvailabilityCalendar({
                   )}
                 >
                   {day.cells.map((cell) => (
-                    // Out of the tab order, as in the design: the form is the keyboard's way.
                     <button
                       key={cell.hour}
                       type="button"
@@ -281,7 +270,6 @@ function WeekButton({
     <button
       type="button"
       aria-label={label}
-      // aria-disabled, not disabled: reaching the last week must not drop the focus on the page.
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}
       className="flex size-11 items-center justify-center rounded-[10px] border border-line aria-disabled:cursor-default aria-disabled:opacity-35"

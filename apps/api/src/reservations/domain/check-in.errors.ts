@@ -2,9 +2,6 @@ import { CHECK_IN_MAX_DISTANCE_M, ErrorCode, MAX_CHARGER_CODE_ATTEMPTS } from '@
 
 import { DomainError } from '../../common/errors/domain-error';
 
-// Refused arrival confirmations (D-149, D-197).
-
-/** 409: too early; `details.opensAt` says from when. */
 export class CheckInNotOpenError extends DomainError {
   readonly code = ErrorCode.CHECK_IN_NOT_OPEN;
 
@@ -15,7 +12,6 @@ export class CheckInNotOpenError extends DomainError {
   }
 }
 
-/** 409: too late; the reservation is about to be (or has been) marked as a no-show. */
 export class CheckInClosedError extends DomainError {
   readonly code = ErrorCode.CHECK_IN_CLOSED;
 
@@ -26,7 +22,6 @@ export class CheckInClosedError extends DomainError {
   }
 }
 
-/** 409: a cancelled reservation has nothing to arrive for. */
 export class ReservationCancelledError extends DomainError {
   readonly code = ErrorCode.RESERVATION_CANCELLED;
 
@@ -35,7 +30,6 @@ export class ReservationCancelledError extends DomainError {
   }
 }
 
-/** 422: the location is further than 150 m from the charger. */
 export class TooFarFromChargerError extends DomainError {
   readonly code = ErrorCode.TOO_FAR_FROM_CHARGER;
 
@@ -50,7 +44,6 @@ export class TooFarFromChargerError extends DomainError {
   }
 }
 
-/** 422: not the code on the charger's screen. */
 export class InvalidChargerCodeError extends DomainError {
   readonly code = ErrorCode.INVALID_CHARGER_CODE;
 
@@ -59,7 +52,6 @@ export class InvalidChargerCodeError extends DomainError {
   }
 }
 
-/** 429: too many wrong codes for this reservation; the location still works. */
 export class TooManyCodeAttemptsError extends DomainError {
   readonly code = ErrorCode.TOO_MANY_ATTEMPTS;
 

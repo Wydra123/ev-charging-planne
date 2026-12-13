@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { checkInProgress, checkInPrompt, checkInStage, checkInWindow } from './check-in';
 
-/** 19:00 UK time on 9 December (GMT): the design's reservation, 19:00–21:00. */
 const EVENING = {
   start: '2026-12-09T19:00:00Z',
   status: 'ACTIVE' as const,

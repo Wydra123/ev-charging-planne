@@ -17,14 +17,11 @@ import {
 import { fullName } from './admin-reservations';
 import { sendRefusal, useSendEmail } from './use-send-email';
 
-/** The design's ready messages; „custom” starts empty. */
 export const MAIL_TEMPLATES = ['custom', 'noShow', 'outage'] as const;
 export type MailTemplate = (typeof MAIL_TEMPLATES)[number];
 
-/** Who gets the message. */
 export type MailRecipient = Pick<AdminUser, 'id' | 'email' | 'firstName' | 'lastName'>;
 
-/** What „Wyślij e-mail” was opened for: the recipient and the template picked at first. */
 export interface MailRequest {
   recipient: MailRecipient;
   template: MailTemplate;
@@ -33,10 +30,6 @@ export interface MailRequest {
 const FIELD =
   'w-full rounded-[10px] border border-input bg-surface px-3 text-[15px] text-ink placeholder:text-muted-foreground';
 
-/**
- * „Wyślij e-mail” (design `Admin`): a message from the admin to one account, from a template or
- * written anew. Open while `request` is set; `onClose` clears it.
- */
 export function AdminMailDialog({
   request,
   onClose,
@@ -46,10 +39,7 @@ export function AdminMailDialog({
 }) {
   return (
     <Dialog open={request !== null} onOpenChange={(open) => !open && onClose()}>
-      {request && (
-        // A new recipient starts from their template, not from the last message's text.
-        <MailForm key={request.recipient.id} request={request} onSent={onClose} />
-      )}
+      {request && <MailForm key={request.recipient.id} request={request} onSent={onClose} />}
     </Dialog>
   );
 }

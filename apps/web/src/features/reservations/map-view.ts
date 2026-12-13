@@ -1,26 +1,19 @@
 import type { LatLng } from '@ev/shared';
 
-/** The map's zoom levels, as in the design: the whole UK, a region, an area, a city. */
 export const MAP_ZOOMS = [1, 2, 4, 8] as const;
 export type MapZoom = (typeof MAP_ZOOMS)[number];
 
-/** Width to height of the map (the outline's 647 × 1000 box). */
 export const MAP_RATIO = 647 / 1000;
 
-/** Marks closer than this (in % of the map's height on screen) would overlap: they form a group. */
 const NEAR = 12;
-/** How far an opened group's pins stand from its centre, in % of the map's height. */
 const SPIDER_RADIUS = 17;
-/** Marks this far outside the box (in %) are left out; nearer ones may still show a part. */
 const OFFSCREEN = 10;
 
-/** A place on the map, in % of the map's width (`x`) and height (`y`). */
 export interface MapPoint {
   x: number;
   y: number;
 }
 
-/** What part of the map is on screen: the zoom and the map point in the middle of the box. */
 export interface MapView {
   zoom: MapZoom;
   center: MapPoint;
@@ -28,10 +21,6 @@ export interface MapView {
 
 export const WHOLE_UK: MapView = { zoom: 1, center: { x: 50, y: 50 } };
 
-/**
- * Where a point lies on the map outline (D-189): Mercator, with the outline's edges at 7.5° W –
- * 2.2° E and 58.7° N – 50° N, as the design drew it. Points outside the UK land outside 0–100.
- */
 export function project(point: LatLng): MapPoint {
   const mercator = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
   return {
@@ -40,13 +29,11 @@ export function project(point: LatLng): MapPoint {
   };
 }
 
-/** Keeps the centre where the zoomed map still covers the whole box. */
 function clampCenter(center: MapPoint, zoom: MapZoom): MapPoint {
   const clamp = (value: number) => Math.min(100 - 50 / zoom, Math.max(50 / zoom, value));
   return { x: clamp(center.x), y: clamp(center.y) };
 }
 
-/** Where a map point is on screen, in % of the box. */
 export function toScreen(point: MapPoint, view: MapView): MapPoint {
   return {
     x: (point.x - view.center.x) * view.zoom + 50,
@@ -54,17 +41,14 @@ export function toScreen(point: MapPoint, view: MapView): MapPoint {
   };
 }
 
-/** The view at another zoom around the same centre; the whole UK is always centred. */
 export function zoomTo(view: MapView, zoom: MapZoom): MapView {
   return zoom === 1 ? WHOLE_UK : { zoom, center: clampCenter(view.center, zoom) };
 }
 
-/** The next zoom level in (`+1`) or out (`-1`), or the same one at the ends. */
 export function nextZoom(zoom: MapZoom, step: 1 | -1): MapZoom {
   return MAP_ZOOMS[MAP_ZOOMS.indexOf(zoom) + step] ?? zoom;
 }
 
-/** The view dragged by `dx`, `dy` (in % of the box) from where the drag started. */
 export function panFrom(start: MapView, dx: number, dy: number): MapView {
   return {
     zoom: start.zoom,
@@ -75,34 +59,27 @@ export function panFrom(start: MapView, dx: number, dy: number): MapView {
   };
 }
 
-/** Where a pin's label goes: right, left or below it. */
 export type LabelSide = 'r' | 'l' | 'b';
 
 export interface MapPin {
   id: string;
-  /** On screen, in % of the box. */
   x: number;
   y: number;
   side: LabelSide;
-  /** One of an opened group's pins (its label is left out on narrow screens). */
   spread: boolean;
 }
 
 export interface MapGroup {
   ids: string[];
-  /** Identifies the group, e.g. to remember that it is opened. */
   key: string;
   x: number;
   y: number;
-  /** What a click does: a closer view where the pins stand apart, or opening the group there. */
   target: { view: MapView; open: boolean };
 }
 
-/** A line from an opened group's centre to one of its pins. */
 export interface MapLeg {
   x: number;
   y: number;
-  /** Length in % of the box's width. */
   length: number;
   angle: number;
 }
@@ -113,11 +90,6 @@ export interface MapMarks {
   legs: MapLeg[];
 }
 
-/**
- * The marks on screen for `items` in `view` (D-189): pins that would overlap form a group, drawn as
- * one mark with their number; the group `opened` (by key) shows its pins in a circle instead.
- * Marks far outside the box are left out.
- */
 export function mapMarks(
   items: readonly { id: string; point: MapPoint }[],
   view: MapView,
@@ -170,7 +142,6 @@ export function mapMarks(
   return { pins: placeLabels(pins, marks), groups: marks, legs };
 }
 
-/** Greedy grouping, as in the design: an item joins the first group with a mark too close. */
 function groupItems<T extends { point: MapPoint }>(items: readonly T[], zoom: MapZoom): T[][] {
   const groups: T[][] = [];
   for (const item of items) {
@@ -186,7 +157,6 @@ function groupItems<T extends { point: MapPoint }>(items: readonly T[], zoom: Ma
   return groups;
 }
 
-/** The first closer zoom at which the group's pins stand apart; at the closest, open the group. */
 function groupTarget(group: readonly { point: MapPoint }[], view: MapView): MapGroup['target'] {
   const center = average(group.map((item) => item.point));
   const closest = MAP_ZOOMS[MAP_ZOOMS.length - 1] ?? 8;
@@ -204,7 +174,6 @@ function groupTarget(group: readonly { point: MapPoint }[], view: MapView): MapG
   return { view: { zoom, center: clampCenter(center, zoom) }, open: apart === undefined };
 }
 
-/** Labels go right, unless a mark to the right is in the way: then left, or below if both are. */
 function placeLabels(pins: MapPin[], groups: readonly MapGroup[]): MapPin[] {
   const others = (pin: MapPin) =>
     [...pins.filter((other) => other !== pin), ...groups].filter(

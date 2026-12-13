@@ -3,23 +3,15 @@ import { Injectable, Logger, type OnApplicationShutdown, type OnModuleInit } fro
 import { type ApiRequest, hourStart } from './domain/api-request';
 import { type HourTraffic, TrafficRepository } from './traffic.repository';
 
-/** How many of the latest requests are kept for the panel. */
 export const RECENT_REQUESTS = 200;
 
-/** How often the counts go to the database. */
 export const FLUSH_INTERVAL_MS = 60_000;
 
 type Counts = Omit<HourTraffic, 'hour'>;
 
-/**
- * Counts API requests per hour and keeps the latest ones (D-204). Counting is in memory and goes
- * to the database once a minute, only when there was traffic, so an idle API lets the database
- * sleep (Neon). What was not saved yet is lost if the process dies — at most a minute of counts.
- */
 @Injectable()
 export class TrafficRecorder implements OnModuleInit, OnApplicationShutdown {
   private readonly logger = new Logger(TrafficRecorder.name);
-  /** Counts not saved yet, by the start of their hour in epoch milliseconds. */
   private pending = new Map<number, Counts>();
   private readonly latest: ApiRequest[] = [];
   private timer: NodeJS.Timeout | undefined;
@@ -28,7 +20,6 @@ export class TrafficRecorder implements OnModuleInit, OnApplicationShutdown {
 
   onModuleInit(): void {
     this.timer = setInterval(() => void this.flush(), FLUSH_INTERVAL_MS);
-    // The timer alone must not keep the process (or a test) running.
     this.timer.unref();
   }
 
@@ -44,15 +35,10 @@ export class TrafficRecorder implements OnModuleInit, OnApplicationShutdown {
     this.latest.length = Math.min(this.latest.length, RECENT_REQUESTS);
   }
 
-  /** The latest requests since the process started, newest first. */
   recent(): ApiRequest[] {
     return [...this.latest];
   }
 
-  /**
-   * Adds the pending counts to the database. When that fails they are kept for the next try, so a
-   * moment without the database loses nothing.
-   */
   async flush(): Promise<void> {
     if (this.pending.size === 0) {
       return;

@@ -9,11 +9,6 @@ import { actionRefusal, useAdminCancel, useMarkAttended } from './use-admin-rese
 const ACTION =
   'min-h-9.5 rounded-[10px] border bg-transparent px-3 text-[13px] font-semibold aria-disabled:opacity-60';
 
-/**
- * Column „Akcje” (design `AdminRezerwacje`): the envelope opens „Wyślij e-mail”, „Był(a) na
- * miejscu” corrects a no-show, „Anuluj” cancels a reservation that has not started; each change
- * says how it went in a toast.
- */
 export function AdminReservationActions({
   reservation,
   canMarkAttended,

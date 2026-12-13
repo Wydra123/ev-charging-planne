@@ -20,7 +20,6 @@ describe('demoReservations (D-146)', () => {
         end.toISOString(),
       ]),
     ).toEqual([
-      // 21:00 is the next full hour; the first one starts three hours later.
       ['LDN-01', '2027-01-11T00:00:00.000Z', '2027-01-11T02:00:00.000Z'],
       ['LDN-01', '2027-01-12T07:00:00.000Z', '2027-01-12T09:00:00.000Z'],
       ['BRS-01', '2027-01-13T16:00:00.000Z', '2027-01-13T18:00:00.000Z'],

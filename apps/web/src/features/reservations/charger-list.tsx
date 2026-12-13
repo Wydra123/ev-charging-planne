@@ -7,14 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { useFormat } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 
-/** How many chargers the list shows until „Pokaż wszystkie”: the design's three. */
 const VISIBLE_CHARGERS = 3;
 
-/**
- * The chargers as radio cards: the first three in the API's order (or the nearest three, once the
- * visitor's location is known, with distances and „Najbliżej Ciebie”, D-188), the picked one if it
- * is further down, and all of them on request.
- */
 export function ChargerList({
   chargers,
   selectedId,
@@ -27,7 +21,6 @@ export function ChargerList({
   selectedId: string;
   field: UseFormRegisterReturn<'chargerId'>;
   invalid: boolean;
-  /** Distances by charger id when the list is sorted from the visitor's location. */
   km?: ReadonlyMap<string, number>;
   nearestId?: string;
 }) {

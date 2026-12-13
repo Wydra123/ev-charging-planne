@@ -16,9 +16,7 @@ import {
 } from './openapi-examples';
 import { SessionGuard } from './session.guard';
 
-/** The signed-in user's own account. */
 @ApiTags('auth')
-// The security scheme `cookie` declared by `addCookieAuth` in openapi.ts (the `ev_session` cookie).
 @ApiCookieAuth()
 @ApiErrorResponse(
   HttpStatus.UNAUTHORIZED,
@@ -30,17 +28,12 @@ import { SessionGuard } from './session.guard';
 export class MeController {
   constructor(private readonly auth: AuthService) {}
 
-  /** Who is signed in; the web app asks this before opening reservations (D-143). */
   @Get()
   @ApiOkResponse({ type: MeDto.Output })
   me(@CurrentUser() user: Me): Me {
     return user;
   }
 
-  /**
-   * Changes only the fields sent: the name, the phone, the theme or the colour mode (D-147);
-   * `null` clears the last name or the phone. Returns the whole account.
-   */
   @Patch()
   @ApiBody({
     type: UpdateMeRequestDto,

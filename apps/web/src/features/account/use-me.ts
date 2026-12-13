@@ -6,7 +6,6 @@ import { ApiError } from '@/lib/api/errors';
 
 export const ME_QUERY_KEY = ['me'] as const;
 
-/** The signed-in account, or `null` for a visitor without a session. */
 async function fetchMe(signal: AbortSignal): Promise<Me | null> {
   try {
     return await apiFetch('/api/me', { schema: MeSchema, signal });
@@ -18,7 +17,6 @@ async function fetchMe(signal: AbortSignal): Promise<Me | null> {
   }
 }
 
-/** Who is signed in, from `GET /api/me` (D-143); use-session.ts signs in and out. */
 export function useMe() {
   return useQuery({ queryKey: ME_QUERY_KEY, queryFn: ({ signal }) => fetchMe(signal) });
 }

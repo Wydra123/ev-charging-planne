@@ -18,7 +18,6 @@ import { CHARGER_NOT_FOUND, INVALID_CHARGER_ID, INVALID_NEAR } from './openapi-e
 export class ChargersController {
   constructor(private readonly chargersService: ChargersService) {}
 
-  /** All chargers, ordered by code (R-BE-3), or from the nearest to `near` (D-187). */
   @Get()
   @ApiQuery({
     name: 'near',
@@ -48,12 +47,7 @@ export class ChargersController {
     return this.chargersService.get(params.id);
   }
 
-  /**
-   * The charger's screen for the demo (D-199): a real charger would show the code itself, from the
-   * same key. Public like the screen on site; the code only matters together with a reservation.
-   */
   @Get(':id/screen')
-  // A new code every 5 minutes: no cache may keep an old one.
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
     summary: 'The charger’s screen (demo)',

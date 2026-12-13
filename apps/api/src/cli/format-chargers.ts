@@ -2,7 +2,6 @@ import type { Charger } from '@ev/shared';
 import Table from 'cli-table3';
 import type { Colors } from 'picocolors/types';
 
-/** Renders chargers as a table, one row each, in the order given (by code from the API). */
 export function formatChargers(chargers: Charger[], colors: Colors): string {
   if (chargers.length === 0) {
     return colors.dim('No chargers.');

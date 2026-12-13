@@ -10,24 +10,17 @@ import { shortWhen, UK_FORMAT } from '../mail/email-style';
 import type { MailMessage } from '../mail/mailer';
 import { noticeEmail } from '../mail/notice-email';
 
-/** What the e-mail sent right after booking says (D-225). */
 export interface ReservationBookedEmailInput {
   firstName: string;
   reservationId: string;
   start: Date;
   end: Date;
   charger: { code: string; name: string; city: string };
-  /** Origin of the web app, for the link, e.g. `https://ev.example.com`. */
   appUrl: string;
 }
 
 const MINUTE_MS = 60 * 1000;
 
-/**
- * Confirms a new reservation and says that arrival must be confirmed at the charger (D-149), when,
- * and what a no-show costs (D-198), in UK time. The link opens the confirmation page, which waits
- * for the window to open.
- */
 export function reservationBookedEmail(
   input: ReservationBookedEmailInput,
 ): Omit<MailMessage, 'to'> {

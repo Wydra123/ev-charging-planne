@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 import { canCancel, reservationHours, reservationState, reservationTabs } from './my-reservations';
 
-// 13:40 in the UK (GMT in December), as in the design.
 const NOW = Date.parse('2026-12-09T13:40:00Z');
 
 function reservation(
@@ -62,7 +61,6 @@ describe('reservationState', () => {
   });
 
   it('counts the day on the UK clock, not in UTC', () => {
-    // 23:00 BST on 29 June; 00:30 BST on 30 June is still 29 June in UTC.
     const now = Date.parse('2026-06-29T22:00:00Z');
     const afterMidnight = reservation('2026-06-29T23:30:00Z', '2026-06-30T00:30:00Z');
 
@@ -89,7 +87,6 @@ describe('canCancel', () => {
 describe('reservationHours', () => {
   it('gives the booked hours, also across a change of the clocks', () => {
     expect(reservationHours(reservation('2026-12-09T19:00:00Z', '2026-12-09T21:00:00Z'))).toBe(2);
-    // 25 October 2026: the UK clocks go back at 02:00 BST, yet 00:00–03:00 UTC is still 3 h.
     expect(reservationHours(reservation('2026-10-25T00:00:00Z', '2026-10-25T03:00:00Z'))).toBe(3);
   });
 });

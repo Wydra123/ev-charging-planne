@@ -1,13 +1,5 @@
 import type { CleanShareSlot } from '@ev/shared';
 
-/**
- * Average clean share of the half-hours of the forecast in `[start, end)` (the confirmed reservation,
- * D-196), in whole tenths, as the API averages a window (D-15).
- *
- * @param slots the half-hours of `GET /api/energy/slots`, in time order.
- * @returns `null` when the forecast does not cover the whole window, e.g. a reservation beyond the
- *   next 48 hours or one that has begun.
- */
 export function windowShare(
   slots: readonly CleanShareSlot[],
   start: string,

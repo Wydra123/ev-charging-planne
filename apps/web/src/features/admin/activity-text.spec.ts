@@ -41,7 +41,6 @@ describe('activityEvent', () => {
       key: 'adminBlockCancelled',
     });
     expect(block({ user: 'kasia@example.com', cancelled: 0 })).toMatchObject({ key: 'adminBlock' });
-    // Logged before blocks cancelled reservations.
     expect(block({ user: 'kasia@example.com' })).toMatchObject({ key: 'adminBlock' });
     expect(
       activityEvent(

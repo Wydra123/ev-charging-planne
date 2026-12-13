@@ -5,10 +5,6 @@ import { Link } from 'react-router';
 
 import { Button } from '@/shared/ui/button';
 
-/**
- * The way into the admin panel, on the account screen of an admin. The design has no entry in the
- * app (it shows the panel on its own), so it is a card like the account screen's others.
- */
 export function AdminEntry() {
   const { t } = useTranslation();
   const titleId = useId();

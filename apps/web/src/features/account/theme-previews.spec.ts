@@ -5,7 +5,6 @@ import tokensCss from '@/shared/ui/tokens.css?raw';
 
 import { THEME_COLORS } from './theme-previews';
 
-/** A colour of tokens.css in the block of `theme` and `mode`. */
 function token(theme: string, mode: 'light' | 'dark', name: string): string | undefined {
   const selector = `:root[data-palette='${theme}']${mode === 'dark' ? '.dark' : ''}`;
   const block = tokensCss.split('}').find((rule) => rule.includes(`${selector} {`));

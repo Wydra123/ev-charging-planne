@@ -8,11 +8,6 @@ import { fullName } from './admin-reservations';
 import { MailButton } from './mail-button';
 import { blockRefusal, useSetBlocked } from './use-admin-user-actions';
 
-/**
- * Column „Akcje” of an account (design `AdminUzytkownicy`): the envelope opens „Wyślij e-mail”,
- * then „Zablokuj” or „Odblokuj” for a client, „To Ty” on the admin's own row and nothing more on
- * another admin's (D-209).
- */
 export function AdminUserActions({
   user,
   blocked,

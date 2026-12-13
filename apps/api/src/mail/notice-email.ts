@@ -1,13 +1,10 @@
 import { COLOR, DISPLAY_FONT, escapeHtml, FONT, logoHtml, MONO_FONT } from './email-style';
 import type { MailMessage } from './mailer';
 
-/** A short e-mail in the app's look: a badge, a heading, paragraphs, details and one link. */
 export interface NoticeEmailInput {
   subject: string;
-  /** The label in the header, e.g. „Rezerwacja anulowana”. */
   badge: string;
   heading: string;
-  /** Plain text; a line break inside a paragraph is kept. */
   paragraphs: string[];
   details?: { label: string; value: string; mono?: boolean }[];
   action?: { href: string; label: string };
@@ -15,10 +12,6 @@ export interface NoticeEmailInput {
 
 const FOOTER = 'EV Charging Planner · czas UK (Europe/London)';
 
-/**
- * A notice e-mail as HTML and as plain text (D-191), in the layout of the reminder (design
- * `Email`). Every value is escaped, so text typed by people (names, an admin's message) is safe.
- */
 export function noticeEmail(input: NoticeEmailInput): Omit<MailMessage, 'to'> {
   const details = input.details ?? [];
   const text = [

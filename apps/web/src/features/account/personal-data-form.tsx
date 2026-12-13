@@ -18,7 +18,6 @@ import { useUpdateMe } from './use-update-me';
 
 const HINT = 'text-[13px] text-muted-foreground';
 
-/** Why `PATCH /api/me` failed, by its code (D-31, D-157). */
 function saveProblem(error: unknown): 'demo' | 'connection' | 'generic' {
   if (isConnectionError(error)) {
     return 'connection';
@@ -26,10 +25,6 @@ function saveProblem(error: unknown): 'demo' | 'connection' | 'generic' {
   return error instanceof ApiError && error.code === 'FORBIDDEN' ? 'demo' : 'generic';
 }
 
-/**
- * The design's „Dane osobowe”: name and phone saved with „Zapisz zmiany”, the e-mail only shown
- * (it is the login, D-150). The shared demo account sees its data read-only (D-146).
- */
 export function PersonalDataForm({ me }: { me: Me }) {
   const { t } = useTranslation();
   const save = useUpdateMe();
@@ -48,7 +43,6 @@ export function PersonalDataForm({ me }: { me: Me }) {
     }
     const changes = personalDataChanges(me, data);
     if (Object.keys(changes).length === 0) {
-      // Only spaces were added: nothing to save, the fields go back to what the account has.
       reset(personalDataOf(me));
       return;
     }
@@ -161,7 +155,6 @@ export function PersonalDataForm({ me }: { me: Me }) {
 
       {!readOnly && (
         <div className="flex flex-wrap gap-2.5">
-          {/* aria-disabled, not disabled: the button keeps the focus and says it has nothing to save. */}
           <Button
             type="submit"
             variant="primary"

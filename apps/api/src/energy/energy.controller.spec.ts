@@ -22,7 +22,6 @@ import { UpstreamUnavailableError } from './upstream-unavailable.error';
 describe('energy endpoints', () => {
   let app: INestApplication<App> | undefined;
 
-  /** App with the energy module, a fixed clock and a stub in place of the Carbon Intensity API. */
   async function startApp(
     fetchGeneration: () => Promise<GenerationSlot[]> = () =>
       Promise.resolve(loadGenerationFixture()),
@@ -75,7 +74,6 @@ describe('energy endpoints', () => {
         .expect(200);
 
       const { slots } = EnergySlotsResponseSchema.parse(response.body);
-      // From the first whole half-hour after 13:40 to the last one ending by 13:40 two days later.
       expect(slots).toHaveLength(95);
       expect(slots[0]).toEqual({
         from: '2026-12-09T14:00:00.000Z',

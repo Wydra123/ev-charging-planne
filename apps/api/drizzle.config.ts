@@ -2,7 +2,6 @@ import { existsSync } from 'node:fs';
 
 import { defineConfig } from 'drizzle-kit';
 
-// drizzle-kit runs outside Nest, so it loads .env itself (in production the platform sets env vars).
 if (existsSync('.env')) {
   process.loadEnvFile('.env');
 }

@@ -10,7 +10,6 @@ import { FilterChip } from './filter-chip';
 import { activityActor, activityEvent, activityResult } from './activity-text';
 import { ACTIVITY_FILTERS, type ActivityFilter, useActivity } from './use-activity';
 
-/** The design's badge colours per source, the same in every theme like the fuels' colours. */
 const SOURCE_BADGE: Record<ActivitySource, string> = {
   API: 'bg-[#E8EEFC] text-[#1F44B8]',
   DB: 'bg-[#EFE9FF] text-[#5B3FD6]',
@@ -27,10 +26,6 @@ const RESULT_INK = {
   failed: 'text-err-ink',
 } as const;
 
-/**
- * „Dziennik aktywności — API i baza danych” (design `Admin`): the latest events and API requests,
- * filtered by source and refreshed every few seconds until paused (D-205).
- */
 export function ActivityLog() {
   const { t } = useTranslation();
   const format = useFormat();
@@ -109,7 +104,6 @@ export function ActivityLog() {
                 const actor = activityActor(entry);
                 return (
                   <tr
-                    // Entries have no id: time, action and place in the list tell them apart.
                     key={`${entry.at}-${entry.action}-${index}`}
                     className="border-b border-line last:border-b-0"
                   >

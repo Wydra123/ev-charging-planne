@@ -6,7 +6,6 @@ import { formatRange } from './format-time';
 
 export type ReservationState = 'Upcoming' | 'In progress' | 'Finished' | 'Cancelled' | 'No-show';
 
-/** Where a reservation stands at `now`; ranges are half-open `[start, end)` (D-20). */
 export function reservationState(reservation: Reservation, now: Date): ReservationState {
   if (reservation.status === 'CANCELLED') {
     return 'Cancelled';
@@ -20,10 +19,6 @@ export function reservationState(reservation: Reservation, now: Date): Reservati
   return now.getTime() < Date.parse(reservation.end) ? 'In progress' : 'Finished';
 }
 
-/**
- * Renders the client's reservations as a table in the order given (by start from the API).
- * The full id is shown because `ev cancel <id>` needs it.
- */
 export function formatReservations(reservations: Reservation[], now: Date, colors: Colors): string {
   if (reservations.length === 0) {
     return colors.dim('No reservations yet.');

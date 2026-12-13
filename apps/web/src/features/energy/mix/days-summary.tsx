@@ -9,7 +9,6 @@ import { FUEL_COLORS } from '@/shared/ui/fuel-colors';
 import { CLEAN_FUEL_ORDER, mixSegments, OTHER_FUEL_ORDER } from './mix-shares';
 import type { DayNames } from './use-day-names';
 
-/** Each day's bar starts to grow this long after the one above it, as in the design. */
 const GROW_STEP_MS = 140;
 
 const LEGEND: readonly { title: ParseKeys; fuels: readonly Fuel[] }[] = [
@@ -17,11 +16,6 @@ const LEGEND: readonly { title: ParseKeys; fuels: readonly Fuel[] }[] = [
   { title: 'mix.summary.other', fuels: OTHER_FUEL_ORDER },
 ];
 
-/**
- * „Podsumowanie 3 dni”: the three days' mixes as stacked bars, clean fuels on the left, so the days
- * compare at a glance. A day's row shows it in the card above. The bars are pictures only; the
- * table next to them gives every number to screen readers.
- */
 export function DaysSummary({
   days,
   names,

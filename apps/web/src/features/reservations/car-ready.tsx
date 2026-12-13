@@ -2,13 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 
-/** Whether the form can book: a term is missing, the API refused the term, or all is set. */
 export type CarReadiness = 'waiting' | 'blocked' | 'ready';
 
-/**
- * The little car above „Zarezerwuj” in the design `Rezerwacja`: grey while the term is incomplete
- * or refused, in the accent and driven up to the charger once the reservation can be made.
- */
 export function CarReady({ readiness }: { readiness: CarReadiness }) {
   const { t } = useTranslation();
   const ready = readiness === 'ready';

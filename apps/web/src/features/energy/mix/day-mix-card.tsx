@@ -12,14 +12,8 @@ import { DayMixPanel } from './day-mix-panel';
 import { shareScale } from './intraday-bars';
 import type { DayNames } from './use-day-names';
 
-/** How far a finger has to move sideways on the panel to switch the day. */
 const SWIPE_PX = 50;
 
-/**
- * The design's day switcher: a tab per day, arrows, swiping, and the days side by side on a track
- * that slides to the chosen one. Every day stays rendered for the slide; the hidden ones are inert,
- * so neither the keyboard nor a screen reader lands in them.
- */
 export function DayMixCard({
   days,
   names,
@@ -38,7 +32,6 @@ export function DayMixCard({
   const swipeStart = useRef<number | null>(null);
   const last = days.length - 1;
   const go = (index: number) => onSelect(Math.min(last, Math.max(0, index)));
-  // One scale for every day's intraday bars, so the tabs compare at a glance.
   const scale = shareScale(days);
 
   const endSwipe = (event: PointerEvent) => {
@@ -157,7 +150,6 @@ export function DayMixCard({
   );
 }
 
-/** A 48 px arrow; at the end of the days it stays focusable (aria-disabled), like D-163's button. */
 function DayArrow({
   label,
   disabled,

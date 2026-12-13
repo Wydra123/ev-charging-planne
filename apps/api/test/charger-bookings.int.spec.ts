@@ -25,7 +25,6 @@ describe('GET /api/chargers/:id/bookings', () => {
   let alice: SignedInUser;
   let bob: SignedInUser;
 
-  /** The bookings, sent with `cookie` (the `Cookie` header) when given. */
   const bookings = (chargerId: string, query: Record<string, string> = DAY, cookie?: string) => {
     const pending = request(app.getHttpServer())
       .get(`/api/chargers/${chargerId}/bookings`)
@@ -113,7 +112,6 @@ describe('GET /api/chargers/:id/bookings', () => {
     expect(mineOf(response.body)).toEqual([false, true, true]);
   });
 
-  // The page is public: a stale cookie must not turn it into an error (D-154).
   it('treats an expired session as not signed in instead of answering 401', async () => {
     const token = 'expired-session-token';
     await db.insert(sessions).values({
@@ -134,7 +132,6 @@ describe('GET /api/chargers/:id/bookings', () => {
   });
 
   it('leaves out reservations that only touch the window (half-open ranges, D-20)', async () => {
-    // One reservation ends at 01:00, the next starts at 10:00.
     const window = { from: '2027-01-10T01:00:00.000Z', to: '2027-01-10T10:00:00.000Z' };
 
     await bookings(london, window).expect(200, []);

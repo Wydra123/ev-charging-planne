@@ -21,12 +21,10 @@ import { ReserveQuestions } from './reserve.questions';
 import { CliSessionStore } from './session-store';
 import { WindowCommand } from './window.command';
 
-/** Root module of the CLI: the same services as the HTTP app, without the HTTP layer (D-05). */
 @Module({
   imports: [
     CliConfigModule,
     ClockModule,
-    // Connects lazily, on the first query: `ev mix` and `ev window` never open a connection.
     DatabaseModule,
     EnergyModule,
     ChargersModule,

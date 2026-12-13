@@ -9,7 +9,6 @@ interface ChargersOptions {
   json?: boolean;
 }
 
-/** `ev chargers`: the same data as `GET /api/chargers` (D-05). */
 @Command({ name: 'chargers', description: 'List the chargers' })
 export class ChargersCommand extends CommandRunner {
   constructor(

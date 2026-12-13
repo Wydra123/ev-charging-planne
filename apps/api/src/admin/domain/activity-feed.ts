@@ -2,7 +2,6 @@ import type { ActivityEntry, ActivityQuery } from '@ev/shared';
 
 import type { ApiRequest } from '../../traffic/domain/api-request';
 
-/** An answered API request as an entry of the activity log; a 4xx or 5xx answer is not `ok`. */
 export function requestEntry(request: ApiRequest): ActivityEntry {
   return {
     at: request.at.toISOString(),
@@ -19,11 +18,6 @@ export function requestEntry(request: ApiRequest): ActivityEntry {
   };
 }
 
-/**
- * The activity log as the admin panel shows it (D-205): the stored entries together with the
- * latest API requests, which are kept in memory only (D-204), newest first, of the source asked
- * for and at most `limit` of them.
- */
 export function activityFeed(
   stored: ActivityEntry[],
   requests: ApiRequest[],

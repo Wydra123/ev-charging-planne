@@ -11,19 +11,13 @@ import { Toaster } from '@/shared/ui/toaster';
 
 import { useAdminReservations } from './use-admin-reservations';
 
-/** A view of the panel in the sidebar. */
 interface AdminNavItem {
   to: string;
   label: string;
   icon: ReactNode;
-  /** A count next to the label, e.g. the no-shows; hidden at zero. */
   badge?: { count: number; label: string };
 }
 
-/**
- * The admin panel's frame (design `Admin`): a dark sidebar with the views, who is signed in, the
- * way back to the app and signing out; below 960 px the sidebar becomes a row above the page.
- */
 export function AdminLayout() {
   const { t } = useTranslation();
   const reservations = useAdminReservations();
@@ -108,7 +102,6 @@ export function AdminLayout() {
 
 function SidebarFooter() {
   const { t } = useTranslation();
-  // RequireAdmin renders the panel only once the account is known.
   const { data: me } = useMe();
   const logout = useLogout();
 

@@ -39,7 +39,6 @@ import { ChargerBookingsController } from './reservations/charger-bookings.contr
 import { ReservationsController } from './reservations/reservations.controller';
 import { ReservationsService } from './reservations/reservations.service';
 
-/** JSON content: a `$ref` for objects; `type: array` with `items.$ref` for lists. */
 const JsonContentSchema = z.object({
   'application/json': z.object({
     schema: z.object({
@@ -56,12 +55,10 @@ const JsonContentSchema = z.object({
 const OperationSchema = z.object({
   parameters: z.array(z.unknown()),
   requestBody: z.object({ required: z.boolean(), content: JsonContentSchema }).optional(),
-  // `content` is missing for responses without a body, e.g. 204.
   responses: z.record(z.string(), z.object({ content: JsonContentSchema.optional() })),
   security: z.array(z.record(z.string(), z.array(z.string()))).optional(),
 });
 
-/** The parts of the OpenAPI document the tests look at. */
 const OpenApiDocumentSchema = z.object({
   info: z.object({ title: z.string() }),
   tags: z.array(z.object({ name: z.string(), description: z.string() })),
@@ -85,7 +82,6 @@ describe('OpenAPI documentation', () => {
   let document: z.infer<typeof OpenApiDocumentSchema>;
 
   beforeAll(async () => {
-    // The document is built from controller metadata only; the services are never called.
     const moduleRef = await Test.createTestingModule({
       controllers: [
         HealthController,
@@ -128,7 +124,6 @@ describe('OpenAPI documentation', () => {
     await app.close();
   });
 
-  /** `$ref` of the JSON schema of one response. */
   const responseSchema = (
     path: string,
     status: string,
@@ -376,7 +371,6 @@ describe('OpenAPI documentation', () => {
       ]),
     );
     expect(operation?.parameters).toHaveLength(3);
-    // `{}` first: the cookie is optional, so the page stays public (D-154).
     expect(operation?.security).toEqual([{}, { cookie: [] }]);
     expect(operation?.responses['401']).toBeUndefined();
   });
@@ -425,7 +419,6 @@ describe('OpenAPI documentation', () => {
   });
 
   describe('examples', () => {
-    /** Examples of one response, by name. */
     const examplesOf = (
       path: string,
       method: 'get' | 'post' | 'patch' | 'delete',

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { type ForecastSlot, windowCleanShare } from './window-clean-share';
 
-/** Half-hours from 03:00 UTC on 10 Dec 2026 with the given clean shares. */
 function slotsFrom03(...shares: number[]): ForecastSlot[] {
   const start = Date.parse('2026-12-10T03:00:00Z');
   return shares.map((cleanShare, index) => ({

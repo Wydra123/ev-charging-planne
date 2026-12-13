@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useNow } from '@/features/energy/use-now';
 import { useFormat } from '@/i18n/format';
 
-/** The heading of each view of the panel, with the live UTC clock of the design. */
 export function AdminPageHeader({ title, lead }: { title: string; lead: string }) {
   const { t } = useTranslation();
 

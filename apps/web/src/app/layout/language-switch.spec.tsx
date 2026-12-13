@@ -4,12 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGE_STORAGE_KEY } from '@/i18n/i18n';
 import { renderAppAt } from '@/test/render';
 
-/** The switch in the header; the one in the menu stays hidden until the menu opens. */
 function headerSwitch(name = 'Język'): HTMLElement {
   return screen.getByRole('group', { name });
 }
 
-/** The panel the menu button opens. */
 function menuPanel(): HTMLElement {
   const id = screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-controls') ?? '';
   const panel = document.getElementById(id);

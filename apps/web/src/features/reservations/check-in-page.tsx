@@ -34,14 +34,8 @@ const CODE_LENGTH = 4;
 
 type Translate = TFunction;
 
-/** How arrival was confirmed on this screen, for the line under „Przybycie potwierdzone”. */
 type How = { kind: 'location'; distanceM: number | null } | { kind: 'code' };
 
-/**
- * `/reservations/:id/check-in` according to the designs `Checkin` and `MobileCheckin` (D-149):
- * from 15 min before the start to 15 min after it the driver confirms arrival with the location
- * (≤ 150 m) or the code on the charger's screen; without it the reservation becomes a no-show.
- */
 export function CheckInPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('checkIn.title'));
@@ -53,12 +47,9 @@ export function CheckInPage() {
 function CheckIn({ reservation }: { reservation: Reservation }) {
   const { t } = useTranslation();
   const format = useFormat();
-  // Ticks every minute: the window opens, counts down and closes on its own.
   const now = useNow();
-  // Only for the power and, after the location, the distance; the screen works without them.
   const chargers = useChargers();
   const charger = chargers.data?.find((item) => item.id === reservation.charger.id);
-  // Set before each attempt; shown only once the reservation is confirmed.
   const [how, setHow] = useState<How>();
 
   const stage = checkInStage(reservation, now);
@@ -107,7 +98,6 @@ function CheckIn({ reservation }: { reservation: Reservation }) {
   );
 }
 
-/** The reservation, its status and the check-in window with how much of it is gone. */
 function ReservationCard({
   reservation,
   charger,
@@ -220,7 +210,6 @@ function ReservationCard({
   );
 }
 
-/** The steps of the design while the window is open: location, too far, or the charger's code. */
 function Confirm({
   reservation,
   charger,
@@ -236,7 +225,6 @@ function Confirm({
   const [step, setStep] = useState<'idle' | 'locating' | 'far' | 'code'>('idle');
   const [problem, setProblem] = useState<CheckInProblem>();
   const [code, setCode] = useState('');
-  // Five wrong codes: the API takes no more for this reservation (D-197).
   const [codeLocked, setCodeLocked] = useState(false);
   const [shaking, setShaking] = useState(false);
   const codeInput = useRef<HTMLInputElement>(null);
@@ -417,7 +405,6 @@ function Confirm({
           {problem && problemText(problem, t)}
         </p>
         <div className="flex flex-wrap gap-2.5">
-          {/* aria-disabled, not disabled: the button stays in the tab order and says why. */}
           <Button
             type="submit"
             variant="primary"
@@ -495,7 +482,6 @@ function Confirm({
   );
 }
 
-/** Arrival confirmed: when and how, and the way on to the plug-in screen (D-196). */
 function Confirmed({
   reservation,
   at,
@@ -511,7 +497,6 @@ function Confirmed({
   const heading = useRef<HTMLHeadingElement>(null);
   const confirmedHere = how !== undefined;
 
-  // Confirmed just now: the button that was pressed is gone, so the focus moves to the outcome.
   useEffect(() => {
     if (confirmedHere) {
       heading.current?.focus();
@@ -559,7 +544,6 @@ function Confirmed({
   );
 }
 
-/** Nothing to confirm (yet): too early, too late, missed or cancelled. */
 function Outcome({
   stage,
   reservation,
@@ -586,7 +570,6 @@ function Outcome({
   );
 }
 
-/** Why arrival has to be confirmed (design `Checkin`): the no-show and its consequences (D-198). */
 function Rules({ closesAt }: { closesAt: string }) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -616,7 +599,6 @@ function Rules({ closesAt }: { closesAt: string }) {
   );
 }
 
-/** „18:52”: times of the check-in, like all of the app's times, in UK time. */
 function ukTime(format: Format) {
   return (instant: number | string) =>
     format.dateTime(new Date(instant), {
@@ -626,12 +608,10 @@ function ukTime(format: Format) {
     });
 }
 
-/** Metres from the visitor to the charger, as the API measures them (D-186). */
 function metresBetween(position: LatLng, charger: Charger): number {
   return distanceKm(position, charger) * 1000;
 }
 
-/** „40 m” to the nearest 10 m, or „2,3 km” from a kilometre on. */
 function distanceText(metres: number, format: Format, t: Translate): string {
   if (metres < 1000) {
     return t('checkIn.distance.m', {
@@ -643,7 +623,6 @@ function distanceText(metres: number, format: Format, t: Translate): string {
   });
 }
 
-/** What a failed attempt means for the driver, in the screen's words. */
 function problemText(problem: CheckInProblem, t: Translate): string {
   switch (problem.kind) {
     case 'wrongCode':

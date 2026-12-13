@@ -10,7 +10,6 @@ import { ApiError, NetworkError } from './errors';
 
 const HEALTH = { status: 'ok', db: 'ok', version: '1.0.0' } as const;
 
-/** Runs the call and returns what it threw. */
 async function rejection(call: Promise<unknown>): Promise<unknown> {
   try {
     await call;
@@ -47,7 +46,6 @@ describe('apiFetch', () => {
 
   it('sends the session cookie with every request', async () => {
     server.use(http.get(apiUrl('/api/health'), () => HttpResponse.json(HEALTH)));
-    // MSW rebuilds the request in Node and drops `credentials`, so look at what fetch was given.
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
     try {

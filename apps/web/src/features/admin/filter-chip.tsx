@@ -2,7 +2,6 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** A pill that narrows a list in the panel (design `Admin`); the pressed one is filled. */
 export function FilterChip({
   pressed,
   className,

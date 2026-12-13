@@ -9,10 +9,6 @@ import type { FuelShare } from './mix-shares';
 
 const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as const;
 
-/**
- * One side of the day's mix, e.g. „Czyste źródła 59,4%”, with a bar per fuel. A bar's full length
- * is 100% of the mix, so bars compare across fuels and days at a glance.
- */
 export function FuelList({
   title,
   total,

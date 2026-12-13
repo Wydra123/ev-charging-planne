@@ -9,10 +9,6 @@ import { cn } from '@/lib/utils';
 
 import { isUkToday, reminderTime } from './reminders';
 
-/**
- * The design's „Przypomnij mi e-mailem” (D-193): checked at first, and saying when the reminder
- * would go out for the picked start, or why it will not.
- */
 export function ReminderChoice({
   field,
   checked,
@@ -23,7 +19,6 @@ export function ReminderChoice({
   field: UseFormRegisterReturn<'remind'>;
   checked: boolean;
   me: Me;
-  /** The picked start, once there is one. */
   start: string | undefined;
   now: number;
 }) {

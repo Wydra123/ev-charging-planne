@@ -11,7 +11,6 @@ export class HealthService {
 
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  /** The API is up whenever this runs; `degraded` means only the database is unreachable. */
   async check(): Promise<HealthResponse> {
     const db = await this.checkDatabase();
     return { status: db === 'ok' ? 'ok' : 'degraded', db, version: APP_VERSION };
@@ -28,9 +27,6 @@ export class HealthService {
   }
 }
 
-// Drizzle wraps driver errors in a multi-line "Failed query: …" message; the actual reason is the
-// cause. Node reports a connection refused on every resolved address as an AggregateError with an
-// empty message, so fall back to its code (e.g. ECONNREFUSED).
 function describeError(error: unknown): string {
   const reason = error instanceof Error && error.cause instanceof Error ? error.cause : error;
   if (!(reason instanceof Error)) {

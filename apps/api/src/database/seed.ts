@@ -1,5 +1,3 @@
-// Entry point of `pnpm --filter api db:seed` (and `node dist/database/seed.js` in production).
-// Runs without Nest: it only needs the database.
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { z } from 'zod';
@@ -24,7 +22,6 @@ async function main(): Promise<void> {
     const db = drizzle(pool, { schema });
     const count = await seedChargers(db);
     console.log(`Seeded ${count} chargers.`);
-    // After the chargers, which the demo reservations point to.
     const demo = await seedDemoAccount(db, new SystemClock().now());
     const skipped = demo.skipped > 0 ? ` (${demo.skipped} skipped: the charger was taken)` : '';
     console.log(`Seeded the demo account with ${demo.reservations} reservations${skipped}.`);

@@ -19,10 +19,6 @@ export interface ErrorReply {
   body: ErrorResponse;
 }
 
-/**
- * Turns every exception into `{ "error": { code, message, details? } }` (D-31).
- * Unexpected errors become a generic 500; their message and stack go only to the server log.
- */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
@@ -43,7 +39,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
   }
 }
 
-/** The HTTP reply for any exception; also builds the error examples of the OpenAPI document. */
 export function toErrorReply(exception: unknown): ErrorReply {
   if (exception instanceof DomainError) {
     return errorReply(
@@ -58,8 +53,6 @@ export function toErrorReply(exception: unknown): ErrorReply {
     return validationErrorReply(exception);
   }
 
-  // Thrown by ZodValidationPipe for an invalid DTO; it wraps the ZodError, so unwrap it to give
-  // DTO errors the same `details.issues` as any other validation error.
   if (exception instanceof ZodValidationException) {
     const zodError = exception.getZodError();
     if (zodError instanceof ZodError) {
@@ -67,7 +60,6 @@ export function toErrorReply(exception: unknown): ErrorReply {
     }
   }
 
-  // Exceptions raised by Nest itself, e.g. an unknown route (404) or a malformed JSON body (400).
   if (exception instanceof HttpException) {
     const status: HttpStatus = exception.getStatus();
     if (status === HttpStatus.NOT_FOUND) {

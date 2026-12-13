@@ -7,10 +7,6 @@ import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
-/**
- * The admin panel's pages (D-148): a guest signs in first and comes back; a signed-in account
- * without the admin role learns that the panel is not for it. The API refuses them anyway (403).
- */
 export function RequireAdmin() {
   const { data: me } = useMe();
   const { pathname, search } = useLocation();
@@ -27,7 +23,6 @@ export function RequireAdmin() {
   return null;
 }
 
-/** Not in the design: built from the design's page heading, like the page for unknown addresses. */
 function AdminOnly() {
   const { t } = useTranslation();
   useDocumentTitle(t('admin.denied.title'));

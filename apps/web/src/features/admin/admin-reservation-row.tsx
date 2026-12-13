@@ -16,7 +16,6 @@ import {
   presence,
 } from './admin-reservations';
 
-/** The design's status pills, the same in every theme. */
 const STATUS_PILL: Record<AdminReservationState, string> = {
   upcoming: 'bg-[#E3F4EE] text-[#0B5C4C]',
   inProgress: 'bg-[#D4F75A] text-[#15171C]',
@@ -33,7 +32,6 @@ const PRESENCE_LOOK: Record<Presence['kind'], { ink: string; dot: string }> = {
   cancelled: { ink: 'text-muted-foreground', dot: 'bg-transparent' },
 };
 
-/** One reservation of the panel's list (design `AdminRezerwacje`), its times in the UK. */
 export function AdminReservationRow({
   reservation,
   now,
@@ -41,7 +39,6 @@ export function AdminReservationRow({
 }: {
   reservation: AdminReservation;
   now: number;
-  /** Opens „Wyślij e-mail” to the client. */
   onMail: (request: MailRequest) => void;
 }) {
   const { t } = useTranslation();

@@ -13,7 +13,6 @@ const GENERATION_URL = 'https://api.carbonintensity.org.uk/generation/:from/:to'
 const FROM = new Date('2026-12-09T00:00:00Z');
 const TO = new Date('2026-12-12T00:00:00Z');
 
-// Served as-is by MSW; the client under test is what validates it.
 const fixture = JSON.parse(
   readFileSync(join(__dirname, '../../test/fixtures/carbon-generation-2026-12-09.json'), 'utf8'),
 ) as JsonBodyType;
@@ -39,7 +38,6 @@ describe('CarbonIntensityClient', () => {
   let calls: number;
   let loggedErrors: unknown[];
 
-  /** Registers responses for consecutive requests; the last one repeats. */
   function respond(...responses: (() => Response | Promise<Response>)[]): void {
     server.use(
       http.get(GENERATION_URL, () => {

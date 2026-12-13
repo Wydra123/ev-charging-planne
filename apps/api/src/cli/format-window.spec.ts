@@ -7,7 +7,6 @@ import { formatWindow } from './format-window';
 const plain = pc.createColors(false);
 const HALF_HOUR_MS = 30 * 60 * 1000;
 
-/** Half-hours from `from`, two per value, so each value becomes one hourly bar. */
 function forecast(from: string, hourly: (number | null)[]): EnergySlotsResponse {
   const start = Date.parse(from);
   const slots = hourly.flatMap((value, hour) =>

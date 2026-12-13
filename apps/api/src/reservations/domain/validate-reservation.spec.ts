@@ -5,7 +5,6 @@ import { validateReservation } from './validate-reservation';
 
 const NOW = new Date('2027-01-10T10:00:00.000Z');
 
-/** Runs the validation and returns the thrown domain error. */
 function errorOf(start: string, hours: number, now = NOW): DomainError {
   try {
     validateReservation({ start: new Date(start), hours }, now);
@@ -46,7 +45,6 @@ describe('validateReservation', () => {
     });
 
     it('lasts the real number of hours across a UK clock change', () => {
-      // Clocks go forward at 01:00 UTC on 28 March 2027 (01:00 GMT → 02:00 BST).
       const { end } = validateReservation(
         { start: new Date('2027-03-28T00:00:00Z'), hours: 3 },
         new Date('2027-03-20T00:00:00Z'),

@@ -4,7 +4,6 @@ import { and, count, desc, eq, gt, isNull, max, type SQL, sql } from 'drizzle-or
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { reservations, sessions, users } from '../database/schema';
 
-/** An account with the counts the admin panel shows (D-208). */
 export interface AdminUserRow {
   id: string;
   email: string;
@@ -21,12 +20,10 @@ export interface AdminUserRow {
   lastSessionAt: Date | null;
 }
 
-/** Database access for the accounts of the admin panel (D-208). */
 @Injectable()
 export class AdminUsersRepository {
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  /** Every account, the newest first. */
   findAll(): Promise<AdminUserRow[]> {
     return this.select().orderBy(desc(users.createdAt), users.email);
   }
@@ -36,12 +33,6 @@ export class AdminUsersRepository {
     return row;
   }
 
-  /**
-   * Blocks the account from `at`, keeping an earlier block (D-209), signs it out everywhere by
-   * deleting its sessions (D-221) and cancels its reservations that have not started (D-222), all
-   * or nothing.
-   * @returns how many reservations were cancelled.
-   */
   async block(id: string, at: Date): Promise<number> {
     return this.db.transaction(async (tx) => {
       await tx
@@ -64,7 +55,6 @@ export class AdminUsersRepository {
     });
   }
 
-  /** Lifts both blocks of the account: the admin's and the one after no-shows (D-209). */
   async unblock(id: string): Promise<void> {
     await this.db
       .update(users)
@@ -87,7 +77,6 @@ export class AdminUsersRepository {
         reservations: count(sql`CASE WHEN ${reservations.status} <> 'CANCELLED' THEN 1 END`),
         noShows: count(sql`CASE WHEN ${reservations.status} = 'NO_SHOW' THEN 1 END`),
         lastReservationAt: max(reservations.createdAt),
-        // A subquery, not a join: joining sessions too would multiply the reservation counts.
         lastSessionAt:
           sql<Date | null>`(SELECT max(${sessions.createdAt}) FROM ${sessions} WHERE ${sessions.userId} = ${users.id})`.mapWith(
             sessions.createdAt,

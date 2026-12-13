@@ -18,7 +18,6 @@ const ANNA: Me = {
   remindLeadMin: 60,
 };
 
-/** A request that the session guard has (or has not) attached `user` to. */
 function contextWith(user: Me | undefined): ExecutionContext {
   const context: Pick<ExecutionContext, 'switchToHttp'> = {
     switchToHttp: () => ({

@@ -11,16 +11,10 @@ import { useChargerScreen } from './use-charger-screen';
 
 const SECOND_MS = 1000;
 
-/**
- * `/chargers/:id/screen`: the charger's screen for the demo (D-199), with the arrival code that
- * the check-in takes (D-149) and a countdown to the next one. A real charger would show it itself.
- * Public and without the app's header, like the screen on site.
- */
 export function ChargerScreenPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
   const screen = useChargerScreen(id);
-  // Each second, for the countdown.
   const now = useNow(SECOND_MS);
   const codeLabelId = useId();
   useDocumentTitle(
@@ -32,7 +26,6 @@ export function ChargerScreenPage() {
   const validUntil = screen.data ? Date.parse(screen.data.validUntil) : undefined;
   const expired = validUntil !== undefined && now >= validUntil;
   const { refetch } = screen;
-  // The code has changed on the charger: fetch the new one.
   useEffect(() => {
     if (expired) {
       void refetch();
@@ -79,7 +72,6 @@ export function ChargerScreenPage() {
 
 function ScreenError({ error, onRetry }: { error: Error; onRetry: () => void }) {
   const { t } = useTranslation();
-  // The API answers 400 for an id that is not a UUID and 404 for an unknown one.
   const unknown =
     error instanceof ApiError && (error.code === 'NOT_FOUND' || error.code === 'VALIDATION_ERROR');
   if (unknown) {
@@ -95,7 +87,6 @@ function ScreenError({ error, onRetry }: { error: Error; onRetry: () => void }) 
   );
 }
 
-/** „3:12”: minutes and seconds left, rounded up so it reads 0:00 only when the code changes. */
 function countdown(ms: number): string {
   const seconds = Math.ceil(ms / SECOND_MS);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

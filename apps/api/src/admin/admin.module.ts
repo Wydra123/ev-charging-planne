@@ -17,7 +17,6 @@ import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { ADMIN_CONFIG, type AdminConfig } from './admin.tokens';
 
-/** The admin panel's API (D-205). */
 @Module({
   imports: [AuthCoreModule, ActivityModule, TrafficModule, EnergyModule, MailModule],
   controllers: [AdminController, AdminReservationsController, AdminUsersController],
@@ -25,7 +24,6 @@ import { ADMIN_CONFIG, type AdminConfig } from './admin.tokens';
     {
       provide: ADMIN_CONFIG,
       inject: [APP_CONFIG],
-      // The web app is the first allowed origin unless set apart, as for the reminders.
       useFactory: (config: AppConfig): AdminConfig => ({
         appUrl: config.APP_URL ?? config.CORS_ORIGIN[0] ?? '',
       }),

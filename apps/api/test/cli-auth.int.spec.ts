@@ -16,7 +16,6 @@ const NOW = '2027-01-10T08:00:00Z';
 const EMAIL = 'kasia@example.com';
 const PASSWORD = 'Charge#2026';
 
-// Strict: the file holds the session token and nothing else (D-155).
 const ConfigFileSchema = z.strictObject({ sessionToken: z.string().optional() });
 
 describe('ev login and ev logout (D-145)', () => {
@@ -25,7 +24,6 @@ describe('ev login and ev logout (D-145)', () => {
   let dir: string;
   let configPath: string;
 
-  /** Runs `ev <args>` on the test database with the CLI config in `configPath`. */
   const ev = (args: string[], options: Omit<CliRunOptions, 'database' | 'configPath'> = {}) =>
     runCli(args, undefined, { database: db, configPath, now: NOW, ...options });
 
@@ -82,7 +80,6 @@ describe('ev login and ev logout (D-145)', () => {
     });
 
     it('asks only for the password when --email is given', async () => {
-      // Answers are matched to questions by position; the e-mail question is skipped.
       const { output } = await ev(['login', '--email', EMAIL], {
         answers: [undefined, PASSWORD],
       });

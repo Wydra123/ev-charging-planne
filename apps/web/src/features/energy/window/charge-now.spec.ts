@@ -9,7 +9,6 @@ const NOW = Date.parse('2026-12-09T13:40:00Z');
 
 describe('chargeNow', () => {
   it('averages the first half-hours of the forecast over the hours of charging', () => {
-    // The design: 53.8, 51.8, 50.6, 49.9, 49.3, 48.8 → 304.2 / 6.
     expect(chargeNow(ENERGY_SLOTS.slots, 3, NOW)).toEqual({
       start: '2026-12-09T14:00:00.000Z',
       end: '2026-12-09T17:00:00.000Z',

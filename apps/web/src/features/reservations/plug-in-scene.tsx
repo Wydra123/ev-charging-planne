@@ -3,21 +3,12 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 
-/**
- * The steps of the design's animation: 0 the car waits, 1 the cable goes in, 2 connected (the car
- * lights up), 3 ready, with energy running along the cable.
- */
 export type PlugInPhase = 0 | 1 | 2 | 3;
 
 export const PLUGGED_IN: PlugInPhase = 3;
 
-// When each next phase begins, in milliseconds after the screen opens, as in the design.
 const PHASE_AT = [800, 1800, 2500] as const;
 
-/**
- * The phase of the animation, played once from the start; `play: false` (less motion asked for, a
- * reservation that has ended) gives `still` at once.
- */
 export function usePlugInPhase(play: boolean, still: PlugInPhase): PlugInPhase {
   const [phase, setPhase] = useState<PlugInPhase>(0);
   useEffect(() => {
@@ -32,8 +23,6 @@ export function usePlugInPhase(play: boolean, still: PlugInPhase): PlugInPhase {
   return play ? phase : still;
 }
 
-// The picture's own colours, the same in every theme (as on the sign-in screen); the lime parts
-// follow the theme's accent.
 const PAINT = {
   pill: '#252A31',
   off: '#3A3F48',
@@ -46,27 +35,18 @@ const PAINT = {
   road: '#2A2E36',
 } as const;
 
-// The cable from the charger's socket to the car's.
 const CABLE = 'M190 214 C 260 330, 440 330, 532 236';
 
-// The energy running along the cable: the accent, then the colours of the mix's clean fuels.
 const DOTS = ['', '#2456E6', '#7A5AF0', '#138A72', '#4BB3E6'] as const;
 
 interface PlugInSceneProps {
   phase: PlugInPhase;
   chargerCode: string;
-  /** What the pill above the picture says, e.g. „Połączono · energia popłynie o 03:00”. */
   status: string;
-  /** The last step, e.g. „Ładowanie 03:00–06:00”. */
   chargingStep: string;
-  /** Energy runs along the cable once plugged in; not when less motion is asked for. */
   flowing: boolean;
 }
 
-/**
- * The picture of the design `Ladowanie`: a wind turbine and a charger, a car that gets plugged in
- * and lights up, and the three steps of the reservation under it.
- */
 export function PlugInScene({
   phase,
   chargerCode,
@@ -230,7 +210,6 @@ export function PlugInScene({
           cy="292"
           rx="176"
           ry="12"
-          // The glow pulses only once there is a glow: the animation would override the opacity.
           className={cn(
             'fill-hero-accent transition-opacity duration-600',
             connected && 'animate-breathe',
@@ -272,7 +251,6 @@ export function PlugInScene({
             strokeWidth="3"
           />
         </g>
-        {/* The spark as the plug goes in; only then, as the ring animation sets its own opacity. */}
         {phase === 2 && (
           <circle
             cx="534"

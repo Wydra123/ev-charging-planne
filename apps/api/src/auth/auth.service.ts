@@ -20,10 +20,8 @@ import { createSessionToken, hashSessionToken } from './session-token';
 import { SessionsRepository } from './sessions.repository';
 import { type UserRow, UsersRepository } from './users.repository';
 
-/** A session lasts 30 days from sign-in and is not extended by use (D-152). */
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** A new session: the token goes into the cookie and nowhere else. */
 export interface NewSession {
   token: string;
   expiresAt: Date;
@@ -34,17 +32,8 @@ export interface SignedIn {
   session: NewSession;
 }
 
-/**
- * Accounts and sessions (D-143). Knows nothing about HTTP: the controller turns the token into a
- * cookie, and the CLI will keep it in its config file (D-145).
- */
 @Injectable()
 export class AuthService {
-  /**
-   * Checked against when the e-mail is unknown, so a login takes as long as with a wrong password
-   * and the response time does not reveal which e-mails have accounts (D-152). Made on first need:
-   * hashing at startup would slow down every CLI command, also those that never sign in.
-   */
   private dummyHash: Promise<string> | undefined;
 
   constructor(
@@ -54,11 +43,6 @@ export class AuthService {
     private readonly activity: ActivityLog,
   ) {}
 
-  /**
-   * Creates an account and signs it in.
-   *
-   * @throws EmailTakenError (409) when the e-mail has an account, also for concurrent sign-ups.
-   */
   async register(request: RegisterRequest): Promise<SignedIn> {
     const passwordHash = await hashPassword(request.password);
     let user: UserRow;
@@ -84,13 +68,8 @@ export class AuthService {
     return { user: toMe(user), session: await this.createSession(user.id) };
   }
 
-  /**
-   * @throws InvalidCredentialsError (401) for an unknown e-mail or a wrong password alike.
-   * @throws AccountBlockedError (403) for the right password of an account an admin has blocked.
-   */
   async login(request: LoginRequest): Promise<SignedIn> {
     const user = await this.users.findByEmail(request.email);
-    // Failed sign-ins go to the activity log with the e-mail tried, as the admin panel shows them.
     const refuse = async () => {
       await this.activity.record({
         source: 'AUTH',
@@ -123,14 +102,6 @@ export class AuthService {
     return { user: toMe(user), session: await this.createSession(user.id) };
   }
 
-  /**
-   * Signs in to the shared demo account without a password (D-146). The session lasts a day, and
-   * the expired demo sessions are removed on the way, since every visit makes one (D-157).
-   *
-   * @throws DemoAccountMissingError (404) until the seed has created the account; an ordinary
-   *   account that happens to have the demo e-mail does not count.
-   * @throws AccountBlockedError (403) while an admin has blocked the demo account.
-   */
   async demoLogin(): Promise<SignedIn> {
     const user = await this.users.findByEmail(DEMO_ACCOUNT.email);
     if (!user?.isDemo) {
@@ -151,21 +122,12 @@ export class AuthService {
     return { user: toMe(user), session: await this.createSession(user.id, DEMO_SESSION_TTL_MS) };
   }
 
-  /** Ends the session of `token`; without one, or for an unknown one, there is nothing to do. */
   async logout(token: string | undefined): Promise<void> {
     if (token) {
       await this.sessions.delete(hashSessionToken(token));
     }
   }
 
-  /**
-   * Changes the account settings of `me` (D-147); fields left out stay as they are. On the demo
-   * account only the theme and the colour mode can change (D-146).
-   *
-   * @throws DemoAccountReadOnlyError (403) for the demo account's personal data; nothing changes.
-   * @throws UnauthenticatedError (401) when the account was deleted meanwhile, taking its
-   *   sessions with it.
-   */
   async updateMe(me: Me, changes: UpdateMeRequest): Promise<Me> {
     if (me.isDemo) {
       const locked = DEMO_READ_ONLY_FIELDS.filter((field) => changes[field] !== undefined);
@@ -180,7 +142,6 @@ export class AuthService {
     return toMe(user);
   }
 
-  /** @throws UnauthenticatedError (401) without a token, or for an unknown or expired one. */
   async authenticate(token: string | undefined): Promise<Me> {
     const user = await this.findSignedIn(token);
     if (!user) {
@@ -189,10 +150,6 @@ export class AuthService {
     return user;
   }
 
-  /**
-   * The user of a valid session, or `undefined` without a token, for an unknown or expired one, or
-   * for an account blocked meanwhile (D-221).
-   */
   async findSignedIn(token: string | undefined): Promise<Me | undefined> {
     const user = token && (await this.sessions.findUser(hashSessionToken(token), this.clock.now()));
     return user ? toMe(user) : undefined;
@@ -206,7 +163,6 @@ export class AuthService {
   }
 }
 
-/** The account as the API shows it: never the password hash. */
 function toMe(user: UserRow): Me {
   return {
     id: user.id,

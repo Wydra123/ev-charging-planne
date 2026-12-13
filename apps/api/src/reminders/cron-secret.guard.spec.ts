@@ -5,7 +5,6 @@ import { CronSecretGuard, InvalidCronSecretError } from './cron-secret.guard';
 
 const SECRET = 'a-secret-of-the-job-0123456789';
 
-/** A request with the given headers, as the guard sees it. */
 function contextWith(headers: Record<string, string>): ExecutionContext {
   const context: Pick<ExecutionContext, 'switchToHttp'> = {
     switchToHttp: () => ({

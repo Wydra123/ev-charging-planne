@@ -10,7 +10,6 @@ describe('downloadFile', () => {
 
   it('clicks a link to the file under its name, then lets the address go', () => {
     vi.useFakeTimers();
-    // jsdom has no object URLs.
     const createObjectURL = vi.fn((_blob: Blob) => 'blob:ev/1');
     const revokeObjectURL = vi.fn();
     Object.assign(URL, { createObjectURL, revokeObjectURL });

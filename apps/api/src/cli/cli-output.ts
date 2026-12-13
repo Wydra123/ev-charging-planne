@@ -6,13 +6,8 @@ import { ZodError } from 'zod';
 import { DomainError } from '../common/errors/domain-error';
 import { exitCodeFor } from './exit-codes';
 
-/** Shown under every error of a command run without a valid session (D-145). */
 export const SIGN_IN_HINT = 'Run `ev login` first.';
 
-/**
- * Where commands send their results and errors. Results go to stdout (so `--json` can be piped),
- * errors to stderr together with the exit code (D-31).
- */
 @Injectable()
 export class CliOutput {
   private readonly logger = new Logger(CliOutput.name);
@@ -21,11 +16,6 @@ export class CliOutput {
     this.writeStdout(`${text}\n`);
   }
 
-  /**
-   * Reports a failed command; call it instead of rethrowing (nest-commander would exit with 0).
-   * `hint` is an extra line under the message, e.g. what to do next; without a session it is
-   * {@link SIGN_IN_HINT}, so commands that need one do not each repeat it.
-   */
   fail(error: unknown, hint = defaultHint(error)): void {
     if (error instanceof DomainError) {
       this.writeStderr(`${pc.red('Error:')} ${error.message} ${pc.dim(`(${error.code})`)}\n`);
@@ -43,8 +33,6 @@ export class CliOutput {
     }
     this.setExitCode(exitCodeFor(error));
   }
-
-  // The only places that touch the process; tests override them to record the output.
 
   protected writeStdout(text: string): void {
     process.stdout.write(text);

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { prefillFrom, reservationPath } from './reservation-link';
 
-/** Wednesday 9 December 2026, 13:40 UK time. */
 const NOW = Date.parse('2026-12-09T13:40:00Z');
 
 function prefill(search: string) {

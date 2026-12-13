@@ -9,11 +9,6 @@ import { Button } from '@/shared/ui/button';
 
 import type { DayNames } from './use-day-names';
 
-/**
- * The cleanest of the three days at the top of the page, with a way to show it and to find a
- * charging window. When part of that day's forecast is missing, it says so (D-13): the average
- * covers only the hours the forecast reaches.
- */
 export function CleanestDayBanner({
   day,
   names,

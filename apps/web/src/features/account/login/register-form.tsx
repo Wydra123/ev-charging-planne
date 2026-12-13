@@ -13,7 +13,6 @@ import { authErrorKey } from './auth-error';
 import { PasswordInput } from './password-input';
 import { PasswordRules } from './password-rules';
 
-/** First name, e-mail and a new password (D-150); the new account is signed in at once. */
 export function RegisterForm() {
   const { t } = useTranslation();
   const signUp = useRegister();
@@ -37,7 +36,6 @@ export function RegisterForm() {
     }
   });
 
-  // The checklist shows which rules are missing; the error says the password is not there yet.
   const passwordError =
     errors.password &&
     (password.length > PASSWORD_MAX_LENGTH
@@ -65,8 +63,6 @@ export function RegisterForm() {
             autoComplete="email"
             placeholder={t('login.emailPlaceholder')}
             {...register('email', {
-              // Checked as soon as the field is left with something in it, not only on submit
-              // (D-224); an error then goes away as soon as the address is right.
               onBlur: () => {
                 if (getValues('email').trim()) {
                   void trigger('email');
@@ -95,7 +91,6 @@ export function RegisterForm() {
           />
         )}
       </Field>
-      {/* aria-disabled, not disabled: a disabled button would drop the focus of whoever clicked. */}
       <Button type="submit" variant="primary" size="lg" aria-disabled={signUp.isPending}>
         {signUp.isPending ? t('login.registering') : t('login.register')}
       </Button>

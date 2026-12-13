@@ -4,7 +4,6 @@ import { AuthService } from '../auth/auth.service';
 import { CliOutput } from './cli-output';
 import { CliSessionStore } from './session-store';
 
-/** `ev logout`: ends the session in the database and forgets its token (D-145). */
 @Command({ name: 'logout', description: 'Sign out' })
 export class LogoutCommand extends CommandRunner {
   constructor(

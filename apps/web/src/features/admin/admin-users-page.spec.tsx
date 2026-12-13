@@ -11,7 +11,6 @@ async function list() {
   return within(await screen.findByRole('region', { name: 'Konta użytkowników' }));
 }
 
-/** The text of each cell of the list's rows, without the header. */
 function rows(region: Awaited<ReturnType<typeof list>>) {
   return region
     .getAllByRole('row')
@@ -25,11 +24,9 @@ function rows(region: Awaited<ReturnType<typeof list>>) {
 
 describe('AdminUsersPage', () => {
   beforeEach(() => {
-    // The design's moment: 13:41 UTC on Wednesday 9 Dec, the same on the UK clock.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-09T13:41:07Z'));
     signedInAs(ANNA);
-    // The sidebar counts the no-shows on every view of the panel.
     serveReservations();
   });
 

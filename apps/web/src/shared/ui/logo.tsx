@@ -1,7 +1,3 @@
-/**
- * The app's mark from the design: bars of a clean-energy forecast. Its colours are fixed, the same
- * in every theme and mode. Decorative: the link or heading around it carries the name.
- */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" className={className}>

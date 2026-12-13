@@ -7,7 +7,6 @@ import { ANNA, serveReservations, serveUsers, USERS } from '@/test/admin';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
-/** Answers the e-mail endpoint and keeps what it was sent. */
 function serveEmail(answer: () => Response = () => new HttpResponse(null, { status: 204 })) {
   const sent: { userId: string; body: unknown }[] = [];
   server.use(

@@ -9,7 +9,6 @@ const CARDIFF = { lat: 51.4816, lng: -3.1791 };
 const PARIS = { lat: 48.8566, lng: 2.3522 };
 
 describe('distanceKm', () => {
-  // Published great-circle distances between the city centres, ±1 km.
   it.each([
     ['London', 'Manchester', LONDON, MANCHESTER, 262],
     ['London', 'Edinburgh', LONDON, EDINBURGH, 534],

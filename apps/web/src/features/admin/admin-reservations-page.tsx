@@ -22,10 +22,6 @@ import { useAdminReservations } from './use-admin-reservations';
 
 const COLUMNS = ['reservation', 'user', 'charger', 'term', 'presence', 'status'] as const;
 
-/**
- * „Rezerwacje” of the panel (design `AdminRezerwacje`): every reservation of the last 30 days and
- * ahead, found by number, client or charger, in tabs by status.
- */
 export function AdminReservationsPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('admin.reservations.title'));

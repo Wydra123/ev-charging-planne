@@ -28,7 +28,6 @@ describe('DELETE /api/reservations/:id', () => {
   const cancel = (id: string, user = alice) =>
     request(app.getHttpServer()).delete(`/api/reservations/${id}`).set('Cookie', user.cookie);
 
-  /** Inserts a reservation of `owner` on the London charger and returns its id. */
   const insert = async (
     start: string,
     end: string,

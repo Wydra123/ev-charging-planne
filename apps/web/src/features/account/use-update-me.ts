@@ -15,7 +15,6 @@ function patchMe(body: UpdateMeRequest): Promise<Me> {
   return apiFetch('/api/me', { method: 'PATCH', body, schema: MeSchema });
 }
 
-/** `PATCH /api/me` (D-156); the answer is the whole account, which replaces the cached one. */
 export function useUpdateMe() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -24,16 +23,11 @@ export function useUpdateMe() {
   });
 }
 
-/**
- * Saves the theme or the mode as soon as it is picked (D-147, D-156). The page repaints at once
- * (`ThemeSync` follows the cached account, D-160) and goes back if the API refuses.
- */
 export function useUpdateAppearance() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: Pick<UpdateMeRequest, 'theme' | 'colorMode'>) => patchMe(body),
     onMutate: async (body) => {
-      // An answer still on its way must not paint the old look back over the new one.
       await queryClient.cancelQueries({ queryKey: ME_QUERY_KEY });
       const before = queryClient.getQueryData<Me | null>(ME_QUERY_KEY);
       if (before) {
@@ -50,11 +44,6 @@ export function useUpdateAppearance() {
   });
 }
 
-/**
- * `PATCH /api/me/notifications` (D-193), saved as soon as it is picked, like the look. The card
- * shows the choice at once and goes back if the API refuses; the reservations are fetched again,
- * because a new lead moves their reminders.
- */
 export function useUpdateNotifications() {
   const queryClient = useQueryClient();
   return useMutation({

@@ -4,7 +4,6 @@ import { reservationNumber } from './reservation-number';
 
 describe('reservationNumber', () => {
   it('writes the first 20 bits of the id in Crockford’s Base32', () => {
-    // 3b0f6 = 00111 01100 00111 10110 = 7, 12 (C), 7, 22 (P)
     expect(reservationNumber('3b0f6a8e-2c1d-4e5f-9a7b-1c2d3e4f5a01')).toBe('R-7C7P');
   });
 

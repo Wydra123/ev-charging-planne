@@ -11,11 +11,6 @@ import { useFormat } from '@/i18n/format';
 const CHIP = 'inline-flex items-center gap-2 rounded-full bg-hero-ink/10 px-3 py-1.5 text-sm';
 const TIME = { hour: '2-digit', minute: '2-digit' } as const;
 
-/**
- * The design's two live figures under the sign-in screen's text: the clean share of the current
- * half-hour and the cleanest window of the default length. A figure the API cannot give right now
- * is left out rather than explained: the panel is about the app, not a page of data.
- */
 export function LiveFigures() {
   const { t } = useTranslation();
   const format = useFormat();
@@ -42,7 +37,6 @@ export function LiveFigures() {
   );
 }
 
-/** The window in the visitor's time, with the UK's in brackets when the clocks differ (D-32). */
 function WindowChip({ chargingWindow }: { chargingWindow: ChargingWindow }) {
   const { t } = useTranslation();
   const format = useFormat();

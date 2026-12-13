@@ -37,7 +37,6 @@ describe('reservation reminders (D-193)', () => {
       .set('Cookie', user.cookie)
       .send({ remind });
 
-  /** Alice's reservation of 2 h from `start`, inserted with the given reminder columns. */
   async function insertReservation(
     start: string,
     values: Partial<typeof reservations.$inferInsert> = {},

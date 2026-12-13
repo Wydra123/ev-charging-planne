@@ -8,15 +8,11 @@ import { NoShowsRepository } from './no-shows.repository';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** What one run did. */
 export interface NoShowRun {
-  /** Reservations marked as no-shows. */
   marked: number;
-  /** Users whose new reservations got blocked (D-198). */
   blocked: number;
 }
 
-/** Marks no-shows and blocks repeat offenders (D-149, D-198). */
 @Injectable()
 export class NoShowsService {
   constructor(
@@ -25,10 +21,6 @@ export class NoShowsService {
     private readonly activity: ActivityLog,
   ) {}
 
-  /**
-   * Marks reservations whose check-in has closed without a confirmed arrival as NO_SHOW, then
-   * blocks for 7 days the users this gives 3 no-shows within 30 days.
-   */
   async run(): Promise<NoShowRun> {
     const now = this.clock.now();
     const { from, before } = noShowStarts(now);

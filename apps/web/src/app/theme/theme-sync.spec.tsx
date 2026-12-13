@@ -41,7 +41,6 @@ function signedOut(): void {
   );
 }
 
-/** What the boot script in index.html set from the last visit. */
 function pageStartsAs(palette: Theme, dark: boolean): void {
   root.dataset.palette = palette;
   root.classList.toggle('dark', dark);

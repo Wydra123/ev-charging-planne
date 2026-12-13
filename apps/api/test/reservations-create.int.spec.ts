@@ -26,7 +26,6 @@ describe('POST /api/reservations', () => {
   let alice: SignedInUser;
   let bob: SignedInUser;
 
-  /** Books `chargerId` for `user` from `start` (ISO) for `hours`. */
   const book = (chargerId: string, start: string, hours = 2, user = alice) =>
     request(app.getHttpServer())
       .post('/api/reservations')
@@ -58,7 +57,6 @@ describe('POST /api/reservations', () => {
     await close();
   });
 
-  /** The saved reminder time of a reservation from a response body. */
   async function remindAtOf(body: unknown): Promise<Date | null | undefined> {
     const [row] = await db
       .select({ remindAt: reservations.remindAt })
@@ -140,7 +138,6 @@ describe('POST /api/reservations', () => {
   });
 
   describe('rejected', () => {
-    /** Error body of a response with the given status. */
     const errorOf = async (pending: ReturnType<typeof book>, status: number) =>
       ErrorResponseSchema.parse((await pending.expect(status)).body).error;
 
@@ -156,7 +153,6 @@ describe('POST /api/reservations', () => {
           conflict: { start: '2027-01-10T10:00:00.000Z', end: '2027-01-10T13:00:00.000Z' },
         },
       });
-      // The database caught the overlap: the admin's activity log shows it (D-203).
       expect(
         await db
           .select({ source: auditLog.source, action: auditLog.action, details: auditLog.details })

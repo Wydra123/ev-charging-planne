@@ -18,12 +18,10 @@ export class ChargersService {
     return this.repository.findAll();
   }
 
-  /** All chargers from the nearest to `point`, with their distances (D-187). */
   async listNear(point: LatLng): Promise<ChargerNear[]> {
     return byDistance(await this.repository.findAll(), point);
   }
 
-  /** @throws ChargerNotFoundError when no charger has this id. */
   async get(id: string): Promise<Charger> {
     const charger = await this.repository.findById(id);
     if (!charger) {
@@ -32,12 +30,6 @@ export class ChargersService {
     return charger;
   }
 
-  /**
-   * What the charger's screen shows now (D-199): the arrival code that `POST
-   * /api/reservations/:id/check-in` accepts, and when it changes.
-   *
-   * @throws ChargerNotFoundError when no charger has this id.
-   */
   async screen(id: string): Promise<ChargerScreen> {
     const charger = await this.repository.findScreenKey(id);
     if (!charger) {

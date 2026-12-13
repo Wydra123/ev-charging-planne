@@ -13,7 +13,6 @@ describe('createSessionToken', () => {
 
 describe('hashSessionToken', () => {
   it('is the SHA-256 of the token, so the same token finds the same session', () => {
-    // echo -n "token" | sha256sum
     expect(hashSessionToken('token')).toBe(
       '3c469e9d6c5875d37a43f353d4f88e61fcf812c66eee3457465a40b0da4153e0',
     );

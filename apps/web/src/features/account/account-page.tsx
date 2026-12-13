@@ -10,14 +10,9 @@ import { PersonalDataForm } from './personal-data-form';
 import { SessionCard } from './session-card';
 import { useMe } from './use-me';
 
-/**
- * `/account` according to the design `Konto`: personal details, the look of the app, reminder
- * e-mails and signing out (D-146, D-147, D-193).
- */
 export function AccountPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('account.title'));
-  // RequireSession renders this page only once the account is known.
   const { data: me } = useMe();
 
   return (
@@ -29,7 +24,6 @@ export function AccountPage() {
       />
       {me && (
         <div className="flex flex-wrap items-start gap-6">
-          {/* A new account (signed in again as someone else) starts a new form. */}
           <PersonalDataForm key={me.id} me={me} />
           <div className="flex min-w-0 flex-[2_1_380px] flex-col gap-6">
             <AppearanceCard me={me} />

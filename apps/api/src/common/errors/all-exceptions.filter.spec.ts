@@ -70,7 +70,6 @@ describe('AllExceptionsFilter', () => {
     return ErrorResponseSchema.parse(response.body).error;
   }
 
-  // Expected statuses written out from the D-31 table, not taken from the mapping under test.
   it.each([
     ['VALIDATION_ERROR', 400],
     ['UNAUTHENTICATED', 401],

@@ -22,7 +22,6 @@ describe('AppHeader', () => {
   describe('menu (narrow screens)', () => {
     it('opens and closes with its button', async () => {
       const { user } = renderAppAt('/window');
-      // The menu ends with signing in once the header knows there is no session.
       await screen.findByRole('link', { name: 'Zaloguj się' });
 
       expect(menuButton()).toHaveAttribute('aria-expanded', 'false');

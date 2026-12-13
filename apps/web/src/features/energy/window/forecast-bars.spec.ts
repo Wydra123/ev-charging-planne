@@ -7,7 +7,6 @@ import { forecastBars } from './forecast-bars';
 
 const HALF_HOUR_MS = 30 * 60 * 1000;
 
-/** Contiguous half-hours from `from`, one per share. */
 function slots(from: string, shares: number[]): CleanShareSlot[] {
   const start = Date.parse(from);
   return shares.map((cleanShare, index) => ({
@@ -43,7 +42,6 @@ describe('forecastBars', () => {
       '2026-12-10T05:00:00.000Z',
       '2026-12-10T05:30:00.000Z',
     ]);
-    // 26 half-hours from 14:00 to 03:00, 6 in the window, 95 in all.
     expect(chart.band).toEqual({ left: 26 / 95, width: 6 / 95 });
   });
 
@@ -81,7 +79,6 @@ describe('forecastBars', () => {
   });
 
   it('splits the days at UK midnight in summer time, not at UTC midnight', () => {
-    // 23:00 UTC is midnight in London in June (BST, UTC+1).
     const days = forecastBars(slots('2026-06-10T22:00:00Z', [50, 50, 50, 50]), undefined).days;
 
     expect(days.map((day) => [day.from, day.bars])).toEqual([

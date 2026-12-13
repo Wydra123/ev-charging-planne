@@ -20,7 +20,6 @@ const NO_FUELS: Record<Fuel, number> = {
   wind: 0,
 };
 
-/** Contiguous half-hour slots from `from`, one per entry; a number is the wind share. */
 function slots(from: string, shares: (number | Partial<Record<Fuel, number>>)[]): GenerationSlot[] {
   const start = new Date(from).getTime();
   return shares.map((share, i) => ({
@@ -30,7 +29,6 @@ function slots(from: string, shares: (number | Partial<Record<Fuel, number>>)[])
   }));
 }
 
-/** Window in a compact, comparable form. */
 const describeWindow = (window: BestWindow | null) =>
   window && { start: window.start.toISOString(), end: window.end.toISOString() };
 
@@ -113,7 +111,6 @@ describe('bestWindow', () => {
   it('does not span a gap in the data', () => {
     const data = [
       ...slots('2026-12-09T10:00:00Z', [90, 90]),
-      // 11:00–11:30 is missing.
       ...slots('2026-12-09T11:30:00Z', [90, 90]),
       ...slots('2026-12-09T14:00:00Z', [20, 20, 20, 20]),
     ];
@@ -165,7 +162,6 @@ describe('bestWindow', () => {
   it('treats 0.1 + 0.2 as a tie with 0.3 instead of a float win', () => {
     const data = [
       ...slots('2026-12-09T12:00:00Z', [{ nuclear: 0.3 }, { nuclear: 0.3 }]),
-      // As floats, 0.1 + 0.2 > 0.3, so a float comparison would pick this later window.
       ...slots('2026-12-09T14:00:00Z', [
         { biomass: 0.1, hydro: 0.2 },
         { biomass: 0.1, hydro: 0.2 },
@@ -186,7 +182,6 @@ describe('bestWindow', () => {
       const data = slots('2026-12-09T12:00:00Z', [10, 90, 90, 20, 50, 50]);
       const busy = [range('2026-12-09T13:00:00Z', '2026-12-09T14:00:00Z')];
 
-      // 12:30–13:30 would be cleanest; 12:00–13:00 ties with 14:00–15:00 and is earlier.
       expect(describeWindow(bestWindow(data, 1, now, busy))).toEqual({
         start: '2026-12-09T12:00:00.000Z',
         end: '2026-12-09T13:00:00.000Z',

@@ -19,7 +19,6 @@ import {
 } from './map-view';
 import { GREAT_BRITAIN, IRELAND, OUTLINE_BOX } from './uk-outline';
 
-/** A pointer must move this far (px) before pressing on the map counts as dragging it. */
 const DRAG_THRESHOLD = 3;
 
 const LABEL_PLACE: Record<LabelSide, string> = {
@@ -30,12 +29,6 @@ const LABEL_PLACE: Record<LabelSide, string> = {
 
 const NEAREST_RING = 'shadow-[0_0_0_4px_rgb(36_86_230/0.85),0_2px_8px_rgb(0_0_0/0.2)]';
 
-/**
- * The design's map of the UK with a pin per charger (D-189): a pin picks its charger, pins that
- * would overlap form a group that zooms in (or opens, at the closest zoom), and a zoomed map can
- * be dragged. With the visitor's location it shows „Ty” and a line to the nearest charger. The map
- * is a convenience for pointing: the list below picks the same chargers with the keyboard.
- */
 export function ChargerMap({
   chargers,
   selectedId,
@@ -47,7 +40,6 @@ export function ChargerMap({
   chargers: readonly Charger[];
   selectedId: string;
   onPick: (chargerId: string) => void;
-  /** The visitor's position, when they share it. */
   location: LatLng | undefined;
   km: ReadonlyMap<string, number> | undefined;
   nearestId: string | undefined;
@@ -119,7 +111,6 @@ export function ChargerMap({
     setOpened(null);
   };
   const onPointerUp = () => {
-    // A click on the map itself (no drag) closes an opened group.
     if (drag.current && !drag.current.moved) {
       setOpened(null);
     }
@@ -354,7 +345,6 @@ export function ChargerMap({
   );
 }
 
-/** aria-disabled, not disabled: the focus stays on a button that reached the end of the zoom. */
 function ZoomButton({
   label,
   disabled,

@@ -26,10 +26,6 @@ interface Service {
   detail: string;
 }
 
-/**
- * The overview's services (design `Admin`): the API, the database, the Carbon Intensity API, the two
- * jobs and the mail. The design's server (VPS) is left out: the API runs on Render (D-205).
- */
 export function OverviewServices({ overview }: { overview: AdminOverview }) {
   const { t } = useTranslation();
   const format = useFormat();

@@ -1,20 +1,10 @@
 import type { GenerationSlot } from './generation-slot';
 
-/** Half-open interval of instants, `[start, end)`. */
 export interface TimeRange {
   start: Date;
   end: Date;
 }
 
-/**
- * Cleans the slots returned by the Carbon Intensity API (D-11):
- * keeps slots whose `from` lies in `[range.start, range.end)` (the API adds a slot ending at the
- * requested start), removes duplicates by `from` keeping the first occurrence, and sorts by `from`.
- *
- * Does not fill gaps: missing slots stay missing, and later steps account for them.
- *
- * @returns a new array; the input is not modified.
- */
 export function normalizeSlots(
   slots: readonly GenerationSlot[],
   range: TimeRange,

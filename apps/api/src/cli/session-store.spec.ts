@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InvalidCliConfigError } from './invalid-cli-config.error';
 import { CliSessionStore } from './session-store';
 
-/** The id older versions kept in the file (D-155). */
 const OLD_CLIENT_ID = '3c9f2d1a-7b4e-4c8a-9e6f-1a2b3c4d5e6f';
 
 describe('CliSessionStore', () => {
@@ -58,7 +57,6 @@ describe('CliSessionStore', () => {
     expect(await readdir(dirname(path))).toEqual(['config.json']);
   });
 
-  // POSIX permissions: Windows has no equivalent of mode 0600.
   it.skipIf(process.platform === 'win32')('makes the file readable by its owner only', async () => {
     await writeConfig('{}');
 

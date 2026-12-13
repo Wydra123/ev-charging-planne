@@ -3,9 +3,6 @@ import { type ComponentProps, useRef } from 'react';
 
 import { cn } from '@/lib/utils';
 
-// The shadcn/ui dialog (Radix: focus kept inside, Escape closes, the page behind is inert), styled
-// like AlertDialog: for a form in a window, e.g. the admin's „Wyślij e-mail”, where AlertDialog's
-// role would be wrong.
 function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
@@ -16,7 +13,6 @@ function DialogContent({
   onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content>) {
-  // As in AlertDialog: a dialog opened from state gives the focus back to what had it.
   const opener = useRef<HTMLElement | null>(null);
   return (
     <DialogPrimitive.Portal>

@@ -6,19 +6,16 @@ import { DRIZZLE, type Database } from '../database/database.tokens';
 import { chargers, reservations, users } from '../database/schema';
 import type { ConflictingRange } from '../reservations/slot-taken.error';
 
-/** A reservation with its charger and client, as the admin panel lists it. */
 export interface AdminReservationRow {
   reservation: typeof reservations.$inferSelect;
   charger: AdminReservation['charger'];
   user: AdminReservation['user'];
 }
 
-/** Database access for the reservations of the admin panel (D-206). */
 @Injectable()
 export class AdminReservationsRepository {
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  /** Reservations starting from `since` on, the latest start first. */
   findStartingSince(since: Date): Promise<AdminReservationRow[]> {
     return this.select(gte(reservations.startAt, since)).orderBy(
       desc(reservations.startAt),
@@ -31,12 +28,6 @@ export class AdminReservationsRepository {
     return row;
   }
 
-  /**
-   * Turns a no-show back into an ACTIVE reservation whose arrival an admin confirmed at `at`. One
-   * conditional UPDATE, so it changes nothing that stopped being a no-show. Fails with `23P01` when
-   * the charger, freed by the no-show, was booked by someone else for that time.
-   * @returns whether the reservation changed.
-   */
   async markAttended(id: string, at: Date): Promise<boolean> {
     const changed = await this.db
       .update(reservations)
@@ -46,11 +37,6 @@ export class AdminReservationsRepository {
     return changed.length > 0;
   }
 
-  /**
-   * Cancels an ACTIVE reservation that has not started yet, on behalf of an admin (D-207). One
-   * conditional UPDATE, like the client's own cancel.
-   * @returns whether the reservation was cancelled.
-   */
   async cancel(id: string, now: Date): Promise<boolean> {
     const cancelled = await this.db
       .update(reservations)
@@ -66,7 +52,6 @@ export class AdminReservationsRepository {
     return cancelled.length > 0;
   }
 
-  /** The earliest ACTIVE reservation of the charger overlapping `[start, end)`. */
   async findActiveOverlap(
     chargerId: string,
     start: Date,
@@ -88,7 +73,6 @@ export class AdminReservationsRepository {
     return conflict;
   }
 
-  /** The starts of the user's no-shows since `since` (D-198). */
   async findNoShowStarts(userId: string, since: Date): Promise<Date[]> {
     const rows = await this.db
       .select({ start: reservations.startAt })
@@ -103,10 +87,6 @@ export class AdminReservationsRepository {
     return rows.map((row) => row.start);
   }
 
-  /**
-   * Lifts the user's block after no-shows (D-198), if it is still on at `now`.
-   * @returns whether a block was lifted.
-   */
   async unblockReservations(userId: string, now: Date): Promise<boolean> {
     const changed = await this.db
       .update(users)

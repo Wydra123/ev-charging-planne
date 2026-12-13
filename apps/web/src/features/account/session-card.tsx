@@ -6,7 +6,6 @@ import { Button } from '@/shared/ui/button';
 
 import { useLogout } from './use-session';
 
-/** The „Sesja” card of the account screen: signing out on this device. */
 export function SessionCard() {
   const { t } = useTranslation();
   const logout = useLogout();
@@ -28,7 +27,6 @@ export function SessionCard() {
           </p>
         )}
       </div>
-      {/* aria-disabled, not disabled: a disabled button would drop the focus of whoever clicked. */}
       <Button
         variant="outline"
         aria-disabled={logout.isPending}

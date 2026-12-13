@@ -9,8 +9,6 @@ import {
   FUELS,
 } from './energy';
 
-// Day from the D-30 example (fixture of 2026-12-09); the other days only need a valid shape.
-// Only its first half-hours: the schema does not compare the list's length with `slotsAvailable`.
 const fullDay: DayMix = {
   date: '2026-12-09',
   fuels: {

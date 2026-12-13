@@ -7,14 +7,12 @@ import { UpstreamUnavailableError } from './upstream-unavailable.error';
 
 export interface CarbonIntensityClientOptions {
   baseUrl?: string;
-  /** Per-attempt timeout (D-16). */
   timeoutMs?: number;
 }
 
 const DEFAULT_BASE_URL = 'https://api.carbonintensity.org.uk';
 const DEFAULT_TIMEOUT_MS = 8_000;
 
-// The API sends instants without seconds, e.g. "2026-12-08T23:30Z".
 const ApiInstantSchema = z.iso.datetime({ precision: -1 }).transform((value) => new Date(value));
 
 const GenerationResponseSchema = z.object({
@@ -29,16 +27,10 @@ const GenerationResponseSchema = z.object({
 
 type RawSlot = z.infer<typeof GenerationResponseSchema>['data'][number];
 
-// A record keyed by an enum is exhaustive in Zod 4: every known fuel must be present.
 const FuelMixSchema = z.record(FuelSchema, z.number().nonnegative());
 
-/** Failure worth one more attempt (network error or 5xx), as opposed to a final one. */
 class RetryableError extends Error {}
 
-/**
- * Client of the Carbon Intensity API generation endpoint (R-DATA-1).
- * Every failure surfaces as {@link UpstreamUnavailableError}; the cause is only logged.
- */
 export class CarbonIntensityClient {
   private readonly logger = new Logger(CarbonIntensityClient.name);
   private readonly baseUrl: string;
@@ -49,10 +41,6 @@ export class CarbonIntensityClient {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   }
 
-  /**
-   * Generation mix in half-hour slots between `from` and `to`, as the API returns them
-   * (possibly unsorted, duplicated or with an extra slot ending at `from`; see normalizeSlots).
-   */
   async fetchGeneration(from: Date, to: Date): Promise<GenerationSlot[]> {
     const url = `${this.baseUrl}/generation/${formatApiInstant(from)}/${formatApiInstant(to)}`;
     try {
@@ -63,8 +51,6 @@ export class CarbonIntensityClient {
     }
   }
 
-  // One retry after a network error or a 5xx (D-16). A timeout is not retried: the API already
-  // had 8 s, and a second attempt would double the wait before the stale-cache fallback.
   private async requestWithRetry(url: string): Promise<GenerationSlot[]> {
     try {
       return await this.request(url);
@@ -105,7 +91,6 @@ export class CarbonIntensityClient {
     return parsed.data.data.map((slot) => this.toSlot(slot));
   }
 
-  /** Requires every known fuel; ignores fuels the API might add later (logged, not fatal). */
   private toSlot(slot: RawSlot): GenerationSlot {
     const known = slot.generationmix.filter(({ fuel }) => isKnownFuel(fuel));
     if (known.length < slot.generationmix.length) {
@@ -132,7 +117,6 @@ function isKnownFuel(fuel: string): boolean {
   return (FUELS as readonly string[]).includes(fuel);
 }
 
-/** The API expects `YYYY-MM-DDThh:mmZ`. */
 function formatApiInstant(instant: Date): string {
   return `${instant.toISOString().slice(0, 16)}Z`;
 }

@@ -16,7 +16,6 @@ import { WindowResult } from './window-result';
 
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } as const;
 
-/** The cleanest time to charge for 1–6 hours within the next 48 hours (R-FE-2). */
 export function WindowPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('nav.window'));
@@ -25,7 +24,6 @@ export function WindowPage() {
   const query = useBestWindow(hours);
   const slots = useEnergySlots();
   const now = useNow();
-  // Only against the window of the hours picked, not the last one shown while those load.
   const best = query.isPlaceholderData ? undefined : query.data?.window;
   const atOnce = slots.data ? chargeNow(slots.data.slots, hours, now) : null;
   const comparison = best && atOnce ? { now: atOnce, best } : undefined;
@@ -57,7 +55,6 @@ export function WindowPage() {
   );
 }
 
-/** What stands next to the picker: the window, or why there is none to show. */
 function WindowOutcome({
   hours,
   query,
@@ -65,11 +62,9 @@ function WindowOutcome({
 }: {
   hours: number;
   query: ReturnType<typeof useBestWindow>;
-  /** Percentage points over charging at once, when both are known. */
   gain: number | undefined;
 }) {
   if (query.data) {
-    // The window of the hours asked for, or the last one while those are loading.
     return (
       <WindowResult
         chargingWindow={query.data.window}
@@ -81,7 +76,6 @@ function WindowOutcome({
   if (!query.isError) {
     return <WindowLoading />;
   }
-  // Without a connection the banner above the page explains and retries (D-163).
   if (isConnectionError(query.error)) {
     return null;
   }
@@ -97,7 +91,6 @@ function WindowOutcome({
   );
 }
 
-/** Not in the design: the result card's shape in a pulsing chip colour until the window arrives. */
 function WindowLoading() {
   const { t } = useTranslation();
 
@@ -108,10 +101,6 @@ function WindowLoading() {
   );
 }
 
-/**
- * Not in the design: the forecast does not reach that many hours in a row (`INSUFFICIENT_DATA`,
- * D-15). Fewer hours may still fit, so the picker next to it stays the way out.
- */
 function NoWindow({ hours }: { hours: number }) {
   const { t } = useTranslation();
 

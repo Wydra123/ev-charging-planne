@@ -29,7 +29,6 @@ describe('halfHourAt', () => {
   });
 
   it('has nothing for a moment the forecast does not cover', () => {
-    // The day after tomorrow is forecast only up to 15:00.
     expect(halfHourAt(MIX.days, new Date('2026-12-11T15:00:00Z'))).toBeNull();
     expect(halfHourAt(MIX.days, new Date('2026-12-08T23:59:00Z'))).toBeNull();
   });

@@ -9,7 +9,6 @@ import { ukDayRanges } from './uk-day-ranges';
 
 const HALF_HOUR_MS = 30 * 60 * 1000;
 const NOW = new Date('2026-12-09T13:40:00Z');
-/** 2026-12-09, 2026-12-10 and 2026-12-11; winter time, so UK days equal UTC days (48 slots each). */
 const DAYS = ukDayRanges(NOW);
 
 const NO_FUELS: Record<Fuel, number> = {
@@ -24,7 +23,6 @@ const NO_FUELS: Record<Fuel, number> = {
   wind: 0,
 };
 
-/** Half-hour slot starting at `from`; fuels not given are 0. */
 function slot(from: string, fuels: Partial<Record<Fuel, number>>): GenerationSlot {
   const start = new Date(from);
   return {
@@ -57,7 +55,6 @@ describe('dailyMix', () => {
       expect(day?.fuels.gas).toBeCloseTo(expected.gas, 1);
     });
 
-    // Clean shares of single half-hours, summed from the fixture by hand (also the curves of the design).
     it.each([
       {
         date: '2026-12-09',
@@ -83,7 +80,6 @@ describe('dailyMix', () => {
         slot.cleanShare > best.cleanShare ? slot : best,
       );
 
-      // Unrounded sums of floats, compared to one decimal like the fixture.
       expect(slots.slice(0, 3).map((slot) => Math.round(slot.cleanShare * 10) / 10)).toEqual(
         expected.first,
       );
@@ -97,7 +93,6 @@ describe('dailyMix', () => {
       expect(today?.slots).toHaveLength(48);
       expect(today?.slots[0]?.from).toBe('2026-12-09T00:00:00.000Z');
       expect(today?.slots.at(-1)?.from).toBe('2026-12-09T23:30:00.000Z');
-      // The forecast of the day after ends at 15:00.
       expect(dayAfter?.slots).toHaveLength(30);
       expect(dayAfter?.slots.at(-1)?.from).toBe('2026-12-11T14:30:00.000Z');
     });

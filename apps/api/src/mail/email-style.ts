@@ -1,10 +1,7 @@
 import { UK_TIME_ZONE } from '../energy/domain/uk-day-ranges';
 
-// E-mails are in Polish, like the design: accounts have no language yet, and the app starts in
-// Polish (D-191). Times are UK times, as everywhere in the app.
 const LOCALE = 'pl-PL';
 
-/** Formats of UK times in e-mails: „07:00”, „piątek, 11 grudnia”, „pt.”, „11.12”. */
 export const UK_FORMAT = {
   time: new Intl.DateTimeFormat(LOCALE, {
     timeZone: UK_TIME_ZONE,
@@ -26,13 +23,11 @@ export const UK_FORMAT = {
   decimal: new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }),
 };
 
-/** „pt 11.12, 07:00”, for subjects. */
 export function shortWhen(at: Date): string {
   const weekday = UK_FORMAT.shortWeekday.format(at).replace(/\.$/, '');
   return `${weekday} ${UK_FORMAT.dayMonth.format(at)}, ${UK_FORMAT.time.format(at)}`;
 }
 
-// The design's light palette; e-mail clients ignore CSS variables and most of <style>.
 export const COLOR = {
   page: '#E9E7E0',
   card: '#FFFFFF',
@@ -55,7 +50,6 @@ export const DISPLAY_FONT =
   "'Bricolage Grotesque', Geist, -apple-system, 'Segoe UI', Arial, sans-serif";
 export const MONO_FONT = "'Geist Mono', ui-monospace, Menlo, Consolas, monospace";
 
-/** The logo's five bars, as in the design's header. */
 export function logoHtml(): string {
   return COLOR.logo
     .map(

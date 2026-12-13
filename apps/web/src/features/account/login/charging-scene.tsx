@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 
-/** Spinning blades around the hub; the invisible circle centres the box they turn in. */
 function Turbine({
   x,
   y,
@@ -13,14 +12,11 @@ function Turbine({
 }: {
   x: number;
   y: number;
-  /** Height of the mast. */
   mast: number;
   radius: number;
-  /** SVG path of one blade; the other two are the same, turned by 120°. */
   blade: string;
   seconds: '2.4s' | '3.2s' | '4s';
 }) {
-  // The front turbine is drawn a little heavier, as in the design.
   const large = radius > 50;
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -36,7 +32,6 @@ function Turbine({
       <g
         className={cn(
           'origin-center animate-turbine [transform-box:fill-box]',
-          // Full class names, so Tailwind finds them: each turbine turns at its own speed.
           {
             '2.4s': '[animation-duration:2.4s]',
             '3.2s': '[animation-duration:3.2s]',
@@ -54,10 +49,6 @@ function Turbine({
   );
 }
 
-/**
- * The sign-in screen's picture from the design: wind turbines and the sun feed a charger with a
- * car plugged in. The colours are the picture's own, the lime parts follow the theme's accent.
- */
 export function ChargingScene({ className }: { className?: string }) {
   const { t } = useTranslation();
 

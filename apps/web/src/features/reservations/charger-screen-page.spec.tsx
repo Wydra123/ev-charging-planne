@@ -7,7 +7,6 @@ import { CHARGERS } from '@/test/chargers';
 import { apiUrl, server } from '@/test/msw-server';
 import { renderAppAt } from '@/test/render';
 
-/** 18:51:48 UK time: 3 min 12 s before the code changes at 18:55. */
 const NOW = new Date('2026-12-09T18:51:48Z');
 
 const LONDON = CHARGERS.find((charger) => charger.code === 'LDN-01');
@@ -15,7 +14,6 @@ if (!LONDON) {
   throw new Error('No charger LDN-01');
 }
 
-/** Answers `GET /api/chargers/:id/screen` with the next of `answers` each time. */
 function serveScreen(...answers: (ChargerScreen | Response)[]) {
   let request = 0;
   server.use(
@@ -33,7 +31,6 @@ function apiError(status: number, code: ErrorCode): Response {
 
 describe('ChargerScreenPage', () => {
   beforeEach(() => {
-    // The countdown ticks each second on its own interval.
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(NOW);
   });

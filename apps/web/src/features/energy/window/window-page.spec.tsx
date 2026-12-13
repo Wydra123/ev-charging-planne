@@ -36,7 +36,6 @@ function hoursButton(hours: number): HTMLElement {
   return screen.getByRole('button', { name: `${hours} h` });
 }
 
-/** The dark card with the window; a live region, so it has no role of its own. */
 function resultCard(): HTMLElement {
   const card = screen.getByText(/^Najczystsze okno/).closest<HTMLElement>('[aria-live]');
   if (!card) {
@@ -107,7 +106,6 @@ describe('WindowPage', () => {
   });
 
   it('opens the reservation form filled in with the window', async () => {
-    // The design's moment, so the window is still ahead and can be booked.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-09T13:40:00Z'));
     signedInAs();
@@ -226,7 +224,6 @@ describe('WindowPage', () => {
   describe('charging right away', () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['Date'] });
-      // The design's moment: the forecast starts at the next half-hour, 14:00.
       vi.setSystemTime(new Date('2026-12-09T13:40:00Z'));
     });
 
@@ -236,7 +233,6 @@ describe('WindowPage', () => {
       const term = await screen.findByText('Ładowanie od razu (14:00–17:00)');
       expect(term.nextElementSibling).toHaveTextContent('50,7%');
       expect(screen.getByText('W najlepszym oknie').nextElementSibling).toHaveTextContent('79,2%');
-      // 79.17 − 50.7
       expect(resultCard()).toHaveTextContent('czystej energii+28,5 pp vs od razu');
     });
 

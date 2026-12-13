@@ -11,7 +11,6 @@ interface ReservationsOptions {
   json?: boolean;
 }
 
-/** `ev reservations`: the same data as `GET /api/reservations` for the signed-in user (D-05, D-145). */
 @Command({ name: 'reservations', description: 'List your reservations' })
 export class ReservationsCommand extends CommandRunner {
   constructor(

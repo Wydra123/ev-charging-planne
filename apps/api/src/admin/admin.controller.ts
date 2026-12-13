@@ -10,7 +10,6 @@ import { ActivityListDto, ActivityQueryDto, AdminOverviewDto } from './admin.dto
 import { AdminService } from './admin.service';
 import { ADMIN_ONLY, INVALID_ACTIVITY_QUERY } from './openapi-examples';
 
-/** The admin panel (design `Admin`, D-148): only for accounts with the ADMIN role. */
 @ApiTags('admin')
 @ApiCookieAuth()
 @ApiErrorResponse(
@@ -24,18 +23,13 @@ import { ADMIN_ONLY, INVALID_ACTIVITY_QUERY } from './openapi-examples';
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
-  /** The state of the API, the database and the services, with today's figures (D-205). */
   @Get('overview')
-  // Live figures: no cache may keep them.
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ type: AdminOverviewDto.Output })
   overview(): Promise<AdminOverview> {
     return this.adminService.overview();
   }
 
-  /**
-   * The latest events (D-203) together with the latest API requests (D-204), newest first.
-   */
   @Get('activity')
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ type: ActivityListDto.Output })

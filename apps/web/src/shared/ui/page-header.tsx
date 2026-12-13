@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-/** The heading every screen of the design opens with: a mono eyebrow, the title and a lead line. */
 export function PageHeader({
   eyebrow,
   title,

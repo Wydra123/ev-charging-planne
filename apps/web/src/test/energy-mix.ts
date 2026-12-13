@@ -2,7 +2,6 @@ import type { EnergyMixResponse, HalfHourShare } from '@ev/shared';
 
 const HALF_HOUR_MS = 30 * 60 * 1000;
 
-/** Half-hours from UTC midnight of `date` (UK winter time, so also UK midnight). */
 function halfHours(date: string, shares: readonly number[]): HalfHourShare[] {
   const midnight = Date.parse(`${date}T00:00:00Z`);
   return shares.map((cleanShare, i) => ({
@@ -11,12 +10,6 @@ function halfHours(date: string, shares: readonly number[]): HalfHourShare[] {
   }));
 }
 
-/**
- * The forecast of the design (fetched 9 December 2026, 13:40 UK): the day after tomorrow is
- * forecast only up to 15:00 (30 of 48 slots), tomorrow is the cleanest. Half-hours are the curves
- * of the design, which match the API's fixture of that day. Clean shares are the sums
- * of the clean fuels, as the API computes them.
- */
 export const MIX: EnergyMixResponse = {
   generatedAt: '2026-12-09T13:40:00Z',
   stale: false,

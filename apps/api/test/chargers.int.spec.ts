@@ -79,7 +79,6 @@ describe('chargers endpoints', () => {
       await request(server()).get('/api/chargers').expect(200, []);
     });
 
-    // Oracle (haversine computed separately) from Birmingham city centre, 52.4862,-1.8904.
     it('lists the chargers from the nearest to `near`, with their distances', async () => {
       await seedChargers(db);
 
@@ -103,7 +102,6 @@ describe('chargers endpoints', () => {
 
       const response = await request(server()).get('/api/chargers').expect(200);
 
-      // Strict: a charger with any other field, such as `distanceKm`, fails.
       expect(ChargerSchema.strict().array().safeParse(response.body).success).toBe(true);
     });
 

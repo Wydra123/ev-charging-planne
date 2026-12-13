@@ -41,7 +41,6 @@ describe('no-shows (D-198)', () => {
       .set('X-Cron-Secret', secret)
       .send({});
 
-  /** A reservation of 2 h from `start` (UTC, ISO), Alice's unless told otherwise. */
   async function reserve(
     start: string,
     values: Partial<typeof reservations.$inferInsert> = {},
@@ -111,7 +110,6 @@ describe('no-shows (D-198)', () => {
     expect(RunSchema.parse((await run().expect(200)).body)).toEqual({ marked: 1, blocked: 0 });
 
     expect(await statusOf(id)).toBe('NO_SHOW');
-    // The rest of its time can be booked again.
     const bob = await insertSignedInUser(db, 'bob@example.com');
     await request(app.getHttpServer())
       .post('/api/reservations')
@@ -157,7 +155,6 @@ describe('no-shows (D-198)', () => {
       details: { reason: 'noShows', until: '2027-01-17T19:20:00.000Z' },
     });
 
-    // A week later the block is over.
     clock.set('2027-01-17T19:20:00.000Z');
     await request(app.getHttpServer())
       .post('/api/reservations')

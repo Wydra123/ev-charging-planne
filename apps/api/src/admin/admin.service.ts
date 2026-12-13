@@ -20,10 +20,8 @@ import { AdminOverviewRepository } from './admin-overview.repository';
 import { activityFeed } from './domain/activity-feed';
 import { trafficDay, trafficDayStart } from './domain/traffic-day';
 
-/** The admin panel's overview and activity log (D-205). */
 @Injectable()
 export class AdminService {
-  /** When this process started serving, close enough: the service is created at start-up. */
   private readonly startedAt: Date;
 
   constructor(
@@ -40,10 +38,8 @@ export class AdminService {
 
   async overview(): Promise<AdminOverview> {
     const now = this.clock.now();
-    // The counts of the last minute are still in memory; the overview should include them.
     await this.recorder.flush();
     const [today] = ukDayRanges(now);
-    // ukDayRanges always starts with today; this only narrows the type.
     if (!today) {
       throw new Error('No UK day for the overview');
     }
@@ -51,7 +47,6 @@ export class AdminService {
       this.traffic.findSince(trafficDayStart(now)),
       this.repository.databaseStats(),
       this.repository.reservationsStarting(today.start, today.end, now),
-      // Resend counts its daily limit per UTC day.
       this.activityLog.countSince('MAIL', utcDayStart(now)),
       this.activityLog.findLatestOf('cron.reminders'),
       this.activityLog.findLatestOf('cron.noShows'),

@@ -5,7 +5,6 @@ import { useDocumentTitle } from '@/shared/ui/use-document-title';
 
 import { ReservationForm } from './reservation-form';
 
-/** `/reservations/new` according to the design `Rezerwacja` (R-FE-3). */
 export function NewReservationPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('reservation.title'));

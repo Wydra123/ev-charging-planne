@@ -10,15 +10,10 @@ import { reservations } from '../database/schema';
 
 const NumberRow = z.object({ value: z.coerce.number().int().nonnegative() });
 
-/** The database facts and counts of the admin overview (D-205). */
 @Injectable()
 export class AdminOverviewRepository {
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  /**
-   * How the database is doing. Never throws: a database that does not answer is `ok: false`, and a
-   * fact it does not give (e.g. a role without access to `pg_stat_activity`) is `null`.
-   */
   async databaseStats(): Promise<AdminOverview['database']> {
     const started = performance.now();
     try {
@@ -32,16 +27,11 @@ export class AdminOverviewRepository {
       this.number(
         sql`select count(*) as value from pg_stat_activity where datname = current_database()`,
       ),
-      // Where Drizzle's migrator records what it applied.
       this.number(sql`select count(*) as value from drizzle.__drizzle_migrations`),
     ]);
     return { ok: true, pingMs, sizeBytes, connections, migrations };
   }
 
-  /**
-   * Counts of the reservations starting in `[start, end)`, cancelled ones left out: all of them,
-   * the active ones going on at `now` and the no-shows.
-   */
   async reservationsStarting(
     start: Date,
     end: Date,

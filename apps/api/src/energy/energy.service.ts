@@ -17,38 +17,25 @@ import { ukDayRanges, type UkDay } from './domain/uk-day-ranges';
 import { InsufficientDataError } from './insufficient-data.error';
 import { UpstreamUnavailableError } from './upstream-unavailable.error';
 
-/** How long fetched generation data is served without asking the API again (D-16). */
 export const CACHE_TTL_MS = 10 * 60 * 1000;
 
 interface Generation {
   slots: GenerationSlot[];
-  /** When the data was fetched from the API (D-17). */
   fetchedAt: Date;
-  /** `true` when the API failed and older cached data is served instead (D-16). */
   stale: boolean;
 }
 
 interface CacheEntry {
-  /** The fetched range; it changes when a new UK day starts. */
   key: string;
   slots: GenerationSlot[];
   fetchedAt: Date;
 }
 
-/**
- * Energy mix and charging windows for the HTTP API and the CLI (R-BE-1, R-BE-2).
- *
- * Both answers come from one fetch of the three UK days (today, tomorrow, the day after), which also
- * covers the 48-hour window horizon, so the mix and the window always describe the same data.
- * Responses already have the API contract's shape (percentages rounded, instants as ISO strings).
- */
 @Injectable()
 export class EnergyService {
   private readonly logger = new Logger(EnergyService.name);
   private cache: CacheEntry | null = null;
-  // Shared by calls that arrive while a fetch is running (the web app loads mix and window together).
   private pending: { key: string; promise: Promise<Generation> } | null = null;
-  // When the latest fetch failed, until one succeeds again; for the admin panel (D-205).
   private failedAt: Date | null = null;
 
   constructor(
@@ -69,12 +56,6 @@ export class EnergyService {
     };
   }
 
-  /**
-   * Cleanest window of `hours` in the next 48 hours; with `busy`, one that overlaps none of those
-   * ranges (a charger's reservations, D-182).
-   *
-   * @throws InsufficientDataError when no window of `hours` fits the forecast.
-   */
   async getBestWindow(hours: number, busy: readonly TimeRange[] = []): Promise<BestWindowResponse> {
     const now = this.clock.now();
     const generation = await this.loadGeneration(ukDayRanges(now));
@@ -95,7 +76,6 @@ export class EnergyService {
     };
   }
 
-  /** Clean share of each half-hour a charging window could use (D-14), from the same fetch. */
   async getCleanShareForecast(): Promise<EnergySlotsResponse> {
     const now = this.clock.now();
     const generation = await this.loadGeneration(ukDayRanges(now));
@@ -111,10 +91,6 @@ export class EnergyService {
     };
   }
 
-  /**
-   * The latest data fetched from the Carbon Intensity API since the process started, and when the
-   * latest try failed if none has worked since (D-205).
-   */
   upstreamStatus(): { fetchedAt: Date | null; failedAt: Date | null } {
     return { fetchedAt: this.cache?.fetchedAt ?? null, failedAt: this.failedAt };
   }
@@ -153,7 +129,6 @@ export class EnergyService {
       return { slots: entry.slots, fetchedAt: entry.fetchedAt, stale: false };
     } catch (error) {
       this.failedAt = this.clock.now();
-      // Only data for the same range is a valid fallback: yesterday's days would be the wrong days.
       if (fallback && error instanceof UpstreamUnavailableError) {
         this.logger.warn(`Serving stale energy data from ${fallback.fetchedAt.toISOString()}`);
         return { slots: fallback.slots, fetchedAt: fallback.fetchedAt, stale: true };
@@ -172,7 +147,6 @@ function spanOf(days: readonly UkDay[]): TimeRange {
   return { start: first.start, end: last.end };
 }
 
-/** Rounds to 2 decimal places (D-30). `toFixed` would turn 77.925 into 77.92 (binary floats). */
 function roundPercent(value: number): number {
   return Math.round(value * 100) / 100;
 }

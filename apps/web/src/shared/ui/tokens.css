@@ -1,15 +1,3 @@
-/*
-  Colours of the three themes (classic, sakura, paris) in light and dark mode, copied
-  from docs/design/tokens.css with the same names and values (Prettier only lowercased the hex),
-  so a design change can be compared and pasted.
-  The theme is the data-palette attribute on <html>, dark mode the .dark class (the account's theme sets both).
-
-  Not here on purpose:
-  - fonts and the focus ring are the same in every theme, so they live in @theme (index.css);
-  - fuel colours live in fuel-colors.ts: charts need plain colour values (see there).
-*/
-
-/* Classic · light (the default) */
 :root,
 :root[data-palette='classic'] {
   --bg: #f5f4ef;
@@ -60,7 +48,6 @@
   --mark-ink: #d4f75a;
 }
 
-/* Classic · dark */
 :root.dark,
 :root[data-palette='classic'].dark {
   --bg: #0e1013;
@@ -111,7 +98,6 @@
   --mark-ink: #0e1013;
 }
 
-/* Sakura · light */
 :root[data-palette='sakura'] {
   --bg: #f7eff3;
   --header-bg: rgba(247, 239, 243, 0.88);
@@ -161,7 +147,6 @@
   --mark-ink: #f0d9e4;
 }
 
-/* Sakura · dark */
 :root[data-palette='sakura'].dark {
   --bg: #16131f;
   --header-bg: rgba(22, 19, 31, 0.86);
@@ -211,7 +196,6 @@
   --mark-ink: #16131f;
 }
 
-/* Paris · light */
 :root[data-palette='paris'] {
   --bg: #eef2f5;
   --header-bg: rgba(238, 242, 245, 0.88);
@@ -261,7 +245,6 @@
   --mark-ink: #b1c7d4;
 }
 
-/* Paris · dark */
 :root[data-palette='paris'].dark {
   --bg: #1b1714;
   --header-bg: rgba(27, 23, 20, 0.86);

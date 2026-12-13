@@ -12,7 +12,6 @@ class TestDomainError extends DomainError {
 }
 
 describe('exitCodeFor', () => {
-  // Expected codes written out from the D-31 table, not taken from the mapping under test.
   it.each([
     ['VALIDATION_ERROR', 1],
     ['UNAUTHENTICATED', 1],

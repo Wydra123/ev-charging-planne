@@ -12,10 +12,6 @@ import { MixDonut } from './mix-donut';
 import { CLEAN_FUEL_ORDER, fuelShares, OTHER_FUEL_ORDER, sumShares } from './mix-shares';
 import type { DayNames } from './use-day-names';
 
-/**
- * One day of the mix: the donut, the clean share with its badges, the fuels by side and the clean
- * share through the day, drawn on the scale all the days share.
- */
 export function DayMixPanel({
   day,
   names,

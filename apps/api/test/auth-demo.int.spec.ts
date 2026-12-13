@@ -22,7 +22,6 @@ import { testClockModule } from './test-clock';
 const NOW = '2027-01-10T08:00:00.000Z';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** `name=value` of the session cookie a response sets, for the next request's `Cookie` header. */
 function sessionCookieOf(response: Response): string {
   const header = response.headers['set-cookie'] as unknown as string[] | undefined;
   return header?.find((value) => value.startsWith('ev_session='))?.split(';')[0] ?? '';

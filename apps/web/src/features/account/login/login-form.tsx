@@ -12,7 +12,6 @@ import { useLogin } from '../use-session';
 import { authErrorKey } from './auth-error';
 import { PasswordInput } from './password-input';
 
-/** E-mail and password; the sign-in screen moves on once the account is signed in. */
 export function LoginForm() {
   const { t } = useTranslation();
   const login = useLogin();
@@ -55,7 +54,6 @@ export function LoginForm() {
           />
         )}
       </Field>
-      {/* aria-disabled, not disabled: a disabled button would drop the focus of whoever clicked. */}
       <Button type="submit" variant="primary" size="lg" aria-disabled={login.isPending}>
         {login.isPending ? t('login.signingIn') : t('login.signIn')}
       </Button>

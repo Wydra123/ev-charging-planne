@@ -4,7 +4,6 @@ import { addDays, addMonths, monthGrid, monthOf } from './calendar-month';
 
 describe('monthGrid', () => {
   it('leaves a place for each day of the week before the 1st, weeks starting on Monday', () => {
-    // 1 December 2026 is a Tuesday.
     const days = monthGrid('2026-12');
 
     expect(days.slice(0, 3)).toEqual([null, '2026-12-01', '2026-12-02']);

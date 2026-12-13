@@ -6,11 +6,6 @@ import { loginPath } from '@/features/account/next-path';
 import { useMe } from '@/features/account/use-me';
 import { cn } from '@/lib/utils';
 
-/**
- * The header's way into the account: the design's avatar when signed in, „Zaloguj się” for a
- * guest (not in the design), coming back to the same page. Nothing until the account is known,
- * so a signed-in visitor never sees „Zaloguj się” flash by.
- */
 export function AccountEntry() {
   const { t } = useTranslation();
   const { data: me } = useMe();

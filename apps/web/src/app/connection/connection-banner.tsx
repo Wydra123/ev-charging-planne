@@ -6,10 +6,6 @@ import { Button } from '@/shared/ui/button';
 
 import { useConnectionState } from './use-connection-state';
 
-/**
- * Says why the page stays empty when the API cannot be reached (D-50) and offers a new try. Not in
- * the design: built from its warning colours (D-163). `className` places it on the page.
- */
 export function ConnectionBanner({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { state, retry } = useConnectionState();
@@ -33,7 +29,6 @@ export function ConnectionBanner({ className }: { className?: string }) {
           <p className="text-[15px]">{t('connection.description')}</p>
         </div>
       </div>
-      {/* aria-disabled, not disabled: a disabled button would drop the focus of whoever clicked. */}
       <Button
         variant="outline"
         size="sm"

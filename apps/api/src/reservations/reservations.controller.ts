@@ -54,7 +54,6 @@ import {
 import { ReservationsService } from './reservations.service';
 
 @ApiTags('reservations')
-// The security scheme `cookie` declared by `addCookieAuth` in openapi.ts (the `ev_session` cookie).
 @ApiCookieAuth()
 @ApiErrorResponse(
   HttpStatus.UNAUTHORIZED,
@@ -66,14 +65,12 @@ import { ReservationsService } from './reservations.service';
 export class ReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
 
-  /** The caller's reservations: upcoming, past and cancelled, ordered by start (R-BE-4). */
   @Get()
   @ApiOkResponse({ type: ReservationDto.Output, isArray: true })
   list(@CurrentUser() user: Me): Promise<Reservation[]> {
     return this.reservationsService.list(user.id);
   }
 
-  /** Books a charger for the caller (R-BE-4). */
   @Post()
   @ApiBody({
     type: CreateReservationRequestDto,
@@ -104,10 +101,6 @@ export class ReservationsController {
     return this.reservationsService.create(user.id, body);
   }
 
-  /**
-   * Turns the e-mail reminder of the caller's reservation on or off (D-193). Turned on, it is due
-   * at the account's lead before the start; one that has gone out does not change.
-   */
   @Patch(':id/reminder')
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
   @ApiBody({
@@ -138,11 +131,6 @@ export class ReservationsController {
     return this.reservationsService.setReminder(user.id, params.id, body.remind);
   }
 
-  /**
-   * Confirms that the caller is at the charger (D-149): from 15 minutes before the start to 15 after
-   * it, by a location within 150 m (not stored) or by the 4-digit code on the charger's screen.
-   * Confirming again changes nothing.
-   */
   @Post(':id/check-in')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
@@ -187,7 +175,6 @@ export class ReservationsController {
     return this.reservationsService.checkIn(user.id, params.id, body);
   }
 
-  /** Cancels the caller's reservation before it starts; the reservation is kept (D-23). */
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })

@@ -9,10 +9,6 @@ import { DataSourceFooter } from '@/features/energy/mix/data-source-footer';
 import { AppLayout, type PageHandle } from './layout/app-layout';
 import { NotFoundPage } from './not-found-page';
 
-/**
- * Screens with code of their own (forms, charts, later maps) load it on their first visit (D-166),
- * so opening one page does not download all of them. Small pages stay in the main bundle.
- */
 export const pageLoaders = {
   mix: () => import('@/features/energy/mix/mix-page'),
   window: () => import('@/features/energy/window/window-page'),
@@ -63,7 +59,6 @@ const AdminUsersPage = lazy(() =>
   pageLoaders.adminUsers().then((module) => ({ default: module.AdminUsersPage })),
 );
 
-/** All pages of the app. Exported apart from the router, so tests render them in memory. */
 export const routes: RouteObject[] = [
   {
     element: <AppLayout />,
@@ -75,7 +70,6 @@ export const routes: RouteObject[] = [
       },
       { path: 'window', element: <WindowPage /> },
       {
-        // Reservations and the account need a session (D-143); the mix and the window do not.
         element: <RequireSession />,
         children: [
           { path: 'reservations', element: <ReservationsPage /> },
@@ -88,12 +82,8 @@ export const routes: RouteObject[] = [
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  // A full screen of its own in the design, without the app's header.
-  // No Suspense of its own: there is no layout to keep on screen, so React waits for the page.
   { path: 'login', element: <LoginPage /> },
-  // The charger's screen for the demo (D-199): public, without the header, like the one on site.
   { path: 'chargers/:id/screen', element: <ChargerScreenPage /> },
-  // The admin panel (D-148): a frame of its own in the design, with a sidebar instead of the header.
   {
     path: 'admin',
     element: <RequireAdmin />,

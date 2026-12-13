@@ -6,12 +6,10 @@ import { apiTraffic } from '../database/schema';
 
 export type HourTraffic = typeof apiTraffic.$inferSelect;
 
-/** Database access for the hourly API traffic (D-204). */
 @Injectable()
 export class TrafficRepository {
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  /** The hours from `from` on, oldest first; hours without requests are not stored. */
   findSince(from: Date): Promise<HourTraffic[]> {
     return this.db
       .select()
@@ -20,7 +18,6 @@ export class TrafficRepository {
       .orderBy(asc(apiTraffic.hour));
   }
 
-  /** Adds the counts to their hours, creating the hours not there yet. */
   async add(hours: HourTraffic[]): Promise<void> {
     if (hours.length === 0) {
       return;

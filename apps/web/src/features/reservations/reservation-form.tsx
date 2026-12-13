@@ -39,10 +39,6 @@ import { nearestChargers } from './nearest-chargers';
 import { useGeolocation } from './use-geolocation';
 import { mondayOf } from './week-calendar';
 
-/**
- * The request of `POST /api/reservations` (shared), plus the day the start is picked from. The API
- * takes any number of hours and answers 422 for a wrong one (D-125); the form offers 1–6 only.
- */
 const ReservationFormSchema = CreateReservationRequestSchema.extend({
   hours: ChargingHoursSchema,
   date: DateSchema,
@@ -50,7 +46,6 @@ const ReservationFormSchema = CreateReservationRequestSchema.extend({
 
 type ReservationFormSchema = typeof ReservationFormSchema;
 
-/** Refusals that are about the term itself: the car stays grey until another one is picked. */
 const TERM_REFUSALS: ReadonlySet<ReturnType<typeof reservationProblem>['kind']> = new Set([
   'slotTaken',
   'past',
@@ -63,26 +58,17 @@ const HOUR_OPTIONS = Array.from(
   (_, index) => MIN_CHARGING_HOURS + index,
 );
 
-/**
- * „Nowa rezerwacja”: charger, day, length and start, in UK time like the chargers' own clocks;
- * the summary adds the visitor's time when it differs (D-32). The form repeats the API's rules
- * only for convenience (D-21): what the API refuses is explained by its code (D-31). Beside it,
- * the availability calendar shows the week of the picked day and fills a free hour in.
- */
 export function ReservationForm() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const now = useNow();
   const [params] = useSearchParams();
-  // A link (e.g. „Zarezerwuj to okno”) fills the form in once, when it opens.
   const [prefill] = useState(() => prefillFrom(params, now));
   const chargers = useChargers();
   const create = useCreateReservation();
   const geolocation = useGeolocation();
-  // RequireSession opens this page only once the account is known.
   const { data: me } = useMe();
 
-  // Typed by the schema, not by the first values: a link may leave the hours out.
   const {
     register,
     control,
@@ -106,14 +92,12 @@ export function ReservationForm() {
   });
 
   const located = geolocation.state.status === 'on' ? geolocation.state : undefined;
-  // Sorted in the browser: the location never leaves the device (D-188).
   const nearest = useMemo(
     () => (chargers.data && located ? nearestChargers(chargers.data, located.position) : undefined),
     [chargers.data, located],
   );
   const nearestCharger = nearest?.chargers[0];
 
-  // Once a location in the UK is found, the nearest charger is picked, unless one already is.
   const autoPicked = useRef(false);
   useEffect(() => {
     if (!located) {
@@ -134,8 +118,6 @@ export function ReservationForm() {
   const slot = slots.find((option) => option.start === start);
   const charger = chargers.data?.find((option) => option.id === chargerId);
   const complete = Boolean(charger && date && hours && slot);
-  // Until a length is picked, the calendar shows the first hour of the term. Memoized, like
-  // `pickHour`, so the calendar (168 hours) re-renders only when its own data changes.
   const selectedStart = slot?.start;
   const selected = useMemo(
     () =>
@@ -145,12 +127,10 @@ export function ReservationForm() {
     [selectedStart, hours],
   );
   const [week, setWeek] = useState(() => mondayOf(prefill.date || ukDate(now)));
-  // A new pick answers the last refusal, so its message goes.
   const { reset: resetCreate } = create;
   const forgetRefusal = resetCreate;
 
   const pickDate = (next: string) => {
-    // The picked time stays on the new day, if a reservation can start then.
     const sameTime = startSlots(next, now).find(
       (option) => option.available && option.label === slot?.label,
     );
@@ -160,7 +140,6 @@ export function ReservationForm() {
     forgetRefusal();
   };
 
-  /** A free hour clicked in the calendar becomes the day and the start; the length stays. */
   const pickHour = useCallback(
     (instant: string) => {
       const day = ukDate(instant);
@@ -172,21 +151,16 @@ export function ReservationForm() {
     [now, isSubmitted, setValue, resetCreate],
   );
 
-  /** „Użyj” on the cleanest free window: its day and start, and the calendar shows its week. */
   const takeWindow = (instant: string) => {
-    // The form's starts are written by `toISOString`; any other spelling of the instant would
-    // match none of them.
     pickHour(new Date(instant).toISOString());
     setWeek(mondayOf(ukDate(instant)));
   };
 
-  /** A pin on the map picks its charger, as its card in the list would. */
   const pickCharger = (id: string) => {
     setValue('chargerId', id, { shouldValidate: isSubmitted });
     forgetRefusal();
   };
 
-  // „Zarezerwuj i podłącz” leads to the confirmation with the plug-in animation (D-196).
   const confirm = (reservation: Reservation) =>
     void navigate(`/reservations/${reservation.id}/confirmed`);
 
@@ -213,7 +187,6 @@ export function ReservationForm() {
   });
 
   const chargerField = register('chargerId', { onChange: forgetRefusal });
-  // A refusal of the term holds until the visitor picks again (`forgetRefusal`).
   const termRefused = create.isError && TERM_REFUSALS.has(reservationProblem(create.error).kind);
   const readiness: CarReadiness = !complete ? 'waiting' : termRefused ? 'blocked' : 'ready';
 
@@ -351,8 +324,6 @@ export function ReservationForm() {
           {(fieldProps) => (
             <select
               {...fieldProps}
-              // Controlled: a new day's options appear after the start is set, which an
-              // uncontrolled select would not show.
               value={start}
               disabled={!date}
               className="min-h-12 w-full rounded-md border border-input bg-surface px-3 text-base text-ink disabled:opacity-50 aria-invalid:border-danger"
@@ -395,7 +366,6 @@ export function ReservationForm() {
 
         <CarReady readiness={readiness} />
 
-        {/* aria-disabled, not disabled: pressing it while something is missing says what. */}
         <Button
           type="submit"
           variant="primary"
@@ -427,7 +397,6 @@ export function ReservationForm() {
   );
 }
 
-/** A group of the form's controls under a legend, with the group's error below the legend. */
 function Fieldset({
   legend,
   error,

@@ -34,18 +34,15 @@ function saveFile(file: ExportFile) {
   downloadFile(file.name, file.content, file.type);
 }
 
-/** `/reservations` according to the design `Moje`: the account's reservations, cancelling (R-FE-4). */
 export function ReservationsPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('reservations.title'));
   const format = useFormat();
   const now = useNow();
   const reservations = useReservations();
-  // Only for the power under each charger's name; the list works without it.
   const chargers = useChargers();
   const cancel = useCancelReservation();
   const setReminder = useSetReminder();
-  // RequireSession opens this page only once the account is known.
   const { data: me } = useMe();
   const [tab, setTab] = useState<Tab>('upcoming');
   const [asked, setAsked] = useState<Reservation | null>(null);
@@ -101,7 +98,6 @@ export function ReservationsPage() {
           lead={t('reservations.lead')}
         />
         <div className="flex flex-wrap gap-2.5">
-          {/* Not in the design while nothing is there to export: the buttons wait, disabled. */}
           <Button
             variant="outline"
             size="sm"
@@ -206,7 +202,6 @@ export function ReservationsPage() {
   );
 }
 
-/** Not in the design for the past tab: the same quiet card as „Brak nadchodzących rezerwacji”. */
 function EmptyTab({ tab }: { tab: Tab }) {
   const { t } = useTranslation();
   return (

@@ -7,11 +7,6 @@ import { Button } from '@/shared/ui/button';
 
 import { useReservations } from './use-reservations';
 
-/**
- * The reservation of the page's `:id`, from the account's list: pages of one reservation open at
- * once when the list is already loaded (D-196) and also work when their address is opened later.
- * Says so while the list loads, when it fails and when the account has no such reservation.
- */
 export function ReservationGate({
   children,
 }: {

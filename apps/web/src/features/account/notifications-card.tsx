@@ -8,17 +8,12 @@ import { FormAlert } from '@/shared/ui/form-alert';
 
 import { useUpdateNotifications } from './use-update-me';
 
-/**
- * The design's „Powiadomienia”: reminder e-mails on or off and how long before the start (D-193),
- * each saved as soon as it is picked.
- */
 export function NotificationsCard({ me }: { me: Me }) {
   const { t } = useTranslation();
   const update = useUpdateNotifications();
   const id = useId();
   const lead = me.remindLeadMin;
   const on = lead !== null;
-  // Turned off and on again, reminders come back with the lead picked before on this page.
   const [lastLead, setLastLead] = useState<RemindLead>(lead ?? DEFAULT_REMIND_LEAD_MIN);
 
   const pick = (next: RemindLead) => {

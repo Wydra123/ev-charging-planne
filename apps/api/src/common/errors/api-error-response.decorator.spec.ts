@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { ApiErrorResponse } from './api-error-response.decorator';
 import { DomainError } from './domain-error';
 
-/** Any error with a fixed status will do; this one answers 401. */
 class SignInFirstError extends DomainError {
   readonly code = ErrorCode.UNAUTHENTICATED;
 

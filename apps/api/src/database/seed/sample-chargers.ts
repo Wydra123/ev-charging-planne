@@ -1,9 +1,5 @@
 import type { Charger } from '@ev/shared';
 
-/**
- * Sample chargers for development and the demo (R-BE-3). Real streets and coordinates near major
- * stations in different UK cities; the names are generic and do not refer to real operators.
- */
 export const SAMPLE_CHARGERS: readonly Omit<Charger, 'id'>[] = [
   {
     code: 'LDN-01',

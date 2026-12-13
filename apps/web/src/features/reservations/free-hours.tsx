@@ -27,11 +27,6 @@ const BLOCK_LABELS = {
 
 const HOURS_AXIS = ['00', '06', '12', '18', '24'];
 
-/**
- * „Wolne godziny” (design `Rezerwacja`, below 760 px): the picked day of the picked charger as one
- * bar from midnight to midnight, in place of the week's calendar, which does not fit a phone.
- * The same data as the calendar's (`calendarWeek`), so both tell the same.
- */
 export function FreeHours({
   charger,
   date,
@@ -39,7 +34,6 @@ export function FreeHours({
   now,
 }: {
   charger: Charger | undefined;
-  /** The picked UK day, `YYYY-MM-DD`; empty until one is picked. */
   date: string;
   selected: Interval | undefined;
   now: number;
@@ -47,8 +41,6 @@ export function FreeHours({
   const { t } = useTranslation();
   const format = useFormat();
   const shown = charger && date ? { charger, date } : undefined;
-  // The week's query, shared with the calendar (hidden on a phone, but still there); nothing is
-  // asked until a day is picked.
   const bookings = useBookings(shown?.charger.id, mondayOf(date || ukDate(now)));
   const ready = shown !== undefined;
   const day = useMemo(
@@ -73,7 +65,6 @@ export function FreeHours({
   return (
     <section
       aria-labelledby="free-hours"
-      // The design swaps the week's calendar for this card at 760 px.
       className="flex flex-col gap-3.5 rounded-[14px] border border-line p-4 min-[761px]:hidden"
     >
       <div>

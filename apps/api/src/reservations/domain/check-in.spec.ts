@@ -7,7 +7,6 @@ import { CheckInClosedError, CheckInNotOpenError, TooFarFromChargerError } from 
 
 const START = new Date('2027-01-10T19:00:00.000Z');
 
-// A point in London; 0.001° of latitude is about 111 m.
 const CHARGER = { lat: 51.5308, lng: -0.1238 };
 
 describe('checkInWindow', () => {

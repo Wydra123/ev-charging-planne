@@ -5,7 +5,6 @@ import { mockSystemDark } from '@/test/system-dark';
 import indexHtml from '../../../index.html?raw';
 import { APPEARANCE_STORAGE_KEY } from './theme-sync';
 
-/** The inline script in index.html's <head> that sets the look before the first paint. */
 const bootScript = /<script>([\s\S]*?)<\/script>/.exec(indexHtml)?.[1] ?? '';
 const root = document.documentElement;
 

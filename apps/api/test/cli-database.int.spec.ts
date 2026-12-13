@@ -19,10 +19,8 @@ describe('CLI commands on the database', () => {
   let configPath: string;
   let cliUser: SignedInUser;
 
-  /** Saves `token` as the session of the CLI, like `ev login` does. */
   const signIn = (token: string) => writeFile(configPath, JSON.stringify({ sessionToken: token }));
 
-  /** Runs `ev <args>` on the test database with the CLI config in `configPath`. */
   const ev = (...args: string[]) => runCli(args, undefined, { database: db, configPath, now: NOW });
 
   beforeEach(async () => {

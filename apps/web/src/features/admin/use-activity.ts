@@ -3,14 +3,11 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api/client';
 
-/** The log's filters (design `Admin`); „Poczta” covers the jobs too, which send the mail (D-203). */
 export const ACTIVITY_FILTERS = ['all', 'API', 'DB', 'AUTH', 'MAIL', 'ADMIN'] as const;
 export type ActivityFilter = (typeof ACTIVITY_FILTERS)[number];
 
-/** How many of the latest entries the log shows. */
 export const ACTIVITY_LIMIT = 50;
 
-/** How often the log asks for new entries while live. */
 export const ACTIVITY_REFRESH_MS = 5_000;
 
 const SOURCES: Record<Exclude<ActivityFilter, 'all'>, ActivitySource[]> = {
@@ -32,7 +29,6 @@ function fetchSource(source: ActivitySource | undefined, signal: AbortSignal) {
   });
 }
 
-/** The latest entries of the filter, newest first. */
 async function fetchActivity(
   filter: ActivityFilter,
   signal: AbortSignal,
@@ -47,10 +43,6 @@ async function fetchActivity(
     .slice(0, ACTIVITY_LIMIT);
 }
 
-/**
- * `GET /api/admin/activity` (D-205) for the log: every 5 s while `live`, and the previous filter's
- * entries stay on screen while another filter loads.
- */
 export function useActivity(filter: ActivityFilter, live: boolean) {
   return useQuery({
     queryKey: ['admin', 'activity', filter],

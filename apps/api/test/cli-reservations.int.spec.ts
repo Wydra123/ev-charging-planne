@@ -13,7 +13,6 @@ import { connectTestDatabase, resetDatabase } from './db/test-database';
 import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { type CliRunOptions, runCli } from './run-cli';
 
-// Winter: UK time equals UTC, except in the test that sets a summer `now`.
 const NOW = '2027-01-10T08:00:00Z';
 
 describe('CLI reserve and cancel', () => {
@@ -24,14 +23,12 @@ describe('CLI reserve and cancel', () => {
   let cliUser: SignedInUser;
   let other: SignedInUser;
 
-  /** Runs `ev <args>` on the test database as the user signed in with `ev login`. */
   const ev = (args: string[], options: Omit<CliRunOptions, 'database' | 'configPath'> = {}) =>
     runCli(args, undefined, { database: db, configPath, now: NOW, ...options });
 
   const reserve = (start: string, hours = '2', charger = 'LDN-01') =>
     ev(['reserve', '--charger', charger, '--start', start, '--hours', String(hours)]);
 
-  /** Inserts an active reservation of `owner` on the London charger and returns its id. */
   const insert = async (start: string, end: string, owner = cliUser) => {
     const [row] = await db
       .insert(reservations)
@@ -195,7 +192,6 @@ describe('CLI reserve and cancel', () => {
     });
 
     it('asks only for the options that were not given', async () => {
-      // Answers are matched to questions by position; the charger question is skipped.
       const { output } = await ev(['reserve', '--charger', 'MAN-01'], {
         answers: [undefined, '2027-01-10 10:00', '3', true],
       });
@@ -279,7 +275,6 @@ describe('CLI reserve and cancel', () => {
     });
 
     it('does not start the wizard', async () => {
-      // `ask` is `prompt`, bound when the service is created inside `runCli`.
       const ask = vi.spyOn(InquirerService.prototype, 'prompt');
       try {
         const { output } = await ev(['reserve'], {

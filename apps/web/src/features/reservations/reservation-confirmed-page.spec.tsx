@@ -12,7 +12,6 @@ import { restoreDeviceZone, visitorIn } from '@/test/time-zone';
 
 vi.mock('@/lib/download', () => ({ downloadFile: vi.fn() }));
 
-/** Wednesday 9 December 2026, 13:40 UK time: the design's moment. */
 const NOW = new Date('2026-12-09T13:40:00Z');
 
 const BRISTOL = CHARGERS.find((charger) => charger.code === 'BRS-01');
@@ -22,7 +21,6 @@ if (!BRISTOL) {
 
 const ID = '9d2e7c1a-4b3f-4a5e-8c6d-0e1f2a3b4c5d';
 
-/** Bristol tomorrow 03:00–06:00 UK time: the cleanest 3 hours of the forecast, as in the design. */
 const TONIGHT: Reservation = {
   id: ID,
   charger: { id: BRISTOL.id, code: BRISTOL.code, name: BRISTOL.name, city: BRISTOL.city },
@@ -48,7 +46,6 @@ async function renderConfirmed(reservation: Reservation = TONIGHT) {
   return view;
 }
 
-/** Stands in for `matchMedia`, which jsdom lacks, with the system asking for less motion. */
 function askForLessMotion() {
   window.matchMedia = (query: string) =>
     ({
@@ -56,7 +53,6 @@ function askForLessMotion() {
       matches: query === '(prefers-reduced-motion: reduce)',
       addEventListener: () => {},
       removeEventListener: () => {},
-      // The members the hook reads; the rest of MediaQueryList is never used.
     }) as unknown as MediaQueryList;
 }
 
@@ -78,14 +74,11 @@ describe('ReservationConfirmedPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Ładowarka czeka na Ciebie' })).toBeVisible();
     expect(screen.getByText('13 h 20 min')).toBeVisible();
-    // The power comes with the list of chargers, which may answer after the reservations.
     expect(await screen.findByText('BRS-01 · Bristol, Temple Meads · 22 kW')).toBeVisible();
     expect(screen.getByText('czw., 10.12, 03:00–06:00 · 3 h')).toBeVisible();
-    // 79.2% against 50.7% from 14:00 (the oracle of the window page).
     expect(await screen.findByText('79,2%', { exact: false })).toHaveTextContent(
       '79,2% (+28,5 pp vs od razu)',
     );
-    // Crockford Base32 of the id's first 20 bits, 0x9d2e7 (D-191).
     expect(screen.getByText('R-KMQ7')).toBeVisible();
     expect(
       within(screen.getByRole('main')).getByRole('link', { name: 'Moje rezerwacje' }),
@@ -102,7 +95,6 @@ describe('ReservationConfirmedPage', () => {
       }),
     ).toBeVisible();
 
-    // The design's timing: plugged in 2.5 s after the screen opens.
     expect(await screen.findByText('Połączono · energia popłynie o 03:00')).toBeVisible();
     expect(screen.getByText('Gotowe do ładowania')).toBeInTheDocument();
     expect(screen.getByText('Ładowanie 03:00–06:00')).toBeVisible();

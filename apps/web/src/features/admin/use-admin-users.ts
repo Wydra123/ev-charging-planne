@@ -8,7 +8,6 @@ export const ADMIN_USERS_QUERY_KEY = ['admin', 'users'] as const;
 
 const AdminUserListSchema = z.array(AdminUserSchema);
 
-/** `GET /api/admin/users` (D-208): every account with its reservations and no-shows. */
 export function useAdminUsers() {
   return useQuery({
     queryKey: ADMIN_USERS_QUERY_KEY,

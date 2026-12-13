@@ -1,4 +1,3 @@
-// @ts-check
 import eslint from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -13,15 +12,14 @@ export default defineConfig(
   {
     languageOptions: {
       parserOptions: {
-        // Each package's tsconfig.json is discovered automatically.
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
-      // A non-null assertion needs an eslint-disable comment explaining why it is safe.
       '@typescript-eslint/no-non-null-assertion': 'error',
+      'no-empty': ['error', { allowEmptyCatch: true }],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },

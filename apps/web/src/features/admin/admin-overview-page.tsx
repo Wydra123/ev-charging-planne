@@ -10,7 +10,6 @@ import { OverviewServices } from './overview-services';
 import { TrafficChart } from './traffic-chart';
 import { useAdminOverview } from './use-admin-overview';
 
-/** „Przegląd i aktywność” (design `Admin`): the state of the API, the database and the services. */
 export function AdminOverviewPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('admin.overview.title'));

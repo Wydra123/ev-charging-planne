@@ -31,7 +31,6 @@ import {
   RESERVATION_STARTED,
 } from './openapi-examples';
 
-/** Reservations in the admin panel (design `Admin`, D-206). */
 @ApiTags('admin')
 @ApiCookieAuth()
 @ApiErrorResponse(
@@ -45,7 +44,6 @@ import {
 export class AdminReservationsController {
   constructor(private readonly reservationsService: AdminReservationsService) {}
 
-  /** Every reservation from 30 days ago on, with its client, the latest start first (D-206). */
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ type: AdminReservationDto.Output, isArray: true })
@@ -53,10 +51,6 @@ export class AdminReservationsController {
     return this.reservationsService.list();
   }
 
-  /**
-   * Corrects a no-show: the client was there (D-206). The reservation is active again and no longer
-   * counts towards the no-show limit; a block it caused is lifted. Logged in the activity log.
-   */
   @Post(':id/attended')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
@@ -76,10 +70,6 @@ export class AdminReservationsController {
     return this.reservationsService.markAttended(admin, params.id);
   }
 
-  /**
-   * Cancels a reservation that has not started and e-mails its client (D-207); the cancellation
-   * stands when the e-mail fails (`emailed: false`). Logged in the activity log.
-   */
   @Post(':id/cancel')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })

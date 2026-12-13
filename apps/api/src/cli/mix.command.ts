@@ -9,7 +9,6 @@ interface MixOptions {
   json?: boolean;
 }
 
-/** `ev mix`: the same data as `GET /api/energy/mix` (D-05). */
 @Command({
   name: 'mix',
   description: 'Show the GB energy mix for today, tomorrow and the day after',

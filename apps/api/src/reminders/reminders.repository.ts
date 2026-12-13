@@ -5,7 +5,6 @@ import { and, asc, eq, gt, inArray, isNotNull, isNull, lte, sql } from 'drizzle-
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { chargers, reservations, users } from '../database/schema';
 
-/** A reminder claimed for sending, with what its e-mail says. */
 export interface DueReminder {
   reservationId: string;
   start: Date;
@@ -20,12 +19,6 @@ export interface DueReminder {
 export class RemindersRepository {
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  /**
-   * Claims up to `limit` due reminders by marking them sent at `now`, and returns them (D-192).
-   * Due: an active reservation that has not started, whose reminder time has come and was not
-   * sent, of an account with reminders on that is not the shared demo one. Rows another run has
-   * locked are skipped, so parallel runs never claim the same reminder.
-   */
   async claimDue(now: Date, limit: number): Promise<DueReminder[]> {
     const due = this.db
       .select({ id: reservations.id })
@@ -80,11 +73,9 @@ export class RemindersRepository {
         ),
       )
       .orderBy(asc(reservations.remindAt));
-    // Claimed rows were selected with a reminder time, so it is there.
     return rows.flatMap((row) => (row.remindAt ? [{ ...row, remindAt: row.remindAt }] : []));
   }
 
-  /** Gives back a claimed reminder whose e-mail did not go out, so the next run tries again. */
   async release(reservationId: string, claimedAt: Date): Promise<void> {
     await this.db
       .update(reservations)
@@ -92,13 +83,6 @@ export class RemindersRepository {
       .where(and(eq(reservations.id, reservationId), eq(reservations.reminderSentAt, claimedAt)));
   }
 
-  /**
-   * Sets the reminder lead of an account (`null` turns reminders off) and, for a lead, moves the
-   * reminders of its active reservations that have not gone out to `start − lead` (D-193). A
-   * reminder whose new time has already passed keeps its old one: the reservation is too near to
-   * be reminded of so early, and an e-mail at once would name a lead that is not true.
-   * @returns whether the account exists.
-   */
   async updateLead(userId: string, lead: RemindLead | null, now: Date): Promise<boolean> {
     return this.db.transaction(async (tx) => {
       const updated = await tx

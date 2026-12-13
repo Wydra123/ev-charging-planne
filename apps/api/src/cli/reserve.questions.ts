@@ -14,10 +14,8 @@ import { RESERVATION_SLOT_MINUTES } from '../reservations/domain/validate-reserv
 import { InvalidStartTimeError } from './reserve-input.errors';
 import { formatUkTime, parseUkTime, UK_TIME_FORMAT } from './uk-time';
 
-/** Name of the question set of the `ev reserve` wizard. */
 export const RESERVE_QUESTIONS = 'reserve';
 
-/** What `ev reserve` needs, as typed by the user: flags or wizard answers. */
 export interface ReserveInput {
   charger: string;
   start: string;
@@ -25,16 +23,11 @@ export interface ReserveInput {
 }
 
 export interface ReserveAnswers extends ReserveInput {
-  /** Asked last; anything but `true` means the user backed out. */
   confirm?: boolean;
 }
 
 const SLOT_MS = RESERVATION_SLOT_MINUTES * 60 * 1000;
 
-/**
- * The `ev reserve` wizard (D-141). Inquirer skips the questions already answered by flags, so it
- * asks only for what is missing, then for a confirmation.
- */
 @QuestionSet({ name: RESERVE_QUESTIONS })
 export class ReserveQuestions {
   constructor(
@@ -61,14 +54,12 @@ export class ReserveQuestions {
     return value.trim();
   }
 
-  /** The next half-hour slot: the earliest start that is still in the future when answered. */
   @DefaultFor({ name: 'start' })
   defaultStart(): string {
     const next = (Math.floor(this.clock.now().getTime() / SLOT_MS) + 1) * SLOT_MS;
     return formatUkTime(new Date(next).toISOString());
   }
 
-  /** Format only; the booking rules need the hours too and are checked by the service. */
   @ValidateFor({ name: 'start' })
   validateStart(value: string): true | string {
     try {

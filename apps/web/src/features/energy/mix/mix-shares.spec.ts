@@ -53,7 +53,6 @@ describe('mixSegments', () => {
   });
 
   it('makes the parts add up to 100 when the averages from the API do not', () => {
-    // 99.96 in all on 9 December.
     expect(sumShares(mixSegments(today?.fuels ?? {}))).toBeCloseTo(100, 10);
   });
 
@@ -72,7 +71,6 @@ describe('donutGradient', () => {
   });
 
   it('closes the ring when the shares do not add up to 100', () => {
-    // 99.96 in all, as on 9 December: the last slice still ends at 100%.
     expect(donutGradient(today?.fuels ?? {})).toMatch(/ 100%\)$/);
   });
 

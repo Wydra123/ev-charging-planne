@@ -5,7 +5,6 @@ import { createFormat } from './format';
 const pl = createFormat('pl');
 const en = createFormat('en');
 
-// 13:40 in London in winter (GMT = UTC) and 13:30 in London in summer (BST = UTC+1).
 const WINTER = '2026-12-09T13:40:00Z';
 const SUMMER = new Date('2026-07-01T12:30:00Z');
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } as const;
@@ -53,7 +52,6 @@ describe('createFormat', () => {
     afterEach(() => vi.unstubAllEnvs());
 
     it('stays that day for a visitor west of Greenwich', () => {
-      // In New York, midnight UTC of 9 December is still the evening of the 8th.
       vi.stubEnv('TZ', 'America/New_York');
       const longDay = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 
@@ -66,7 +64,6 @@ describe('createFormat', () => {
     const options = { day: 'numeric', month: 'long', year: 'numeric' } as const;
 
     expect(pl.dayRange('2026-12-07', '2026-12-13', options)).toBe('7–13 grudnia 2026');
-    // Intl puts thin spaces (U+2009) around the dash when it joins more than numbers.
     expect(en.dayRange('2026-12-07', '2026-12-13', options)).toBe('7\u2009–\u200913 December 2026');
     expect(pl.dayRange('2026-12-28', '2027-01-03', options)).toBe(
       '28 grudnia 2026\u2009–\u20093 stycznia 2027',

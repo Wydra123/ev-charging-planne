@@ -4,18 +4,15 @@ import { shortWhen, UK_FORMAT } from '../mail/email-style';
 import type { MailMessage } from '../mail/mailer';
 import { noticeEmail } from '../mail/notice-email';
 
-/** What the e-mail about a reservation an admin cancelled says (D-207). */
 export interface ReservationCancelledEmailInput {
   firstName: string;
   reservationId: string;
   start: Date;
   end: Date;
   charger: { code: string; name: string; city: string };
-  /** Origin of the web app, for the link, e.g. `https://ev.example.com`. */
   appUrl: string;
 }
 
-/** Tells the client that an admin cancelled their reservation, in UK time (D-207). */
 export function reservationCancelledEmail(
   input: ReservationCancelledEmailInput,
 ): Omit<MailMessage, 'to'> {

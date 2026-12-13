@@ -7,10 +7,6 @@ import { useFormat } from '@/i18n/format';
 import { endOf, type StartSlot, ukDate } from './start-slots';
 import { termIn } from './term-in';
 
-/**
- * The line above „Zarezerwuj”: what is still to pick, then the whole term in UK time. When the
- * visitor's clock shows other hours, their own time follows (D-32).
- */
 export function ReservationSummary({
   charger,
   date,

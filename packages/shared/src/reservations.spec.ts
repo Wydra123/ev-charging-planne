@@ -44,7 +44,6 @@ describe('CreateReservationRequestSchema', () => {
     });
   });
 
-  // Booking rules are checked by the API with their own 422 codes, not by this schema (D-21, D-31).
   it.each([0, 7, 1.5])('leaves hours = %s to the API rules', (hours) => {
     expect(CreateReservationRequestSchema.safeParse({ ...request, hours }).success).toBe(true);
   });

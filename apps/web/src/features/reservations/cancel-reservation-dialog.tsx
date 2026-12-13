@@ -19,7 +19,6 @@ import { termIn } from './term-in';
 
 type CancelProblem = 'started' | 'gone' | 'connection' | 'generic';
 
-/** Why `DELETE /api/reservations/:id` failed, by its code (D-31, D-137). */
 function cancelProblem(error: unknown): CancelProblem {
   if (isConnectionError(error)) {
     return 'connection';
@@ -33,11 +32,6 @@ function cancelProblem(error: unknown): CancelProblem {
   return 'generic';
 }
 
-/**
- * The design's „Anulować rezerwację?”: names the reservation, says it cannot be undone and waits
- * for the API before it closes. While the request runs, it cannot be closed, so a failure is
- * always read out here.
- */
 export function CancelReservationDialog({
   reservation,
   pending,
@@ -46,13 +40,11 @@ export function CancelReservationDialog({
   onClose,
   focusAfter,
 }: {
-  /** The reservation to cancel; none keeps the dialog closed. */
   reservation: Reservation | null;
   pending: boolean;
   error: Error | null;
   onConfirm: (reservation: Reservation) => void;
   onClose: () => void;
-  /** Where the focus goes once the reservation's row (and its button) has left the list. */
   focusAfter: () => void;
 }) {
   const { t } = useTranslation();
@@ -99,7 +91,6 @@ export function CancelReservationDialog({
                 {t('reservations.cancel.back')}
               </Button>
             </AlertDialogCancel>
-            {/* aria-disabled, not disabled: the focus stays on the button while the API answers. */}
             <Button
               size="sm"
               aria-disabled={pending}

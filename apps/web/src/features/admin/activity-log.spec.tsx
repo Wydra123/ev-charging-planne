@@ -13,7 +13,6 @@ async function log() {
   );
 }
 
-/** The cells of the log's rows, without the header. */
 function rows(region: Awaited<ReturnType<typeof log>>) {
   return region
     .getAllByRole('row')

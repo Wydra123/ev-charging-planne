@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { ukDayRanges } from './uk-day-ranges';
 
-/** Day in a compact, comparable form. */
 const describeDays = (now: string) =>
   ukDayRanges(new Date(now)).map((day) => ({
     date: day.date,

@@ -57,31 +57,29 @@ Interfejs jest po polsku i po angielsku i działa na telefonie.
 
 ## Wymagania zadania i ich realizacja
 
-Identyfikatory `R-…` pojawiają się w komentarzach w kodzie.
-
-| ID | Wymaganie | Realizacja |
-|---|---|---|
-| R-DATA-1 | Dane z Carbon Intensity API, `GET /generation/{from}/{to}` | `apps/api/src/energy/carbon-intensity.client.ts`: jedno zapytanie na trzy dni, walidacja odpowiedzi Zodem, timeout, ponowienie, cache |
-| R-DATA-2 | Interwały 30-minutowe (3 h = 6 interwałów) | okno to `2 × godziny` kolejnych, ciągłych półgodzin (`energy/domain/best-window.ts`) |
-| R-DATA-3 | Czysta energia = biomass, nuclear, hydro, wind, solar | `CLEAN_FUELS` w `packages/shared` |
-| R-BE-1 | Miks na 3 dni: średnie źródeł i udział czystej energii | `GET /api/energy/mix`, czyste funkcje `uk-day-ranges.ts` i `daily-mix.ts` |
-| R-BE-2 | Najczystsze okno 1–6 h w prognozie na dwa dni, także przez północ | `GET /api/energy/best-window?hours=3`, `best-window.ts` |
-| R-BE-3 | Co najmniej 3 ładowarki w bazie, lista z API | 5 ładowarek wstawianych seedem (`db:seed`), `GET /api/chargers` |
-| R-BE-4 | Rezerwacja, lista, anulowanie | `POST`, `GET`, `DELETE /api/reservations` (konto i sesja, patrz decyzje) |
-| R-BE-5 | Nie w przeszłości, 1–6 pełnych godzin, termin wybiera użytkownik | czysta funkcja `reservations/domain/validate-reservation.ts` (`422`) |
-| R-BE-6 | Terminy jednej ładowarki się nie nakładają | ograniczenie `EXCLUDE` w Postgresie, odporne na równoległe żądania (`409 SLOT_TAKEN`) |
-| R-BE-7 | Rezerwacje trwale w bazie | PostgreSQL (Neon), migracje Drizzle |
-| R-FE-1 | Miks 3 dni, widać najczystszy dzień | ekran „Miks energii” |
-| R-FE-2 | Okno: wejście 1–6 h, czytelny wynik | ekran „Okno ładowania” |
-| R-FE-3 | Wybór ładowarki i rezerwacja | ekran „Rezerwacja” |
-| R-FE-4 | Lista rezerwacji z anulowaniem | ekran „Moje rezerwacje” |
-| R-FE-5 | Kalendarz z zarezerwowanymi terminami | tygodniowy kalendarz zajętości, kalendarz miesiąca i tygodnia przy wyborze dnia |
-| R-FE-6 | Zrozumiałe komunikaty błędów | każdy błąd API ma kod, a web tłumaczy go na konkretny komunikat (np. przy zajętym terminie podaje godziny kolidującej rezerwacji); baner przy braku połączenia |
-| R-FAQ-1 | Niepełne dane z API | dzień ma `slotsAvailable` / `slotsExpected`, okno nie przeskakuje dziur, przy awarii API zwracamy ostatnie dane z `stale: true` |
-| R-TECH-1–4 | TypeScript + React, Node.js, relacyjna baza w chmurze, monorepo | `apps/web`, `apps/api`, Neon, pnpm workspaces |
-| R-TEST-1 | Testy backendu i frontendu z uzasadnieniem | [Testy](#testy) |
-| R-DEPLOY-1 | Aplikacja online, baza w chmurze | Vercel + Render + Neon, [Wdrożenie](#wdrożenie) |
-| R-GEN-3 | Opis decyzji projektowych | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Wymaganie | Realizacja |
+|---|---|
+| Dane z Carbon Intensity API, `GET /generation/{from}/{to}` | `apps/api/src/energy/carbon-intensity.client.ts`: jedno zapytanie na trzy dni, walidacja odpowiedzi Zodem, timeout, ponowienie, cache |
+| Interwały 30-minutowe (3 h = 6 interwałów) | okno to `2 × godziny` kolejnych, ciągłych półgodzin (`energy/domain/best-window.ts`) |
+| Czysta energia = biomass, nuclear, hydro, wind, solar | `CLEAN_FUELS` w `packages/shared` |
+| Miks na 3 dni: średnie źródeł i udział czystej energii | `GET /api/energy/mix`, czyste funkcje `uk-day-ranges.ts` i `daily-mix.ts` |
+| Najczystsze okno 1–6 h w prognozie na dwa dni, także przez północ | `GET /api/energy/best-window?hours=3`, `best-window.ts` |
+| Co najmniej 3 ładowarki w bazie, lista z API | 5 ładowarek wstawianych seedem (`db:seed`), `GET /api/chargers` |
+| Rezerwacja, lista, anulowanie | `POST`, `GET`, `DELETE /api/reservations` (konto i sesja, patrz decyzje) |
+| Nie w przeszłości, 1–6 pełnych godzin, termin wybiera użytkownik | czysta funkcja `reservations/domain/validate-reservation.ts` (`422`) |
+| Terminy jednej ładowarki się nie nakładają | ograniczenie `EXCLUDE` w Postgresie, odporne na równoległe żądania (`409 SLOT_TAKEN`) |
+| Rezerwacje trwale w bazie | PostgreSQL (Neon), migracje Drizzle |
+| Miks 3 dni, widać najczystszy dzień | ekran „Miks energii” |
+| Okno: wejście 1–6 h, czytelny wynik | ekran „Okno ładowania” |
+| Wybór ładowarki i rezerwacja | ekran „Rezerwacja” |
+| Lista rezerwacji z anulowaniem | ekran „Moje rezerwacje” |
+| Kalendarz z zarezerwowanymi terminami | tygodniowy kalendarz zajętości, kalendarz miesiąca i tygodnia przy wyborze dnia |
+| Zrozumiałe komunikaty błędów | każdy błąd API ma kod, a web tłumaczy go na konkretny komunikat (np. przy zajętym terminie podaje godziny kolidującej rezerwacji); baner przy braku połączenia |
+| Niepełne dane z API | dzień ma `slotsAvailable` / `slotsExpected`, okno nie przeskakuje dziur, przy awarii API zwracamy ostatnie dane z `stale: true` |
+| TypeScript + React, Node.js, relacyjna baza w chmurze, monorepo | `apps/web`, `apps/api`, Neon, pnpm workspaces |
+| Testy backendu i frontendu z uzasadnieniem | [Testy](#testy) |
+| Aplikacja online, baza w chmurze | Vercel + Render + Neon, [Wdrożenie](#wdrożenie) |
+| Opis decyzji projektowych | [docs/DECISIONS.md](docs/DECISIONS.md) |
 
 ## Dodatki ponad wymagania
 
@@ -319,13 +317,13 @@ Frontend na Vercelu nie potrzebuje żadnych zmiennych.
 
 ## Konwencje w kodzie
 
-- Kod, komentarze, testy i commity po angielsku; interfejs po polsku i angielsku, wszystkie teksty przez i18n (`apps/web/src/i18n`).
-- Bez `any` (zamiast tego `unknown` i parsowanie Zodem) i bez `!` bez komentarza.
+- Kod, testy i commity po angielsku; interfejs po polsku i angielsku, wszystkie teksty przez i18n (`apps/web/src/i18n`).
+- Bez `any` (zamiast tego `unknown` i parsowanie Zodem) i bez `!` (non-null assertion); oba zakazy pilnuje ESLint.
 - `new Date()` / `Date.now()` tylko w `SystemClock` (api) i `useNow` (web). Wszystko inne dostaje czas z zewnątrz.
 - Walidacja na brzegach wspólnymi schematami (`createZodDto` w api, parsowanie odpowiedzi w web).
 - Komponenty web nie wołają `fetch`: robią to hooki TanStack Query w folderze feature'a.
 - Pliki `kebab-case`, klasy i komponenty `PascalCase`, reszta `camelCase`.
-- Komentarze wyjaśniają „dlaczego”, nie „co”. Odwołania typu `D-152` w komentarzach prowadzą do [docs/DECISIONS.md](docs/DECISIONS.md).
+- Kod bez komentarzy: nazwy funkcji, typów i testów opisują, co robią, a powody decyzji są w [docs/DECISIONS.md](docs/DECISIONS.md).
 - Commity według Conventional Commits, np. `feat(api): …`, `fix(web): …`.
 
 ## Znane ograniczenia

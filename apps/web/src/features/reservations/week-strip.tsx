@@ -12,7 +12,6 @@ import { type CalendarBlock, calendarWeek, type Interval } from './week-calendar
 
 const NO_BOOKINGS: readonly Booking[] = [];
 
-/** The bar's colours, on a day button as it is and once picked (dark), as in the design. */
 function barStyle(block: CalendarBlock, pressed: boolean): string {
   if (block.kind === 'selected') {
     return block.conflict ? 'bg-err-ink' : 'bg-cta';
@@ -23,11 +22,6 @@ function barStyle(block: CalendarBlock, pressed: boolean): string {
   return pressed ? 'bg-bg' : 'bg-muted-foreground/60';
 }
 
-/**
- * „Tydzień” of the day picker (design `Rezerwacja`): seven day buttons, each with its day of the
- * picked charger as a bar from midnight (top) to midnight (bottom). The week is the one of the
- * availability calendar, so both move together.
- */
 export function WeekStrip({
   week,
   value,
@@ -38,7 +32,6 @@ export function WeekStrip({
   onSelect,
   focusRef,
 }: {
-  /** The Monday of the week, `YYYY-MM-DD`. */
   week: string;
   value: string;
   bookable: BookableDays;

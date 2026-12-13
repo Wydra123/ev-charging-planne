@@ -5,10 +5,6 @@ import type { ConflictingRange } from '../reservations/slot-taken.error';
 import { formatRange } from './format-time';
 import { formatUkRange } from './uk-time';
 
-/**
- * Confirmation of `ev reserve`. The time is shown in UTC like the rest of the CLI, and in UK
- * time because that is how `--start` was given.
- */
 export function formatReservedConfirmation(reservation: Reservation, colors: Colors): string {
   const { charger } = reservation;
   return [
@@ -18,7 +14,6 @@ export function formatReservedConfirmation(reservation: Reservation, colors: Col
   ].join('\n');
 }
 
-/** The line under a `SLOT_TAKEN` error: which booking is in the way. */
 export function formatConflictHint(conflict: ConflictingRange | undefined): string {
   if (!conflict) {
     return 'Try again: the other reservation was just cancelled.';

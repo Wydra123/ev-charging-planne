@@ -4,17 +4,10 @@ import { and, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { reservations, users } from '../database/schema';
 
-/** Database access of the no-show job (D-198). */
 @Injectable()
 export class NoShowsRepository {
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  /**
-   * Marks ACTIVE reservations without a confirmed arrival that start in `[from, before)` as
-   * NO_SHOW, which frees their chargers (the overlap constraint covers ACTIVE only). One UPDATE, so
-   * a check-in at the same moment either lands first or finds the reservation marked.
-   * @returns the users whose reservations were marked, once per reservation.
-   */
   async markNoShows(from: Date, before: Date): Promise<string[]> {
     const marked = await this.db
       .update(reservations)
@@ -31,7 +24,6 @@ export class NoShowsRepository {
     return marked.map((row) => row.userId);
   }
 
-  /** The starts of the users' no-shows since `since`, by user; the demo account is left out. */
   async findRecentNoShows(userIds: readonly string[], since: Date): Promise<Map<string, Date[]>> {
     const rows =
       userIds.length === 0
@@ -45,7 +37,6 @@ export class NoShowsRepository {
                 inArray(reservations.userId, [...userIds]),
                 eq(reservations.status, 'NO_SHOW'),
                 gte(reservations.startAt, since),
-                // Shared by every visitor: one visitor's no-shows must not lock out the next.
                 eq(users.isDemo, false),
               ),
             );
@@ -56,7 +47,6 @@ export class NoShowsRepository {
     return byUser;
   }
 
-  /** Blocks the user's new reservations until `until`, keeping a later block already set. */
   async blockUntil(userId: string, until: Date): Promise<void> {
     await this.db
       .update(users)

@@ -14,11 +14,6 @@ const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as co
 const UK_TIME = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } as const;
 const CELL = 'border-b border-line px-3 py-2.25 text-right';
 
-/**
- * „Średni udział źródeł (%)”: every fuel's average share per day, with the clean share at the
- * bottom and the cleanest day's column tinted. A day the forecast covers in part gets an asterisk
- * and a note under the table, as in the design.
- */
 export function FuelTable({
   days,
   names,

@@ -13,7 +13,6 @@ import { RegisterForm } from './register-form';
 
 type Mode = 'login' | 'register';
 
-/** The card of the sign-in screen: signing in or up, and the demo account below. */
 export function AuthCard() {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>('login');

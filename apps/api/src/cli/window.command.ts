@@ -11,7 +11,6 @@ interface WindowOptions {
   json?: boolean;
 }
 
-/** `ev window --hours <1-6>`: the same data as `GET /api/energy/best-window` (D-05). */
 @Command({
   name: 'window',
   description: 'Find the cleanest charging window in the next 48 hours',
@@ -26,13 +25,11 @@ export class WindowCommand extends CommandRunner {
 
   async run(_params: string[], options: WindowOptions = {}): Promise<void> {
     try {
-      // The same schema as the HTTP query, so `0`, `7`, `1.5` or `abc` fail the same way (exit 1).
       const { hours } = BestWindowQuerySchema.parse({ hours: options.hours });
       if (options.json) {
         this.output.print(JSON.stringify(await this.energy.getBestWindow(hours), null, 2));
         return;
       }
-      // Both come from one cached fetch, so the sparkline shows the data the window was chosen from.
       const [response, forecast] = await Promise.all([
         this.energy.getBestWindow(hours),
         this.energy.getCleanShareForecast(),

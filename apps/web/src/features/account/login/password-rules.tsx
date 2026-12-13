@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 
-/** The rules of a new password (D-150), the length first; the same patterns as the API's schema. */
 const RULES = [
   { id: 'length', isMet: (password: string) => password.length >= PASSWORD_MIN_LENGTH },
   ...PASSWORD_RULES.map((rule) => ({
@@ -13,7 +12,6 @@ const RULES = [
   })),
 ] as const;
 
-/** A checklist under the new password that ticks off each rule while the password is typed. */
 export function PasswordRules({ password }: { password: string }) {
   const { t } = useTranslation();
 

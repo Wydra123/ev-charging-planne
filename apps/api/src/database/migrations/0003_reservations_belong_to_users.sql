@@ -1,6 +1,3 @@
--- Added by hand (D-144): reservations of the anonymous X-Client-Id have no account to belong to,
--- and the NOT NULL user_id below cannot be added while rows exist. Deleting them is allowed only
--- because no deployment holds real reservations yet; otherwise this would need two releases.
 DELETE FROM "reservations";--> statement-breakpoint
 DROP INDEX "reservations_client_id_idx";--> statement-breakpoint
 ALTER TABLE "reservations" DROP COLUMN "client_id";--> statement-breakpoint

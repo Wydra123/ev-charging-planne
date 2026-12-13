@@ -7,8 +7,6 @@ import {
   isChargerCode,
 } from './charger-code';
 
-// The SHA-256 key of the RFC 6238 test vectors. At 59 s (step 1 of 30 s) the 8-digit code there is
-// 46119246; the same step here (5 min to 10 min) gives its last 4 digits.
 const RFC_SECRET = '12345678901234567890123456789012';
 
 const SECRET = 'b9d5c0d4-2f8e-4a51-9b61-3f0c2a7e8d11';

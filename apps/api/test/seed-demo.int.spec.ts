@@ -73,7 +73,6 @@ describe('seedDemoAccount (D-146)', () => {
   it('can run again: one account, fresh reservations, visitors’ changes undone', async () => {
     await seedDemoAccount(db, NOW);
     const { id } = (await demoUser()) ?? { id: '' };
-    // What visitors may do: cancel a reservation and pick another theme.
     await db
       .update(reservations)
       .set({ status: 'CANCELLED', cancelledAt: NOW })
@@ -107,7 +106,6 @@ describe('seedDemoAccount (D-146)', () => {
       .select({ id: chargers.id })
       .from(chargers)
       .where(eq(chargers.code, 'LDN-01'));
-    // Overlaps the first demo reservation (LDN-01, 11:00–13:00 for this `now`).
     const [first] = demoReservations(NOW);
     await db.insert(reservations).values({
       chargerId: london?.id ?? '',

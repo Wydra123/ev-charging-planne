@@ -12,7 +12,6 @@ import { nearestChargers } from './nearest-chargers';
 const BIRMINGHAM: LatLng = { lat: 52.4862, lng: -1.8904 };
 const KRAKOW: LatLng = { lat: 50.0614, lng: 19.9366 };
 
-/** The map with the form's part played by a state: a pin picks its charger. */
 function MapWithPick({
   chargers = CHARGERS,
   location,
@@ -111,7 +110,6 @@ describe('ChargerMap', () => {
     };
     const { user } = renderMap({ chargers: [...CHARGERS, twin] });
 
-    // No zoom separates them, so the group goes straight to the closest zoom and opens.
     await user.click(
       screen.getByRole('button', {
         name: 'Ładowarki (2): King’s Cross Rapid, King’s Cross Fast — rozwiń',

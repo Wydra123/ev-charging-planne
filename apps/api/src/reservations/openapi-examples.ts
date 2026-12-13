@@ -1,5 +1,3 @@
-// Errors and bodies shown as examples in the OpenAPI document (ApiErrorResponse renders the errors
-// like the API does). Times are fixed, so the document does not change between builds.
 import type { CheckInRequest, CreateReservationRequest, UpdateReminderRequest } from '@ev/shared';
 
 import { EXAMPLE_CHARGER_ID } from '../chargers/openapi-examples';
@@ -39,7 +37,6 @@ export const CREATE_RESERVATION_EXAMPLE: CreateReservationRequest = {
   hours: 2,
 };
 
-/** `start` without `Z` (D-32). */
 export const INVALID_RESERVATION_BODY = CreateReservationRequestDto.schema.safeParse({
   ...CREATE_RESERVATION_EXAMPLE,
   start: '2027-01-10T10:00:00',
@@ -49,18 +46,15 @@ export const INVALID_RESERVATION_ID = ReservationIdParamDto.schema.safeParse({ i
 
 export const REMINDER_OFF_EXAMPLE: UpdateReminderRequest = { remind: false };
 
-/** `remind` as text. */
 export const INVALID_REMINDER_BODY = UpdateReminderRequestDto.schema.safeParse({
   remind: 'no',
 }).error;
 
-/** `to` equal to `from`. */
 export const INVALID_BOOKINGS_QUERY = BookingsQueryDto.schema.safeParse({
   from: '2027-01-10T00:00:00.000Z',
   to: '2027-01-10T00:00:00.000Z',
 }).error;
 
-/** Seven hours, more than a charging window may last. */
 export const INVALID_BEST_WINDOW_QUERY = BestWindowQueryDto.schema.safeParse({ hours: '7' }).error;
 
 export const SLOT_TAKEN = new SlotTakenError({
@@ -91,7 +85,6 @@ export const CHECK_IN_LOCATION_EXAMPLE: CheckInRequest = {
 
 export const CHECK_IN_CODE_EXAMPLE: CheckInRequest = { code: '4821' };
 
-/** A code of three digits. */
 export const INVALID_CHECK_IN_BODY = CheckInRequestDto.schema.safeParse({ code: '482' }).error;
 
 export const CHECK_IN_CONFLICTS = [

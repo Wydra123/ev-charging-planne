@@ -36,7 +36,6 @@ import {
   USER_NOT_FOUND,
 } from './openapi-examples';
 
-/** Accounts in the admin panel (design `Admin`, D-208). */
 @ApiTags('admin')
 @ApiCookieAuth()
 @ApiErrorResponse(
@@ -50,7 +49,6 @@ import {
 export class AdminUsersController {
   constructor(private readonly usersService: AdminUsersService) {}
 
-  /** Every account with its reservations and no-shows, the newest first (D-208). */
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ type: AdminUserDto.Output, isArray: true })
@@ -58,10 +56,6 @@ export class AdminUsersController {
     return this.usersService.list();
   }
 
-  /**
-   * Blocks the account's new reservations until unblocked (D-209). Its reservations so far stay.
-   * Admins cannot be blocked. Logged in the activity log.
-   */
   @Post(':id/block')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
@@ -77,7 +71,6 @@ export class AdminUsersController {
     return this.usersService.block(admin, params.id);
   }
 
-  /** Lifts every block of the account, also the one after no-shows (D-209). Logged. */
   @Post(':id/unblock')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
@@ -88,7 +81,6 @@ export class AdminUsersController {
     return this.usersService.unblock(admin, params.id);
   }
 
-  /** Sends the user an e-mail the admin wrote (D-210); logged with its subject. */
   @Post(':id/email')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })

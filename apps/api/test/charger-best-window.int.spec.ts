@@ -16,8 +16,6 @@ import { insertSignedInUser } from './db/test-users';
 import { loadGenerationFixture } from './fixtures/generation-fixture';
 import { testClockModule } from './test-clock';
 
-// Oracle (computed independently from the fixture): with 03:00–06:00 on 10 Dec taken, the cleanest
-// 3-hour window is 06:00–09:00 at 70.65 %; without reservations it is 03:00–06:00 at 79.17 %.
 describe('GET /api/chargers/:id/best-window', () => {
   const { db, close } = connectTestDatabase();
   let app: INestApplication<App>;
@@ -58,7 +56,6 @@ describe('GET /api/chargers/:id/best-window', () => {
         startAt: new Date('2026-12-10T03:00:00Z'),
         endAt: new Date('2026-12-10T06:00:00Z'),
       },
-      // Cancelled: frees its time again.
       {
         chargerId: manchester,
         userId: owner.id,
