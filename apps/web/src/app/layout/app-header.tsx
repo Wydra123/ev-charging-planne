@@ -78,7 +78,7 @@ export function AppHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2.5">
-          <LanguageSwitch variant="short" className="hidden desktop:flex" />
+          <LanguageSwitch className="hidden desktop:flex" />
           <AccountEntry />
           <button
             ref={menuButton}
@@ -110,9 +110,8 @@ export function AppHeader() {
               <MenuLink key={item.to} item={item} onClick={closeMenu} />
             ))}
           </nav>
-          <div className="flex items-center gap-2.5 border-t border-line pt-3.5">
-            <span className="w-13 text-sm font-semibold">{t('language.label')}</span>
-            <LanguageSwitch variant="full" />
+          <div className="border-t border-line pt-3.5">
+            <LanguageSwitch large className="w-fit" />
           </div>
         </div>
       </div>

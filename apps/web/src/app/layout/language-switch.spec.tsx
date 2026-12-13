@@ -52,14 +52,17 @@ describe('LanguageSwitch', () => {
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');
   });
 
-  it('switches from the menu on narrow screens, where the full names are shown', async () => {
+  it('switches from the menu on narrow screens, with the same PL / EN and no visible label', async () => {
     const { user } = renderAppAt('/window');
 
     await user.click(screen.getByRole('button', { name: 'Menu' }));
     const menuSwitch = within(menuPanel()).getByRole('group', { name: 'Język' });
-    expect(within(menuSwitch).getByRole('button', { name: 'English' })).toHaveTextContent(
-      'English',
-    );
+    expect(
+      within(menuSwitch)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['PL', 'EN']);
+    expect(within(menuPanel()).queryByText('Język')).not.toBeInTheDocument();
     await user.click(within(menuSwitch).getByRole('button', { name: 'English' }));
 
     expect(

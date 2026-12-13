@@ -10,12 +10,16 @@ const NAMES: Record<Language, { short: string; full: string }> = {
   en: { short: 'EN', full: 'English' },
 };
 
-/** „PL / EN” in the header, „Polski / English” in the menu, as in the design. */
+/**
+ * „PL / EN” everywhere: in the header, on the sign-in page and in the phone menu. The menu once
+ * had „Język: Polski / English” as in the design; the user asked for the same switch as elsewhere.
+ * `large` gives the menu a finger-sized target.
+ */
 export function LanguageSwitch({
-  variant,
+  large = false,
   className,
 }: {
-  variant: 'short' | 'full';
+  large?: boolean;
   className?: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -35,15 +39,15 @@ export function LanguageSwitch({
             lang={language}
             aria-pressed={current}
             // „PL” alone reads poorly with a screen reader; the full name does not.
-            aria-label={variant === 'short' ? NAMES[language].full : undefined}
+            aria-label={NAMES[language].full}
             onClick={() => chooseLanguage(language)}
             className={cn(
-              'rounded-full px-3 py-1.5 text-[13px] font-semibold',
-              variant === 'short' ? 'min-h-8' : 'min-h-10',
+              'rounded-full py-1.5 text-[13px] font-semibold',
+              large ? 'min-h-10 px-4' : 'min-h-8 px-3',
               current ? 'bg-chip text-ink' : 'text-muted-foreground hover:text-ink',
             )}
           >
-            {NAMES[language][variant]}
+            {NAMES[language].short}
           </button>
         );
       })}

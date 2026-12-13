@@ -32,7 +32,7 @@ export function LoginPage() {
         className="flex min-w-0 flex-[1_1_480px] flex-col items-center justify-center gap-5 px-8 py-10 max-[420px]:px-5"
       >
         <div className="flex w-full max-w-[420px] justify-end">
-          <LanguageSwitch variant="short" />
+          <LanguageSwitch />
         </div>
         <ConnectionBanner className="w-full max-w-[420px]" />
         <AuthCard />
