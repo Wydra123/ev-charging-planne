@@ -3,6 +3,7 @@
 import type { LoginRequest, RegisterRequest, UpdateMeRequest } from '@ev/shared';
 
 import {
+  AccountBlockedError,
   DemoAccountMissingError,
   DemoAccountReadOnlyError,
   EmailTakenError,
@@ -48,6 +49,7 @@ export const DEMO_ACCOUNT_MISSING = new DemoAccountMissingError();
 
 export const EMAIL_TAKEN = new EmailTakenError();
 export const INVALID_CREDENTIALS = new InvalidCredentialsError();
+export const ACCOUNT_BLOCKED = new AccountBlockedError();
 export const UNAUTHENTICATED = new UnauthenticatedError();
 
 /** Every request that changes data must be JSON, even one without a body (D-152). */

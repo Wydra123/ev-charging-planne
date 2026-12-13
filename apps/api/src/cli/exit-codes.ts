@@ -13,6 +13,7 @@ export const ERROR_EXIT_CODE: Record<ErrorCode, number> = {
   // Account errors are about who is asking, not a booking conflict, so 1 like other bad input (D-143).
   [ErrorCode.UNAUTHENTICATED]: 1,
   [ErrorCode.INVALID_CREDENTIALS]: 1,
+  [ErrorCode.ACCOUNT_BLOCKED]: 1,
   [ErrorCode.FORBIDDEN]: 1,
   [ErrorCode.EMAIL_TAKEN]: 1,
   [ErrorCode.RESERVATION_IN_PAST]: 1,

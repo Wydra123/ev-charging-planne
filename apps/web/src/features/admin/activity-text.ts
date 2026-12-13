@@ -8,6 +8,7 @@ export type ActivityEventKey =
   | 'request'
   | 'authLogin'
   | 'authLoginFailed'
+  | 'authLoginBlocked'
   | 'authRegister'
   | 'authRegisterFailed'
   | 'authDemo'
@@ -45,8 +46,11 @@ const KEYS: Record<string, ActivityEventKey> = {
 export function activityEvent(entry: ActivityEntry): ActivityEvent {
   const values = entry.details;
   switch (entry.action) {
-    case 'auth.login':
-      return { key: entry.ok ? 'authLogin' : 'authLoginFailed', values };
+    case 'auth.login': {
+      // The right password of a blocked account is refused for another reason (D-221).
+      const refused = values.reason === 'blocked' ? 'authLoginBlocked' : 'authLoginFailed';
+      return { key: entry.ok ? 'authLogin' : refused, values };
+    }
     case 'auth.register':
       return { key: entry.ok ? 'authRegister' : 'authRegisterFailed', values };
     case 'admin.attended':

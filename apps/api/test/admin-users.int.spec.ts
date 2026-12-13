@@ -19,6 +19,7 @@ import { CarbonIntensityClient } from '../src/energy/carbon-intensity.client';
 import { FakeMailer } from '../src/mail/fake.mailer';
 import { Mailer } from '../src/mail/mailer';
 import { ReservationsModule } from '../src/reservations/reservations.module';
+import { ReservationsService } from '../src/reservations/reservations.service';
 import { connectTestDatabase, resetDatabase, testDatabaseModule } from './db/test-database';
 import { insertSignedInUser, type SignedInUser } from './db/test-users';
 import { loadGenerationFixture } from './fixtures/generation-fixture';
@@ -57,7 +58,7 @@ describe('admin users (D-208)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      // Reservations too: a block must stop the account's new reservations.
+      // Reservations too: a block must stop the account's new reservations, also past the sign-in.
       imports: [testDatabaseModule(db), testClockModule(clock), AdminModule, ReservationsModule],
     })
       .overrideProvider(Mailer)
@@ -187,20 +188,16 @@ describe('admin users (D-208)', () => {
       kasia = { ...kasia, token, cookie: `${SESSION_COOKIE_NAME}=${token}` };
     });
 
-    it('blocks new reservations until unblocked, and logs both', async () => {
+    it('signs the account out and keeps it out until unblocked, and logs both', async () => {
       const response = await block(kasia.id).expect(200);
 
       expect(AdminUserSchema.parse(response.body)).toMatchObject({ id: kasia.id, blockedAt: NOW });
-      const refused = await book('2026-12-11T10:00:00.000Z').expect(403);
-      expect(ErrorResponseSchema.parse(refused.body).error).toMatchObject({
-        code: 'RESERVATIONS_BLOCKED',
-        details: { reason: 'admin', until: null },
-      });
+      await book('2026-12-11T10:00:00.000Z').expect(401);
+      expect(await db.select().from(sessions).where(eq(sessions.userId, kasia.id))).toEqual([]);
 
       const unblocked = await unblock(kasia.id).expect(200);
 
       expect(AdminUserSchema.parse(unblocked.body).blockedAt).toBeNull();
-      await book('2026-12-11T10:00:00.000Z').expect(201);
       const entries = await db.select().from(auditLog).where(eq(auditLog.source, 'ADMIN'));
       expect(entries.map((entry) => [entry.action, entry.actor, entry.details])).toEqual(
         expect.arrayContaining([
@@ -208,6 +205,25 @@ describe('admin users (D-208)', () => {
           ['admin.unblock', admin.email, { user: kasia.email }],
         ]),
       );
+    });
+
+    it('still refuses a reservation of the account that got past the sign-in', async () => {
+      await block(kasia.id).expect(200);
+
+      await expect(
+        app
+          .get(ReservationsService)
+          .create(kasia.id, { chargerId: london, start: '2026-12-11T10:00:00.000Z', hours: 1 }),
+      ).rejects.toMatchObject({
+        code: 'RESERVATIONS_BLOCKED',
+        details: { reason: 'admin', until: null },
+      });
+    });
+
+    it('leaves the other accounts signed in', async () => {
+      await block(kasia.id).expect(200);
+
+      await http().get('/api/admin/users').set('Cookie', admin.cookie).expect(200);
     });
 
     it('keeps the first time when blocking a blocked account', async () => {

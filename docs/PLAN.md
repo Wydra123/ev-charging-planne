@@ -365,6 +365,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.24** web: wybór dnia w rezerwacji według projektu `Rezerwacja` (zgłoszone przez użytkownika: na telefonie kalendarz nie był taki jak w projekcie).
   - [x] **T7.24a** web: poniżej 760 px karta „Wolne godziny” (pasek doby wybranego dnia) zamiast tygodniowego kalendarza zajętości. Testy. (D-219)
   - [x] **T7.24b** web: przełącznik „Miesiąc / Tydzień” w wyborze dnia (tydzień z paskami zajętości) i kropki przy dniach z rezerwacjami. Testy. (D-220)
+- [x] **T7.25** api, web, cli: konto zablokowane przez admina nie loguje się (zgłoszone przez użytkownika: blokada „nic nie dawała”). Logowanie, wejście na demo i `ev login` odpowiadają 403 `ACCOUNT_BLOCKED`, blokada usuwa sesje konta, sesja zablokowanego konta przestaje działać; komunikaty w web i w dzienniku. Testy. (D-221)
 
 ## Etap 8 — Szlif i oddanie
 

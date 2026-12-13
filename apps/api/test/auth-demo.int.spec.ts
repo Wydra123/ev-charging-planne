@@ -117,6 +117,18 @@ describe('POST /api/auth/demo (D-146)', () => {
       expect(ErrorResponseSchema.parse(response.body).error.code).toBe('INVALID_CREDENTIALS');
     });
 
+    it('answers 403 ACCOUNT_BLOCKED while an admin has blocked it (D-221)', async () => {
+      await db
+        .update(users)
+        .set({ blockedAt: new Date(NOW) })
+        .where(eq(users.email, DEMO_ACCOUNT.email));
+
+      const response = await enterDemo().expect(403);
+
+      expect(ErrorResponseSchema.parse(response.body).error.code).toBe('ACCOUNT_BLOCKED');
+      expect(await demoSessions()).toHaveLength(0);
+    });
+
     it('requires JSON, like every POST (D-152)', async () => {
       await http().post('/api/auth/demo').expect(400);
 

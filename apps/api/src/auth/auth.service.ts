@@ -7,6 +7,7 @@ import { ActivityLog } from '../activity/activity-log';
 import { Clock } from '../common/clock';
 import { PG_UNIQUE_VIOLATION, pgErrorCode } from '../database/pg-error';
 import {
+  AccountBlockedError,
   DemoAccountMissingError,
   DemoAccountReadOnlyError,
   EmailTakenError,
@@ -83,7 +84,10 @@ export class AuthService {
     return { user: toMe(user), session: await this.createSession(user.id) };
   }
 
-  /** @throws InvalidCredentialsError (401) for an unknown e-mail or a wrong password alike. */
+  /**
+   * @throws InvalidCredentialsError (401) for an unknown e-mail or a wrong password alike.
+   * @throws AccountBlockedError (403) for the right password of an account an admin has blocked.
+   */
   async login(request: LoginRequest): Promise<SignedIn> {
     const user = await this.users.findByEmail(request.email);
     // Failed sign-ins go to the activity log with the e-mail tried, as the admin panel shows them.
@@ -104,6 +108,16 @@ export class AuthService {
     if (!(await verifyPassword(request.password, user.passwordHash))) {
       throw await refuse();
     }
+    if (user.blockedAt) {
+      await this.activity.record({
+        source: 'AUTH',
+        action: 'auth.login',
+        ok: false,
+        actor: user.email,
+        details: { reason: 'blocked' },
+      });
+      throw new AccountBlockedError();
+    }
     await this.sessions.deleteExpired(user.id, this.clock.now());
     await this.activity.record({ source: 'AUTH', action: 'auth.login', actor: user.email });
     return { user: toMe(user), session: await this.createSession(user.id) };
@@ -115,11 +129,22 @@ export class AuthService {
    *
    * @throws DemoAccountMissingError (404) until the seed has created the account; an ordinary
    *   account that happens to have the demo e-mail does not count.
+   * @throws AccountBlockedError (403) while an admin has blocked the demo account.
    */
   async demoLogin(): Promise<SignedIn> {
     const user = await this.users.findByEmail(DEMO_ACCOUNT.email);
     if (!user?.isDemo) {
       throw new DemoAccountMissingError();
+    }
+    if (user.blockedAt) {
+      await this.activity.record({
+        source: 'AUTH',
+        action: 'auth.demo',
+        ok: false,
+        actor: user.email,
+        details: { reason: 'blocked' },
+      });
+      throw new AccountBlockedError();
     }
     await this.sessions.deleteExpired(user.id, this.clock.now());
     await this.activity.record({ source: 'AUTH', action: 'auth.demo', actor: user.email });
@@ -164,7 +189,10 @@ export class AuthService {
     return user;
   }
 
-  /** The user of a valid session, or `undefined` without a token or for an unknown or expired one. */
+  /**
+   * The user of a valid session, or `undefined` without a token, for an unknown or expired one, or
+   * for an account blocked meanwhile (D-221).
+   */
   async findSignedIn(token: string | undefined): Promise<Me | undefined> {
     const user = token && (await this.sessions.findUser(hashSessionToken(token), this.clock.now()));
     return user ? toMe(user) : undefined;

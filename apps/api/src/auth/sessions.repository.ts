@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, gt, lte } from 'drizzle-orm';
+import { and, eq, gt, isNull, lte } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../database/database.tokens';
 import { sessions, users } from '../database/schema';
@@ -14,13 +14,22 @@ export class SessionsRepository {
     await this.db.insert(sessions).values({ userId, tokenHash, expiresAt });
   }
 
-  /** The user of a session that has not expired at `now`, in one query. */
+  /**
+   * The user of a session that has not expired at `now`, in one query. A blocked account has none:
+   * blocking deletes its sessions, and this catches a sign-in that raced the block (D-221).
+   */
   async findUser(tokenHash: string, now: Date): Promise<UserRow | undefined> {
     const [row] = await this.db
       .select({ user: users })
       .from(sessions)
       .innerJoin(users, eq(users.id, sessions.userId))
-      .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)));
+      .where(
+        and(
+          eq(sessions.tokenHash, tokenHash),
+          gt(sessions.expiresAt, now),
+          isNull(users.blockedAt),
+        ),
+      );
     return row?.user;
   }
 

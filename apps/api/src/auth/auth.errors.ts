@@ -23,6 +23,18 @@ export class InvalidCredentialsError extends DomainError {
   }
 }
 
+/**
+ * A sign-in to an account an admin has blocked (D-221). Said only after the right password, so it
+ * does not reveal to a stranger which accounts exist.
+ */
+export class AccountBlockedError extends DomainError {
+  readonly code = ErrorCode.ACCOUNT_BLOCKED;
+
+  constructor() {
+    super('This account has been blocked by an admin.');
+  }
+}
+
 /** No session, or one that is unknown or expired (D-143). */
 export class UnauthenticatedError extends DomainError {
   readonly code = ErrorCode.UNAUTHENTICATED;

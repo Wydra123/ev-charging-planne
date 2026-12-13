@@ -2,6 +2,7 @@ import { ApiError, isConnectionError } from '@/lib/api/errors';
 
 type AuthErrorKey =
   | 'login.errors.invalidCredentials'
+  | 'login.errors.accountBlocked'
   | 'login.errors.emailTaken'
   | 'login.errors.demoUnavailable'
   | 'login.errors.connection'
@@ -19,6 +20,9 @@ export function authErrorKey(error: unknown): AuthErrorKey {
     switch (error.code) {
       case 'INVALID_CREDENTIALS':
         return 'login.errors.invalidCredentials';
+      // Sign-in and the demo entry, for an account an admin has blocked (D-221).
+      case 'ACCOUNT_BLOCKED':
+        return 'login.errors.accountBlocked';
       case 'EMAIL_TAKEN':
         return 'login.errors.emailTaken';
       // Only the demo entry answers 404: the seed has not created the demo account (D-157).

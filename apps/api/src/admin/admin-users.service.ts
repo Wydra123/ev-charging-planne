@@ -27,8 +27,9 @@ export class AdminUsersService {
   }
 
   /**
-   * Blocks the account's new reservations until an admin unblocks it (D-209); its reservations so
-   * far stay, and it can still sign in and cancel them. Blocking a blocked account changes nothing.
+   * Blocks the account until an admin unblocks it (D-209): it is signed out at once and cannot sign
+   * in (D-221). Its reservations so far stay; an admin cancels them if need be. Blocking a blocked
+   * account keeps the first time.
    *
    * @throws UserNotFoundError when no account has this id.
    * @throws AdminNotBlockableError for an admin, the caller included.

@@ -15,6 +15,7 @@ import { LoginRequestDto, MeDto, RegisterRequestDto } from './auth.dto';
 import { type SignedIn, AuthService } from './auth.service';
 import { SESSION_COOKIE_SECURE } from './auth.tokens';
 import {
+  ACCOUNT_BLOCKED,
   DEMO_ACCOUNT_MISSING,
   EMAIL_TAKEN,
   INVALID_CREDENTIALS,
@@ -68,6 +69,11 @@ export class AuthController {
     'Wrong e-mail or password; the answer does not say which.',
     INVALID_CREDENTIALS,
   )
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'An admin has blocked the account (D-221); said only after the right password.',
+    ACCOUNT_BLOCKED,
+  )
   async login(
     @Body() body: LoginRequestDto,
     @Res({ passthrough: true }) response: ServerResponse,
@@ -87,6 +93,7 @@ export class AuthController {
     'The seed has not created the demo account yet.',
     DEMO_ACCOUNT_MISSING,
   )
+  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'An admin has blocked the demo account.', ACCOUNT_BLOCKED)
   async demo(@Res({ passthrough: true }) response: ServerResponse): Promise<Me> {
     return this.signIn(await this.auth.demoLogin(), response);
   }

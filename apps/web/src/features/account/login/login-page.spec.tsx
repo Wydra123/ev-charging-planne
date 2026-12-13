@@ -133,6 +133,24 @@ describe('LoginPage', () => {
       expect(router.state.location.pathname).toBe('/login');
     });
 
+    it('says so when an admin has blocked the account', async () => {
+      server.use(
+        http.post(apiUrl('/api/auth/login'), () =>
+          apiError(403, 'ACCOUNT_BLOCKED', 'This account has been blocked by an admin.'),
+        ),
+      );
+      const { router, user } = renderAppAt('/login');
+
+      await fill(user, 'E-mail', 'ola@example.com');
+      await fill(user, 'Hasło', 'Charge#2026');
+      await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'To konto zostało zablokowane przez administratora.',
+      );
+      expect(router.state.location.pathname).toBe('/login');
+    });
+
     it('says so when the server cannot be reached', async () => {
       server.use(http.post(apiUrl('/api/auth/login'), () => HttpResponse.error()));
       const { user } = renderAppAt('/login');

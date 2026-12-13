@@ -1,6 +1,7 @@
 import { ErrorResponseSchema, MeSchema } from '@ev/shared';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { eq } from 'drizzle-orm';
 import request, { type Response } from 'supertest';
 import type { App } from 'supertest/types';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -42,6 +43,11 @@ describe('accounts and sessions (D-143)', () => {
     return cookie ? pending.set('Cookie', cookie) : pending;
   };
   const errorOf = (response: Response) => ErrorResponseSchema.parse(response.body).error;
+  const blockKasia = () =>
+    db
+      .update(users)
+      .set({ blockedAt: new Date(NOW) })
+      .where(eq(users.email, KASIA.email));
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -166,6 +172,30 @@ describe('accounts and sessions (D-143)', () => {
       expect(wrongPassword.headers['set-cookie']).toBeUndefined();
     });
 
+    it('refuses an account an admin has blocked, after the right password, and logs why', async () => {
+      await blockKasia();
+
+      const response = await login().expect(403);
+
+      expect(errorOf(response)).toEqual({
+        code: 'ACCOUNT_BLOCKED',
+        message: 'This account has been blocked by an admin.',
+      });
+      expect(response.headers['set-cookie']).toBeUndefined();
+      const entries = await db.select().from(auditLog).where(eq(auditLog.action, 'auth.login'));
+      expect(entries).toEqual([
+        expect.objectContaining({ ok: false, actor: KASIA.email, details: { reason: 'blocked' } }),
+      ]);
+    });
+
+    it('answers a wrong password of a blocked account like any other', async () => {
+      await blockKasia();
+
+      const response = await login({ email: KASIA.email, password: 'Charge#2027' }).expect(401);
+
+      expect(errorOf(response).code).toBe('INVALID_CREDENTIALS');
+    });
+
     it('drops the expired sessions of the user', async () => {
       clock.advance(SESSION_TTL_MS);
 
@@ -213,6 +243,14 @@ describe('accounts and sessions (D-143)', () => {
       await register().expect(201);
 
       await me(`ev_session=${'x'.repeat(43)}`).expect(401);
+    });
+
+    it('rejects the session of an account blocked meanwhile (D-221)', async () => {
+      const cookie = sessionCookieOf(await register().expect(201));
+
+      await blockKasia();
+
+      expect(errorOf(await me(cookie).expect(401)).code).toBe('UNAUTHENTICATED');
     });
 
     it('accepts a session until it expires, not after', async () => {

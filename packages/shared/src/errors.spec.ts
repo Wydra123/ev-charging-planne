@@ -9,6 +9,7 @@ describe('ErrorCodeSchema', () => {
         'VALIDATION_ERROR',
         'UNAUTHENTICATED',
         'INVALID_CREDENTIALS',
+        'ACCOUNT_BLOCKED',
         'FORBIDDEN',
         'EMAIL_TAKEN',
         'RESERVATION_IN_PAST',

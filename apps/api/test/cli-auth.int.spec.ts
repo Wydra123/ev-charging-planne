@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -95,6 +96,21 @@ describe('ev login and ev logout (D-145)', () => {
       expect(output.stderr).toContain('Wrong e-mail or password. (INVALID_CREDENTIALS)');
       expect(output.exitCode).toBe(1);
       await expect(readFile(configPath, 'utf8')).rejects.toThrow(/ENOENT/);
+      expect(await storedSessions()).toHaveLength(0);
+    });
+
+    it('exits with 1 for an account an admin has blocked and saves nothing (D-221)', async () => {
+      await db
+        .update(users)
+        .set({ blockedAt: new Date(NOW) })
+        .where(eq(users.email, EMAIL));
+
+      const { output } = await login(PASSWORD);
+
+      expect(output.stderr).toContain(
+        'This account has been blocked by an admin. (ACCOUNT_BLOCKED)',
+      );
+      expect(output.exitCode).toBe(1);
       expect(await storedSessions()).toHaveLength(0);
     });
 

@@ -36,12 +36,18 @@ export class AdminUsersRepository {
     return row;
   }
 
-  /** Blocks the account's new reservations from `at`, keeping an earlier block (D-209). */
+  /**
+   * Blocks the account from `at`, keeping an earlier block (D-209), and signs it out everywhere by
+   * deleting its sessions (D-221).
+   */
   async block(id: string, at: Date): Promise<void> {
-    await this.db
-      .update(users)
-      .set({ blockedAt: at })
-      .where(and(eq(users.id, id), isNull(users.blockedAt)));
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(users)
+        .set({ blockedAt: at })
+        .where(and(eq(users.id, id), isNull(users.blockedAt)));
+      await tx.delete(sessions).where(eq(sessions.userId, id));
+    });
   }
 
   /** Lifts both blocks of the account: the admin's and the one after no-shows (D-209). */

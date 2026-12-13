@@ -28,6 +28,9 @@ describe('activityEvent', () => {
 
   it('words a failed sign-in and a corrected no-show that lifted a block apart', () => {
     expect(activityEvent(entry({ ok: false }))).toMatchObject({ key: 'authLoginFailed' });
+    expect(activityEvent(entry({ ok: false, details: { reason: 'blocked' } }))).toMatchObject({
+      key: 'authLoginBlocked',
+    });
     expect(
       activityEvent(
         entry({ source: 'ADMIN', action: 'admin.attended', details: { unblocked: true } }),
