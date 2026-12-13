@@ -21,6 +21,9 @@ export function RegisterForm() {
     register,
     handleSubmit,
     control,
+    trigger,
+    getValues,
+    getFieldState,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(RegisterRequestSchema),
@@ -61,7 +64,20 @@ export function RegisterForm() {
             type="email"
             autoComplete="email"
             placeholder={t('login.emailPlaceholder')}
-            {...register('email')}
+            {...register('email', {
+              // Checked as soon as the field is left with something in it, not only on submit
+              // (D-224); an error then goes away as soon as the address is right.
+              onBlur: () => {
+                if (getValues('email').trim()) {
+                  void trigger('email');
+                }
+              },
+              onChange: () => {
+                if (getFieldState('email').error) {
+                  void trigger('email');
+                }
+              },
+            })}
           />
         )}
       </Field>

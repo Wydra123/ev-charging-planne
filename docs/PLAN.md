@@ -368,6 +368,7 @@ Przy każdym zadaniu: **R-…** = wymagania z `REQUIREMENTS.md`, **D-…** = dec
 - [x] **T7.25** api, web, cli: konto zablokowane przez admina nie loguje się (zgłoszone przez użytkownika: blokada „nic nie dawała”). Logowanie, wejście na demo i `ev login` odpowiadają 403 `ACCOUNT_BLOCKED`, blokada usuwa sesje konta, sesja zablokowanego konta przestaje działać; komunikaty w web i w dzienniku. Testy. (D-221)
 - [x] **T7.26** api, web: blokada konta anuluje jego rezerwacje, które się jeszcze nie zaczęły (decyzja użytkownika). Liczba anulowanych w dzienniku. Testy. (D-222)
 - [x] **T7.27** web: w menu na telefonie przełącznik języka „PL / EN” jak w nagłówku, bez napisu „Język” (prośba użytkownika). Testy. (D-223)
+- [x] **T7.28** web: e-mail w formularzu rejestracji sprawdzany od razu po wyjściu z pola, nie dopiero po wysłaniu (prośba użytkownika). Testy. (D-224)
 
 ## Etap 8 — Szlif i oddanie
 

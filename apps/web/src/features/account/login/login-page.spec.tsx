@@ -239,6 +239,28 @@ describe('LoginPage', () => {
       ]);
     });
 
+    it('checks the e-mail as soon as the field is left, and clears the error once it is right', async () => {
+      const { user } = renderAppAt('/login');
+      await openRegistration(user);
+      const email = screen.getByLabelText('E-mail');
+
+      // Passing through an empty field is not a mistake yet.
+      await user.click(email);
+      await user.tab();
+      expect(email).not.toHaveAttribute('aria-invalid');
+
+      await user.type(email, 'ola@gmail');
+      expect(email).not.toHaveAttribute('aria-invalid');
+      await user.tab();
+
+      await waitFor(() => expect(email).toHaveAttribute('aria-invalid', 'true'));
+      expect(email).toHaveAccessibleDescription('Podaj poprawny adres e-mail.');
+
+      await user.type(email, '.com');
+
+      await waitFor(() => expect(email).not.toHaveAttribute('aria-invalid'));
+    });
+
     it('does not send a password that breaks a rule', async () => {
       // No handler for the sign-up: a request would fail the test (test/setup.ts).
       const { user } = renderAppAt('/login');

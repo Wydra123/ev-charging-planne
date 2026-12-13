@@ -899,3 +899,8 @@ Konsekwencje: odblokowanie nie przywraca anulowanych rezerwacji (termin mógł z
 Kontekst: menu na telefonie miało, jak projekt, wiersz „Język” z przełącznikiem „Polski / English”, a nagłówek i strona logowania — „PL / EN”. Użytkownik poprosił o usunięcie słowa „Język” i ten sam przełącznik co w innych miejscach.
 Decyzja: `LanguageSwitch` ma jedną postać, „PL / EN”, z pełną nazwą języka w `aria-label` przycisków; w menu dostaje `large` (przyciski 40 px wysokości, wygodne pod palec). Grupa dalej ma dla czytników nazwę „Język”, tylko nie widać jej na ekranie. Odstępstwo od projektu z prośby użytkownika.
 Alternatywy: zostawić wariant `full` w kodzie na zapas — nieużywany kod.
+
+### D-224 E-mail w rejestracji sprawdzany od razu (2026-12-14, T7.28)
+Kontekst: formularz rejestracji sprawdzał e-mail wspólnym `EmailSchema` (D-150), ale dopiero po kliknięciu „Załóż konto”. Użytkownik poprosił o walidację od razu przy wpisywaniu (wybrał to zamiast potwierdzania adresu linkiem z maila).
+Decyzja: pole e-mail sprawdza się po wyjściu z niego, jeśli coś wpisano (puste pole przy przejściu Tabem nie jest jeszcze błędem), a gdy błąd jest widoczny — przy każdej zmianie, więc znika, gdy adres jest poprawny. Ten sam schemat co przy wysyłce i w API. Imię i hasło bez zmian: hasło ma listę wymagań na żywo, a imię sprawdza wysyłka.
+Alternatywy: tryb `onTouched` dla całego formularza — błąd imienia po samym przejściu przez pole; potwierdzenie adresu linkiem — użytkownik go nie wybrał.
