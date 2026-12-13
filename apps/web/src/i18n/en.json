@@ -829,6 +829,16 @@
         "mailDetail": "{{sent}}/{{limit}} of the daily limit",
         "mailLogOnly": "log only — no RESEND_API_KEY"
       }
+    },
+    "traffic": {
+      "title": "API traffic — last 24 h",
+      "requests": "Requests",
+      "errors": "4xx/5xx errors (×20)",
+      "summary": "Bar chart of API requests per hour (UTC).",
+      "busiest": "Peak: {{requests}} requests at {{hour}}.",
+      "quiet": "No requests.",
+      "mostErrors": "Most errors ({{errors}}) at {{hour}}.",
+      "bar": "{{hour}} · requests: {{requests}} · errors: {{errors}}"
     }
   }
 }

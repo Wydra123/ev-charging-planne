@@ -47,6 +47,22 @@ describe('AdminOverviewPage', () => {
     expect(document.title).toBe('Przegląd i aktywność · EV Charging Planner');
   });
 
+  it('charts the traffic of the last 24 hours with its peaks', async () => {
+    signedInAs(ANNA);
+    serveOverview();
+    renderAppAt('/admin');
+
+    const chart = await screen.findByRole('img', {
+      name: /^Wykres słupkowy zapytań do API na godzinę \(UTC\)\./,
+    });
+    expect(chart).toHaveAccessibleName(
+      'Wykres słupkowy zapytań do API na godzinę (UTC). Szczyt: 920 zapytań o 12:00. ' +
+        'Najwięcej błędów (9) o 00:00.',
+    );
+    expect(chart.children).toHaveLength(24);
+    expect(chart.lastElementChild).toHaveAttribute('title', '13:00 · zapytania: 300 · błędy: 2');
+  });
+
   it('says how each service is doing', async () => {
     signedInAs(ANNA);
     serveOverview();

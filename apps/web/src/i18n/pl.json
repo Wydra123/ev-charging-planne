@@ -829,6 +829,16 @@
         "mailDetail": "{{sent}}/{{limit}} dziennego limitu",
         "mailLogOnly": "tylko log — brak klucza RESEND_API_KEY"
       }
+    },
+    "traffic": {
+      "title": "Ruch API — ostatnie 24 h",
+      "requests": "Zapytania",
+      "errors": "Błędy 4xx/5xx (×20)",
+      "summary": "Wykres słupkowy zapytań do API na godzinę (UTC).",
+      "busiest": "Szczyt: {{requests}} zapytań o {{hour}}.",
+      "quiet": "Brak zapytań.",
+      "mostErrors": "Najwięcej błędów ({{errors}}) o {{hour}}.",
+      "bar": "{{hour}} · zapytania: {{requests}} · błędy: {{errors}}"
     }
   }
 }

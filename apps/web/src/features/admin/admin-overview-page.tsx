@@ -6,6 +6,7 @@ import { useDocumentTitle } from '@/shared/ui/use-document-title';
 import { AdminPageHeader } from './admin-page-header';
 import { OverviewKpis } from './overview-kpis';
 import { OverviewServices } from './overview-services';
+import { TrafficChart } from './traffic-chart';
 import { useAdminOverview } from './use-admin-overview';
 
 /** „Przegląd i aktywność” (design `Admin`): the state of the API, the database and the services. */
@@ -21,6 +22,7 @@ export function AdminOverviewPage() {
         <>
           <OverviewKpis overview={overview.data} />
           <div className="flex flex-wrap items-stretch gap-3.5">
+            <TrafficChart hours={overview.data.traffic.hours} />
             <OverviewServices overview={overview.data} />
           </div>
         </>
