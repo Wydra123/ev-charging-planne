@@ -120,7 +120,29 @@ Zadanie nie wymagało logowania. Pierwotnie rezerwacje miały należeć do anoni
 
 - **Testy jednostkowe obok kodu**, integracyjne w `apps/api/test`. Integracyjne korzystają z jednego kontenera Postgresa na cały przebieg (Testcontainers), a każdy test czyści tabele.
 - **Żadnej prawdziwej sieci**. W web żądanie bez handlera MSW kończy test błędem, więc nic nie przechodzi „przypadkiem”.
-- **Wyrocznia z prawdziwych danych.** Obliczenia energii sprawdzane są na zapisanej odpowiedzi Carbon Intensity z wartościami policzonymi niezależnie (tabele w README).
+- **Wyrocznia z prawdziwych danych.** Obliczenia energii sprawdzane są na zapisanej odpowiedzi Carbon Intensity (`apps/api/test/fixtures/carbon-generation-2026-12-09.json`) z wartościami policzonymi niezależnie od kodu, dla chwili `now = 2026-12-09T13:40Z`. Testy `normalize-slots`, `uk-day-ranges`, `daily-mix` i `best-window` w api oraz dane testowe web sprawdzają dokładnie te liczby:
+  - **normalizeSlots**, zakres `[2026-12-09T00:00Z, 2026-12-12T00:00Z)`: 127 półgodzin na wejściu, **126** po normalizacji; pierwsza od `2026-12-09T00:00Z`, ostatnia do `2026-12-11T15:00Z`, bez dziur.
+  - **ukDayRanges**: dni 2026-12-09, 10 i 11 po 48 półgodzin; 2026-10-25 → 50 (start `2026-10-24T23:00Z`); 2027-03-28 → 46; dla `now = 2026-07-01T23:30Z` „dziś” to 2026-07-02.
+  - **dailyMix** (najczystszy dzień: 2026-12-10):
+
+    | Dzień | Półgodziny | Czysta energia | Wiatr | Gaz |
+    |---|---|---|---|---|
+    | 2026-12-09 | 48/48 | 59,39 % | 40,35 % | 38,18 % |
+    | 2026-12-10 | 48/48 | 66,70 % | 50,71 % | 30,03 % |
+    | 2026-12-11 | 30/48 (niepełny) | 56,29 % | 36,16 % | 40,51 % |
+
+  - **bestWindow** (horyzont `now + 48 h`, pierwszy kandydat to półgodzina od 14:00Z):
+
+    | Godziny | Start | Koniec | Czysta energia |
+    |---|---|---|---|
+    | 1 | 2026-12-10T04:00Z | 05:00Z | 80,70 % |
+    | 2 | 2026-12-10T03:30Z | 05:30Z | 79,78 % |
+    | 3 | 2026-12-10T03:00Z | 06:00Z | 79,17 % |
+    | 4 | 2026-12-10T02:30Z | 06:30Z | 77,93 % |
+    | 5 | 2026-12-10T02:00Z | 07:00Z | 76,82 % |
+    | 6 | 2026-12-10T01:30Z | 07:30Z | 75,86 % |
+
+    Okno 4 h ma średnią dokładnie 77,925 %. Zaokrąglamy przez `Math.round(x * 100) / 100` (77,93), bo `toFixed(2)` dałoby 77,92 przez zapis binarny.
 
 ## Język
 

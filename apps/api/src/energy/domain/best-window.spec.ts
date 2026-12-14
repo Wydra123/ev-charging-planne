@@ -33,7 +33,7 @@ const describeWindow = (window: BestWindow | null) =>
   window && { start: window.start.toISOString(), end: window.end.toISOString() };
 
 describe('bestWindow', () => {
-  describe('with the 2026-12-09 fixture (oracle in README.md, section Testy)', () => {
+  describe('with the 2026-12-09 fixture (oracle in docs/DECISIONS.md, section Testy)', () => {
     const now = new Date('2026-12-09T13:40:00Z');
     const normalized = normalizeSlots(loadGenerationFixture(), {
       start: new Date('2026-12-09T00:00:00Z'),

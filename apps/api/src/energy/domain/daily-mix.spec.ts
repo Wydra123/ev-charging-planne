@@ -33,7 +33,7 @@ function slot(from: string, fuels: Partial<Record<Fuel, number>>): GenerationSlo
 }
 
 describe('dailyMix', () => {
-  describe('with the 2026-12-09 fixture (oracle in README.md, section Testy)', () => {
+  describe('with the 2026-12-09 fixture (oracle in docs/DECISIONS.md, section Testy)', () => {
     const range = {
       start: new Date('2026-12-09T00:00:00Z'),
       end: new Date('2026-12-12T00:00:00Z'),
