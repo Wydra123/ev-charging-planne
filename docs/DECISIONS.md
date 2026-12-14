@@ -6,13 +6,12 @@ Najważniejsze decyzje i ich powody, pogrupowane tematycznie. Pełny dziennik pr
 
 | Narzędzie | Do czego | Dlaczego to, a nie coś innego |
 |---|---|---|
-| **pnpm workspaces** (monorepo) | `apps/api`, `apps/web`, `packages/shared` w jednym repo | Jeden kontrakt typów dla backendu, frontendu i CLI, jeden CI. Zadanie dopuszcza monorepo z wyraźnie rozdzielonymi aplikacjami. pnpm instalowany jest bez corepacka, którego Node 26 już nie ma. |
+| **pnpm workspaces** (monorepo) | `apps/api`, `apps/web`, `packages/shared` w jednym repo | Jeden kontrakt typów dla backendu i frontendu, jeden CI. Zadanie dopuszcza monorepo z wyraźnie rozdzielonymi aplikacjami. pnpm instalowany jest bez corepacka, którego Node 26 już nie ma. |
 | **TypeScript strict** | cały kod | Bez `any`; dane z zewnątrz są `unknown`, dopóki nie przejdą przez Zod. |
-| **Zod 4** w `packages/shared` | schematy żądań i odpowiedzi, kody błędów, stałe | Jedno źródło prawdy o kształcie danych: waliduje wejście API, odpowiedzi w przeglądarce i dane w CLI. Pakiet budowany do ESM i CJS, bo Nest kompiluje do CommonJS, a Vite używa ESM. |
-| **NestJS 11** + nestjs-zod | API i CLI | Moduły i wstrzykiwanie zależności dają strukturę czytelną dla kolejnego programisty, łatwe podmienianie zegara, poczty czy bazy w testach i Swaggera ze schematów Zod. Wersja 11, bo nestjs-zod nie wspiera jeszcze 12. |
+| **Zod 4** w `packages/shared` | schematy żądań i odpowiedzi, kody błędów, stałe | Jedno źródło prawdy o kształcie danych: waliduje wejście API i odpowiedzi w przeglądarce. Pakiet budowany do ESM i CJS, bo Nest kompiluje do CommonJS, a Vite używa ESM. |
+| **NestJS 11** + nestjs-zod | API | Moduły i wstrzykiwanie zależności dają strukturę czytelną dla kolejnego programisty, łatwe podmienianie zegara, poczty czy bazy w testach i Swaggera ze schematów Zod. Wersja 11, bo nestjs-zod nie wspiera jeszcze 12. |
 | **Drizzle ORM** + `pg` | baza | Migracje w czystym SQL (potrzebne `btree_gist` i `EXCLUDE`, których ORM-y nie modelują) i bezpośredni dostęp do kodów błędów Postgresa. |
 | **PostgreSQL 17** (Neon) | dane | Relacyjna baza w chmurze z wymagań; ograniczenie `EXCLUDE` rozwiązuje nakładanie się rezerwacji w samej bazie. |
-| **nest-commander** | CLI `ev` | Drugi punkt wejścia na tych samych modułach i serwisach co HTTP. Pokazuje, że logika nie zależy od transportu. |
 | **React 19 + Vite** | frontend | Wymagany React; Vite daje szybki dev server z proxy do api i podział kodu na pliki. |
 | **TanStack Query** | pobieranie danych w web | Cache, ponawianie, odświeżanie po zmianach; komponenty nie wołają `fetch`, robią to hooki. |
 | **Tailwind CSS 4 + shadcn/ui** | wygląd | Tokeny z projektu ekranów (`docs/design/tokens.css`) jako klasy; dostępne komponenty (Radix) bez gotowego „wyglądu biblioteki”. |
@@ -60,7 +59,7 @@ Najważniejsze decyzje i ich powody, pogrupowane tematycznie. Pełny dziennik pr
 ## API
 
 - **Kształt endpointów**. Prefiks `/api`, zasoby `energy`, `chargers`, `reservations`, `auth`, `me`, `admin`. Pełna lista z przykładami w Swaggerze (`/api/docs`), generowanym ze schematów Zod; przykłady błędów to prawdziwe obiekty błędów z kodu.
-- **Jeden format błędu**. `{ "error": { "code", "message", "details?" } }`. Kod jest maszynowy (`SLOT_TAKEN`, `RESERVATIONS_BLOCKED`…), web tłumaczy go na komunikat w języku użytkownika, a `message` po angielsku służy CLI i jako zapas. Status HTTP i kod wyjścia CLI dla każdego kodu są w jednej mapie, wyczerpującej: nowy kod nie skompiluje się bez obu.
+- **Jeden format błędu**. `{ "error": { "code", "message", "details?" } }`. Kod jest maszynowy (`SLOT_TAKEN`, `RESERVATIONS_BLOCKED`…), web tłumaczy go na komunikat w języku użytkownika, a `message` po angielsku jest zapasem. Status HTTP dla każdego kodu jest w jednej wyczerpującej mapie: nowy kod nie skompiluje się bez swojego statusu.
 - **Czas zawsze w UTC**. API przyjmuje i zwraca ISO 8601 z `Z`. Web pokazuje czas UK, a gdy użytkownik jest w innej strefie, także jego lokalny.
 
 ## Konta i sesje
@@ -74,13 +73,6 @@ Zadanie nie wymagało logowania. Pierwotnie rezerwacje miały należeć do anoni
 - **Rola admina nadawana ręcznie w bazie**. Nikt nie zostanie adminem przez rejestrację. 2FA z projektu ekranów jest odłożone.
 - **Blokada konta przez admina**. Zablokowane konto jest od razu wylogowane (sesje usunięte), nie może się zalogować (`403 ACCOUNT_BLOCKED`, ale dopiero po poprawnym haśle, żeby nie zdradzać, czy konto istnieje), a jego rezerwacje, które się jeszcze nie zaczęły, są anulowane. Bez e-maili o anulowaniu: link prowadziłby do aplikacji, do której konto i tak nie wejdzie. Admina nie da się zablokować, więc zawsze zostaje ktoś, kto odblokuje.
 - **Walidacja e-maila w rejestracji od razu po wyjściu z pola**, tym samym schematem co przy wysyłce i w API.
-
-## CLI
-
-- **Te same serwisy co API, bez HTTP**. CLI łączy się bezpośrednio z bazą i potrzebuje tylko `DATABASE_URL`. Komendy są cienkie: parsują opcje, wołają serwis, formatują wynik (tabela, tekst albo `--json`).
-- **Logowanie**. `ev login` tworzy sesję tym samym serwisem co web i zapisuje token w pliku konfiguracyjnym w katalogu domowym (uprawnienia 0600); hasło z ukrytego promptu albo `EV_PASSWORD` dla skryptów. Rejestracja tylko w web.
-- **Czas UK na wejściu**. `ev reserve --start "2026-12-20 18:00"` to godzina w Wielkiej Brytanii, jak w aplikacji. Brakujące opcje CLI dopytuje tylko w terminalu; w skrypcie kończy się błędem zamiast czekać.
-- **Kody wyjścia**: 1 błędne dane albo konto, 2 konflikt, 3 brak danych o energii, 4 nieoczekiwany błąd.
 
 ## Frontend
 

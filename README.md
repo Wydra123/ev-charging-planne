@@ -25,8 +25,8 @@ React 19 + TypeScript + Vite, NestJS 11, PostgreSQL w Neon (Drizzle ORM), monore
 
 ```
 apps/web         frontend: src/features/<ekran> = komponenty, hooki zapytań i testy obok siebie
-apps/api         backend: REST API i CLI na tych samych serwisach; src/*/domain = czyste funkcje
-packages/shared  schematy Zod, typy i stałe wspólne dla api, web i CLI
+apps/api         backend: REST API; src/*/domain = czyste funkcje
+packages/shared  schematy Zod, typy i stałe wspólne dla api i web
 docs/            decyzje projektowe i projekt ekranów
 ```
 
@@ -47,12 +47,11 @@ pnpm dev                                 # web na :5173, api na :3000
 
 - Aplikacja: http://localhost:5173, Swagger: http://localhost:3000/api/docs. Lokalnie e-maile trafiają tylko do logów api.
 - Testy: `pnpm test` (jednostkowe) i `pnpm test:int` (integracyjne, wymagają Dockera). Poza tym `pnpm lint`, `pnpm typecheck` i `pnpm build`.
-- CLI (po `pnpm build`): `pnpm ev mix`, `pnpm ev window --hours 3`, `pnpm ev chargers`, `pnpm ev login`, `pnpm ev reserve`, `pnpm ev reservations`, `pnpm ev cancel <id>`.
 - Rola admina (panel `/admin`) jest nadawana w bazie: `docker compose exec db psql -U ev ev -c "UPDATE users SET role = 'ADMIN' WHERE email = '…';"`.
 
 ## Najważniejsze decyzje
 
-1. **Jeden kontrakt danych dla całego monorepo.** Schematy Zod z `packages/shared` walidują wejście API, odpowiedzi w przeglądarce i dane w CLI. Zmiana kształtu danych nie skompiluje się, dopóki nie dopasują się wszystkie trzy strony.
+1. **Jeden kontrakt danych dla całego monorepo.** Schematy Zod z `packages/shared` walidują wejście API i odpowiedzi w przeglądarce. Zmiana kształtu danych nie skompiluje się, dopóki nie dopasują się obie strony.
 2. **Obliczenia jako czyste funkcje.** `normalizeSlots`, `ukDayRanges`, `dailyMix` i `bestWindow` nie znają Nesta, bazy ani zegara, a „teraz” dostają parametrem. Najważniejszą część aplikacji testuje się dzięki temu szybko i bez atrap.
 3. **„Dziś” według czasu w Londynie.** To brytyjska sieć, więc granice dni liczone są w strefie `Europe/London`: dzień zmiany czasu ma 46 albo 50 półgodzin zamiast 48. Poza tym API przyjmuje i zwraca czas wyłącznie w UTC.
 4. **Okno ładowania z kolejnych 48 godzin, licząc od teraz.** Prognoza i tak sięga ok. 48 godzin, a użytkownik dostaje też dzisiejsze wieczorne okna. Okno to `2 × godziny` kolejnych półgodzin, które nie zaczyna się w przeszłości i nie przeskakuje dziur w danych. Przy remisie wygrywa wcześniejsze okno.
@@ -68,7 +67,7 @@ Ok. 1230 testów jednostkowych i 280 integracyjnych. CI (GitHub Actions) urucham
 
 1. **Obliczenia energii**, bo tu błąd jest niewidoczny: zły procent wygląda równie wiarygodnie jak dobry. Testy liczą na zapisanej prawdziwej odpowiedzi API i porównują z wynikami policzonymi niezależnie od kodu ([tabele](docs/DECISIONS.md#testy)). Do tego przypadki, których w tej odpowiedzi nie ma: zmiana czasu, dziury w danych, remisy, okno przez północ, zaokrąglenia.
 2. **Reguły rezerwacji i brak nakładania**, bo konflikt terminów to najgorsze, co może spotkać kierowcę. Testy integracyjne działają na prawdziwym Postgresie (Testcontainers), także z dwoma równoległymi żądaniami o ten sam termin: przechodzi dokładnie jedno.
-3. **Kontrakt API**: statusy, kształt błędów, sesje i uprawnienia. Z tego samego API korzystają web i CLI.
+3. **Kontrakt API**: statusy, kształt błędów, sesje i uprawnienia, czyli to, na czym polega frontend.
 4. **Ścieżki użytkownika w web** (Testing Library + MSW): rezerwacja, anulowanie, komunikat dla każdego kodu błędu. Testy szukają elementów po rolach i nazwach, tak jak czytnik ekranu, więc pilnują też dostępności.
 
 ## Dodatki od siebie
@@ -83,7 +82,6 @@ Ok. 1230 testów jednostkowych i 280 integracyjnych. CI (GitHub Actions) urucham
 - **E-maile**: potwierdzenie rezerwacji i przypomnienie przed startem.
 - **Potwierdzanie przybycia** lokalizacją albo kodem z ekranu ładowarki oraz blokada rezerwacji po 3 nieobecnościach.
 - **Panel admina**: ruch API, dziennik zdarzeń na żywo, rezerwacje, blokowanie kont, e-maile do użytkowników.
-- **CLI** z tymi samymi funkcjami co aplikacja.
 - **Swagger** z przykładami wszystkich odpowiedzi błędów.
 - **Dostępność**: obsługa klawiaturą, opisy dla czytników ekranu, test kontrastu kolorów we wszystkich motywach.
 
